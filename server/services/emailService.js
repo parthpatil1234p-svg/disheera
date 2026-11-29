@@ -226,15 +226,15 @@ async function sendInactivityNudgeEmail({
     return { success: false, error: 'Recipient email is required.' };
   }
 
-  // Determine production/client URL for email links:
-  // If running in production (or PROD_CLIENT_URL is set), prefer public domain so links work on mobile/remote devices.
-  const resolvedClientUrl = (
-    clientUrl ||
-    (process.env.NODE_ENV === 'production' && process.env.PROD_CLIENT_URL) ||
-    process.env.PROD_CLIENT_URL ||
-    process.env.CLIENT_URL ||
-    'https://disheera.site'
-  ).replace(/\/$/, '');
+  // Determine production/client URL for email links (strictly enforce official domain, never leak local tunnels)
+  let resolvedClientUrl = 'https://disheera.site';
+  const candidateUrl = clientUrl || (process.env.NODE_ENV === 'production' && process.env.PROD_CLIENT_URL) || process.env.PROD_CLIENT_URL || process.env.CLIENT_URL;
+  if (candidateUrl && typeof candidateUrl === 'string') {
+    const trimmed = candidateUrl.trim().replace(/\/+$/, '');
+    if (!trimmed.includes('is-local.org') && !trimmed.includes('localhost') && !trimmed.includes('127.0.0.1')) {
+      resolvedClientUrl = trimmed;
+    }
+  }
 
   const recipientName = name ? name.trim().split(' ')[0] : 'Learner';
   const subject = `🔥 Don't break your momentum, ${recipientName}! Only ${remainingTasksCount} tasks left in Week ${currentWeek}`;

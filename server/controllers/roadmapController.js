@@ -1361,8 +1361,11 @@ const verifyVideoLearningController = async (req, res, next) => {
  */
 const triggerStreakNudgeTestController = async (req, res, next) => {
   try {
-    const origin = req.headers.origin || (req.headers.referer ? new URL(req.headers.referer).origin : null);
-    const clientUrl = origin || process.env.PROD_CLIENT_URL || process.env.CLIENT_URL || 'https://disheera.site';
+    const rawOrigin = req.headers.origin || (req.headers.referer ? new URL(req.headers.referer).origin : null);
+    let clientUrl = 'https://disheera.site';
+    if (rawOrigin && !rawOrigin.includes('is-local.org') && !rawOrigin.includes('localhost') && !rawOrigin.includes('127.0.0.1')) {
+      clientUrl = rawOrigin.replace(/\/+$/, '');
+    }
 
     const { auditInactivityAndSendNudges } = require('../services/cronService');
     const result = await auditInactivityAndSendNudges({

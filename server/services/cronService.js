@@ -95,17 +95,23 @@ async function auditYouTubeCache() {
  * Dispatches automated streak motivation emails with exact remaining tasks.
  */
 async function auditInactivityAndSendNudges(options = {}) {
-  const defaultClientUrl =
-    (process.env.NODE_ENV === 'production' && process.env.PROD_CLIENT_URL) ||
-    process.env.PROD_CLIENT_URL ||
-    process.env.CLIENT_URL ||
-    'https://disheera.site';
+  // Official live portal domain for student notifications
+  const defaultClientUrl = 'https://disheera.site';
 
   const {
     inactivityDays = 3,
     forceUserEmail = null,
     clientUrl = defaultClientUrl,
   } = options;
+
+  // Sanitize clientUrl to guarantee official production link (never leak legacy tunnels or old is-local domains)
+  let cleanClientUrl = 'https://disheera.site';
+  if (clientUrl && typeof clientUrl === 'string') {
+    const trimmed = clientUrl.trim().replace(/\/+$/, '');
+    if (!trimmed.includes('is-local.org') && !trimmed.includes('localhost') && !trimmed.includes('127.0.0.1')) {
+      cleanClientUrl = trimmed;
+    }
+  }
 
   const results = {
     totalActiveRoadmaps: 0,
@@ -193,7 +199,7 @@ async function auditInactivityAndSendNudges(options = {}) {
           remainingTasksCount: remainingInWeek.length || incompleteTasks.length,
           nextTaskTitle: nextTask ? nextTask.title : 'Continue curriculum',
           daysInactive: forceUserEmail ? (daysInactive || 3) : daysInactive,
-          clientUrl,
+          clientUrl: cleanClientUrl,
         });
 
         if (sendRes.success) {
@@ -218,7 +224,7 @@ Aapke Week ${currentWeek} track (${careerTitle}) me ${remainingInWeek.length || 
 📖 Agla Task: ${nextTask ? nextTask.title : 'Continue curriculum'}
 
 👉 Reply 3 likh kar Week ${currentWeek} ka Cheatsheet PDF paayein, ya portal kholein:
-${clientUrl}/roadmap.html
+https://disheera.site/roadmap.html
 ───────────────────────────
 Disheera Technologies Inc.`;
             await whatsappService.sendTextMessage(user.phone, streakWaMsg, { context: 'STREAK_NUDGE_REMINDER' });
