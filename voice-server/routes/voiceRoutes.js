@@ -59,7 +59,7 @@ router.post('/session/end', protect, async (req, res) => {
     if (!sessionId) {
       return res.status(400).json({ success: false, message: 'sessionId is required.' });
     }
-    const result = await voiceService.endSession(sessionId, audioBase64);
+    const result = await voiceService.endSession(sessionId, audioBase64, req.authToken);
     res.status(200).json({ success: true, data: result });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

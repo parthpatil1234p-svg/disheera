@@ -113,6 +113,18 @@ Hamari support team aapse jald hi connect karegi!
       }
     }
 
+    // Dispatch alert to Official Disheera Support Desk WhatsApp (+91 74990 85045)
+    try {
+      const adminPhone = process.env.SUPPORT_WHATSAPP_NUMBER || '+917499085045';
+      const adminWaMsg = `🚨 *New Support Ticket #${ticketId}*\n\n• *Student:* ${studentName} (${ticketRecord.email})\n• *Phone:* ${ticketRecord.phone || 'Not Provided'}\n• *Category:* ${categoryLabel}\n• *Subject:* ${cleanSubject}\n• *Issue:* ${ticketRecord.description}\n• *Source:* ${req.body.source || 'web_portal'}`;
+      await whatsappService.sendTextMessage(adminPhone, adminWaMsg, {
+        context: 'SUPPORT_TICKET_ADMIN_ALERT',
+        ticketId,
+      });
+    } catch (adminWaErr) {
+      console.warn('[Support Controller] Admin WhatsApp alert warning:', adminWaErr.message);
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Support ticket registered successfully.',

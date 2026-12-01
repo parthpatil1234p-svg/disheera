@@ -605,11 +605,85 @@ async function getCallLogs({ page = 1, limit = 50, search = '', status = '' } = 
   };
 }
 
+/**
+ * Ingests a completed CallLog synced from the standalone Voice Support microservice
+ */
+async function ingestSyncedCallLog(callLog, audioBase64, authenticatedUser) {
+  if (!callLog || !callLog.id) {
+    throw new Error('Valid callLog payload is required.');
+  }
+
+  let recordingUrl = callLog.recordingUrl || null;
+  if (audioBase64) {
+    try {
+      const audioBuffer = Buffer.from(audioBase64.replace(/^data:[^;]+;base64,/, ''), 'base64');
+      const filename = `call_${String(callLog.id).replace(/[^a-zA-Z0-9_-]/g, '')}_${Date.now()}.webm`;
+      const filePath = path.join(CALLS_UPLOAD_DIR, filename);
+      fs.writeFileSync(filePath, audioBuffer);
+      recordingUrl = `/uploads/calls/${filename}`;
+    } catch (saveErr) {
+      console.warn('[VoiceSupport] Synced audio save warning:', saveErr.message);
+    }
+  }
+
+  const normalizedRecord = {
+    id: String(callLog.id),
+    userId: String(authenticatedUser?._id || authenticatedUser?.id || callLog.userId || ''),
+    userName: authenticatedUser?.name || callLog.userName || 'Student',
+    userEmail: authenticatedUser?.email || callLog.userEmail || '',
+    userPhone: callLog.userPhone || authenticatedUser?.phone || 'Not Provided',
+    durationSeconds: Number(callLog.durationSeconds) || 1,
+    status: callLog.status || (callLog.ticketId ? 'ESCALATED_TICKET' : 'RESOLVED'),
+    ticketId: callLog.ticketId || null,
+    transcript: Array.isArray(callLog.transcript) ? callLog.transcript : [],
+    recordingUrl,
+    createdAt: callLog.createdAt || new Date().toISOString(),
+  };
+
+  try {
+    if (prisma && prisma.callLog) {
+      await prisma.callLog.upsert({
+        where: { id: normalizedRecord.id },
+        update: {
+          status: normalizedRecord.status,
+          ticketId: normalizedRecord.ticketId,
+          transcript: normalizedRecord.transcript,
+          recordingUrl: normalizedRecord.recordingUrl,
+          durationSeconds: normalizedRecord.durationSeconds,
+        },
+        create: {
+          id: normalizedRecord.id,
+          userId: normalizedRecord.userId,
+          userName: normalizedRecord.userName,
+          userEmail: normalizedRecord.userEmail,
+          userPhone: normalizedRecord.userPhone === 'Not Provided' ? '' : normalizedRecord.userPhone,
+          durationSeconds: normalizedRecord.durationSeconds,
+          status: normalizedRecord.status,
+          ticketId: normalizedRecord.ticketId,
+          transcript: normalizedRecord.transcript,
+          recordingUrl: normalizedRecord.recordingUrl,
+        },
+      });
+    }
+  } catch (dbErr) {
+    console.warn('[VoiceSupport] Synced CallLog DB persist warning:', dbErr.message);
+  }
+
+  if (!localCallLogsCache.some((c) => c.id === normalizedRecord.id)) {
+    localCallLogsCache.unshift(normalizedRecord);
+    if (localCallLogsCache.length > 500) localCallLogsCache.pop();
+    persistLocalCallLogs();
+  }
+
+  return normalizedRecord;
+}
+
 module.exports = {
   startSession,
   processVoiceTurn,
   endSession,
   getCallLogs,
+  ingestSyncedCallLog,
   transcribeAudioWithGroq,
   generateSupportResponse,
 };

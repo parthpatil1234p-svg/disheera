@@ -19,25 +19,54 @@
 (function () {
   'use strict';
 
-  // API Base Resolver
-  function getApiBase() {
-    if (window.CONFIG && window.CONFIG.VOICE_API_BASE_URL) {
-      return window.CONFIG.VOICE_API_BASE_URL.replace(/\/+$/, '');
+  // API Base Resolver with ordered failover
+  function getCandidateApiBases() {
+    const bases = [];
+    const pushUnique = (url) => {
+      if (!url) return;
+      const clean = String(url).replace(/\/+$/, '');
+      if (!bases.includes(clean)) bases.push(clean);
+    };
+
+    if (window.CONFIG) {
+      pushUnique(window.CONFIG.VOICE_API_BASE_URL);
+      pushUnique(window.CONFIG.VOICE_API_FALLBACK_URL);
+      pushUnique(window.CONFIG.API_BASE_URL);
     }
-    if (window.CONFIG && window.CONFIG.API_BASE_URL) {
-      return window.CONFIG.API_BASE_URL.replace(/\/+$/, '');
-    }
+
     const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-    return isLocal ? 'http://localhost:5000/api' : 'https://voice-agent.disheera.site/api';
+    if (isLocal) {
+      pushUnique('http://localhost:5000/api');
+      pushUnique('http://localhost:5001/api');
+    } else {
+      pushUnique('https://voice-agent.disheera.site/api');
+      pushUnique('https://disheera-voice-service.onrender.com/api');
+      pushUnique('https://api.disheera.site/api');
+    }
+    return bases;
+  }
+
+  function getApiBase() {
+    if (state.activeApiBase) return state.activeApiBase;
+    return getCandidateApiBases()[0];
   }
 
   // Auth Helpers
   function getAuthToken() {
-    return localStorage.getItem('careerpath_token') || localStorage.getItem('token') || '';
+    return (
+      (window.Auth && typeof window.Auth.getToken === 'function' && window.Auth.getToken()) ||
+      localStorage.getItem('careerpath_token') ||
+      localStorage.getItem('token') ||
+      ''
+    );
   }
 
   function getAuthUser() {
     try {
+      if (window.Auth && typeof window.Auth.getUser === 'function') {
+        const u = window.Auth.getUser();
+        if (u) return u;
+      }
       const raw = localStorage.getItem('careerpath_user') || localStorage.getItem('user');
       return raw ? JSON.parse(raw) : null;
     } catch {
@@ -48,6 +77,7 @@
   // Voice Agent State
   const state = {
     sessionId: null,
+    activeApiBase: null,
     isCalling: false,
     isMuted: false,
     audioContext: null,
@@ -376,10 +406,22 @@
             </div>
           </div>
 
+          <!-- Session Expired / Auth Action Banner -->
+          <div id="voiceReloginBanner" style="display:none;width:100%;margin-bottom:12px;padding:10px 12px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;">
+            <div style="font-size:12px;color:#991B1B;margin-bottom:8px;font-weight:500;" id="voiceReloginMsg">Your login session has expired.</div>
+            <a href="login.html" style="display:inline-flex;align-items:center;gap:6px;background:#2563EB;color:#FFFFFF;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">Sign In Again</a>
+          </div>
+
           <!-- Transcript Live Feed -->
           <div class="voice-transcript-box" id="voiceTranscriptBox">
             <div class="voice-bubble agent">Namaste! Connecting with Arya...</div>
           </div>
+
+          <!-- Optional Quick Text Query Input (Fallback if mic is off/muted) -->
+          <form id="voiceTextForm" style="display:flex;gap:8px;width:100%;margin-bottom:14px;">
+            <input type="text" id="voiceTextInput" placeholder="Type a Disheera support question..." autocomplete="off" style="flex:1;padding:8px 12px;border:1px solid #E2E8F0;border-radius:10px;font-size:13px;color:#0F172A;background:#FFFFFF;outline:none;" />
+            <button type="submit" id="voiceTextSendBtn" style="background:#2563EB;color:#FFFFFF;border:none;border-radius:10px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;">Send</button>
+          </form>
 
           <!-- Controls -->
           <div class="voice-controls">
@@ -405,6 +447,16 @@
     document.getElementById('voiceEndBtn').addEventListener('click', endCall);
     document.getElementById('voiceMuteBtn').addEventListener('click', toggleMute);
     document.getElementById('voicePhoneSubmitBtn').addEventListener('click', submitPhoneNumber);
+    document.getElementById('voiceTextForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('voiceTextInput');
+      const query = (input.value || '').trim();
+      if (!query || !state.isCalling) return;
+      input.value = '';
+      renderTranscript(query, 'user');
+      updateStatus('Arya Thinking...', 'Analyzing Disheera knowledge base via Groq...');
+      sendTurnToBackend(query);
+    });
   }
 
   /**
@@ -441,8 +493,10 @@
     alertModal.innerHTML = `
       <div class="voice-modal-sheet p-4 text-center">
         <div class="mb-3">
-          <div style="width: 56px; height: 56px; border-radius: 16px; background: #EFF6FF; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; font-size: 26px;">
-            <i class="bi bi-shield-lock-fill"></i>
+          <div style="width: 56px; height: 56px; border-radius: 16px; background: #EFF6FF; color: #2563EB; display: inline-flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor">
+              <path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99a11.777 11.777 0 0 0 2.517 2.453c.386.273.744.482 1.048.625.28.132.581.24.829.24s.548-.108.829-.24a7.159 7.159 0 0 0 1.048-.625 11.775 11.775 0 0 0 2.517-2.453c1.678-2.195 3.061-5.513 2.465-9.99a1.541 1.541 0 0 0-1.044-1.263 62.467 62.467 0 0 0-2.887-.87C9.843.266 8.69 0 8 0zm0 5a1.5 1.5 0 0 1 .5 2.915l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99A1.5 1.5 0 0 1 8 5z"/>
+            </svg>
           </div>
         </div>
         <h4 class="h5 fw-bold text-dark mb-2">Login Required for Voice Support</h4>
@@ -450,9 +504,7 @@
           Disheera Voice AI Support is exclusively available to authenticated students to link your account, roadmaps, and priority grievance tickets.
         </p>
         <div class="d-flex gap-2 justify-content-center">
-          <a href="login.html" class="btn btn-primary btn-sm px-4 fw-semibold">
-            <i class="bi bi-box-arrow-in-right me-1"></i>Sign In Now
-          </a>
+          <a href="login.html" class="btn btn-primary btn-sm px-4 fw-semibold">Sign In Now</a>
           <button class="btn btn-outline-secondary btn-sm px-3" id="voiceAuthCancelBtn">
             Cancel
           </button>
@@ -475,43 +527,78 @@
       return;
     }
 
+    // Reset modal state cleanly before connecting
     const modal = document.getElementById('voiceSupportCallModal');
+    const transcriptBox = document.getElementById('voiceTranscriptBox');
+    const ticketBadge = document.getElementById('voiceTicketBadge');
+    const phonePrompt = document.getElementById('voicePhonePrompt');
+    const reloginBanner = document.getElementById('voiceReloginBanner');
+    if (transcriptBox) transcriptBox.innerHTML = '<div class="voice-bubble agent">Namaste! Connecting with Arya...</div>';
+    if (ticketBadge) ticketBadge.style.display = 'none';
+    if (phonePrompt) phonePrompt.style.display = 'none';
+    if (reloginBanner) reloginBanner.style.display = 'none';
+    state.activeApiBase = null;
+
     modal.classList.add('active');
     updateStatus('Initializing Voice Connection...', 'Authenticating student profile...');
 
-    try {
-      const apiBase = getApiBase();
-      const res = await fetch(`${apiBase}/voice/session/start`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const candidates = getCandidateApiBases();
+    let startedData = null;
+    let lastError = null;
+    let lastStatus = 0;
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Failed to start voice session');
+    for (const apiBase of candidates) {
+      try {
+        const res = await fetch(`${apiBase}/voice/session/start`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        lastStatus = res.status;
+        const data = await res.json().catch(() => null);
+
+        if (res.ok && data && data.success && data.data) {
+          state.activeApiBase = apiBase;
+          startedData = data.data;
+          break;
+        }
+
+        lastError = new Error((data && data.message) || `Failed to start voice session (HTTP ${res.status})`);
+      } catch (networkErr) {
+        lastError = networkErr;
       }
-
-      state.sessionId = data.data.sessionId;
-      state.isCalling = true;
-      state.activeTicketId = null;
-
-      // Render greeting in transcript
-      renderTranscript(data.data.greeting, 'agent');
-      speakText(data.data.greeting);
-
-      // Start Microphone & Audio Analyzer
-      await initMicrophone();
-      initSpeechRecognition();
-
-      updateStatus('Arya Listening...', 'Speak naturally about your roadmap, assignments, or doubt.');
-    } catch (err) {
-      console.error('[VoiceSupport] Session start failed:', err);
-      updateStatus('Connection Failed', err.message);
-      setTimeout(endCall, 3500);
     }
+
+    if (!startedData) {
+      const errMsg = (lastError && lastError.message) || 'Unable to connect to Disheera Voice Support.';
+      console.error('[VoiceSupport] Session start failed:', errMsg);
+      updateStatus('Connection Failed', errMsg);
+      if (lastStatus === 401 || lastStatus === 403) {
+        if (reloginBanner) {
+          const msgEl = document.getElementById('voiceReloginMsg');
+          if (msgEl) msgEl.textContent = errMsg;
+          reloginBanner.style.display = 'block';
+        }
+      } else {
+        setTimeout(endCall, 3500);
+      }
+      return;
+    }
+
+    state.sessionId = startedData.sessionId;
+    state.isCalling = true;
+    state.activeTicketId = null;
+
+    if (transcriptBox) transcriptBox.innerHTML = '';
+    renderTranscript(startedData.greeting, 'agent');
+    speakText(startedData.greeting);
+
+    await initMicrophone();
+    initSpeechRecognition();
+
+    updateStatus('Arya Listening...', 'Speak naturally about your roadmap, assignments, or doubt.');
   }
 
   /**

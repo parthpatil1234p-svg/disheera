@@ -88,8 +88,14 @@ async function loadCallLogs(page = 1) {
         ? `<span class="badge badge-indigo font-monospace">#${escapeHtml(call.ticketId)}</span>`
         : '<span class="text-muted small">None</span>';
 
-      const audioHtml = call.recordingUrl
-        ? `<audio controls src="${escapeHtml(call.recordingUrl)}" preload="none" style="height: 28px; width: 140px;"></audio>`
+      const resolvedRecordingUrl = call.recordingUrl
+        ? (/^https?:\/\//i.test(call.recordingUrl)
+            ? call.recordingUrl
+            : `${typeof API_BASE !== 'undefined' ? API_BASE : ''}${call.recordingUrl.startsWith('/') ? '' : '/'}${call.recordingUrl}`)
+        : null;
+
+      const audioHtml = resolvedRecordingUrl
+        ? `<audio controls src="${escapeHtml(resolvedRecordingUrl)}" preload="none" style="height: 28px; width: 140px;"></audio>`
         : '<span class="text-muted small" style="font-size: 11px;">Text/No Audio</span>';
 
       const phoneLink = call.userPhone && call.userPhone.replace(/\D/g, '').length >= 10

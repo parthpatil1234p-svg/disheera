@@ -142,6 +142,25 @@ router.post('/session/end', protect, async (req, res) => {
 });
 
 /**
+ * @route   POST /api/voice/sync-log
+ * @desc    Ingest completed CallLog & audio from standalone voice microservice
+ * @access  Protected (Requires careerpath_token)
+ */
+router.post('/sync-log', protect, async (req, res) => {
+  try {
+    const { callLog, audioBase64 } = req.body;
+    const saved = await voiceSupportService.ingestSyncedCallLog(callLog, audioBase64, req.user);
+    return res.status(200).json({ success: true, data: saved });
+  } catch (error) {
+    console.error('[VoiceRoute /sync-log] Error:', error.message);
+    return res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to sync voice call log',
+    });
+  }
+});
+
+/**
  * @route   GET /api/voice/logs
  * @desc    Get call logs and recordings for Admin Dashboard
  * @access  Protected (Admin / Staff)

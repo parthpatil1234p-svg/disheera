@@ -180,26 +180,43 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
 }
 
 async function relayTicketToMainServer(category, subject, description, user) {
-  const mainApi = (process.env.MAIN_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
-  try {
-    const res = await fetch(`${mainApi}/support/ticket`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: user.name || 'Student',
-        email: user.email || 'student@disheera.site',
-        phone: user.phone || null,
-        category: category || 'general',
-        subject: subject || 'Voice Support Query',
-        description: description || 'Voice Support call escalation',
-      }),
-    });
-    const data = await res.json();
-    if (res.ok && data.success && data.ticket) {
-      return data.ticket.ticketId || data.ticketId;
+  const configuredBase = (process.env.MAIN_API_URL || 'https://api.disheera.site/api').replace(/\/+$/, '');
+  const candidates = [configuredBase];
+  if (!candidates.includes('https://api.disheera.site/api')) {
+    candidates.push('https://api.disheera.site/api');
+  }
+
+  const safeDescription =
+    description && description.trim().length >= 10
+      ? description.trim()
+      : `Voice Support Escalation: ${(description || subject || 'Student support request').trim()}`;
+
+  for (const mainApi of candidates) {
+    try {
+      const res = await fetch(`${mainApi}/support/ticket`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: user.name || 'Student',
+          email: user.email || 'student@disheera.site',
+          phone: user.phone || null,
+          category: category || 'general',
+          subject: subject || 'Voice Support Query',
+          description: safeDescription,
+          source: 'voice_ai_browser_agent',
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success) {
+        const resolvedId =
+          (data.data && data.data.ticketId) ||
+          (data.ticket && data.ticket.ticketId) ||
+          data.ticketId;
+        if (resolvedId) return resolvedId;
+      }
+    } catch (err) {
+      console.warn(`[VoiceServer] Main API ticket relay warning (${mainApi}):`, err.message);
     }
-  } catch (err) {
-    console.warn('[VoiceServer] Main API ticket relay warning:', err.message);
   }
   return 'CP-TKT-' + crypto.randomInt(100000, 999999);
 }
@@ -252,7 +269,7 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
 
   if (phoneUpdate && typeof phoneUpdate === 'string') {
     const normalized = phoneUpdate.replace(/\D/g, '');
-    if (normalized.length >= 10) session.userPhone = normalized;
+    if (normalized.length >= 10) session.userPhone = normalized.slice(-10);
   }
 
   let studentQuery = (textInput || '').trim();
@@ -263,6 +280,14 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
       if (transcribed) studentQuery = transcribed;
     } catch (e) {
       console.warn('[VoiceServer] Groq Whisper error, fallback to text:', e.message);
+    }
+  }
+
+  // Extract 10-digit Indian mobile number if spoken/typed in the query
+  if ((!session.userPhone || session.userPhone.length < 10) && studentQuery) {
+    const phoneMatch = studentQuery.match(/(?:\+?91[\s\-]?)?([6-9]\d{9})\b/);
+    if (phoneMatch && phoneMatch[1]) {
+      session.userPhone = phoneMatch[1];
     }
   }
 
@@ -277,10 +302,11 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
 
   session.transcript.push({ speaker: 'user', text: studentQuery, timestamp: Date.now() });
 
-  if (
-    (!session.userPhone || session.userPhone.length < 10) &&
-    /ticket|complaint|human|help|bug|issue|grievance/i.test(studentQuery)
-  ) {
+  const hasPhone = Boolean(session.userPhone && session.userPhone.replace(/\D/g, '').length >= 10);
+  const wantsTicketOrIssue = /ticket|complaint|human|supervisor|help|bug|issue|grievance|locked|camera lock|error/i.test(studentQuery);
+
+  if (!hasPhone && wantsTicketOrIssue) {
+    session.pendingEscalationQuery = session.pendingEscalationQuery || studentQuery;
     const askPhone = 'To register your support ticket and send WhatsApp confirmation, please provide your 10-digit mobile number.';
     session.transcript.push({ speaker: 'agent', text: askPhone, timestamp: Date.now() });
     return {
@@ -292,17 +318,38 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
     };
   }
 
-  const aiResult = await generateSupportResponse(session.transcript, studentQuery);
+  const effectiveQuery =
+    phoneUpdate && session.pendingEscalationQuery
+      ? `${session.pendingEscalationQuery} (User provided phone +91 ${session.userPhone} — escalate and register ticket now)`
+      : studentQuery;
 
-  const isExplicitEscalation = /bug|human|supervisor|complaint|grievance|ticket|locked|camera lock|fraud|cheat lock/i.test(studentQuery);
+  const aiResult = await generateSupportResponse(session.transcript, effectiveQuery);
+
+  const isExplicitEscalation =
+    Boolean(phoneUpdate && session.pendingEscalationQuery) ||
+    /bug|human|supervisor|complaint|grievance|ticket|locked|camera lock|fraud|cheat lock/i.test(effectiveQuery);
   if (isExplicitEscalation && !aiResult.content.includes('[NEEDS_ESCALATION:')) {
-    aiResult.content += ` [NEEDS_ESCALATION: technical | Student Support Escalation | ${studentQuery.slice(0, 120)}]`;
+    aiResult.content += ` [NEEDS_ESCALATION: technical | Student Support Escalation | ${(session.pendingEscalationQuery || studentQuery).slice(0, 120)}]`;
   }
 
   const match = aiResult.content.match(/\[NEEDS_ESCALATION:\s*([^\|]+)\|\s*([^\|]+)\|\s*([^\]]+)\]/i);
   let cleanText = aiResult.content.replace(/\[NEEDS_ESCALATION:[^\]]+\]/gi, '').trim();
 
   if (match) {
+    if (!session.userPhone || session.userPhone.replace(/\D/g, '').length < 10) {
+      session.pendingEscalationQuery = session.pendingEscalationQuery || studentQuery;
+      const askPhoneReply = `${cleanText} To register your official support ticket and send WhatsApp confirmation, please enter your 10-digit mobile number below.`;
+      session.transcript.push({ speaker: 'agent', text: askPhoneReply, timestamp: Date.now() });
+      return {
+        success: true,
+        replyText: askPhoneReply,
+        needsPhonePrompt: true,
+        provider: aiResult.provider,
+        transcript: session.transcript,
+        ticketId: null,
+      };
+    }
+
     const category = match[1].trim().toLowerCase();
     const subject = match[2].trim();
     const desc = match[3].trim();
@@ -313,6 +360,7 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
       phone: session.userPhone,
     });
 
+    session.pendingEscalationQuery = null;
     session.ticketId = ticketId;
     session.status = 'ESCALATED_TICKET';
     cleanText += ` I have officially logged priority support ticket #${ticketId} for you and dispatched a WhatsApp confirmation. Grievance Officer Parth Patil will follow up within 24 hours.`;
@@ -329,19 +377,48 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
   };
 }
 
-async function endSession(sessionId, finalAudioBase64 = null) {
+async function syncCallLogToMainServer(logRecord, finalAudioBase64, authToken) {
+  if (!authToken) return;
+  const configuredBase = (process.env.MAIN_API_URL || 'https://api.disheera.site/api').replace(/\/+$/, '');
+  const candidates = [configuredBase];
+  if (!candidates.includes('https://api.disheera.site/api')) {
+    candidates.push('https://api.disheera.site/api');
+  }
+
+  for (const mainApi of candidates) {
+    try {
+      const res = await fetch(`${mainApi}/voice/sync-log`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          callLog: logRecord,
+          audioBase64: finalAudioBase64 && finalAudioBase64.length <= 12 * 1024 * 1024 ? finalAudioBase64 : null,
+        }),
+      });
+      if (res.ok) return;
+    } catch (err) {
+      console.warn(`[VoiceServer] Main API call log sync warning (${mainApi}):`, err.message);
+    }
+  }
+}
+
+async function endSession(sessionId, finalAudioBase64 = null, authToken = null) {
   const session = activeSessions.get(sessionId);
   if (!session) return { success: true, message: 'Session already terminated.' };
 
   const durationSeconds = Math.max(1, Math.round((Date.now() - session.startTime) / 1000));
   let recordingUrl = null;
+  const publicBase = (process.env.VOICE_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'https://voice-agent.disheera.site').replace(/\/+$/, '');
 
   if (finalAudioBase64) {
     try {
       const buffer = Buffer.from(finalAudioBase64.replace(/^data:[^;]+;base64,/, ''), 'base64');
       const filename = `call_${sessionId}_${Date.now()}.webm`;
       fs.writeFileSync(path.join(CALLS_UPLOAD_DIR, filename), buffer);
-      recordingUrl = `/uploads/calls/${filename}`;
+      recordingUrl = `${publicBase}/uploads/calls/${filename}`;
     } catch (e) {
       console.warn('[VoiceServer] Audio save warning:', e.message);
     }
@@ -366,6 +443,10 @@ async function endSession(sessionId, finalAudioBase64 = null) {
   persistLogs();
 
   activeSessions.delete(sessionId);
+
+  // Best-effort sync to Main API so Admin Cockpit displays voice-server logs & recordings
+  syncCallLogToMainServer(logRecord, finalAudioBase64, authToken).catch(() => {});
+
   return { success: true, callLog: logRecord };
 }
 

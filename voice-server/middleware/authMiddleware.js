@@ -3,9 +3,109 @@
  * Standalone Voice AI Support Microservice Authentication Guard
  */
 
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
-function protect(req, res, next) {
+// Short-lived in-memory cache of validated tokens (5 minutes max)
+const VERIFIED_TOKEN_CACHE = new Map();
+const TOKEN_CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_CACHE_SIZE = 1000;
+
+function hashToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+function getCachedUser(tokenKey) {
+  const entry = VERIFIED_TOKEN_CACHE.get(tokenKey);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    VERIFIED_TOKEN_CACHE.delete(tokenKey);
+    return null;
+  }
+  return entry.user;
+}
+
+function setCachedUser(tokenKey, user, jwtExpSeconds) {
+  if (VERIFIED_TOKEN_CACHE.size >= MAX_CACHE_SIZE) {
+    const oldestKey = VERIFIED_TOKEN_CACHE.keys().next().value;
+    if (oldestKey) VERIFIED_TOKEN_CACHE.delete(oldestKey);
+  }
+  let expiresAt = Date.now() + TOKEN_CACHE_TTL_MS;
+  if (jwtExpSeconds && Number.isFinite(jwtExpSeconds)) {
+    expiresAt = Math.min(expiresAt, jwtExpSeconds * 1000);
+  }
+  VERIFIED_TOKEN_CACHE.set(tokenKey, { user, expiresAt });
+}
+
+function normalizeUserPayload(rawUser) {
+  if (!rawUser || typeof rawUser !== 'object') return null;
+  const id = rawUser._id || rawUser.id || rawUser.userId;
+  if (!id) return null;
+  return {
+    id: String(id),
+    name: rawUser.name || 'Student',
+    email: rawUser.email || '',
+    phone: rawUser.phone || '',
+    role: rawUser.role || 'student',
+  };
+}
+
+/**
+ * Validates token against Disheera Main Backend (/auth/me) so the standalone
+ * voice service works seamlessly even when JWT_SECRET differs or to fetch
+ * fresh student name/email/phone telemetry.
+ */
+async function verifyWithMainApi(token) {
+  const configuredBase = (process.env.MAIN_API_URL || 'https://api.disheera.site/api').replace(/\/+$/, '');
+  const candidates = [configuredBase];
+  if (!candidates.includes('https://api.disheera.site/api')) {
+    candidates.push('https://api.disheera.site/api');
+  }
+  if (!candidates.includes('https://disheera.site/api')) {
+    candidates.push('https://disheera.site/api');
+  }
+
+  let lastAuthError = null;
+
+  for (const base of candidates) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+
+      const res = await fetch(`${base}/auth/me`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      });
+
+      clearTimeout(timer);
+
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success && data.data && data.data.user) {
+        return { ok: true, user: normalizeUserPayload(data.data.user) };
+      }
+
+      // Authoritative rejection from main Disheera auth server
+      if (res.status === 401 || res.status === 403) {
+        lastAuthError = {
+          status: res.status,
+          message: (data && data.message) || 'Invalid or expired session token. Please log in again.',
+        };
+        return { ok: false, error: lastAuthError };
+      }
+    } catch (err) {
+      // Network/timeout — try next candidate
+      console.warn(`[VoiceAuth] Main API verify failed (${base}):`, err.message);
+    }
+  }
+
+  return { ok: false, error: lastAuthError };
+}
+
+async function protect(req, res, next) {
   try {
     let token = null;
     const authHeader = req.headers.authorization;
@@ -23,11 +123,69 @@ function protect(req, res, next) {
       });
     }
 
-    const secret = process.env.JWT_SECRET || 'disheera_jwt_secret_dev_key';
-    const decoded = jwt.verify(token, secret);
+    const tokenKey = hashToken(token);
+    const cached = getCachedUser(tokenKey);
+    if (cached) {
+      req.user = cached;
+      req.authToken = token;
+      return next();
+    }
 
-    req.user = decoded;
-    next();
+    const secret = process.env.JWT_SECRET || 'disheera_jwt_secret_dev_key';
+    let localDecoded = null;
+
+    try {
+      localDecoded = jwt.verify(token, secret);
+    } catch (jwtErr) {
+      if (jwtErr.name === 'TokenExpiredError') {
+        return res.status(401).json({
+          success: false,
+          message: 'Session expired. Please log in again.',
+        });
+      }
+      // If JsonWebTokenError (e.g. invalid signature from mismatched service secrets),
+      // delegate validation to Main Disheera API below.
+    }
+
+    // Fast path if local JWT already carries complete identity (e.g. direct service tests)
+    if (localDecoded && (localDecoded.id || localDecoded._id) && localDecoded.name && localDecoded.email) {
+      const userObj = normalizeUserPayload(localDecoded);
+      setCachedUser(tokenKey, userObj, localDecoded.exp);
+      req.user = userObj;
+      req.authToken = token;
+      return next();
+    }
+
+    // Authoritative verification & profile hydration via Main Disheera API
+    const remoteResult = await verifyWithMainApi(token);
+    if (remoteResult.ok && remoteResult.user) {
+      const decodedUnverified = jwt.decode(token);
+      setCachedUser(tokenKey, remoteResult.user, decodedUnverified && decodedUnverified.exp);
+      req.user = remoteResult.user;
+      req.authToken = token;
+      return next();
+    }
+
+    if (remoteResult.error) {
+      return res.status(remoteResult.error.status || 401).json({
+        success: false,
+        message: remoteResult.error.message,
+      });
+    }
+
+    // Fallback: if local JWT verified cleanly (only lacking name/email) and Main API was unreachable
+    if (localDecoded && (localDecoded.id || localDecoded._id)) {
+      const fallbackUser = normalizeUserPayload(localDecoded);
+      setCachedUser(tokenKey, fallbackUser, localDecoded.exp);
+      req.user = fallbackUser;
+      req.authToken = token;
+      return next();
+    }
+
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid or expired session token. Please log in again.',
+    });
   } catch (err) {
     return res.status(401).json({
       success: false,
