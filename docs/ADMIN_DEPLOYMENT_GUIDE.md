@@ -36,7 +36,7 @@ Disheera employs an enterprise zero-trust subdomain isolation model:
      │  CSS/JS Modules)       │                     │  /api/*                │
      └───────────┬────────────┘                     └───────────┬────────────┘
                  │                                              │
-                 │ [Served Directly by Vercel Edge]             │ [Hop 1: Vercel Reverse Proxy]
+                 │ [Served Directly by Cloudflare Pages]        │ [Hop 1: Cloudflare Pages Function]
                  │                                              ▼
                  │                                  ┌────────────────────────┐
                  │                                  │ Render Load Balancer   │
@@ -59,25 +59,25 @@ Disheera employs an enterprise zero-trust subdomain isolation model:
 
 ## 2. DNS Record Configuration
 
-Configure the following DNS records in your domain registrar / DNS provider (Cloudflare, GoDaddy, Namecheap):
+Configure the following DNS records in **Cloudflare DNS** (`disheera.site` zone):
 
-| Record Type | Host / Name | Target / Value | TTL | Purpose |
+| Record Type | Host / Name | Target / Value | Proxy / TTL | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| **CNAME** | `admin` | `cname.vercel-dns.com` | Auto (300s) | Routes `admin.disheera.site` to Vercel deployment of `admin-client` |
-| **CNAME** | `api` | `careerpath-ai-bdbt.onrender.com` | Auto (300s) | Routes `api.disheera.site` to backend Render service |
-| **CNAME** | `@` / `www` | `cname.vercel-dns.com` | Auto (300s) | Routes main public student platform (`disheera.site`) |
+| **CNAME** | `admin` | `disheera-admin.pages.dev` | Proxied (Auto) | Routes `admin.disheera.site` to Cloudflare Pages project `disheera-admin` (`admin-client`) |
+| **CNAME** | `api` | `careerpath-ai-bdbt.onrender.com` | Proxied (Auto) | Routes `api.disheera.site` to backend Render service |
+| **CNAME** | `@` / `www` | `disheera.pages.dev` | Proxied (Auto) | Routes main public student platform (`disheera.site`) to Cloudflare Pages project `disheera` (`client`) |
 
 > [!IMPORTANT]
-> If using Cloudflare DNS, ensure the proxy status is set to **DNS Only** (Grey Cloud) during initial certificate issuance, or ensure Cloudflare SSL mode is configured to **Full (Strict)**.
+> Ensure Cloudflare SSL/TLS mode is configured to **Full** or **Full (Strict)** so Cloudflare edge certificates and Render origin TLS terminate cleanly without redirect loops.
 
 ---
 
 ## 3. SSL/TLS Edge Certificate Provisioning
 
-1. In Vercel Project Settings for `admin-client`:
-   - Navigate to **Settings** > **Domains**.
+1. In Cloudflare Pages Project Settings for `disheera-admin`:
+   - Navigate to **Custom domains** > **Set up a custom domain**.
    - Add `admin.disheera.site`.
-   - Vercel automatically requests and provisions a Let's Encrypt / ZeroSSL TLS certificate via HTTP-01 challenge.
+   - Cloudflare automatically provisions and manages an edge TLS certificate for `admin.disheera.site` (and `disheera.site` / `www.disheera.site` on `disheera`).
 2. In Render Dashboard for `careerpath-ai-bdbt`:
    - Navigate to **Settings** > **Custom Domains**.
    - Add `api.disheera.site`.
@@ -128,12 +128,12 @@ Set-Cookie: __Host-disheera_admin_session=<JWT_TOKEN>; Path=/; Secure; HttpOnly;
 3. **Mandatory Secure Flag**: The browser refuses to accept or transmit the cookie over unencrypted HTTP.
 4. **Strict SameSite**: Prevents all Cross-Site Request Forgery (CSRF) vectors from third-party sites or external links.
 
-### How it works with Vercel API Rewrites:
+### How it works with Cloudflare Pages Function API Proxy:
 1. The administrator visits `https://admin.disheera.site`.
 2. The browser requests `/api/admin/auth/login`.
-3. Vercel's rewrite rule forwards the request to `https://api.disheera.site/api/admin/auth/login`.
+3. Cloudflare Pages Function (`functions/api/[[path]].js` via `lib/cfProxy.js`) forwards the request to `https://api.disheera.site/api/admin/auth/login` with `X-Forwarded-Host: admin.disheera.site`.
 4. The Express backend sends `Set-Cookie: __Host-disheera_admin_session=...; Path=/; Secure; HttpOnly; SameSite=Strict`.
-5. Vercel forwards the `Set-Cookie` header to the browser.
+5. Cloudflare Pages forwards the `Set-Cookie` header to the browser.
 6. Because the browser initiated the request to `admin.disheera.site`, the `__Host-` cookie is stored directly under `admin.disheera.site`.
 7. Subsequent requests to `/api/admin/*` automatically include this cookie in the `Cookie` header.
 
@@ -142,21 +142,21 @@ Set-Cookie: __Host-disheera_admin_session=<JWT_TOKEN>; Path=/; Secure; HttpOnly;
 ## 6. Reverse Proxy Trust Hop Count (`trust proxy = 2`)
 
 ### Real-World Topology:
-1. **Client Browser** (`203.0.113.195`) connects to Vercel Edge (`admin.disheera.site`).
-2. **Hop 1 — Vercel Edge Proxy**: Rewrites `/api/*` and forwards upstream with `X-Forwarded-For: 203.0.113.195`.
-3. **Hop 2 — Render Load Balancer**: Receives request and forwards to the Node.js container with `X-Forwarded-For: 203.0.113.195, 76.76.21.21`.
+1. **Client Browser** (`203.0.113.195`) connects to Cloudflare Pages Edge (`admin.disheera.site`).
+2. **Hop 1 — Cloudflare Pages Function Proxy**: Proxies `/api/*` and forwards upstream with `X-Forwarded-For: 203.0.113.195`.
+3. **Hop 2 — Render Load Balancer**: Receives request and forwards to the Node.js container with `X-Forwarded-For: 203.0.113.195, <cloudflare_edge_ip>`.
 4. **Node.js Express Server**:
    ```javascript
    app.set('trust proxy', process.env.NODE_ENV === 'production' ? 2 : 1);
    ```
 
 ### Verification:
-With `trust proxy = 2`, Express strips the Render proxy IP and the Vercel edge proxy IP, accurately resolving:
+With `trust proxy = 2`, Express strips the Render proxy IP and the Cloudflare edge proxy IP, accurately resolving:
 ```javascript
 req.ip === '203.0.113.195' // The true client IP
 ```
 This ensures:
-- Admin login rate limiting (`20 req / 15 min`) applies per client, not to all users sharing the Vercel edge IP.
+- Admin login rate limiting (`20 req / 15 min`) applies per client, not to all users sharing a Cloudflare edge IP.
 - IP addresses recorded in `admin_audit_logs` reflect the true administrator device, not an internal proxy hop.
 - `maskIpAddress(ip)` correctly masks the true IP for `MODERATOR` and `ADMIN` personnel (`203.0.***.***`).
 
@@ -257,9 +257,9 @@ If a regression or failure occurs after deployment:
 1. **Render**:
    - Go to Render Dashboard > `careerpath-ai-bdbt` > **Events**.
    - Click **Rollback** on the previous successful deploy.
-2. **Vercel**:
-   - Go to Vercel Dashboard > `disheera-admin` > **Deployments**.
-   - Find the previous production deployment > Click **Promote to Production**.
+2. **Cloudflare Pages**:
+   - Go to Cloudflare Dashboard > **Workers & Pages** > `disheera-admin` > **Deployments**.
+   - Find the previous production deployment > Click **Rollback to this deployment**.
 
 ### Database State Verification:
 Verify system health immediately after any deployment or recovery:

@@ -35,7 +35,7 @@ Unlike generic roadmap blogs, uncurated job boards, or ungrounded generative AI 
 - **Dynamic Learning Roadmaps**: 4, 8, and 12-week customizable curriculum paths with interactive milestone checkboxes, proctored weekly evaluation chambers, and real-time progress persistence.
 - **Two-Factor Competency Verification**: Automated GitHub profile auditing (commit velocity, language breakdown, repo health) coupled with anti-cheat proctored technical evaluations (tab-switch tracking, strike penalties, server-side grading).
 - **Recruiter & Talent Portal**: Verified recruiter dashboard with corporate domain authentication, talent radar filtering, 1-click candidate shortlisting, and live job vacancy management.
-- **Full-Stack Stack**: Node.js & Express REST API with PostgreSQL (Supabase) via Prisma ORM; high-performance client architecture with Vanilla JS, Tailwind CSS, Bootstrap 5, and Chart.js; production deployment on Vercel and Render.
+- **Full-Stack Stack**: Node.js & Express REST API with PostgreSQL (Supabase) via Prisma ORM; high-performance client architecture with Vanilla JS, Tailwind CSS, Bootstrap 5, and Chart.js; production deployment on Cloudflare Pages and Render.
 - **Security & Hygiene**: 1:1 mobile number uniqueness via PostgreSQL partial unique index, Row Level Security (RLS), helmet security headers, and continuous 0-vulnerability dependency baseline (`npm audit`).
 
 ## Brand Commitments

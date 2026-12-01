@@ -40,7 +40,7 @@ Disheera is engineered to bridge India's massive **academic-to-industry employab
 
 ```mermaid
 flowchart TD
-    subgraph ClientLayer ["1. Frontend Presentation Layer (Vercel Edge Network)"]
+    subgraph ClientLayer ["1. Frontend Presentation Layer (Cloudflare Pages Global Edge)"]
         Browser["User Web Browser (Student / Recruiter / Evaluator)"]
         UI["Glassmorphism UI Engine (HTML5 · CSS3 · 90% Bento Grid)"]
         ThreeConstellation["Three.js 3D Career Universe (Orbital Constellation + 2D Fallback)"]

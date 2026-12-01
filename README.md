@@ -4,14 +4,14 @@
 > **Company:** Disheera Technologies Inc.  
 > **Category:** B2B2C EdTech & Enterprise Talent Operating System  
 > **Tagline:** *Discover Your Path. Prove Your Skills. Land Your Dream Role.*  
-> **Architecture:** Pure Supabase PostgreSQL (Prisma ORM) · Vercel Global Edge · Render Cloud Gateway  
+> **Architecture:** Pure Supabase PostgreSQL (Prisma ORM) · Cloudflare Pages Global Edge · Render Cloud Gateway  
 > **Status:** Production-Ready · Active Enterprise Deployment  
 
 ---
 
 <p align="center">
   <a href="https://disheera.site">
-    <img src="https://img.shields.io/badge/🌐_Production_Domain-disheera.site-2563EB?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Custom Domain" />
+    <img src="https://img.shields.io/badge/🌐_Production_Domain-disheera.site-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Custom Domain" />
   </a>
   <a href="https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api/health">
     <img src="https://img.shields.io/badge/⚡_AWS_Lambda_API-ap--southeast--2-FF9900?style=for-the-badge&logo=awslambda&logoColor=white" alt="AWS Lambda API" />
@@ -150,7 +150,7 @@
 18. [⚡ Local Quickstart & Automated Test Suites](#-18-local-quickstart--automated-test-suites)
     - [18.1 Installation & Environment Setup](#181-installation--environment-setup)
     - [18.2 Automated Test & Verification Commands](#182-automated-test--verification-commands)
-    - [18.3 Production Deployment Topology (Vercel Frontend & Render REST API)](#183-production-deployment-topology-vercel-frontend--render-rest-api)
+    - [18.3 Production Deployment Topology (Cloudflare Pages Frontend & Render REST API)](#183-production-deployment-topology-cloudflare-pages-frontend--render-rest-api)
     - [18.4 Mobile Core Web Vitals 90+ Score & Zero-Waterfall Performance Engineering](#184-mobile-core-web-vitals-90-score--zero-waterfall-performance-engineering)
 19. [🤖 AI Governance, Ethics & Transparency Charter](#-19-ai-governance-ethics--transparency-charter)
 20. [👥 Leadership & Engineering Team: Disheera](#-20-leadership--engineering-team-disheera)
@@ -163,8 +163,8 @@ Disheera is an enterprise-grade Autonomous Career Guidance & Talent Intelligence
 
 | Resource | Target Link / Value | Production Capability & Stakeholder Notes |
 | :--- | :--- | :--- |
-| 🌐 **Primary Production Domain** | **[https://disheera.site](https://disheera.site)** | Official production custom domain with HTTPS & edge routing |
-| ⚡ **Vercel Global Edge Mirror** | **[https://disheera.site](https://disheera.site)** | Direct Vercel Edge CDN mirror with zero cold-start delivery |
+| 🌐 **Primary Production Domain** | **[https://disheera.site](https://disheera.site)** | Official production custom domain on Cloudflare Pages with HTTPS & edge routing |
+| ⚡ **Cloudflare Pages Global Edge** | **[https://disheera.pages.dev](https://disheera.pages.dev)** | Direct Cloudflare Pages Edge CDN mirror + Admin Portal (`admin.disheera.site`) |
 | ⚡ **Live API Gateway** | **[https://api.disheera.site](https://api.disheera.site)** | Node.js Express REST API hosted on Render Cloud |
 | 🩺 **Live Health Check** | **[https://api.disheera.site/api/health](https://api.disheera.site/api/health)** | Real-time server telemetry, database connection & uptime monitor |
 | 📧 **Official Support & Inquiries** | **`parthpatil@disheera.site`** | Dedicated enterprise & university partner communication channel |
@@ -821,7 +821,7 @@ To drive long-term habit formation, prevent student abandonment, and ensure data
    - Live in the UI: On `roadmap.html`, clicking **`[Streak Alert Email]`** immediately calculates remaining tasks and dispatches a live test email directly to the student's registered inbox.
 3. **Execution Guardrails:**
    - Runs as an active background worker on persistent servers (Render / Local).
-   - In serverless environments (Vercel Edge), automatically defaults to graceful on-demand invocation to prevent serverless hanging.
+   - In serverless environments (`SERVER_ROLE=serverless`), automatically defaults to graceful on-demand invocation to prevent serverless hanging.
 
 ---
 
@@ -1300,7 +1300,7 @@ Each week of the learning roadmap culminates in a strict proctored milestone eva
 
 ```mermaid
 flowchart TD
-    subgraph ClientLayer ["1. Frontend Presentation Layer (Vercel Edge Network)"]
+    subgraph ClientLayer ["1. Frontend Presentation Layer (Cloudflare Pages Global Edge)"]
         Browser["Student / Recruiter Browser"]
         UI["Glassmorphism UI Engine (HTML5 · CSS3 · 90% Bento Grid)"]
         ThreeConstellation["Three.js 3D Career Universe (Orbital Constellation + 2D Fallback)"]
@@ -1810,24 +1810,24 @@ GET /api/recruiter/jobs 200
 🎉 ALL 26 AUDITED API ENDPOINTS FUNCTIONING 100% CORRECTLY ON SUPABASE POSTGRESQL!
 ```
 
-### 18.3 Production Deployment Topology (Vercel Frontend & Render REST API)
+### 18.3 Production Deployment Topology (Cloudflare Pages Frontend & Render REST API)
 Disheera implements a production-grade decoupled cloud deployment architecture designed for sub-second global edge delivery, resilient database failover, and zero-downtime micro-updates:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        DISHEERA PRODUCTION TOPOLOGY                               │
+│                        DISHEERA PRODUCTION TOPOLOGY                                    │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                        │
-│   🌐 FRONTEND CLIENT (Vercel Global Edge Network)                                      │
-│   • Directory: client/ (Root or outputDirectory in root vercel.json)                   │
-│   • Live Domain: https://disheera.site                                 │
-│   • Configuration: vercel.json with cleanUrls and security headers                     │
-│   • Auto-Points To: https://api.disheera.site/api                        │
-│   • Features: Instant global edge invalidation, dynamic cache busting, asset bundling │
+│   🌐 FRONTEND & ADMIN PORTAL (Cloudflare Pages Global Edge Network)                    │
+│   • Main Client: client/ (Project: disheera · https://disheera.site & .pages.dev)     │
+│   • Admin Portal: admin-client/ (Project: disheera-admin · https://admin.disheera.site)│
+│   • Configuration: client/_headers, admin-client/_headers & functions/ API Proxy       │
+│   • Auto-Points To: https://api.disheera.site/api (Direct + Same-Origin Pages Proxy)   │
+│   • Features: Instant global edge invalidation, zero-cold-start CDN, automatic HTTPS   │
 │                                                                                        │
 │   ⚡ BACKEND REST API (Render Web Service)                                             │
 │   • Directory: server/                                                                 │
-│   • Live Gateway: https://api.disheera.site                              │
+│   • Live Gateway: https://api.disheera.site                                            │
 │   • Runtime: Node.js 18+ Express.js with Supabase PostgreSQL & Prisma ORM             │
 │   • Health Endpoint: /api/health (99.9% Uptime SLA & Supabase Ping Monitor)            │
 │   • Serverless Fallback: server/vercel.json with @vercel/node engine handler           │
@@ -1840,14 +1840,15 @@ Disheera implements a production-grade decoupled cloud deployment architecture d
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-1. **Frontend Deployment (Vercel Edge):**
-   - **Repository Root:** Configured to serve the `client/` distribution with clean URL rewrites, responsive asset routing, and production security headers.
+1. **Frontend & Admin Deployment (Cloudflare Pages):**
+   - **Main Site (`disheera`):** Serves `client/` with automatic clean URLs, `client/_headers` security/cache rules, and Cloudflare Pages Functions (`functions/api/[[path]].js`, `functions/socket.io/[[path]].js`) proxying to `https://api.disheera.site`.
+   - **Admin Portal (`disheera-admin`):** Serves `admin-client/` on `admin.disheera.site` with `admin-client/_headers` CSP/noindex enforcement and same-origin `/api/*` cookie proxying.
    - **Zero Environment Leakage:** Frontend accesses only public endpoints and local storage tokens without exposing cloud secrets or master keys.
    - **Primary Production Domain:** **[https://disheera.site](https://disheera.site)**
-   - **Vercel Direct Mirror:** **[https://disheera.site](https://disheera.site)**
+   - **Cloudflare Pages Preview:** **[https://disheera.pages.dev](https://disheera.pages.dev)**
 2. **Backend Deployment (Render Cloud):**
    - **Managed Web Service:** Hosted on Render with automatic git push tracking, Node 18+ runtime, and production health monitoring.
-   - **CORS Whitelist:** Configured to strictly accept production domains `https://disheera.site` and `https://disheera.site` while preserving local development ports (`http://localhost:5500`, `http://127.0.0.1:5500`).
+   - **CORS Whitelist:** Configured to strictly accept production domains `https://disheera.site`, `https://www.disheera.site`, `https://admin.disheera.site`, and `*.pages.dev` previews while preserving local development ports (`http://localhost:5500`, `http://127.0.0.1:5500`).
    - **Live API Endpoint:** **[https://api.disheera.site](https://api.disheera.site)**
 3. **Local Dev & Testing Integrity Guarantee:**
    - Both client and server maintain local development fallbacks. Running `npm run dev` in `server/` and serving `client/` on `http://localhost:5500` works flawlessly without breaking remote production pipelines.
@@ -1878,12 +1879,10 @@ To deliver instantaneous responsiveness across mobile 4G/5G connections througho
 
 #### 18.4.2 Self-Hosted Edge CDN Bootstrap 5 & Bootstrap Icons
 - **Third-Party CDN Elimination:** Replaced blocking `cdn.jsdelivr.net` CSS and font requests with local same-origin assets (`client/css/bootstrap.min.css`, `client/css/bootstrap-icons.min.css`, `client/css/fonts/bootstrap-icons.woff2`, `client/js/bootstrap.bundle.min.js`).
-- **Edge Multiplexing & Immutable Caching:** Served directly over HTTP/2 multiplexed connections via Vercel Edge with immutable headers configured in `vercel.json`:
-  ```json
-  {
-    "source": "/css/fonts/(.*)",
-    "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-  }
+- **Edge Multiplexing & Immutable Caching:** Served directly over HTTP/2 multiplexed connections via Cloudflare Pages Global Edge with cache headers configured in `client/_headers`:
+  ```text
+  /fonts/*
+    Cache-Control: public, max-age=604800, immutable
   ```
   Eliminates cross-origin connection handshakes and slashes icon asset load times from ~800ms down to sub-15ms.
 

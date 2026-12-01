@@ -47,7 +47,7 @@ flowchart TD
 | **Week 3** | **API Engineering & Data Persistence** | Implement relational database models, relational foreign keys, cascading deletes, transactions. | Anti-cheat code challenge chamber, commit entropy check. |
 | **Week 4** | **Security & Boundary Hardening** | Implement JWT authentication, rate limiting middleware, input validation, and password hashing. | Milestone exam with 3-strike tab switch enforcement & 24h lockout. |
 | **Week 5** | **Full-Stack State & Live UI** | Build responsive frontend client, asynchronous fetch states, error boundaries, and accessibility tokens. | Automated DOM & lighthouse verification. |
-| **Week 6** | **Cloud Deployment & CI/CD** | Containerize application (Docker) or configure automated deployment pipeline (Vercel/Render). | Live health endpoint check, public URL verification. |
+| **Week 6** | **Cloud Deployment & CI/CD** | Containerize application (Docker) or configure automated deployment pipeline (Cloudflare Pages/Render). | Live health endpoint check, public URL verification. |
 | **Week 7** | **Code-Grounded Voice Viva Defense** | Verbal architectural defense session interrogating the student on their own repository code AST. | 15s prep, 45s speech burst, bilingual Hinglish/Marathi keyword tolerance, cryptographic Viva Seal issued. |
 | **Week 8** | **Campus Radar & Corporate Shortlisting** | Issue final Verifiable Skill Passport; submit dynamic QR credentials to participating campus recruiters. | Tamper-proof SHA-256 public ledger verification via `verify.html`. |
 

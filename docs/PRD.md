@@ -134,7 +134,7 @@ Indian engineering students, especially in their early academic years, face syst
 | **Latency** | Recommendation engine response time | **< 50ms** (In-memory matrix evaluation) |
 | **AI Speed** | Dynamic Quiz & AI Mentor generation | **< 300ms** (Groq LPU Tensor Cores) |
 | **Resilience** | Process safety and exception isolation | Handlers attached for `unhandledRejection` & `uncaughtException` |
-| **Availability** | Local and cloud uptime | 100% operational on Render API & Vercel Client |
+| **Availability** | Local and cloud uptime | 100% operational on Render API & Cloudflare Pages Client |
 | **Security** | Secret protection & rate limiting | Zero client secrets; brute-force protection active |
 | **Accessibility** | Visual clarity & contrast | High-contrast 2D gauge, WCAG AA compliant color tokens |
 

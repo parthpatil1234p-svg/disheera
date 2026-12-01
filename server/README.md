@@ -95,7 +95,7 @@ The server will listen at **[http://localhost:5000](http://localhost:5000)**.
 | `MONGODB_URI` | Yes | MongoDB Atlas or Local connection URI | `mongodb+srv://<user>:<pass>@cluster.mongodb.net/disheera` |
 | `JWT_SECRET` | Yes | Secret key used to sign and verify JWT tokens | `replace_with_a_long_random_secret` |
 | `JWT_EXPIRES_IN`| No | Token validity duration | `7d` |
-| `CLIENT_URL` | Yes | Allowed frontend origin for CORS policies | `http://localhost:5500` or `https://YOUR-APP.vercel.app` |
+| `CLIENT_URL` | Yes | Allowed frontend origin for CORS policies | `http://localhost:5500` or `https://disheera.site` (`*.pages.dev`) |
 
 ---
 

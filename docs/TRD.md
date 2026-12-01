@@ -9,7 +9,7 @@ Disheera uses a decoupled full-stack architecture with a high-performance vanill
 
 ```
 ┌─────────────────────────────────┐        HTTPS / REST        ┌───────────────────────────────────┐
-│     CLIENT (Vercel Edge)        │ ◄────────────────────────► │     SERVER (Render Cloud)         │
+│     CLIENT (Cloudflare Pages)   │ ◄────────────────────────► │     SERVER (Render Cloud)         │
 │  • HTML5 · CSS3 · Vanilla JS    │                            │  • Express.js REST API            │
 │  • 90% Viewport Container       │                            │  • Mongoose ODM · JWT · bcrypt    │
 │  • 2D SVG Percentage Meter      │                            │  • Process Safety Listeners       │

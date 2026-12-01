@@ -12,7 +12,7 @@ Disheera bridges the gap between academic education and modern industry standard
 
 ```mermaid
 flowchart TD
-    subgraph Client ["Frontend Client (Vercel Global Edge)"]
+    subgraph Client ["Frontend Client (Cloudflare Pages Global Edge)"]
         UI["Disheera UI (Light-Theme Modern EduTech Interface)"]
         QuizUI["Adaptive Reality-Check Quiz (/quiz.html)"]
         DashUI["Student Dashboard (/dashboard.html)"]

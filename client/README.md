@@ -106,9 +106,9 @@ const CONFIG = {
 
 ---
 
-## ☁️ Vercel Deployment
+## ☁️ Cloudflare Pages Deployment
 
-1. Set **Root Directory** to `client`.
-2. Set **Framework Preset** to `Other`.
-3. Leave Build Command and Output Directory empty.
-4. Update `client/js/config.js` with your deployed Render backend URL.
+1. Connect the `parthpatil1234p-svg/disheera` GitHub repository in **Cloudflare Dashboard → Workers & Pages**.
+2. Set **Build output directory** to `client` (with **Root directory** blank so shared `functions/` proxies `/api/*` and `/socket.io/*` to `https://api.disheera.site`) and leave **Build command** empty.
+3. Security and cache headers are configured in `client/_headers`.
+4. Update `client/js/config.js` if pointing to a custom Render backend URL.
