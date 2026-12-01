@@ -8,11 +8,11 @@
  * Replaces legacy SMTP/Nodemailer to eliminate connection drops, firewall blocks, and port timeouts.
  * Anti-Spam Optimized: Clean RFC headers, no spam triggers, authentic text fallback.
  * 
- * Powered by Dakly Engine: https://dakly-engin.vercel.app/api/send
+ * Powered by Dakly Engine: https://dakly.disheera.site/api/send
  * Disheera · Enterprise Backend Service
  */
 
-const DAKLY_API_URL = (process.env.DAKLY_API_URL || 'https://dakly-engin.vercel.app/api/send').trim();
+const DAKLY_API_URL = (process.env.DAKLY_API_URL || 'https://dakly.disheera.site/api/send').trim();
 const DAKLY_API_KEY = (process.env.DAKLY_API_KEY || '').trim();
 
 /**

@@ -19,7 +19,7 @@ async function runEmailDiagnostics() {
   console.log('   📧 DISHEERA DAKLY EMAIL ENGINE DIAGNOSTIC TOOL');
   console.log('======================================================\n');
 
-  const apiUrl = (process.env.DAKLY_API_URL || 'https://dakly-engin.vercel.app/api/send').trim();
+  const apiUrl = (process.env.DAKLY_API_URL || 'https://dakly.disheera.site/api/send').trim();
   const apiKey = (process.env.DAKLY_API_KEY || '').trim();
 
   console.log('1. Configuration Overview:');
