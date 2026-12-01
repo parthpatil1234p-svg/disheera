@@ -17,6 +17,6 @@ services:
       - key: JWT_SECRET
         sync: false
       - key: MAIN_API_URL
-        value: https://api.disheera.site/api
+        value: https://careerpath-ai-bdbt.onrender.com/api
       - key: ALLOWED_ORIGINS
         value: https://disheera.site,https://www.disheera.site,https://admin.disheera.site

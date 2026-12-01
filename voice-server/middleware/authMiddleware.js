@@ -63,20 +63,23 @@ async function verifyWithMainApi(token) {
   };
 
   // Prefer local/test MAIN_API_URL first when developing locally;
-  // otherwise prefer direct backend https://api.disheera.site/api before frontend proxy https://disheera.site/api
+  // in production, prefer direct Render backend URL (bypasses Cloudflare Bot Fight Mode on custom domain)
+  // before api.disheera.site and frontend proxy.
   if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) {
     pushUnique(configuredBase);
   }
+  pushUnique('https://careerpath-ai-bdbt.onrender.com/api');
   pushUnique('https://api.disheera.site/api');
   if (configuredBase) pushUnique(configuredBase);
   pushUnique('https://disheera.site/api');
 
   let lastAuthError = null;
+  let lastInfraFailure = null;
 
   for (const base of candidates) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), 12000);
 
       const res = await fetch(`${base}/auth/me`, {
         method: 'GET',
@@ -104,14 +107,16 @@ async function verifyWithMainApi(token) {
         };
         return { ok: false, error: lastAuthError };
       }
+      lastInfraFailure = `HTTP ${res.status} from ${base}`;
       console.warn(`[VoiceAuth] Non-authoritative HTTP ${res.status} from ${base}/auth/me`);
     } catch (err) {
       // Network/timeout — try next candidate
+      lastInfraFailure = `${err.message} (${base})`;
       console.warn(`[VoiceAuth] Main API verify failed (${base}):`, err.message);
     }
   }
 
-  return { ok: false, error: lastAuthError };
+  return { ok: false, error: lastAuthError, infraFailure: lastInfraFailure };
 }
 
 async function protect(req, res, next) {
@@ -191,9 +196,9 @@ async function protect(req, res, next) {
       return next();
     }
 
-    return res.status(401).json({
+    return res.status(503).json({
       success: false,
-      message: 'Invalid or expired session token. Please log in again.',
+      message: `Auth verification upstream unavailable (${remoteResult.infraFailure || 'retry shortly'}).`,
     });
   } catch (err) {
     return res.status(401).json({

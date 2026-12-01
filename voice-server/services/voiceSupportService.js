@@ -180,11 +180,15 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
 }
 
 async function relayTicketToMainServer(category, subject, description, user) {
-  const configuredBase = (process.env.MAIN_API_URL || 'https://api.disheera.site/api').replace(/\/+$/, '');
-  const candidates = [configuredBase];
-  if (!candidates.includes('https://api.disheera.site/api')) {
-    candidates.push('https://api.disheera.site/api');
-  }
+  const configuredBase = (process.env.MAIN_API_URL || '').replace(/\/+$/, '');
+  const candidates = [];
+  const pushUnique = (u) => {
+    if (u && !candidates.includes(u)) candidates.push(u);
+  };
+  if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) pushUnique(configuredBase);
+  pushUnique('https://careerpath-ai-bdbt.onrender.com/api');
+  pushUnique('https://api.disheera.site/api');
+  if (configuredBase) pushUnique(configuredBase);
 
   const safeDescription =
     description && description.trim().length >= 10
@@ -379,11 +383,15 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
 
 async function syncCallLogToMainServer(logRecord, finalAudioBase64, authToken) {
   if (!authToken) return;
-  const configuredBase = (process.env.MAIN_API_URL || 'https://api.disheera.site/api').replace(/\/+$/, '');
-  const candidates = [configuredBase];
-  if (!candidates.includes('https://api.disheera.site/api')) {
-    candidates.push('https://api.disheera.site/api');
-  }
+  const configuredBase = (process.env.MAIN_API_URL || '').replace(/\/+$/, '');
+  const candidates = [];
+  const pushUnique = (u) => {
+    if (u && !candidates.includes(u)) candidates.push(u);
+  };
+  if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) pushUnique(configuredBase);
+  pushUnique('https://careerpath-ai-bdbt.onrender.com/api');
+  pushUnique('https://api.disheera.site/api');
+  if (configuredBase) pushUnique(configuredBase);
 
   for (const mainApi of candidates) {
     try {
