@@ -218,6 +218,8 @@ app.use(helmet({
         "https://www.disheera.site",
         "https://admin.disheera.site",
         "https://api.disheera.site",
+        "https://voice-agent.disheera.site",
+        "https://disheera-voice-service.onrender.com",
         "https://api.groq.com",
         "https://generativelanguage.googleapis.com",
         "https://analytics.open-domains.com",

@@ -56,14 +56,20 @@ function normalizeUserPayload(rawUser) {
  * fresh student name/email/phone telemetry.
  */
 async function verifyWithMainApi(token) {
-  const configuredBase = (process.env.MAIN_API_URL || 'https://api.disheera.site/api').replace(/\/+$/, '');
-  const candidates = [configuredBase];
-  if (!candidates.includes('https://api.disheera.site/api')) {
-    candidates.push('https://api.disheera.site/api');
+  const configuredBase = (process.env.MAIN_API_URL || '').replace(/\/+$/, '');
+  const candidates = [];
+  const pushUnique = (u) => {
+    if (u && !candidates.includes(u)) candidates.push(u);
+  };
+
+  // Prefer local/test MAIN_API_URL first when developing locally;
+  // otherwise prefer direct backend https://api.disheera.site/api before frontend proxy https://disheera.site/api
+  if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) {
+    pushUnique(configuredBase);
   }
-  if (!candidates.includes('https://disheera.site/api')) {
-    candidates.push('https://disheera.site/api');
-  }
+  pushUnique('https://api.disheera.site/api');
+  if (configuredBase) pushUnique(configuredBase);
+  pushUnique('https://disheera.site/api');
 
   let lastAuthError = null;
 
@@ -77,6 +83,7 @@ async function verifyWithMainApi(token) {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
+          'User-Agent': 'Disheera-Voice-Service/1.0',
         },
         signal: controller.signal,
       });
@@ -88,14 +95,16 @@ async function verifyWithMainApi(token) {
         return { ok: true, user: normalizeUserPayload(data.data.user) };
       }
 
-      // Authoritative rejection from main Disheera auth server
-      if (res.status === 401 || res.status === 403) {
+      // Only treat as authoritative auth rejection when our Express API returned JSON { success: false, message }
+      // Non-JSON 403s come from WAF/CDN edge proxies (e.g. Cloudflare on frontend domain) and should try the next candidate.
+      if ((res.status === 401 || res.status === 403) && data && data.success === false && data.message) {
         lastAuthError = {
           status: res.status,
-          message: (data && data.message) || 'Invalid or expired session token. Please log in again.',
+          message: data.message,
         };
         return { ok: false, error: lastAuthError };
       }
+      console.warn(`[VoiceAuth] Non-authoritative HTTP ${res.status} from ${base}/auth/me`);
     } catch (err) {
       // Network/timeout — try next candidate
       console.warn(`[VoiceAuth] Main API verify failed (${base}):`, err.message);
