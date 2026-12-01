@@ -289,6 +289,10 @@ const corsOptions = {
     if (/^https:\/\/[a-z0-9-]+(\.vercel\.app)$/i.test(normalizedOrigin)) {
       return callback(null, true);
     }
+    // Allow Cloudflare Pages production & preview deployments for Disheera
+    if (/^https:\/\/([a-z0-9-]+\.)?(disheera|disheera-admin)\.pages\.dev$/i.test(normalizedOrigin)) {
+      return callback(null, true);
+    }
 
     return callback(new Error(`CORS policy violation: Origin ${origin} not permitted.`));
   },
