@@ -141,67 +141,54 @@
     <!-- ============================================================
          GOOGLE STITCH NOTCH NAVBAR
          ============================================================ -->
-    <nav class="cp-navbar-notch fixed top-0 w-full z-50 bg-surface-pure/95 backdrop-blur-md border-b border-border-whisper shadow-[0_1px_8px_rgba(0,0,0,0.04)]" id="mainNavbar">
-      <div class="h-16 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <nav class="navbar fixed-top bg-white border-bottom shadow-sm p-0" id="mainNavbar" style="height: 64px; z-index: 1040; border-color: #E2E8F0 !important;">
+      <div class="d-flex align-items-center justify-content-between flex-nowrap h-100 w-100 mx-auto px-3 px-lg-4" style="max-width: 1400px; gap: 1rem;">
         <!-- Brand / Logo -->
-        <div class="flex items-center gap-3">
-          <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.html">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <a class="navbar-brand d-flex align-items-center text-decoration-none flex-shrink-0 m-0" href="index.html">
             <div class="brand-icon">
               <img src="assets/logo.svg" alt="Disheera Logo" class="brand-logo-img" width="36" height="36" />
             </div>
-            <span class="brand-name font-headline-sm text-xl font-bold text-on-surface tracking-tight ms-2">Dishe<span class="text-primary font-bold">era</span></span>
-            <span class="brand-tagline-sub d-none d-xl-inline-flex align-items-center gap-1 ms-2 font-caption text-xs text-slate-caption"><span class="pulse-dot-indigo"></span>Resume Lab</span>
+            <span class="brand-name font-headline-sm text-xl font-bold text-on-surface tracking-tight ms-2 whitespace-nowrap">Dishe<span class="text-primary font-bold">era</span></span>
+            <span class="brand-tagline-sub d-none d-xl-inline-flex align-items-center gap-1 ms-2 font-caption text-xs text-slate-caption whitespace-nowrap"><span class="pulse-dot-indigo"></span>Resume Studio</span>
           </a>
-          <div class="h-5 w-px bg-border-whisper hidden md:block"></div>
-          <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full font-code-sm text-xs bg-blue-soft text-primary font-semibold border border-blue-100">
-            <span class="w-1.5 h-1.5 rounded-full bg-primary me-1.5"></span>
-            ATS Resume Studio &amp; LaTeX Preview
-          </span>
         </div>
 
         <!-- Desktop Center Links -->
-        <ul class="notch-nav-links d-none d-lg-flex list-unstyled mb-0 items-center gap-2">
+        <ul class="notch-nav-links d-none d-lg-flex list-unstyled mb-0 align-items-center gap-1 flex-nowrap">
           <li>
-            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="dashboard.html">
+            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-3 text-slate-body text-decoration-none text-nowrap" href="dashboard.html">
               <i class="bi bi-grid-1x2-fill me-1"></i> Dashboard
             </a>
           </li>
           <li>
-            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="recommendations.html">
-              <i class="bi bi-compass me-1"></i>
-              <span class="nav-text-full">Recommendations</span>
-              <span class="nav-text-short">Recs</span>
+            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-3 text-slate-body text-decoration-none text-nowrap" href="recommendations.html">
+              <i class="bi bi-compass me-1"></i> Recommendations
             </a>
           </li>
           <li>
-            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="roadmap.html">
-              <i class="bi bi-signpost-split me-1"></i>
-              <span class="nav-text-full">Active Roadmap</span>
-              <span class="nav-text-short">Roadmap</span>
+            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-3 text-slate-body text-decoration-none text-nowrap" href="roadmap.html">
+              <i class="bi bi-signpost-split me-1"></i> Roadmap
             </a>
           </li>
           <li>
-            <a class="notch-nav-link active text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary-container text-white text-decoration-none" href="resume-builder.html">
-              <i class="bi bi-file-earmark-person me-1"></i>
-              <span class="nav-text-full">Resume Studio</span>
-              <span class="nav-text-short">Resume</span>
+            <a class="notch-nav-link active text-xs font-semibold px-3 py-1.5 rounded-3 text-decoration-none text-nowrap" href="resume-builder.html" aria-current="page">
+              <i class="bi bi-file-earmark-person me-1"></i> Resume Studio
             </a>
           </li>
           <li>
-            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="jobs.html">
-              <i class="bi bi-briefcase me-1"></i>
-              <span class="nav-text-full">Verified Jobs</span>
-              <span class="nav-text-short">Jobs</span>
+            <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-3 text-slate-body text-decoration-none text-nowrap" href="jobs.html">
+              <i class="bi bi-briefcase me-1"></i> Verified Jobs
             </a>
           </li>
         </ul>
 
         <!-- Right Auth Section -->
-        <div class="notch-nav-actions d-flex align-items-center gap-2">
-          <span class="save-status-indicator d-none d-md-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-soft text-secondary border border-secondary-container font-mono text-xs" id="saveStatus">
-            <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span> <span id="saveStatusText">Ready</span>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <span class="save-status-indicator d-none d-md-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill bg-emerald-soft text-secondary border border-secondary-container font-mono text-xs text-nowrap" id="saveStatus">
+            <span class="w-2 h-2 rounded-circle bg-success"></span> <span id="saveStatusText">Ready</span>
           </span>
-          <a href="dashboard.html" class="btn cp-btn-ghost btn-sm py-1.5 px-3 rounded-xl d-none d-sm-inline-flex align-items-center gap-1 font-body-sm-medium text-xs">
+          <a href="dashboard.html" class="btn cp-btn-outline btn-sm py-1.5 px-3 rounded-3 d-inline-flex align-items-center gap-1 font-body-sm-medium text-xs text-nowrap">
             <i class="bi bi-arrow-left"></i> Dashboard
           </a>
         </div>
@@ -211,22 +198,22 @@
     <!-- ============================================================
          STICKY TEMPLATE & ACTION BAR (Stitch Studio Control)
          ============================================================ -->
-    <header class="builder-header-bar sticky top-16 z-40 w-full bg-surface-pure border-b border-border-whisper shadow-sm mt-16 py-2.5 px-4">
-      <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
+    <header class="builder-header-bar sticky-top bg-white border-bottom shadow-sm py-2 px-3" style="top: 64px; margin-top: 64px; z-index: 1030; border-color: #E2E8F0 !important;">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mx-auto" style="max-width: 1400px;">
         <!-- Template Selection Pills -->
         <div class="flex items-center gap-2 overflow-x-auto py-1" style="max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
           <span class="text-slate-caption font-code-sm text-xs font-semibold uppercase tracking-wider hidden md:inline">Template:</span>
-          <button class="template-pill-btn active px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all" data-template="student" id="tplStudentBtn" title="Optimized for freshers with education & GitHub projects">
-            <span>⭐ Student / Fresher</span>
+          <button class="template-pill-btn active px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all d-inline-flex align-items-center gap-1.5 whitespace-nowrap" data-template="student" id="tplStudentBtn" title="Optimized for freshers with education &amp; GitHub projects">
+            <i class="bi bi-mortarboard text-primary"></i><span>Student / Fresher</span>
           </button>
-          <button class="template-pill-btn px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all" data-template="modern" id="tplModernBtn" title="Two-column layout with sleek sidebar">
-            <span>💎 Modern Two-Column</span>
+          <button class="template-pill-btn px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all d-inline-flex align-items-center gap-1.5 whitespace-nowrap" data-template="modern" id="tplModernBtn" title="Two-column layout with sleek sidebar">
+            <i class="bi bi-layout-split text-primary"></i><span>Modern Two-Column</span>
           </button>
-          <button class="template-pill-btn px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all" data-template="professional" id="tplProfBtn" title="Corporate executive layout">
-            <span>💼 Professional</span>
+          <button class="template-pill-btn px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all d-inline-flex align-items-center gap-1.5 whitespace-nowrap" data-template="professional" id="tplProfBtn" title="Corporate executive layout">
+            <i class="bi bi-briefcase text-primary"></i><span>Professional</span>
           </button>
-          <button class="template-pill-btn px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all" data-template="ats_simple" id="tplAtsBtn" title="100% plain text format for maximum ATS compliance">
-            <span>📄 ATS Simple</span>
+          <button class="template-pill-btn px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all d-inline-flex align-items-center gap-1.5 whitespace-nowrap" data-template="ats_simple" id="tplAtsBtn" title="Plain text format for maximum ATS compliance">
+            <i class="bi bi-file-earmark-text text-primary"></i><span>ATS Simple</span>
           </button>
         </div>
 

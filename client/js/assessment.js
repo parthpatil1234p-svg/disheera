@@ -3146,6 +3146,48 @@ document.addEventListener('DOMContentLoaded', async () => {
   const populateFormWithData = (data, source = 'db') => {
     if (!data) return;
 
+    // Dynamically hydrate assessment header card & welcome banner (avoid hardcoded PII)
+    try {
+      const displayName = (data.name || '').trim();
+      const firstName = displayName ? displayName.split(/\s+/)[0] : 'Student';
+      const welcomeEl = document.getElementById('diagnosticWelcomeText');
+      if (welcomeEl && displayName) {
+        welcomeEl.textContent = `Welcome back, ${firstName}! Let's map your technical career path`;
+      }
+      const headerNameEl = document.getElementById('userHeaderName');
+      if (headerNameEl && displayName) {
+        headerNameEl.textContent = displayName;
+      }
+      const avatarPillEl = document.getElementById('userAvatarPill');
+      if (avatarPillEl && displayName) {
+        const initials = displayName
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w.charAt(0).toUpperCase())
+          .join('');
+        if (initials) avatarPillEl.textContent = initials;
+      }
+      const roleEl = document.getElementById('userHeaderRole');
+      if (roleEl && data.education?.course) {
+        roleEl.textContent = `${data.education.course}${data.education.branch ? ' • ' + data.education.branch : ''}`;
+      }
+      const ghBanner = document.getElementById('githubSuperpowersBanner');
+      const ghUserEl = document.getElementById('githubSuperpowerUser');
+      const ghChipsEl = document.getElementById('githubSuperpowersChips');
+      const ghHandle = data.githubProfile?.username || data.githubUsername;
+      if (ghBanner && ghHandle) {
+        ghBanner.classList.remove('hidden');
+        if (ghUserEl) ghUserEl.textContent = `@${String(ghHandle).replace(/^@/, '')}`;
+        if (ghChipsEl && Array.isArray(data.githubRepos) && data.githubRepos.length > 0) {
+          const langs = [...new Set(data.githubRepos.map((r) => r.language).filter(Boolean))].slice(0, 4);
+          if (langs.length > 0) {
+            ghChipsEl.innerHTML = langs.map((l) => `<span class="text-xs font-semibold text-emerald-800 bg-white/90 border border-emerald-200 px-2.5 py-1 rounded-lg">${escapeHtml(l)}</span>`).join('');
+          }
+        }
+      }
+    } catch (e) {}
+
     if (data.name) {
       const fullNameEl = document.getElementById('fullName');
       if (fullNameEl && (!fullNameEl.value || source === 'db')) {

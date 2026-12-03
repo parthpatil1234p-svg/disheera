@@ -1274,7 +1274,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                      <a href="${completedRoadmapId ? `roadmap.html?id=${completedRoadmapId}` : 'roadmap.html'}" class="btn btn-success btn-sm px-3 py-2 fw-semibold text-white shadow-sm">
                        <i class="bi bi-mortarboard-fill me-1 text-warning"></i> View Graduated Curriculum
                      </a>
-                     <a href="profile.html" class="btn btn-outline-success btn-sm px-3 py-2 fw-semibold">
+                     <a href="passport.html" class="btn btn-outline-success btn-sm px-3 py-2 fw-semibold">
                        <i class="bi bi-award-fill me-1 text-warning"></i> View Certificate
                      </a>
                      <button

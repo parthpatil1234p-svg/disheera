@@ -173,7 +173,7 @@ const API = {
 
 window.API = API;
 
-// Trigger pre-warm immediately when script loads in browser
-if (typeof window !== 'undefined') {
+// Trigger pre-warm only for remote/production cloud backends to avoid console noise offline
+if (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
   API.warmup();
 }

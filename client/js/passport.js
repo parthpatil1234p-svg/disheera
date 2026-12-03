@@ -23,8 +23,11 @@
   }
 
   function getApiBase() {
-    return window.API_BASE_URL ||
-      (window.location.origin.includes('5500') ? 'http://localhost:5000' : 'https://api.disheera.site');
+    if (window.CONFIG && window.CONFIG.API_BASE_URL) {
+      return window.CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
+    }
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    return isLocal ? 'http://localhost:5000' : 'https://api.disheera.site';
   }
 
   function getTargetStudentId() {
@@ -32,12 +35,18 @@
     const id = params.get('id') || params.get('studentId');
     if (id) return id.trim();
 
-    // Check if user is logged in
+    // Check authenticated student session (careerpath_user primary key + legacy user key)
     try {
-      const storedUser = localStorage.getItem('user');
+      const authUser = window.Auth && typeof window.Auth.getCurrentUser === 'function'
+        ? window.Auth.getCurrentUser()
+        : null;
+      if (authUser && (authUser.id || authUser._id)) {
+        return authUser.id || authUser._id;
+      }
+      const storedUser = localStorage.getItem('careerpath_user') || localStorage.getItem('user');
       if (storedUser) {
         const u = JSON.parse(storedUser);
-        if (u.id || u._id) return u.id || u._id;
+        if (u && (u.id || u._id)) return u.id || u._id;
       }
     } catch (e) {}
 
@@ -77,14 +86,14 @@
       banner.id = 'passportRevocationAlert';
       banner.className = 'alert alert-danger d-flex align-items-center gap-3 mb-4 shadow-sm border border-danger';
       const reason = p.revocationDetails?.reason || 'Administrative revocation';
-      banner.innerHTML = '<i class="bi bi-shield-x fs-2 text-danger"></i><div><h6 class="fw-bold mb-1 text-danger">⚠️ CREDENTIAL REVOKED</h6><p class="mb-0 small text-dark">This credential has been officially revoked by platform administrators. Reason: <strong>' + escapeHtml(reason) + '</strong></p></div>';
+      banner.innerHTML = '<i class="bi bi-shield-x fs-2 text-danger"></i><div><h6 class="fw-bold mb-1 text-danger">Credential Revoked</h6><p class="mb-0 small text-dark">This credential has been officially revoked by platform administrators. Reason: <strong>' + escapeHtml(reason) + '</strong></p></div>';
       const content = document.getElementById('passportContent');
       content.insertBefore(banner, content.firstChild);
     } else if (!isVerified) {
       const banner = document.createElement('div');
       banner.id = 'passportPendingAlert';
       banner.className = 'alert alert-warning d-flex align-items-center gap-3 mb-4 shadow-sm border border-warning';
-      banner.innerHTML = '<i class="bi bi-hourglass-split fs-2 text-warning"></i><div><h6 class="fw-bold mb-1 text-warning">⏳ CREDENTIAL PENDING VERIFICATION</h6><p class="mb-0 small text-dark">This Skill Passport is currently in <strong>Pending</strong> status. Candidate must complete at least 1 verified assessment/project to activate verified status.</p></div>';
+      banner.innerHTML = '<i class="bi bi-hourglass-split fs-2 text-warning"></i><div><h6 class="fw-bold mb-1 text-warning">Credential Pending Verification</h6><p class="mb-0 small text-dark">This Skill Passport is currently in <strong>Pending</strong> status. Candidate must complete at least 1 verified assessment/project to activate verified status.</p></div>';
       const content = document.getElementById('passportContent');
       content.insertBefore(banner, content.firstChild);
     }
@@ -105,38 +114,58 @@
     }
 
     // 1. Header identity
-    document.getElementById('pName').textContent = p.name;
-    document.getElementById('pAvatar').src = p.avatarUrl;
-    document.getElementById('pDegreeBranch').textContent = p.degreeBranch;
-    document.getElementById('pCollege').textContent = p.college;
-    document.getElementById('pGradYear').textContent = p.graduationYear;
+    const safeName = p.name || 'Disheera Student';
+    const initials = safeName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'DS';
+    const fallbackAvatar = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#2563EB"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Inter,sans-serif" font-size="34" font-weight="700">${initials}</text></svg>`)}`;
+    document.getElementById('pName').textContent = safeName;
+    const avatarEl = document.getElementById('pAvatar');
+    if (avatarEl) {
+      avatarEl.onerror = function () {
+        this.onerror = null;
+        this.src = fallbackAvatar;
+      };
+      avatarEl.src = (p.avatarUrl && typeof p.avatarUrl === 'string') ? p.avatarUrl : fallbackAvatar;
+    }
+    document.getElementById('pDegreeBranch').textContent = p.degreeBranch || p.headline || 'Verified Candidate';
+    document.getElementById('pCollege').textContent = p.college || 'Academic Institution';
+    document.getElementById('pGradYear').textContent = p.graduationYear || '2026';
     document.getElementById('pStream').textContent = (p.primaryStream || 'Engineering').toUpperCase() + ' TRACK';
 
     // WhatsApp Contact
     const btnWa = document.getElementById('btnContactCandidateWa');
     if (btnWa) {
       const cleanPhone = (p.phoneRaw || '917499085045').replace(/[^0-9]/g, '');
-      const waMsg = encodeURIComponent(`Hello ${p.name}, I reviewed your verified Skill Passport on Disheera (${window.location.href}) and would like to connect regarding an opportunity.`);
+      const waMsg = encodeURIComponent(`Hello ${safeName}, I reviewed your verified Skill Passport on Disheera (${window.location.href}) and would like to connect regarding an opportunity.`);
       btnWa.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
     }
 
     // Ledger Seal
-    document.getElementById('pLedgerHash').textContent = p.cryptographicHash;
-    document.getElementById('pTimestamp').textContent = new Date(p.ledgerTimestamp).toLocaleDateString('en-IN', {
-      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-    });
+    document.getElementById('pLedgerHash').textContent = p.cryptographicHash || 'Verified Ledger Record';
+    const parsedTs = p.ledgerTimestamp ? new Date(p.ledgerTimestamp) : null;
+    document.getElementById('pTimestamp').textContent = parsedTs && !Number.isNaN(parsedTs.getTime())
+      ? parsedTs.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      : 'Live Registry';
 
     // 2. Metrics
-    document.getElementById('mReadiness').textContent = p.readinessScore + '%';
-    document.getElementById('mVerifiedSkills').textContent = p.verifiedSkillsCount;
-    document.getElementById('mProjects').textContent = p.verifiedProjectsCount;
+    const skills = p.skillsMatrix || p.skills || [];
+    const verifiedCount = Number.isFinite(Number(p.verifiedSkillsCount))
+      ? Number(p.verifiedSkillsCount)
+      : skills.filter(s => s && (s.verified || s.isVerified || s.isQuizVerified || s.isCodeVerified)).length;
+    const totalCount = Number.isFinite(Number(p.totalSkillsCount)) ? Number(p.totalSkillsCount) : skills.length;
+    const readinessVal = Number.isFinite(Number(p.readinessScore)) ? Number(p.readinessScore) : 0;
+    const projectCount = Number.isFinite(Number(p.verifiedProjectsCount))
+      ? Number(p.verifiedProjectsCount)
+      : (Array.isArray(p.projects) ? p.projects.length : 0);
+
+    document.getElementById('mReadiness').textContent = readinessVal + '%';
+    document.getElementById('mVerifiedSkills').textContent = verifiedCount;
+    document.getElementById('mProjects').textContent = projectCount;
 
     // 3. Skills Matrix
     const skillsContainer = document.getElementById('pSkillsChipsContainer');
     skillsContainer.innerHTML = '';
-    const skills = p.skillsMatrix || [];
 
-    document.getElementById('pSkillsSummary').textContent = `${p.verifiedSkillsCount} of ${p.totalSkillsCount} Verified`;
+    document.getElementById('pSkillsSummary').textContent = `${verifiedCount} of ${totalCount} Verified`;
 
     skills.forEach(s => {
       const chip = document.createElement('div');

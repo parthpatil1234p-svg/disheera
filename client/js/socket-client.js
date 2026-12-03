@@ -76,12 +76,11 @@
     try {
       isConnecting = true;
       socket = window.io(targetUrl, {
-        transports: ['websocket', 'polling'],
+        transports: ['polling', 'websocket'],
         auth: { token },
         timeout: 8000,
-        reconnection: true,
-        reconnectionAttempts: 5,
-        reconnectionDelay: 2000,
+        reconnection: false,
+        reconnectionAttempts: 0,
       });
 
       socket.on('connect', () => {
@@ -219,11 +218,17 @@
     }
   }
 
-  // Initialize early if socket.io is already present or window has loaded
+  // Initialize automatically only when authenticated or on pages showing live learner badges;
+  // anonymous visitors initialize lazily when opening the AI Mentor drawer.
+  function initSocketIfNeeded() {
+    if (getAuthToken() || document.querySelector('.cp-live-learner-badge, #liveLearnerCount')) {
+      initSocket();
+    }
+  }
   if (document.readyState === 'complete') {
-    initSocket();
+    initSocketIfNeeded();
   } else {
-    window.addEventListener('load', initSocket, { once: true });
+    window.addEventListener('load', initSocketIfNeeded, { once: true });
   }
 
   // Expose public API (DisheeraSocket with CareerPathSocket backward compatibility)

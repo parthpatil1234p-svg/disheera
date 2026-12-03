@@ -46,35 +46,35 @@
   // Curated High-Yield Student Prompts by Academic & Career Domain
   const TOPIC_PROMPTS = {
     roadmap: [
-      { label: '⚡ How to master Week 1 tasks fast?', prompt: 'What is the fastest and most practical way for a student to master and check off Week 1 tasks in their roadmap?' },
-      { label: '🎯 How to balance college exams & coding?', prompt: 'How should a college student manage time between semester exams and daily 2-hour roadmap coding tasks?' },
-      { label: '🗺️ Beginner to Internship in 8 weeks', prompt: 'Give me a structured week-by-week timeline to go from beginner to internship-ready in 8 weeks.' }
+      { label: 'How to master Week 1 tasks fast?', prompt: 'What is the fastest and most practical way for a student to master and check off Week 1 tasks in their roadmap?' },
+      { label: 'How to balance college exams & coding?', prompt: 'How should a college student manage time between semester exams and daily 2-hour roadmap coding tasks?' },
+      { label: 'Beginner to Internship in 8 weeks', prompt: 'Give me a structured week-by-week timeline to go from beginner to internship-ready in 8 weeks.' }
     ],
     skills: [
-      { label: '💻 Top 5 hiring skills in 2026', prompt: 'Which 5 technical skills have the highest hiring demand and starting salaries for tech freshers in 2026?' },
-      { label: '⚡ How to verify skills for recruiters?', prompt: 'How do skill verification badges and coding benchmarks help students get shortlisted by tech companies?' },
-      { label: '🔍 Frontend vs Full-Stack roadmap', prompt: 'Compare Frontend and Full-Stack development in terms of learning curve, job openings, and entry-level salaries.' }
+      { label: 'Top 5 hiring skills in 2026', prompt: 'Which 5 technical skills have the highest hiring demand and starting salaries for tech freshers in 2026?' },
+      { label: 'How to verify skills for recruiters?', prompt: 'How do skill verification badges and coding benchmarks help students get shortlisted by tech companies?' },
+      { label: 'Frontend vs Full-Stack roadmap', prompt: 'Compare Frontend and Full-Stack development in terms of learning curve, job openings, and entry-level salaries.' }
     ],
     resume: [
-      { label: '📄 How to achieve 90+ ATS score?', prompt: 'What are the top 5 factors to achieve a 90+ ATS score on a student technical resume?' },
-      { label: '✍️ Action verbs for project bullet points', prompt: 'How should I write high-impact resume bullet points using the Google XYZ formula for my college projects?' },
-      { label: '🚫 Top 5 resume rejection mistakes', prompt: 'What are the top 5 resume mistakes college students make that get their application rejected instantly?' }
+      { label: 'How to achieve 90+ ATS score?', prompt: 'What are the top 5 factors to achieve a 90+ ATS score on a student technical resume?' },
+      { label: 'Action verbs for project bullet points', prompt: 'How should I write high-impact resume bullet points using the Google XYZ formula for my college projects?' },
+      { label: 'Top 5 resume rejection mistakes', prompt: 'What are the top 5 resume mistakes college students make that get their application rejected instantly?' }
     ],
     interviews: [
-      { label: '💼 Top 5 technical interview questions', prompt: 'What are the top 5 technical interview questions tech companies ask freshers and how should I structure my answers?' },
-      { label: '🗣️ 60-Second elevator pitch for freshers', prompt: 'Give me a crisp 60-second self-introduction pitch for a student attending a software engineering interview.' },
-      { label: '🚀 How to clear live coding assessments?', prompt: 'How should I practice data structures and algorithms to clear 45-minute live online coding tests?' }
+      { label: 'Top 5 technical interview questions', prompt: 'What are the top 5 technical interview questions tech companies ask freshers and how should I structure my answers?' },
+      { label: '60-Second elevator pitch for freshers', prompt: 'Give me a crisp 60-second self-introduction pitch for a student attending a software engineering interview.' },
+      { label: 'How to clear live coding assessments?', prompt: 'How should I practice data structures and algorithms to clear 45-minute live online coding tests?' }
     ],
     projects: [
-      { label: '🛠️ 3 standout full-stack project ideas', prompt: 'Suggest 3 unique full-stack projects with modern tech stacks that will immediately impress tech recruiters.' },
-      { label: '🌐 How to deploy projects for free?', prompt: 'What is the best way to deploy full-stack apps (frontend + backend + database) completely free with public live URLs?' },
-      { label: '📦 What makes a recruiter-ready GitHub README?', prompt: 'What sections and details must be in a project GitHub README to prove real engineering competence?' }
+      { label: '3 standout full-stack project ideas', prompt: 'Suggest 3 unique full-stack projects with modern tech stacks that will immediately impress tech recruiters.' },
+      { label: 'How to deploy projects for free?', prompt: 'What is the best way to deploy full-stack apps (frontend + backend + database) completely free with public live URLs?' },
+      { label: 'What makes a recruiter-ready GitHub README?', prompt: 'What sections and details must be in a project GitHub README to prove real engineering competence?' }
     ],
     support: [
-      { label: '📞 Official Support Desk (+91 74990 85045)', prompt: 'How do I contact official student support on WhatsApp (+91 74990 85045) or raise a ticket?' },
-      { label: '🔐 Login & Dual OTP help', prompt: 'I am facing issues with my login or email and WhatsApp dual OTP verification. How can I resolve it?' },
-      { label: '📜 Certificate verification assistance', prompt: 'How do I verify my milestone certificate or resolve certificate credential issues?' },
-      { label: '🛡️ Grievance Officer details', prompt: 'Who is the official Grievance Redressal Officer under the DPDP Act 2023 and what is the turnaround SLA?' }
+      { label: 'Official Support Desk (+91 74990 85045)', prompt: 'How do I contact official student support on WhatsApp (+91 74990 85045) or raise a ticket?' },
+      { label: 'Login & Dual OTP help', prompt: 'I am facing issues with my login or email and WhatsApp dual OTP verification. How can I resolve it?' },
+      { label: 'Certificate verification assistance', prompt: 'How do I verify my milestone certificate or resolve certificate credential issues?' },
+      { label: 'Grievance Officer details', prompt: 'Who is the official Grievance Redressal Officer under the DPDP Act 2023 and what is the turnaround SLA?' }
     ]
   };
 
@@ -334,8 +334,8 @@
           </button>
         </form>
         <div class="cp-chat-footer-telemetry">
-          <span><i class="bi bi-lightning-charge-fill text-warning"></i> Dual-Engine AI (Groq & Gemini)</span>
-          <span>· Student Privacy Protected 🔒</span>
+          <span><i class="bi bi-lightning-charge-fill text-warning"></i> Dual-Engine AI (Groq &amp; Gemini)</span>
+          <span>&middot; <i class="bi bi-shield-lock-fill text-success"></i> Student Privacy Protected</span>
         </div>
       </div>
     `;
@@ -360,18 +360,18 @@
           </span>
           <button class="cp-question-close" id="cpQuestionClose" title="Dismiss" aria-label="Close popup">&times;</button>
         </div>
-        <p class="cp-chat-question-title">💬 <strong>Have a doubt?</strong> Ask your AI Mentor!</p>
+        <p class="cp-chat-question-title"><strong>Have a question?</strong> Ask your AI Mentor</p>
         <div class="cp-chat-question-list">
           <button class="cp-question-item-btn" data-q="What is the fastest way to master Week 1 tasks in my roadmap?">
-            <span>⚡ How to master Week 1 roadmap tasks?</span>
+            <span>How to master Week 1 roadmap tasks?</span>
             <i class="bi bi-arrow-right-short q-arrow"></i>
           </button>
           <button class="cp-question-item-btn" data-q="Which tech role has the highest industry hiring demand right now?">
-            <span>🎯 Which tech role has highest demand?</span>
+            <span>Which tech role has highest demand?</span>
             <i class="bi bi-arrow-right-short q-arrow"></i>
           </button>
           <button class="cp-question-item-btn" data-q="How can a student get a 90+ ATS score on their tech resume?">
-            <span>📄 How to score 90+ on Resume ATS?</span>
+            <span>How to score 90+ on Resume ATS?</span>
             <i class="bi bi-arrow-right-short q-arrow"></i>
           </button>
         </div>

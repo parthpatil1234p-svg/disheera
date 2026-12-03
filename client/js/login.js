@@ -119,8 +119,10 @@ document.addEventListener('DOMContentLoaded', () => {
           'verify.html': 'verify.html',
           'recruiter-dashboard': 'recruiter-dashboard.html',
           'recruiter-dashboard.html': 'recruiter-dashboard.html',
-          'profile': 'profile.html',
-          'profile.html': 'profile.html',
+          'profile': 'dashboard.html',
+          'profile.html': 'dashboard.html',
+          'passport': 'passport.html',
+          'passport.html': 'passport.html',
           'index': 'index.html',
           'index.html': 'index.html'
         };

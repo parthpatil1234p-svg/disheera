@@ -201,30 +201,30 @@
 
   <body class="verify-page d-flex flex-column">
     <!-- Top Navigation -->
-    <header class="verify-nav py-3 sticky-top">
-      <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <a href="index.html" class="d-flex align-items-center text-decoration-none text-dark gap-2">
-          <img src="assets/logo.svg" alt="Disheera" width="36" height="36" />
+    <header class="verify-nav py-2 sticky-top">
+      <div class="container d-flex align-items-center justify-content-between gap-2 flex-nowrap">
+        <a href="index.html" class="d-flex align-items-center text-decoration-none text-dark gap-2 flex-shrink-0">
+          <img src="assets/logo.svg" alt="Disheera" width="32" height="32" />
           <span class="fs-5 fw-bold font-monospace text-ink">Dishe<span class="text-primary">era</span></span>
-          <span class="badge bg-primary bg-opacity-10 text-primary font-monospace small ms-2 border border-primary border-opacity-25">
+          <span class="badge bg-primary bg-opacity-10 text-primary font-monospace small ms-1 border border-primary border-opacity-25 d-none d-sm-inline-flex align-items-center">
             <i class="bi bi-shield-lock-fill me-1"></i> Public Registry
           </span>
         </a>
 
         <!-- Lookup Search Form in Header (WebMCP Annotated) -->
-        <form id="verifySearchForm" class="d-flex align-items-center gap-2 m-0" style="max-width: 380px;" data-mcp-action="verify_credential" data-mcp-description="Cryptographically verify milestone certificate by identifier" data-mcp-params='{"certificateId": "#inputCertId", "targetUrl": "/verify.html", "method": "GET"}'>
+        <form id="verifySearchForm" class="d-flex align-items-center gap-2 m-0 flex-grow-1 flex-sm-grow-0 justify-content-end" style="max-width: 340px; min-width: 0;" data-mcp-action="verify_credential" data-mcp-description="Cryptographically verify milestone certificate by identifier" data-mcp-params='{"certificateId": "#inputCertId", "targetUrl": "/verify.html", "method": "GET"}'>
           <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-line text-secondary font-mono">ID:</span>
+            <span class="input-group-text bg-light border-line text-secondary font-mono d-none d-sm-inline-flex">ID:</span>
             <input
               type="text"
               id="inputCertId"
               class="form-control form-control-sm bg-white text-ink border-line font-mono"
-              placeholder="Enter credential ID"
+              placeholder="Credential ID"
               required
               data-mcp-param="certificateId"
             />
-            <button class="btn cp-btn-primary btn-sm fw-semibold" type="submit" data-mcp-trigger="verify_credential">
-              <i class="bi bi-search me-1"></i> Verify
+            <button class="btn cp-btn-primary btn-sm fw-semibold text-nowrap" type="submit" data-mcp-trigger="verify_credential">
+              <i class="bi bi-search me-1"></i> <span class="d-none d-sm-inline">Verify</span>
             </button>
           </div>
         </form>

@@ -44,9 +44,14 @@
     <style>
       /* Main Page Clearance for Floating Notch Navbar */
       .quiz-page-container {
-        padding-top: calc(var(--notch-nav-height, 64px) + 2.5rem) !important;
+        padding-top: 7.5rem !important;
         padding-bottom: 5rem !important;
         min-height: 100vh;
+      }
+      @media (max-width: 767.98px) {
+        .quiz-page-container {
+          padding-top: 6.5rem !important;
+        }
       }
 
       /* Fix-the-Bug Proof-of-Work Chamber Hero Card - EduTech Light Palette */
@@ -154,29 +159,29 @@
         border: 1px solid #A7F3D0 !important;
       }
 
-      /* Terminal Stack Trace Box (Left column incident report) - Sleek Dark IDE */
+      /* Terminal Stack Trace Box (Left column incident report) - Light Theme Console */
       .chamber-terminal-card {
-        background: #0B0F19 !important;
-        border: 1.5px solid #1E293B !important;
+        background: #F8FAFC !important;
+        border: 1.5px solid #CBD5E1 !important;
         border-radius: 0.75rem !important;
         overflow: hidden !important;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12) !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
       }
       .chamber-terminal-header {
-        background: #111827 !important;
-        border-bottom: 1px solid #1F2937 !important;
+        background: #F1F5F9 !important;
+        border-bottom: 1px solid #E2E8F0 !important;
         padding: 0.55rem 0.95rem !important;
       }
       .chamber-terminal-header .terminal-title {
-        color: #94A3B8 !important;
+        color: #475569 !important;
         font-family: var(--font-mono, monospace) !important;
         font-size: 0.72rem !important;
         font-weight: 600;
       }
       .chamber-terminal-badge {
-        background: rgba(239, 68, 68, 0.18) !important;
-        color: #F87171 !important;
-        border: 1px solid rgba(239, 68, 68, 0.35) !important;
+        background: #FEF2F2 !important;
+        color: #DC2626 !important;
+        border: 1px solid #FECACA !important;
         font-family: var(--font-mono, monospace) !important;
         font-size: 0.68rem !important;
         font-weight: 700 !important;
@@ -184,11 +189,12 @@
         border-radius: 9999px !important;
       }
       #chamberErrorLog {
-        color: #FCA5A5 !important;
+        color: #991B1B !important;
         font-family: 'Inter', 'Fira Code', monospace !important;
         font-size: 0.76rem !important;
         line-height: 1.55 !important;
-        background: #0B0F19 !important;
+        background: #FEF2F2 !important;
+        border: 1px solid #FECACA !important;
         padding: 0.85rem !important;
         border-radius: 6px !important;
         margin: 0 !important;
@@ -274,7 +280,7 @@
               <img src="assets/logo.svg" alt="Disheera Logo" class="brand-logo-img" width="40" height="40" />
             </div>
             <span class="brand-name">Dishe<span class="brand-accent">era</span></span>
-            <span class="brand-tagline-sub d-none d-xl-inline-flex align-items-center gap-1"><span class="pulse-dot-indigo"></span>Atlas</span>
+            <span class="brand-tagline-sub d-none d-xl-inline-flex align-items-center gap-1"><span class="pulse-dot-indigo"></span>Skill Check</span>
           </a>
 
           <!-- Desktop Center Links -->
@@ -327,7 +333,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="quiz-page-container">
+    <main class="quiz-page-container" style="padding-top: 7.25rem !important;">
       <div class="container">
         <!-- Title Banner -->
         <div class="text-center mb-4" id="quizHeroBanner" style="max-width: 920px; margin: 0 auto;">
@@ -342,13 +348,13 @@
         </div>
 
         <!-- Verification Mode Switcher (MCQ vs Proof-of-Work Chamber) -->
-        <div class="d-flex justify-content-center mb-4 w-100 overflow-x-auto pb-1" style="max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
-          <div class="btn-group p-1 bg-surface-muted border border-line rounded-pill shadow-xs flex-nowrap" role="group" aria-label="Verification Mode Selector" style="max-width: 100%;">
+        <div class="d-flex justify-content-center mb-4 w-100">
+          <div class="d-inline-flex flex-wrap justify-content-center gap-1 p-1.5 bg-surface-muted border border-line rounded-4 shadow-xs" role="group" aria-label="Verification Mode Selector" style="max-width: 100%;">
             <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold active text-nowrap" id="btnModeMcq" onclick="window.switchVerificationMode('mcq')">
               <i class="bi bi-ui-checks me-1 text-primary"></i> Adaptive Reality-Check (MCQs)
             </button>
-            <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-secondary text-nowrap" id="btnModeCodeChamber" onclick="window.switchVerificationMode('code')">
-              <span class="badge bg-warning text-dark me-1" style="font-size: 0.65rem;">NEW</span>
+            <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-secondary text-nowrap d-inline-flex align-items-center" id="btnModeCodeChamber" onclick="window.switchVerificationMode('code')">
+              <span class="badge bg-warning text-dark me-1.5" style="font-size: 0.65rem;">NEW</span>
               <i class="bi bi-code-slash me-1 text-warning"></i> Fix-the-Bug Code Chamber
             </button>
           </div>
@@ -873,7 +879,7 @@
       <div class="container">
         <div class="row align-items-center g-3">
           <div class="col-md-6 text-center text-md-start">
-            <div class="footer-title fw-bold text-ink">Disheera - Career Atlas</div>
+            <div class="footer-title fw-bold text-ink">Disheera &mdash; Skill Verification</div>
             <div class="text-muted small">Autonomous AI Career Guidance &amp; Skill Roadmap Ecosystem</div>
           </div>
           <div class="col-md-6 text-center text-md-end">

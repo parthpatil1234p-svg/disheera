@@ -102,21 +102,21 @@
       /* Floating Call Trigger Button */
       .voice-call-fab {
         position: fixed;
-        bottom: 86px;
-        right: 24px;
+        bottom: 84px;
+        right: 18px;
         z-index: 9998;
         background: #2563EB;
         color: #FFFFFF;
         border: none;
         border-radius: 9999px;
-        padding: 10px 18px;
+        padding: 8px 15px;
         font-family: inherit;
         font-weight: 600;
-        font-size: 14px;
+        font-size: 13px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        box-shadow: 0 10px 25px -4px rgba(37, 99, 235, 0.4);
+        gap: 7px;
+        box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.35);
         cursor: pointer;
         transition: all 0.2s ease;
         user-select: none;
@@ -138,12 +138,19 @@
       .voice-call-fab svg {
         flex-shrink: 0;
       }
-      @media (max-width: 640px) {
+      @media (max-width: 767.98px) {
         .voice-call-fab {
-          bottom: 74px;
+          bottom: 78px;
           right: 16px;
-          padding: 8px 14px;
-          font-size: 13px;
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          justify-content: center;
+          border-radius: 50%;
+        }
+        .voice-call-fab .voice-fab-label,
+        .voice-call-fab .pulse-dot {
+          display: none;
         }
       }
       @keyframes fabPulse {
@@ -474,7 +481,7 @@
       <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" style="display:inline-block;vertical-align:middle;">
         <path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5z"/>
       </svg>
-      <span>Voice Support</span>
+      <span class="voice-fab-label">Voice Support</span>
     `;
     fab.addEventListener('click', startCall);
     document.body.appendChild(fab);

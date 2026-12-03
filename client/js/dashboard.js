@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const { user, activeRoadmap, upcomingTasks = [], nextAction } = dashboardData || {};
 
     // Profile Card
-    const nameStr = user?.name || 'Student';
+    const nameStr = user?.name || window.Auth?.getCurrentUser?.()?.name || 'Student';
     userName.textContent = nameStr;
     const greetingUserName = document.getElementById('greetingUserName');
     if (greetingUserName) greetingUserName.textContent = nameStr;
@@ -792,9 +792,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       pathVerifyLink.href = pathCertId ? `verify.html?certId=${encodeURIComponent(pathCertId)}` : 'verify.html';
       pathVerifyLink.textContent = pathCertId ? `verify.html?certId=${pathCertId}` : 'Open verification page';
     }
+    const CERT_QR_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' fill='%23f1f5f9' rx='4'/%3E%3C/svg%3E";
     if (pathQrCode) {
-      pathQrCode.src = pathCertId ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data=${encodeURIComponent(`${window.location.origin}/verify.html?certId=${pathCertId}`)}` : '';
-      pathQrCode.alt = pathCertId ? `Scan to verify credential ${pathCertId}` : 'No verification QR is available';
+      pathQrCode.src = pathCertId ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data=${encodeURIComponent(`${window.location.origin}/verify.html?certId=${pathCertId}`)}` : CERT_QR_PLACEHOLDER;
+      pathQrCode.alt = pathCertId ? `Scan to verify credential ${pathCertId}` : 'Verification QR pending';
     }
 
     const modalEl = document.getElementById('certificateModal');
@@ -2188,10 +2189,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       // Public Verification URL & Scannable QR Code
+      const CERT_QR_PLACEHOLDER_MAIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' fill='%23f1f5f9' rx='4'/%3E%3C/svg%3E";
       const verifyPortalUrl = `${window.location.origin}/verify.html?certId=${encodeURIComponent(certId)}`;
       if (certQrCodeImg) {
-        certQrCodeImg.src = certId ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data=${encodeURIComponent(verifyPortalUrl)}` : '';
-        certQrCodeImg.alt = certId ? `Scan to verify credential ${certId}` : 'No verification QR is available';
+        certQrCodeImg.src = certId ? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data=${encodeURIComponent(verifyPortalUrl)}` : CERT_QR_PLACEHOLDER_MAIN;
+        certQrCodeImg.alt = certId ? `Scan to verify credential ${certId}` : 'Verification QR pending';
       }
       if (certVerifyLink) {
         certVerifyLink.href = certId ? `verify.html?certId=${encodeURIComponent(certId)}` : 'verify.html';

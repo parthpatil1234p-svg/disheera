@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Razorpay Standard Checkout &middot; Disheera</title>
-  <link rel="icon" type="image/svg+xml" href="/client/assets/brand/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   
   <!-- Tailwind CSS & Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -143,9 +143,9 @@
           <input 
             type="text" 
             id="customerName" 
-            value="Parth Patil" 
+            value="" 
             class="w-full px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 text-sm focus:bg-white focus:outline-none focus:border-blue-500 transition-all"
-            placeholder="Enter your name"
+            placeholder="e.g. Ananya Sharma"
           />
         </div>
         <div>
@@ -155,9 +155,9 @@
           <input 
             type="email" 
             id="customerEmail" 
-            value="parthpatil@disheera.site" 
+            value="" 
             class="w-full px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 text-sm focus:bg-white focus:outline-none focus:border-blue-500 transition-all"
-            placeholder="Enter email address"
+            placeholder="name@example.com"
           />
         </div>
         <div class="sm:col-span-2">
@@ -167,9 +167,9 @@
           <input 
             type="tel" 
             id="customerPhone" 
-            value="+919923092340" 
+            value="" 
             class="w-full px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 text-sm focus:bg-white focus:outline-none focus:border-blue-500 transition-all"
-            placeholder="+91..."
+            placeholder="+91 98765 43210"
           />
         </div>
       </div>
@@ -217,6 +217,20 @@
   <!-- Script Integration -->
   <script src="js/razorpay-checkout.js"></script>
   <script>
+    (function prefillAuthenticatedUser() {
+      try {
+        const raw = localStorage.getItem('careerpath_user') || localStorage.getItem('user');
+        if (!raw) return;
+        const u = JSON.parse(raw);
+        const nameEl = document.getElementById('customerName');
+        const emailEl = document.getElementById('customerEmail');
+        const phoneEl = document.getElementById('customerPhone');
+        if (nameEl && !nameEl.value && u?.name) nameEl.value = u.name;
+        if (emailEl && !emailEl.value && u?.email) emailEl.value = u.email;
+        if (phoneEl && !phoneEl.value && u?.phone) phoneEl.value = u.phone;
+      } catch (e) {}
+    })();
+
     let selectedAmount = 1;
     let selectedPlanName = 'Quick Test Verification Charge';
 
@@ -306,7 +320,7 @@
 
           statusTitle.textContent = 'Payment Error';
           statusMessage.textContent = err.message || 'An error occurred during payment processing.';
-          logVerified.textContent = '❌ FAILED';
+          logVerified.textContent = 'FAILED';
           logVerified.className = 'font-bold text-rose-600';
         },
         onDismiss: function () {

@@ -3044,8 +3044,8 @@ div[id].cp-section {
 }
 
 .auth-orientation-panel {
-  background: linear-gradient(135deg, var(--color-primary-800) 0%, var(--color-indigo-900) 100%);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%); border-right: 1px solid #E2E8F0;
+  color: #0F172A;
   padding: 2.5rem;
   display: flex;
   flex-direction: column;
@@ -3066,14 +3066,14 @@ div[id].cp-section {
   font-family: var(--font-heading);
   font-size: 1.85rem;
   font-weight: 800;
-  color: #FFFFFF !important;
+  color: #0F172A !important;
   margin-bottom: 0.75rem;
   line-height: 1.2;
 }
 
 .auth-panel-desc {
   font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: #475569 !important;
   line-height: 1.6;
 }
 
@@ -3089,11 +3089,11 @@ div[id].cp-section {
   align-items: center;
   gap: 0.75rem;
   font-size: 0.9rem;
-  color: #FFFFFF;
+  color: #334155;
 }
 
 .auth-panel-bullet i {
-  color: var(--color-cyan-300);
+  color: var(--color-primary-600);
 }
 
 .auth-form-card {
