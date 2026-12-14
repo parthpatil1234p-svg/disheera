@@ -98,7 +98,7 @@
   font-size: 1.75rem;
   font-weight: 800;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 0 0 1px #E2E8F0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 0 0 1px #E2E8F0;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
@@ -106,7 +106,7 @@
 
 .dashboard-avatar:hover {
   transform: scale(1.04);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 0 0 1px #BAE6FD;
+  box-shadow: 0 8px 12px rgba(15, 23, 42, 0.08), 0 0 0 1px #BAE6FD;
 }
 
 .dashboard-avatar img {
@@ -281,7 +281,7 @@
 
 .btn-profile-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16) !important;
   color: #FFFFFF !important;
 }
 
@@ -697,7 +697,7 @@
   border: 1px solid #DCE7F6;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+  box-shadow: 0 8px 12px rgba(37, 99, 235, 0.06);
 }
 
 #readinessHeroCard .readiness-gauge-circle {
@@ -777,7 +777,7 @@
   color: #0F172A;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 10px 12px -5px rgba(37, 99, 235, 0.08);
 }
 
 .readiness-hero-card::after {
@@ -800,7 +800,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .readiness-gauge-inner {
@@ -1006,7 +1006,7 @@
 }
 
 .resume-preview-wrapper img {
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 10px 12px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
   border: 1px solid #E2E8F0;
   transition: transform 0.2s ease;
 }
@@ -1029,7 +1029,7 @@
   background: #FFFFFF !important;
   color: #334155 !important;
   border: 1px solid #E2E8F0 !important;
-  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.14) !important;
   border-radius: 16px !important;
   overflow: hidden;
 }
@@ -1259,7 +1259,7 @@
 
 @keyframes avatarVoiceGlow {
   0% { box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15); border-color: #C7D2FE; }
-  100% { box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3); border-color: #2563EB; color: #1D4ED8; }
+  100% { box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); border-color: #2563EB; color: #1D4ED8; }
 }
 
 #mockInterviewModal #currentQuestionText {
@@ -1542,12 +1542,12 @@
   font-weight: 700 !important;
   font-size: 0.85rem !important;
   padding: 0.48rem 1.45rem !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
   transition: all 0.2s ease !important;
 }
 
 #mockInterviewModal #btnNextQuestion:hover {
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16) !important;
   transform: translateY(-1px);
 }
 
@@ -1606,7 +1606,7 @@
 .repo-card-study:hover {
   background: #FFFFFF !important;
   border-color: #3B82F6 !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 10px 12px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
   transform: translateY(-2px) !important;
 }
 
@@ -2031,7 +2031,7 @@
   background-color: #0B1120;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.25);
   overflow: hidden;
   max-height: 96vh;
 }
@@ -2057,7 +2057,7 @@ body.modal-open .cp-chat-card {
   background: #FFFFFF;
   position: relative;
   border-radius: 6px;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(226, 232, 240, 0.9);
   overflow: hidden !important;
   width: 100%;
   max-width: 1120px;
@@ -2440,7 +2440,7 @@ body.modal-open .cp-chat-card {
 
 .cert-rosette-medal:hover {
   transform: scale(1.08) rotate(4deg);
-  box-shadow: 0 8px 20px rgba(10, 34, 64, 0.32), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 12px rgba(10, 34, 64, 0.32), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(0, 0, 0, 0.45);
 }
 
 .medal-inner-ring {
@@ -2534,7 +2534,7 @@ body.modal-open .cp-chat-card {
   background-image: radial-gradient(circle at 50% 50%, #151E32 0%, #0D1424 60%, #080D18 100%);
   border-color: #D4AF37;
   outline-color: #8C6D23;
-  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 12px -6px rgba(0, 0, 0, 0.45);
   color: #F8FAFC;
 }
 

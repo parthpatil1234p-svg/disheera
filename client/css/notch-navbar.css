@@ -41,11 +41,11 @@ body.assessment-page .cp-navbar-notch {
   right: 0 !important;
   z-index: 1040 !important;
   background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
   border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
   padding: 8px 0 !important;
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05) !important;
   pointer-events: auto !important;
 }
 
@@ -101,12 +101,12 @@ body.assessment-page .assessment-layout {
   max-width: 1840px;
   min-height: 56px;
   background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
   border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: 9999px;
   padding: 0.35rem 1.25rem 0.35rem 1.5rem;
-  box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   margin: 0 auto;
   box-sizing: border-box;
@@ -193,8 +193,8 @@ body.assessment-page .assessment-layout {
 
 .notch-nav-island .navbar-brand:hover .brand-icon {
   transform: translateY(-1px) scale(1.05);
-  border-color: rgba(0, 242, 254, 0.85);
-  box-shadow: 0 6px 18px rgba(0, 242, 254, 0.35);
+  border-color: rgba(37, 99, 235, 0.85);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.35);
 }
 
 .notch-nav-island .brand-icon img,
@@ -370,11 +370,11 @@ body.assessment-page .assessment-layout {
   left: 0;
   right: 0;
   background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid #E2E8F0;
   border-radius: 20px;
-  box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.12);
   padding: 1.15rem 1.35rem;
 }
 

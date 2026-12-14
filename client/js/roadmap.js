@@ -431,15 +431,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Header Status Badge
       let statusBadgeHtml = '';
       if (isCooldownActive) {
-        statusBadgeHtml = `<span class="badge bg-danger-subtle text-danger border border-danger font-mono"><i class="bi bi-shield-x-fill me-1"></i> Cheating Lockout (${cooldownRemainingText})</span>`;
+        statusBadgeHtml = `<span class="text-danger font-mono small fw-semibold"><i class="bi bi-shield-x-fill me-1"></i> Cheating Lockout (${cooldownRemainingText})</span>`;
       } else if (isLocked) {
-        statusBadgeHtml = '<span class="badge bg-secondary-subtle text-muted font-mono"><i class="bi bi-lock-fill me-1"></i> Locked Milestone</span>';
+        statusBadgeHtml = '<span class="text-muted font-mono small fw-semibold"><i class="bi bi-lock-fill me-1"></i> Locked Milestone</span>';
       } else if (isPassed) {
-        statusBadgeHtml = `<span class="badge badge-matched"><i class="bi bi-patch-check-fill me-1"></i> Passed (${wp.testPercent}%)</span>`;
+        statusBadgeHtml = `<span class="text-success font-mono small fw-semibold"><i class="bi bi-patch-check-fill me-1"></i> Passed (${wp.testPercent}%)</span>`;
       } else if (isAwaitingTest) {
-        statusBadgeHtml = '<span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-alarm-fill me-1"></i> Ready for Milestone Test</span>';
+        statusBadgeHtml = '<span class="text-warning-emphasis small fw-semibold"><i class="bi bi-alarm-fill me-1"></i> Ready for Milestone Test</span>';
       } else if (isInProgress) {
-        statusBadgeHtml = isAdminUser ? '<span class="badge badge-teal"><i class="bi bi-unlock-fill me-1"></i> Unlocked (Admin)</span>' : '<span class="badge badge-teal">In Progress</span>';
+        statusBadgeHtml = isAdminUser ? '<span class="text-teal small fw-semibold font-mono"><i class="bi bi-unlock-fill me-1"></i> Unlocked (Admin)</span>' : '<span class="text-teal small fw-semibold font-mono">In Progress</span>';
       }
 
       // Milestone Test Action Box
@@ -573,8 +573,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
               let resourceBadge = '';
               // Only render non-video resources (e.g. official documentation, guides, labs)
-              if (task.resource?.url && !isVideo) {
-                resourceBadge = `<a href="${escapeHtml(task.resource.url)}" target="_blank" rel="noopener noreferrer" class="resource-link-btn" title="${escapeHtml(task.resource.title || 'Documentation')}">
+              if (task.resource?.url && !isYouTubeUrl && task.resource?.mediaType !== 'video') {
+                resourceBadge = `<a href="${isLocked ? '#locked' : escapeHtml(task.resource.url)}" ${isLocked ? 'aria-disabled="true" tabindex="-1" onclick="return false;" title="Complete previous week milestone to unlock"' : `target="_blank" rel="noopener noreferrer" title="${escapeHtml(task.resource.title || 'Documentation')}"`} class="resource-link-btn ${isLocked ? 'is-locked' : ''}">
                     <i class="bi bi-box-arrow-up-right me-1"></i>${escapeHtml(task.resource.type || 'Documentation')}
                    </a>`;
               }
@@ -583,10 +583,10 @@ document.addEventListener('DOMContentLoaded', async () => {
               if (task.type === 'project' || task.title.toLowerCase().includes('project') || task.title.toLowerCase().includes('capstone')) {
                 if (task.isProjectVerified && task.linkedRepoUrl) {
                   projectLinkHtml = `
-                    <span class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1 font-mono" style="font-size: 0.7rem;">
+                    <span class="text-success fw-semibold d-inline-flex align-items-center gap-1 font-mono" style="font-size: 0.72rem;">
                       <i class="bi bi-github"></i> Project Verified ✓
                     </span>
-                    <a href="${escapeHtml(task.linkedRepoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.72rem; height: 24px; line-height: 22px;">
+                    <a href="${isLocked ? '#locked' : escapeHtml(task.linkedRepoUrl)}" ${isLocked ? 'aria-disabled="true" tabindex="-1" onclick="return false;"' : 'target="_blank" rel="noopener noreferrer"'} class="btn btn-sm btn-outline-secondary py-0 px-2 ${isLocked ? 'disabled' : ''}" style="font-size: 0.72rem; height: 24px; line-height: 22px;">
                       <i class="bi bi-box-arrow-up-right me-1"></i>Repo
                     </a>
                   `;
@@ -618,16 +618,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ${escapeHtml(task.title)}
                       </h4>
                       <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="atlas-badge">
+                        <span class="text-teal small fw-semibold text-uppercase font-mono" style="font-size: 0.72rem;">
                           ${escapeHtml(task.type)}
                         </span>
-                        <span class="badge cp-tag">
+                        <span class="text-secondary small fw-semibold" style="font-size: 0.72rem;">
                           ${escapeHtml(task.priority)}
                         </span>
-                        <span class="badge cp-tag font-mono">
+                        <span class="text-secondary small font-mono" style="font-size: 0.72rem;">
                           <i class="bi bi-clock me-1"></i>${task.estimatedHours || 2}h
                         </span>
-                        ${resourceBadge}
+                        ${(task.videoComingSoon || task.videoStatus === 'coming_soon' || task.resource?.videoStatus === 'coming_soon' || task.hasVideo === false || vcComingSoonTaskIds.has(String(task._id))) ? `<button type="button" class="btn btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" ${isLocked ? 'disabled' : ''} style="font-size: 0.72rem; height: 26px; line-height: 24px; background: #FFFBEB; border: 1px solid #FCD34D; color: #B45309;" title="Video lesson coming soon — click to view weekly study brief"><i class="bi bi-hourglass-split"></i><span>Coming Soon</span></button>` : `<button type="button" class="btn ${task.isVideoVerified ? 'btn-outline-success' : 'btn-outline-primary'} btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" ${isLocked ? 'disabled' : ''} style="font-size: 0.72rem; height: 26px; line-height: 24px;" title="${escapeHtml(task.resource?.videoTitle ? `Watch assigned video: ${task.resource.videoTitle}` : 'Open Multi-Part Focus Video Chamber for this weekly topic')}"><i class="bi ${task.isVideoVerified ? 'bi-patch-check-fill' : 'bi-play-circle-fill'}"></i><span>${task.isVideoVerified ? 'Video Verified (Rewatch)' : (task.resource?.partsCount > 1 ? `Focus Video (${task.resource.partsCount} Parts)` : 'Focus Video Chamber')}</span></button>`} ${resourceBadge}
                         ${projectLinkHtml}
                       </div>
                     </div>
@@ -653,15 +653,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div>
               <div class="fw-bold text-ink d-flex align-items-center gap-2 mb-0.5">
                 Week ${weekNumber} Collegiate Assignment
-                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-monospace">10.0 Marks</span>
-                <span class="badge bg-warning bg-opacity-10 text-warning font-monospace" style="font-size: 0.7rem;">40% CMS Weight</span>
+                <span class="text-primary small font-monospace fw-semibold">&middot; 10.0 Marks</span>
+                <span class="text-warning-emphasis small font-monospace fw-semibold" style="font-size: 0.72rem;">&middot; 40% CMS Weight</span>
               </div>
               <div class="text-muted small">
                 Submit compiled solution PDF (Parts A + B). Dual-evaluated with Gemini Multimodal AI and team commit reviews.
               </div>
             </div>
           </div>
-          <button type="button" class="btn cp-btn-primary btn-sm px-3 py-2 flex-shrink-0" onclick="window.assignmentModal && window.assignmentModal.open({ weekNumber: ${weekNumber} })">
+          <button type="button" class="btn cp-btn-primary btn-sm px-3 py-2 flex-shrink-0" ${isLocked ? 'disabled aria-disabled="true" title="Complete previous week milestone to unlock"' : ''} onclick="if(${isLocked}) return false; window.assignmentModal && window.assignmentModal.open({ weekNumber: ${weekNumber} })">
             <i class="bi bi-cloud-arrow-up me-1"></i> Open Assignment
           </button>
         </div>
@@ -1363,7 +1363,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (evalData.isJobReady) {
         if (jobReadyBadge) {
-          jobReadyBadge.className = 'badge bg-success text-white font-mono px-3 py-1.5';
+          jobReadyBadge.className = 'font-mono small fw-bold text-success';
           jobReadyBadge.innerHTML = '<i class="bi bi-fire me-1"></i> 🔥 JOB READY CERTIFIED';
         }
         if (summaryText) {
@@ -1371,7 +1371,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       } else {
         if (jobReadyBadge) {
-          jobReadyBadge.className = 'badge bg-warning text-dark font-mono px-3 py-1.5';
+          jobReadyBadge.className = 'font-mono small fw-bold text-warning-emphasis';
           jobReadyBadge.innerHTML = '<i class="bi bi-lock-fill me-1"></i> 🔒 JOB READY IN PROGRESS';
         }
         if (summaryText) {
@@ -1860,10 +1860,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const nodesCardsHtml = filteredNodes.map((node) => {
         const typeBadgeClass =
           node.type === 'core'
-            ? 'bg-primary-subtle text-primary border border-primary-subtle'
+            ? 'text-primary'
             : node.type === 'recommended'
-            ? 'bg-success-subtle text-success border border-success-subtle'
-            : 'bg-info-subtle text-info border border-info-subtle';
+            ? 'text-success'
+            : 'text-info';
 
         const keyTags = (node.keyTopics || []).slice(0, 3).map(
           t => `<span class="dev-node-tag-pill">${escapeHtml(t)}</span>`
@@ -1996,12 +1996,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (stageBadge) stageBadge.textContent = `Stage ${stage?.stageNumber || 1}`;
       if (typeBadge) {
         typeBadge.textContent = node.status || node.type;
-        typeBadge.className = `badge font-mono px-2 py-1 ${
+        typeBadge.className = `font-mono small fw-bold text-uppercase ${
           node.type === 'core'
-            ? 'bg-primary-subtle text-primary border border-primary-subtle'
+            ? 'text-primary'
             : node.type === 'recommended'
-            ? 'bg-success-subtle text-success border border-success-subtle'
-            : 'bg-info-subtle text-info border border-info-subtle'
+            ? 'text-success'
+            : 'text-info'
         }`;
       }
       if (shortDescEl) shortDescEl.textContent = node.shortExplanation || '';
@@ -2085,7 +2085,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const btnFocus = document.getElementById('btnTopicModalAddToFocus');
       if (btnFocus) {
         btnFocus.onclick = () => {
-          showAlert(`🎯 Skill "${node.title}" added to your custom weekly focus list!`, 'success');
+          showAlert(`Skill "${node.title}" added to your custom weekly focus list.`, 'success');
           const modalInstance = bootstrap.Modal.getInstance(document.getElementById('devRoadmapTopicModal'));
           if (modalInstance) modalInstance.hide();
         };
@@ -2129,9 +2129,544 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Check URL query params for initial view
   const initUrlParams = new URLSearchParams(window.location.search);
-  if (initUrlParams.get('view') === 'explorer') {
-    switchRoadmapView('explorer');
+  if (initUrlParams.get('view') === 'explorer') {
+    switchRoadmapView('explorer');
+  }
+
+  // ── Focus Video Chamber Controller (Multi-Part Exact-Topic Player) ──
+  const vcComingSoonTaskIds = new Set();
+  const vcState = {
+    task: null,
+    parts: [],
+    alternatives: [],
+    activePartIndex: 0,
+    unlockedPartIndex: 0,
+    watchedPartIndices: new Set(),
+    watchSeconds: 0,
+    partWatchSeconds: 0,
+    maxWatchedTime: 0,
+    durationSeconds: 0,
+    midCheckPassed: false,
+    checkpointData: null,
+    ytPlayer: null,
+    timerInterval: null,
+  };
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
+
+  function stopVideoChamberTimers() {
+    if (vcState.timerInterval) {
+      clearInterval(vcState.timerInterval);
+      vcState.timerInterval = null;
+    }
+    try {
+      if (vcState.ytPlayer && typeof vcState.ytPlayer.destroy === 'function') {
+        vcState.ytPlayer.destroy();
+      }
+    } catch (_) {}
+    vcState.ytPlayer = null;
+  }
+
+  function renderVcPartsList() {
+    const listEl = document.getElementById('vcPartsList');
+    const progEl = document.getElementById('vcPartsProgressLabel');
+    if (!listEl) return;
+    const total = vcState.parts.length || 0;
+    if (progEl) progEl.textContent = `${vcState.watchedPartIndices.size} / ${total}`;
+
+    listEl.innerHTML = vcState.parts.map((part, idx) => {
+      const isDone = vcState.watchedPartIndices.has(idx);
+      const isUnlocked = idx <= vcState.unlockedPartIndex || isDone;
+      const isActive = idx === vcState.activePartIndex;
+      const statusIcon = isDone
+        ? '<i class="bi bi-check-circle-fill text-success"></i>'
+        : isUnlocked
+        ? `<i class="bi ${isActive ? 'bi-play-circle-fill text-primary' : 'bi-play-circle text-primary'}"></i>`
+        : '<i class="bi bi-lock-fill text-muted"></i>';
+      return `
+        <button type="button"
+          class="vc-part-card ${isActive ? 'is-active' : ''}"
+          data-vc-part-idx="${idx}"
+          ${!isUnlocked ? 'disabled' : ''}>
+          <span class="mt-0.5 flex-shrink-0">${statusIcon}</span>
+          <span class="min-w-0 flex-grow-1">
+            <span class="d-block fw-bold text-ink" style="font-size: 0.78rem;">${escapeHtml(part.lessonRoleLabel || `Part ${idx + 1}`)}</span>
+            <span class="d-block text-muted text-truncate" style="font-size: 0.73rem;">${escapeHtml(part.title || 'Tutorial Video')}</span>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-vc-part-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-vc-part-idx'));
+        if (idx <= vcState.unlockedPartIndex || vcState.watchedPartIndices.has(idx)) {
+          loadVcPart(idx);
+        }
+      });
+    });
+  }
+
+  function unlockNextVcPart(markCurrentDone = true) {
+    if (markCurrentDone) {
+      vcState.watchedPartIndices.add(vcState.activePartIndex);
+    }
+    const nextIdx = vcState.activePartIndex + 1;
+    if (nextIdx < vcState.parts.length) {
+      vcState.unlockedPartIndex = Math.max(vcState.unlockedPartIndex, nextIdx);
+      renderVcPartsList();
+      if (markCurrentDone) {
+        loadVcPart(nextIdx);
+      }
+    } else {
+      renderVcPartsList();
+      const cpBtn = document.getElementById('vcBtnLoadOrSubmitCheckpoint');
+      if (!vcState.midCheckPassed && !vcState.checkpointData && cpBtn) {
+        cpBtn.click();
+      }
+    }
+  }
+
+  function mountYouTubePartPlayer(part) {
+    stopVideoChamberTimers();
+    const loadingEl = document.getElementById('vcPlayerLoading');
+    const hostEl = document.getElementById('vcYtPlayerHost');
+    const fallbackEl = document.getElementById('vcPlayerFallback');
+    const extLink = document.getElementById('vcWatchExternalLink');
+    const fbLink = document.getElementById('vcFallbackExtLink');
+
+    const safeYtId = /^[A-Za-z0-9_-]{11}$/.test(String(part?.videoId || '').trim()) ? String(part.videoId).trim() : ''; if (!safeYtId) { renderComingSoonChamber(vcState.task, { lessonOverview: vcState.task?.description }); return; } const canonicalWatchUrl = `https://www.youtube.com/watch?v=${safeYtId}`; if (extLink) extLink.href = canonicalWatchUrl;
+    if (fbLink) fbLink.href = canonicalWatchUrl;
+
+    if (loadingEl) loadingEl.classList.add('d-none');
+    if (fallbackEl) {
+      fallbackEl.classList.add('d-none');
+      fallbackEl.classList.remove('d-flex');
+    }
+    if (hostEl) {
+      hostEl.classList.remove('d-none');
+      hostEl.innerHTML = '<div id="vcYtPlayerTarget" class="w-100 h-100"></div>';
+    }
+
+    vcState.partWatchSeconds = 0;
+    const markBtn = document.getElementById('vcBtnMarkPartDone');
+    if (markBtn) {
+      markBtn.classList.toggle('d-none', vcState.activePartIndex >= vcState.parts.length - 1);
+      markBtn.disabled = false;
+      markBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Complete Part &amp; Next';
+    }
+
+    const startWatchPoll = (isYtPlayer = false) => {
+      vcState.timerInterval = setInterval(() => {
+        if (document.hidden) return;
+        let playing = true;
+        if (isYtPlayer && vcState.ytPlayer && typeof vcState.ytPlayer.getPlayerState === 'function') {
+          const st = vcState.ytPlayer.getPlayerState();
+          playing = st === 1;
+          const dur = Number(vcState.ytPlayer.getDuration?.() || 0);
+          if (dur > 0) vcState.durationSeconds = Math.max(vcState.durationSeconds, dur);
+          const cur = Number(vcState.ytPlayer.getCurrentTime?.() || 0);
+          if (playing && cur > vcState.partWatchSeconds + 25) {
+            try { vcState.ytPlayer.seekTo(vcState.partWatchSeconds + 2, true); } catch (_) {}
+          } else if (cur > vcState.maxWatchedTime) {
+            vcState.maxWatchedTime = Math.floor(cur);
+          }
+          if (dur > 0 && cur >= dur * 0.7) {
+            vcState.watchedPartIndices.add(vcState.activePartIndex);
+            if (vcState.activePartIndex + 1 < vcState.parts.length && vcState.unlockedPartIndex < vcState.activePartIndex + 1) {
+              vcState.unlockedPartIndex = vcState.activePartIndex + 1;
+              renderVcPartsList();
+            }
+          }
+        }
+        if (playing) {
+          vcState.watchSeconds += 1;
+          vcState.partWatchSeconds += 1;
+          const timerText = document.getElementById('vcWatchTimerText');
+          if (timerText) timerText.textContent = formatSec(vcState.watchSeconds);
+        }
+      }, 1000);
+    };
+
+    if (window.YT && typeof window.YT.Player === 'function') { setTimeout(() => { const el = document.getElementById('vcYtPlayerTarget'); if (el && el.tagName !== 'IFRAME' && hostEl) { hostEl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(part.videoId)}?rel=0" title="${escapeHtml(part.title || 'Lesson Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-100 h-100 border-0"></iframe>`; if (!vcState.timerInterval) startWatchPoll(false); } }, 150);
+      try {
+        vcState.ytPlayer = new window.YT.Player('vcYtPlayerTarget', {
+          videoId: part.videoId,
+          playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+          events: {
+            onReady: () => startWatchPoll(true),
+            onStateChange: (ev) => {
+              if (ev.data === 0) {
+                unlockNextVcPart(true);
+              }
+            },
+            onError: () => {
+              if (hostEl) hostEl.classList.add('d-none');
+              if (fallbackEl) {
+                fallbackEl.classList.remove('d-none');
+                fallbackEl.classList.add('d-flex');
+              }
+            },
+          },
+        });
+        return;
+      } catch (_) {}
+    }
+
+    if (hostEl) {
+      hostEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(part.videoId)}?rel=0" title="${escapeHtml(part.title || 'Lesson Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-100 h-100 border-0"></iframe>`;
+    }
+    startWatchPoll(false);
+  }
+
+  function loadVcPart(index) {
+    if (!vcState.parts[index]) return;
+    vcState.activePartIndex = index;
+    const part = vcState.parts[index];
+
+    const titleEl = document.getElementById('vcActivePartTitle');
+    const chanEl = document.getElementById('vcActiveChannel');
+    const focusHeadingEl = document.getElementById('vcPartFocusHeading');
+    const expEl = document.getElementById('vcPartExplanation');
+    const takeEl = document.getElementById('vcPartTakeaways');
+
+    if (titleEl) titleEl.textContent = part.title || `Part ${index + 1}`;
+    if (chanEl) chanEl.textContent = part.channelTitle || 'Verified Educator';
+    if (focusHeadingEl) focusHeadingEl.textContent = part.lessonRoleLabel || `Part ${index + 1} Focus`;
+    if (expEl) expEl.textContent = part.explanationNotes || part.lessonOverview || '';
+    if (takeEl) {
+      const items = Array.isArray(part.keyTakeaways) ? part.keyTakeaways : [];
+      takeEl.innerHTML = items.map((t) => `<li class="mb-1">${escapeHtml(t)}</li>`).join('');
+    }
+
+    renderVcPartsList();
+    mountYouTubePartPlayer(part);
+  }
+
+  function markTaskButtonComingSoon(taskId) {
+    const idStr = String(taskId || '');
+    if (!idStr) return;
+    vcComingSoonTaskIds.add(idStr);
+    document.querySelectorAll(`.btn-open-video-chamber[data-task-id="${idStr}"]`).forEach((btn) => {
+      btn.className = 'btn btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1';
+      btn.style.background = '#FFFBEB';
+      btn.style.borderColor = '#FCD34D';
+      btn.style.color = '#B45309';
+      btn.title = 'Video lesson coming soon — click to view weekly study brief';
+      btn.innerHTML = '<i class="bi bi-hourglass-split"></i><span>Coming Soon</span>';
+    });
+  }
+
+  function renderComingSoonChamber(task, data = {}) {
+    const taskId = task?._id || task?.id;
+    markTaskButtonComingSoon(taskId);
+    document.getElementById('vcPlayerLoading')?.classList.add('d-none');
+    document.getElementById('vcYtPlayerHost')?.classList.add('d-none');
+    const fb = document.getElementById('vcPlayerFallback');
+    if (fb) {
+      fb.classList.add('d-none');
+      fb.classList.remove('d-flex');
+    }
+    const cs = document.getElementById('vcPlayerComingSoon');
+    if (cs) {
+      cs.classList.remove('d-none');
+      cs.classList.add('d-flex');
+    }
+    const msgEl = document.getElementById('vcComingSoonMsg');
+    if (msgEl) {
+      msgEl.textContent = data.comingSoonMessage || `Curated video explanations for "${task?.title || 'this weekly topic'}" are coming soon. Review the study brief below in the meantime.`;
+    }
+    const srcBadge = document.getElementById('vcModalSourceBadge');
+    if (srcBadge) {
+      srcBadge.className = 'font-mono small fw-semibold text-warning-emphasis';
+      srcBadge.textContent = 'Coming Soon';
+    }
+    const progLabel = document.getElementById('vcPartsProgressLabel');
+    if (progLabel) {
+      progLabel.className = 'font-mono small fw-semibold text-warning-emphasis';
+      progLabel.textContent = 'Coming Soon';
+    }
+    const partsList = document.getElementById('vcPartsList');
+    if (partsList) {
+      partsList.innerHTML = '<div class="p-3 rounded-3 border border-warning-subtle text-center" style="background: #FFFBEB;"><i class="bi bi-hourglass-split text-warning d-block fs-5 mb-1"></i><div class="fw-bold text-ink" style="font-size: 0.8rem;">Playlist Coming Soon</div><div class="text-muted" style="font-size: 0.73rem;">Video tutorials for this skill, course, or week are being curated.</div></div>';
+    }
+    document.getElementById('vcActivePartTitle').textContent = 'Video Lesson Coming Soon';
+    document.getElementById('vcActiveChannel').textContent = 'Curriculum Schedule';
+    document.getElementById('vcWatchExtWrap')?.classList.add('d-none');
+    document.getElementById('vcWatchTimerBadge')?.classList.add('d-none');
+    document.getElementById('vcBtnMarkPartDone')?.classList.add('d-none');
+    document.getElementById('vcAlternativesCard')?.classList.add('d-none');
+    document.getElementById('vcPartFocusHeading').textContent = 'Weekly Topic Study Brief';
+    document.getElementById('vcPartExplanation').textContent = data.lessonOverview || task?.description || 'Focused explanation for this weekly task.';
+    const takeEl = document.getElementById('vcPartTakeaways');
+    if (takeEl) {
+      takeEl.innerHTML = '<li class="mb-1">Video walkthroughs for this module are marked <strong>Coming Soon</strong>.</li><li class="mb-1">You can complete the Concept Check and Topic Reflection after studying this week\'s brief.</li>';
+    }
+  }
+
+  async function openFocusVideoChamber(taskId) {
+    const task = currentTasks.find((t) => String(t._id || t.id) === String(taskId)); if (!task) return; const isAdminUser = Boolean(window.Auth?.isAdmin()); const isGrad = currentRoadmap?.status === 'completed' || Number(currentRoadmap?.progressPercentage || 0) >= 100; const wkProg = (currentRoadmap?.weekProgress || []).find((p) => Number(p.weekNumber) === Number(task.weekNumber)); const wkLocked = !isAdminUser && !isGrad && (wkProg ? wkProg.status === 'locked' : Number(task.weekNumber) > 1); if (wkLocked) { showAlert(`Week ${task.weekNumber} is locked. Complete and pass the previous week's milestone to unlock it.`, 'warning'); return; }
+    if (!task) return;
+
+    const modalEl = document.getElementById('focusVideoChamberModal');
+    if (!modalEl || !window.bootstrap?.Modal) return;
+
+    stopVideoChamberTimers();
+    vcState.task = task;
+    vcState.parts = [];
+    vcState.alternatives = [];
+    vcState.activePartIndex = 0;
+    vcState.unlockedPartIndex = 0;
+    vcState.watchedPartIndices = new Set();
+    vcState.watchSeconds = Number(task.videoWatchTimeSeconds || 0);
+    vcState.maxWatchedTime = Number(task.videoMaxWatchedTime || 0);
+    vcState.durationSeconds = Number(task.videoDurationSeconds || 600);
+    vcState.midCheckPassed = Boolean(task.videoMidCheckPassed);
+    vcState.checkpointData = null;
+
+    const courseTitle = currentRoadmap?.careerTitle || currentRoadmap?.career?.title || 'Career Roadmap';
+    document.getElementById('vcModalCourseBadge').textContent = courseTitle;
+    document.getElementById('vcModalWeekBadge').textContent = `Week ${task.weekNumber || 1}`;
+    document.getElementById('vcModalTitle').textContent = task.title;
+    document.getElementById('vcWatchTimerText').textContent = formatSec(vcState.watchSeconds);
+    document.getElementById('vcPlayerLoading').classList.remove('d-none');
+    document.getElementById('vcYtPlayerHost').classList.add('d-none');
+    document.getElementById('vcPlayerFallback').classList.add('d-none'); const csResetEl = document.getElementById('vcPlayerComingSoon'); if (csResetEl) { csResetEl.classList.add('d-none'); csResetEl.classList.remove('d-flex'); } document.getElementById('vcWatchExtWrap')?.classList.remove('d-none'); document.getElementById('vcWatchTimerBadge')?.classList.remove('d-none'); const srcResetEl = document.getElementById('vcModalSourceBadge'); if (srcResetEl) { srcResetEl.className = 'font-mono small fw-semibold text-primary'; srcResetEl.textContent = 'Resolving...'; } const progResetEl = document.getElementById('vcPartsProgressLabel'); if (progResetEl) { progResetEl.className = 'font-mono small fw-semibold text-secondary'; progResetEl.textContent = '0 / 0'; }
+    document.getElementById('vcAlternativesCard').classList.add('d-none');
+    document.getElementById('vcReflectionInput').value = task.videoReflectionSummary || '';
+    document.getElementById('vcVerifyFeedback').classList.add('d-none');
+    document.getElementById('vcCheckpointFeedback').classList.add('d-none');
+    document.getElementById('vcCheckpointOptions').innerHTML = '';
+
+    const cpStatus = document.getElementById('vcCheckpointStatusBadge');
+    if (cpStatus) {
+      cpStatus.className = vcState.midCheckPassed
+        ? 'font-mono small fw-semibold text-success'
+        : 'font-mono small fw-semibold text-warning-emphasis';
+      cpStatus.textContent = vcState.midCheckPassed ? 'Passed' : 'Required';
+    }
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+    modalEl.addEventListener('hidden.bs.modal', stopVideoChamberTimers, { once: true }); if (task.videoComingSoon || task.videoStatus === 'coming_soon' || task.resource?.videoStatus === 'coming_soon' || task.hasVideo === false) { document.getElementById('vcLessonOverview').textContent = task.description || ''; document.getElementById('vcSearchQueryTag').textContent = ''; renderComingSoonChamber(task, { lessonOverview: task.description, comingSoonMessage: task.resource?.comingSoonMessage }); return; }
+
+    try {
+      const skillParam = task.skillName || task.skill?.name || task.title;
+      const hasPreassigned = task.resource?.videoStatus === 'ready' && Array.isArray(task.resource?.parts) && task.resource.parts.length > 0;
+      const res = hasPreassigned ? { data: task.resource } : await window.API.get('/youtube/resolve', {
+        auth: true,
+        query: {
+          skill: skillParam,
+          topic: task.title,
+          courseTitle,
+          weekNumber: task.weekNumber || 1,
+          taskDescription: task.description || '',
+          multiPart: '1',
+        },
+      });
+
+      const data = res?.data || {};
+      const parts = Array.isArray(data.parts) && data.parts.length > 0
+        ? data.parts
+        : (data.video ? [data.video] : []);
+      vcState.parts = parts;
+      vcState.alternatives = Array.isArray(data.alternatives) ? data.alternatives : [];
+
+      document.getElementById('vcModalSourceBadge').textContent =
+        data.source === 'youtube_ai_multipart' ? 'YouTube AI Match' : (data.isCached ? 'Cached Topic Lesson' : 'Curated Masterclass');
+      document.getElementById('vcSearchQueryTag').textContent = data.searchQueryUsed ? `Query: ${data.searchQueryUsed}` : '';
+      document.getElementById('vcLessonOverview').textContent = data.lessonOverview || task.description || ''; if (data.comingSoon || parts.length === 0) { renderComingSoonChamber(task, data); return; }
+
+      const altCard = document.getElementById('vcAlternativesCard');
+      const altList = document.getElementById('vcAlternativesList');
+      if (altCard && altList && vcState.alternatives.length > 0) {
+        altCard.classList.remove('d-none');
+        altList.innerHTML = vcState.alternatives.slice(0, 4).map((alt, i) => `
+          <button type="button" class="vc-alt-btn" data-vc-alt-idx="${i}" title="${escapeHtml(alt.title)}">
+            <i class="bi bi-arrow-repeat text-primary flex-shrink-0"></i><span class="vc-alt-label">${escapeHtml(alt.channelTitle || 'Alternative')}: ${escapeHtml(alt.title)}</span>
+          </button>
+        `).join('');
+        altList.querySelectorAll('[data-vc-alt-idx]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const altIdx = Number(btn.getAttribute('data-vc-alt-idx'));
+            const chosen = vcState.alternatives[altIdx];
+            if (!chosen) return;
+            const prev = vcState.parts[vcState.activePartIndex];
+            vcState.parts[vcState.activePartIndex] = {
+              ...prev,
+              ...chosen,
+              partNumber: vcState.activePartIndex + 1,
+              lessonRoleLabel: prev?.lessonRoleLabel || `Part ${vcState.activePartIndex + 1}`,
+              explanationNotes: prev?.explanationNotes || data.lessonOverview || '',
+              keyTakeaways: prev?.keyTakeaways || [],
+            };
+            loadVcPart(vcState.activePartIndex);
+            try {
+              await window.API.patch(`/youtube/tasks/${task._id || task.id}/switch-video`, {
+                videoId: chosen.videoId,
+                videoTitle: chosen.title,
+                channelTitle: chosen.channelTitle,
+                videoUrl: chosen.watchUrl,
+                thumbnailUrl: chosen.thumbnailUrl,
+              }, { auth: true });
+            } catch (_) {}
+          });
+        });
+      }
+
+      if (parts.length > 0) {
+        loadVcPart(0);
+      } else {
+        document.getElementById('vcPlayerLoading').classList.add('d-none');
+        document.getElementById('vcPlayerFallback').classList.remove('d-none');
+        document.getElementById('vcPlayerFallback').classList.add('d-flex');
+      }
+    } catch (err) {
+      document.getElementById('vcPlayerLoading').classList.add('d-none');
+      document.getElementById('vcPlayerFallback').classList.remove('d-none');
+      document.getElementById('vcPlayerFallback').classList.add('d-flex');
+      renderComingSoonChamber(task, { lessonOverview: task.description, comingSoonMessage: `Video lessons for "${task.title}" are coming soon. Review the study brief below.` });
+    }
+  }
+  window.openFocusVideoChamber = openFocusVideoChamber;
+
+  document.getElementById('vcBtnMarkPartDone')?.addEventListener('click', () => {
+    unlockNextVcPart(true);
+  });
+
+  document.getElementById('vcBtnLoadOrSubmitCheckpoint')?.addEventListener('click', async () => {
+    const task = vcState.task;
+    if (!task) return;
+    const btn = document.getElementById('vcBtnLoadOrSubmitCheckpoint');
+    const qEl = document.getElementById('vcCheckpointQuestion');
+    const optsEl = document.getElementById('vcCheckpointOptions');
+    const fbEl = document.getElementById('vcCheckpointFeedback');
+
+    if (!vcState.checkpointData) {
+      btn.disabled = true;
+      btn.textContent = 'Generating Checkpoint...';
+      try {
+        const res = await window.API.get(`/roadmaps/tasks/${task._id || task.id}/video-checkpoint`, { auth: true });
+        const cp = res?.checkpoint || res?.data?.checkpoint;
+        if (cp && Array.isArray(cp.options)) {
+          vcState.checkpointData = cp;
+          qEl.textContent = cp.question;
+          optsEl.innerHTML = cp.options.map((opt, idx) => `
+            <label class="d-flex align-items-start gap-2 p-2 rounded-2 border border-line bg-light small cursor-pointer">
+              <input class="form-check-input mt-0.5 flex-shrink-0" type="radio" name="vcCpOpt" value="${idx}">
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `).join('');
+          btn.innerHTML = '<i class="bi bi-check2 me-1"></i> Verify Answer';
+        }
+      } catch (e) {
+        fbEl.classList.remove('d-none');
+        fbEl.className = 'small text-danger mb-2';
+        fbEl.textContent = e.message || 'Unable to load checkpoint.';
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    const selected = document.querySelector('input[name="vcCpOpt"]:checked');
+    if (!selected) {
+      fbEl.classList.remove('d-none');
+      fbEl.className = 'small text-warning mb-2';
+      fbEl.textContent = 'Please select an answer option first.';
+      return;
+    }
+    const val = Number(selected.value);
+    if (val === vcState.checkpointData.correctIndex) {
+      vcState.midCheckPassed = true;
+      fbEl.classList.remove('d-none');
+      fbEl.className = 'small text-success mb-2 fw-semibold';
+      fbEl.textContent = vcState.checkpointData.explanation || 'Correct concept check.';
+      const cpStatus = document.getElementById('vcCheckpointStatusBadge');
+      if (cpStatus) {
+        cpStatus.className = 'font-mono small fw-semibold text-success';
+        cpStatus.textContent = 'Passed';
+      }
+    } else {
+      fbEl.classList.remove('d-none');
+      fbEl.className = 'small text-danger mb-2';
+      fbEl.textContent = 'Not quite - review the Topic Explanation Brief and try again.';
+    }
+  });
+
+  document.getElementById('vcBtnVerifyVideo')?.addEventListener('click', async () => {
+    const task = vcState.task;
+    if (!task) return;
+    const fbEl = document.getElementById('vcVerifyFeedback');
+    const btn = document.getElementById('vcBtnVerifyVideo');
+    const reflectionText = (document.getElementById('vcReflectionInput')?.value || '').trim();
+
+    if (reflectionText.split(/\s+/).filter(Boolean).length < 10) {
+      fbEl.classList.remove('d-none');
+      fbEl.className = 'small text-warning mb-2';
+      fbEl.textContent = 'Please write at least 10 words explaining what you learned from this lesson.';
+      return;
+    }
+
+    btn.disabled = true;
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Verifying with AI...';
+
+    try {
+      const activePart = vcState.parts[vcState.activePartIndex] || {};
+      const res = await window.API.post(
+        `/roadmaps/tasks/${task._id || task.id}/verify-video`,
+        {
+          watchTimeSeconds: Math.max(vcState.watchSeconds, 30),
+          durationSeconds: Math.max(vcState.durationSeconds, 60),
+          maxWatchedTime: Math.max(vcState.maxWatchedTime, vcState.watchSeconds),
+          midCheckPassed: vcState.midCheckPassed,
+          reflectionText,
+          activeVideoTitle: activePart.title || task.title,
+        },
+        { auth: true }
+      );
+
+      if (res.success && res.data) {
+        task.completed = true;
+        task.isVideoVerified = true;
+        if (currentRoadmap && res.data.roadmap) {
+          currentRoadmap.progressPercentage = res.data.roadmap.progressPercentage;
+          currentRoadmap.completedTasksCount = res.data.roadmap.completedTasks;
+          currentRoadmap.weekProgress = res.data.roadmap.weekProgress;
+        }
+        fbEl.classList.remove('d-none');
+        fbEl.className = 'small text-success mb-2 fw-semibold';
+        fbEl.textContent = res.data.evaluation?.feedback || 'Video lesson verified and task completed.';
+        renderRoadmap();
+        showAlert('Video learning session verified and task marked complete.', 'success');
+      } else {
+        fbEl.classList.remove('d-none');
+        fbEl.className = 'small text-danger mb-2';
+        fbEl.textContent = res.message || 'Verification failed. Expand your reflection notes and retry.';
+      }
+    } catch (err) {
+      fbEl.classList.remove('d-none');
+      fbEl.className = 'small text-danger mb-2';
+      fbEl.textContent = err.message || 'Reflection needs more technical detail from the video.';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-open-video-chamber');
+    if (btn && !btn.disabled) {
+      const taskId = btn.getAttribute('data-task-id');
+      if (taskId) openFocusVideoChamber(taskId);
+    }
+  });
 
   loadRoadmap();
 });

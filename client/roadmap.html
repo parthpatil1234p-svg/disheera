@@ -319,14 +319,14 @@
               </button>
               <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold text-secondary" id="btnViewDeveloperExplorer" data-target-view="explorer">
                 <i class="bi bi-diagram-3-fill me-1 text-primary"></i> Interactive Developer Roadmaps
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1 font-mono d-none d-md-inline-block">roadmap.sh</span>
+                <span class="text-primary ms-1 font-mono small fw-semibold d-none d-md-inline-block">roadmap.sh</span>
               </button>
             </div>
             <div class="d-flex align-items-center gap-2 me-2">
-              <button type="button" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1.5 px-3 py-1 fw-semibold rounded-pill" onclick="window.leaderboardView && window.leaderboardView.open()" title="National Merit Leaderboard & Top 3 Podium">
-                <i class="bi bi-trophy-fill text-warning"></i> <span>Leaderboard &amp; Rewards</span>
+              <button type="button" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1.5 px-3 py-1 fw-semibold rounded-pill" style="color: #92400E; border-color: #D97706; background-color: #FFFBEB;" onclick="window.leaderboardView && window.leaderboardView.open()" title="National Merit Leaderboard & Top 3 Podium">
+                <i class="bi bi-trophy-fill" style="color: #B45309;"></i> <span>Leaderboard &amp; Rewards</span>
               </button>
-              <span class="badge bg-emerald-soft text-secondary border border-emerald-200/50 font-mono d-none d-lg-inline-flex align-items-center gap-1" style="font-size: 0.75rem;">
+              <span class="text-secondary font-mono d-none d-lg-inline-flex align-items-center gap-1 small fw-semibold" style="font-size: 0.75rem;">
                 <i class="bi bi-patch-check-fill text-success"></i> Industry Standard 2026
               </span>
             </div>
@@ -343,7 +343,7 @@
                 <!-- Dynamically populated buttons for Track 1 and Track 2 -->
               </div>
               <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-emerald-soft text-secondary font-mono border border-emerald-200/50" id="roadmapTrackModeBadge" style="font-size: 0.75rem;">PARALLEL TRACK LEARNING</span>
+                <span class="text-teal font-mono fw-semibold" id="roadmapTrackModeBadge" style="font-size: 0.75rem;">PARALLEL TRACK LEARNING</span>
                 <a href="recommendations.html" class="btn btn-sm cp-btn-primary py-1 px-3 d-none" id="btnRoadmapEnrollSecondTrack">
                   <i class="bi bi-plus-circle me-1"></i> + Add 2nd Related Course
                 </a>
@@ -394,7 +394,7 @@
                   </div>
                   <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                      <span class="badge bg-success text-white font-mono" style="font-size: 0.72rem;">CAREER ROUTE GRADUATED &middot; 100%</span>
+                      <span class="font-mono fw-bold text-success text-uppercase" style="font-size: 0.75rem;">CAREER ROUTE GRADUATED &middot; 100%</span>
                       <h2 class="h6 fw-bold text-ink mb-0" id="graduationCelebrationTitle">Congratulations! You Have Graduated!</h2>
                     </div>
                     <p class="text-secondary small mb-0" id="graduationCelebrationSubtitle" style="max-width: 680px;">
@@ -423,10 +423,10 @@
                 <div id="roadmapJobReadyCard" class="card p-3 mx-auto text-start shadow-sm border border-line" style="max-width: 720px; background: rgba(255, 255, 255, 0.95); border-radius: 12px;">
                   <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
-                      <span class="badge" id="jobReadyBadge">Job Ready Status</span>
+                      <span class="font-mono small fw-bold text-dark" id="jobReadyBadge">Job Ready Status</span>
                       <span class="small font-mono text-muted" id="jobReadyReadinessScore">Readiness: 0%</span>
                     </div>
-                    <span class="badge badge-navy font-mono" style="font-size: 0.7rem;">4-CRITERIA STANDARD</span>
+                    <span class="font-mono small fw-semibold text-primary" style="font-size: 0.72rem;">4-CRITERIA STANDARD</span>
                   </div>
                   <p class="small text-secondary mb-2" id="jobReadySummaryText">
                     Job Ready Certification requires satisfying all 4 industry hiring benchmarks:
@@ -442,24 +442,27 @@
           <!-- ============================================================
                STITCH HIGH-LEVEL TRACK HEADER & BENCHMARK STATUS DECK
                ============================================================ -->
-          <div class="roadmap-header-card bg-surface-pure rounded-xl p-4 p-md-5 mb-4 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)] border border-whisper flex flex-col gap-4">
+          <div class="roadmap-header-card bg-surface-pure rounded-xl p-4 p-md-5 mb-4 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.07)] border border-whisper flex flex-col gap-4">
             <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
               <!-- Track Meta Details -->
               <div>
-                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                  <span class="atlas-badge" id="roadmapStatusAtlasBadge">
-                    <i class="bi bi-compass text-teal"></i> ACTIVE ROUTE
+                <div class="d-flex align-items-center gap-2.5 mb-2 flex-wrap text-xs">
+                  <span class="text-teal fw-bold text-uppercase font-mono" id="roadmapStatusAtlasBadge">
+                    <i class="bi bi-compass text-teal me-1"></i>ACTIVE ROUTE
                   </span>
-                  <span class="badge badge-navy font-mono" id="roadmapDurationBadge">
+                  <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                  <span class="text-slate-700 font-mono fw-semibold" id="roadmapDurationBadge">
                     8 Weeks
                   </span>
-                  <span class="badge cp-tag" id="roadmapPaceBadge">
+                  <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                  <span class="text-slate-600 fw-semibold" id="roadmapPaceBadge">
                     Balanced Pace
                   </span>
-                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft text-secondary font-code-sm text-code-sm border border-emerald-200/50">
-                    <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                  <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                  <span class="inline-flex items-center gap-1.5 text-emerald-700 font-code-sm fw-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     Academic Ledger Verified · 892 CMS
-                  </div>
+                  </span>
                 </div>
                 <h1 class="h2 fw-bold text-on-background mb-2 d-flex align-items-center gap-2 tracking-tight">
                   <i class="bi bi-signpost-2 text-teal" id="careerIcon"></i>
@@ -484,13 +487,13 @@
                 <a href="dashboard.html?action=mock-interview" class="btn btn-outline-primary btn-sm px-3 d-inline-flex align-items-center" id="btnRoadmapMockInterview" title="Practice AI voice mock interview for this career track">
                   <i class="bi bi-mic-fill me-1"></i> AI Mock Interview
                 </a>
-                <button type="button" class="btn btn-outline-warning btn-sm px-3 d-inline-flex align-items-center" id="btnTestStreakNudge" title="Trigger automated streak & inactivity reminder email to your inbox">
+                <button type="button" class="btn btn-outline-warning btn-sm px-3 d-inline-flex align-items-center" style="color: #92400E; border-color: #D97706; background-color: #FFFBEB;" id="btnTestStreakNudge" title="Trigger automated streak & inactivity reminder email to your inbox">
                   <i class="bi bi-bell-fill me-1"></i> Streak Alert
                 </button>
-                <button type="button" class="btn btn-sm px-3 d-inline-flex align-items-center text-white" style="background: linear-gradient(135deg, #6366f1, #10b981); border: none;" onclick="openProjectVerificationModal()" title="Verify your project repository with GitHub AST & AI Rubric">
+                <button type="button" class="btn btn-sm px-3 d-inline-flex align-items-center text-white" style="background: #047857; background-color: #047857; border: none;" onclick="openProjectVerificationModal()" title="Verify your project repository with GitHub AST & AI Rubric">
                   <i class="bi bi-patch-check-fill me-1"></i> Verify Project
                 </button>
-                <button type="button" class="btn btn-outline-danger btn-sm px-3" id="btnAbandonRouteRoadmap" data-bs-toggle="modal" data-bs-target="#modalAbandonRouteRoadmap" title="Abandon this route to pick a new track">
+                <button type="button" class="btn btn-outline-danger btn-sm px-3" style="color: #B91C1C; border-color: #B91C1C;" id="btnAbandonRouteRoadmap" data-bs-toggle="modal" data-bs-target="#modalAbandonRouteRoadmap" title="Abandon this route to pick a new track">
                   <i class="bi bi-x-circle me-1"></i> Abandon Route
                 </button>
               </div>
@@ -503,7 +506,7 @@
                 <div class="d-flex align-items-center justify-content-between text-on-surface font-body-sm mb-1">
                   <div class="d-flex align-items-center gap-2">
                     <span class="font-headline-sm font-semibold tracking-tight text-on-background" id="roadmapTasksCounter">0 of 0 tasks completed</span>
-                    <span class="badge bg-blue-soft text-primary font-caption text-uppercase tracking-wider">Active Stage</span>
+                    <span class="text-primary font-caption fw-bold text-uppercase tracking-wider small">Active Stage</span>
                   </div>
                   <span class="font-code-sm text-primary font-bold" id="roadmapPercentage">0%</span>
                 </div>
@@ -566,19 +569,20 @@
                 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 gap-2">
                   <div>
                     <div class="d-flex align-items-center gap-2 mb-1">
-                      <span class="atlas-badge">
+                      <span class="text-teal fw-bold small text-uppercase font-mono">
                         <i class="bi bi-signpost-split-fill text-teal me-1"></i> INTERACTIVE CAREER ROUTE MAP
                       </span>
-                      <span class="badge badge-navy font-monospace" id="routeTotalWeeksBadge">8 Milestone Stations</span>
+                      <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                      <span class="text-secondary small font-monospace fw-semibold" id="routeTotalWeeksBadge">8 Milestone Stations</span>
                     </div>
                     <h2 class="h5 fw-bold text-on-background mb-1">Student Learning Pathway &amp; Milestone Stations</h2>
                     <p class="text-slate-caption small mb-0">Step-by-step curriculum progression from foundation to verified enterprise mastery. Click any station to focus tasks.</p>
                   </div>
-                  <div class="d-flex align-items-center gap-2 small flex-wrap">
-                    <span class="badge badge-matched d-inline-flex align-items-center gap-1"><i class="bi bi-check2-circle"></i> Completed</span>
-                    <span class="badge badge-teal d-inline-flex align-items-center gap-1"><span class="route-legend-pulse"></span> Current Focus</span>
-                    <span class="badge bg-warning text-dark d-inline-flex align-items-center gap-1"><i class="bi bi-lightning-charge-fill"></i> Test Ready</span>
-                    <span class="badge cp-tag d-inline-flex align-items-center gap-1"><i class="bi bi-lock-fill"></i> Locked</span>
+                  <div class="d-flex align-items-center gap-3 small flex-wrap text-xs fw-semibold">
+                    <span class="text-success d-inline-flex align-items-center gap-1"><i class="bi bi-check2-circle"></i> Completed</span>
+                    <span class="text-teal d-inline-flex align-items-center gap-1"><span class="route-legend-pulse"></span> Current Focus</span>
+                    <span class="text-warning-emphasis d-inline-flex align-items-center gap-1"><i class="bi bi-lightning-charge-fill"></i> Test Ready</span>
+                    <span class="text-secondary d-inline-flex align-items-center gap-1"><i class="bi bi-lock-fill"></i> Locked</span>
                   </div>
                 </div>
 
@@ -590,7 +594,7 @@
                         <i class="bi bi-geo-alt-fill text-teal me-1"></i>
                         <span id="routeActiveStationLabel">Station 1: Week 1</span>
                       </span>
-                      <span class="badge bg-emerald-soft text-secondary font-monospace border border-emerald-200/50" id="routeCompletionPercentBadge">0% Mastered</span>
+                      <span class="text-emerald-700 fw-semibold small font-monospace" id="routeCompletionPercentBadge">0% Mastered</span>
                     </div>
                     <div class="small text-slate-caption font-monospace" id="routeOverallMilestonesTelemetry">
                       <i class="bi bi-shield-check text-success me-1"></i>Verified on-chain
@@ -774,7 +778,7 @@
                 <div class="bg-surface-pure rounded-xl p-4 shadow-sm border border-whisper flex flex-col gap-3">
                   <div class="d-flex align-items-center justify-content-between">
                     <h4 class="font-headline-sm text-headline-sm font-semibold text-on-background mb-0">Collegiate Standards</h4>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono text-xs">Weekly Assignments</span>
+                    <span class="text-primary font-mono text-xs fw-semibold">Weekly Assignments</span>
                   </div>
                   <p class="font-body-sm text-slate-body mb-0">
                     Milestone assignments are evaluated across 4 core engineering dimensions:
@@ -782,19 +786,19 @@
                   <div class="d-flex flex-column gap-2 mt-1">
                     <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
                       <span class="fw-medium text-on-background">1. Technical Depth</span>
-                      <span class="badge bg-primary text-white font-mono">3.0 M</span>
+                      <span class="text-primary fw-bold font-mono">3.0 M</span>
                     </div>
                     <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
                       <span class="fw-medium text-on-background">2. Problem Solving &amp; Query Optimization</span>
-                      <span class="badge bg-primary text-white font-mono">3.0 M</span>
+                      <span class="text-primary fw-bold font-mono">3.0 M</span>
                     </div>
                     <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
                       <span class="fw-medium text-on-background">3. Code Authenticity &amp; Integrity</span>
-                      <span class="badge bg-primary text-white font-mono">2.0 M</span>
+                      <span class="text-primary fw-bold font-mono">2.0 M</span>
                     </div>
                     <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
                       <span class="fw-medium text-on-background">4. Dossier Presentation Hygiene</span>
-                      <span class="badge bg-primary text-white font-mono">2.0 M</span>
+                      <span class="text-primary fw-bold font-mono">2.0 M</span>
                     </div>
                   </div>
                 </div>
@@ -816,13 +820,13 @@
             <div class="row align-items-center g-4">
               <div class="col-lg-8">
                 <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                  <span class="badge bg-primary text-white font-mono px-3 py-1" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                  <span class="font-mono fw-bold text-primary text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">
                     <i class="bi bi-diagram-3-fill me-1"></i> ROADMAP.SH COMMUNITY STANDARD
                   </span>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle font-mono px-2 py-1" style="font-size: 0.75rem;">
+                  <span class="font-mono fw-semibold text-success" style="font-size: 0.75rem;">
                     <i class="bi bi-shield-check me-1"></i> Industry Vetted 2026
                   </span>
-                  <span class="badge bg-light text-secondary border font-mono px-2 py-1" style="font-size: 0.75rem;">
+                  <span class="font-mono text-secondary" style="font-size: 0.75rem;">
                     Click any node for topic guides &amp; vetted docs
                   </span>
                 </div>
@@ -1103,7 +1107,7 @@
     <!-- Abandon Route Modal (Roadmap) -->
     <div class="modal fade" id="modalAbandonRouteRoadmap" tabindex="-1" aria-labelledby="modalAbandonRouteRoadmapTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-line shadow-lg">
+        <div class="modal-content border-line shadow-md">
           <div class="modal-header border-bottom border-line">
             <h5 class="modal-title text-danger d-flex align-items-center gap-2" id="modalAbandonRouteRoadmapTitle">
               <i class="bi bi-exclamation-triangle-fill text-danger"></i> Abandon Current Career Route?
@@ -1136,12 +1140,12 @@
     <!-- Interactive Developer Roadmap Topic Guide Modal -->
     <div class="modal fade" id="devRoadmapTopicModal" tabindex="-1" aria-labelledby="devRoadmapTopicModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden; background: #FFFFFF;">
+        <div class="modal-content border-0 shadow-md" style="border-radius: 16px; overflow: hidden; background: #FFFFFF;">
           <div class="modal-header py-3 px-4" style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0;">
             <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="badge bg-primary text-white font-mono px-2 py-1" id="topicModalTrackBadge">Frontend</span>
-              <span class="badge bg-light text-secondary border font-mono px-2 py-1" id="topicModalStageBadge">Stage 1</span>
-              <span class="badge bg-info-subtle text-info border border-info-subtle font-mono px-2 py-1" id="topicModalTypeBadge">Core Foundation</span>
+              <span class="font-mono small fw-bold text-primary" id="topicModalTrackBadge">Frontend</span>
+              <span class="font-mono small text-secondary" id="topicModalStageBadge">Stage 1</span>
+              <span class="font-mono small fw-semibold text-info" id="topicModalTypeBadge">Core Foundation</span>
             </div>
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
@@ -1212,6 +1216,147 @@
       </div>
     </div>
 
+    <!-- Focus Video Chamber Modal (Exact-Topic Multi-Part Player & Checkpoints) -->
+    <div class="modal fade" id="focusVideoChamberModal" tabindex="-1" aria-labelledby="vcModalTitle" aria-hidden="true" data-bs-backdrop="static">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-md bg-white" style="border-radius: 18px; overflow: hidden;">
+          <div class="modal-header py-3 px-4 bg-white border-bottom border-line">
+            <div class="d-flex flex-column gap-1">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-primary text-white font-mono px-2.5 py-1" id="vcModalCourseBadge">Course Track</span>
+                <span class="badge bg-light text-secondary border font-mono px-2.5 py-1" id="vcModalWeekBadge">Week 1</span>
+                <span class="badge bg-info-subtle text-primary border border-primary-subtle font-mono px-2.5 py-1" id="vcModalSourceBadge">YouTube AI Match</span>
+              </div>
+              <h3 class="h5 fw-bold text-ink mb-0 mt-1" id="vcModalTitle">Weekly Skill Video Chamber</h3>
+            </div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close Video Chamber"></button>
+          </div>
+
+          <div class="modal-body p-3 p-md-4 bg-canvas">
+            <div class="row g-4">
+              <!-- Left Main Column: Video Player + AI Topic Explanation -->
+              <div class="col-lg-8">
+                <div class="card border border-line bg-white shadow-xs overflow-hidden mb-3" style="border-radius: 14px;">
+                  <div class="ratio ratio-16x9 bg-light position-relative" id="vcPlayerWrapper">
+                    <div id="vcPlayerLoading" class="d-flex flex-column align-items-center justify-content-center h-100 w-100 bg-light text-secondary p-4 text-center">
+                      <div class="spinner-border text-primary mb-2" role="status"></div>
+                      <div class="fw-semibold text-ink small">Resolving exact-topic tutorial parts...</div>
+                      <div class="text-muted" style="font-size: 0.78rem;">Analyzing weekly curriculum &amp; selecting verified walkthroughs</div>
+                    </div>
+                    <div id="vcYtPlayerHost" class="w-100 h-100 d-none"></div>
+                    <div id="vcPlayerFallback" class="d-none flex-column align-items-center justify-content-center h-100 w-100 bg-light p-4 text-center">
+                      <i class="bi bi-play-btn text-primary fs-1 mb-2"></i>
+                      <div class="fw-bold text-ink small mb-1" id="vcFallbackMsg">Player preview unavailable in embedded view.</div>
+                      <a id="vcFallbackExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn cp-btn-primary btn-sm mt-2">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Open Video on YouTube
+                      </a>
+                    </div>
+                    <div id="vcPlayerComingSoon" class="d-none flex-column align-items-center justify-content-center h-100 w-100 p-4 text-center" style="background: linear-gradient(135deg, #FFFBEB 0%, #F8FAFC 100%);">
+                      <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 52px; height: 52px; background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309;">
+                        <i class="bi bi-camera-video fs-4"></i>
+                      </div>
+                      <span class="badge font-mono mb-2 px-3 py-1" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; font-size: 0.72rem;">
+                        <i class="bi bi-hourglass-split me-1"></i>COMING SOON
+                      </span>
+                      <div class="fw-bold text-ink mb-1" id="vcComingSoonHeading" style="font-size: 0.98rem;">Video Lesson Coming Soon</div>
+                      <p class="text-secondary small mb-0" id="vcComingSoonMsg" style="max-width: 420px; line-height: 1.5;">
+                        Curated video explanations for this skill, course, or weekly task are coming soon. Review the study brief below in the meantime.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="p-3 bg-white border-top border-line d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="min-w-0 flex-grow-1" style="max-width: 100%; flex-basis: 220px;">
+                      <div class="fw-bold text-ink small text-truncate" id="vcActivePartTitle">Select a video part</div>
+                      <div class="text-muted text-truncate" style="font-size: 0.76rem;">
+                        <i class="bi bi-person-video3 text-primary me-1"></i>
+                        <span id="vcActiveChannel">Instructor</span>
+                        <span id="vcWatchExtWrap"><span class="mx-1">&middot;</span><a id="vcWatchExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-none">Open on YouTube</a></span>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mw-100">
+                      <span class="badge bg-light text-ink border font-mono px-2.5 py-1.5" id="vcWatchTimerBadge">
+                        <i class="bi bi-clock me-1 text-primary"></i><span id="vcWatchTimerText">00:00</span> watched
+                      </span>
+                      <button type="button" class="btn btn-outline-primary btn-sm d-none text-nowrap" id="vcBtnMarkPartDone">
+                        <i class="bi bi-check2-circle me-1"></i> Complete Part &amp; Next
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Switch Alternative Instructors -->
+                <div class="card border border-line bg-white p-3 mb-3 d-none" id="vcAlternativesCard" style="border-radius: 12px;">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="small fw-bold text-ink"><i class="bi bi-collection-play text-primary me-1"></i> Alternative Instructors for This Topic</span>
+                    <span class="text-muted" style="font-size: 0.74rem;">Switch if preferred</span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2" id="vcAlternativesList"></div>
+                </div>
+
+                <!-- AI Topic Explanation Brief -->
+                <div class="card border p-3 p-md-4 bg-white" style="border-radius: 14px; border-color: #BFDBFE !important; background: #F8FAFC !important;">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle font-mono">
+                      <i class="bi bi-journal-check me-1"></i> Week Topic Explanation Brief
+                    </span>
+                    <span class="text-muted font-mono text-break" style="font-size: 0.72rem;" id="vcSearchQueryTag"></span>
+                  </div>
+                  <p class="text-secondary small mb-3" id="vcLessonOverview" style="line-height: 1.55;">
+                    Lesson overview loads automatically for this weekly topic.
+                  </p>
+                  <div class="p-3 rounded-3 bg-white border border-line">
+                    <div class="fw-bold text-ink small mb-1" id="vcPartFocusHeading">Why This Video Explains This Part</div>
+                    <p class="text-secondary small mb-2" id="vcPartExplanation" style="line-height: 1.55;"></p>
+                    <ul class="small text-secondary mb-0 ps-3" id="vcPartTakeaways"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Sidebar: Sequential Parts + Checkpoint + Reflection -->
+              <div class="col-lg-4 d-flex flex-column gap-3">
+                <!-- Parts Playlist -->
+                <div class="card border border-line bg-white p-3 shadow-xs" style="border-radius: 14px;">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h4 class="h6 fw-bold text-ink mb-0"><i class="bi bi-list-ol text-primary me-1"></i> Lesson Parts</h4>
+                    <span class="badge bg-light text-secondary border font-mono" id="vcPartsProgressLabel">0 / 0</span>
+                  </div>
+                  <div class="d-flex flex-column gap-2" id="vcPartsList"></div>
+                </div>
+
+                <!-- Concept Pulse Checkpoint -->
+                <div class="card border border-line bg-white p-3 shadow-xs" style="border-radius: 14px;" id="vcCheckpointCard">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h4 class="h6 fw-bold text-ink mb-0"><i class="bi bi-patch-question text-primary me-1"></i> Concept Check</h4>
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-mono" id="vcCheckpointStatusBadge">Required</span>
+                  </div>
+                  <p class="text-muted small mb-2" id="vcCheckpointQuestion">Complete watching the lesson or click below to verify your understanding.</p>
+                  <div id="vcCheckpointOptions" class="d-flex flex-column gap-1.5 mb-2"></div>
+                  <div id="vcCheckpointFeedback" class="small d-none mb-2"></div>
+                  <button type="button" class="btn btn-outline-primary btn-sm w-100" id="vcBtnLoadOrSubmitCheckpoint">
+                    <i class="bi bi-lightning-charge me-1"></i> Load Concept Check Question
+                  </button>
+                </div>
+
+                <!-- Post-Video Reflection -->
+                <div class="card border border-line bg-white p-3 shadow-xs" style="border-radius: 14px;" id="vcReflectionCard">
+                  <h4 class="h6 fw-bold text-ink mb-1"><i class="bi bi-pencil-square text-success me-1"></i> Topic Reflection &amp; Verify</h4>
+                  <p class="text-muted mb-2" style="font-size: 0.76rem;">
+                    Summarize 2-3 key concepts you learned from this video lesson to verify the task.
+                  </p>
+                  <textarea id="vcReflectionInput" class="form-control form-control-sm bg-light border-line text-ink mb-2" rows="3" placeholder="Explain in your own words what you learned and how it applies to this week's task..."></textarea>
+                  <div id="vcVerifyFeedback" class="small d-none mb-2"></div>
+                  <button type="button" class="btn cp-btn-primary btn-sm w-100 fw-semibold" id="vcBtnVerifyVideo">
+                    <i class="bi bi-shield-check me-1"></i> Verify &amp; Complete Task
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Footer -->
     <footer class="atlas-footer py-4 mt-5 border-top border-whisper bg-surface-pure">
       <div class="container">
@@ -1220,9 +1365,10 @@
             <div class="footer-title fw-bold text-on-background">Disheera &mdash; Career Tracks</div>
             <div class="text-slate-caption small">Verified Skill Roadmaps &amp; Proctored Milestone Progress</div>
           </div>
-          <div class="col-md-6 text-center text-md-end">
-            <span class="badge bg-emerald-soft text-secondary border border-emerald-200/50 font-monospace me-2">Enterprise Edition</span>
-            <span class="badge bg-blue-soft text-primary border border-primary-subtle font-monospace px-3 py-1">&copy; 2026 Disheera</span>
+          <div class="col-md-6 text-center text-md-end small text-slate-caption font-monospace">
+            <span>Enterprise Edition</span>
+            <span aria-hidden="true" class="mx-2">&middot;</span>
+            <span class="fw-semibold text-on-background">&copy; 2026 Disheera</span>
           </div>
         </div>
         <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 mt-3 border-top border-whisper small text-slate-caption">

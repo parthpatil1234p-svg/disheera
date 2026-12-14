@@ -158,7 +158,7 @@ window.GoogleAuth = (function () {
 
       modalEl.innerHTML = `
         <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
-          <div class="modal-content bg-white border border-line shadow-lg text-ink p-2 rounded-3" style="border-color: #E2E8F0; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12);">
+          <div class="modal-content bg-white border border-line shadow-lg text-ink p-2 rounded-3" style="border-color: #E2E8F0; box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.12);">
             <div class="modal-header border-bottom border-line pb-3">
               <div class="d-flex align-items-center gap-2">
                 <div class="rounded-circle d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success p-1" style="width: 36px; height: 36px;">

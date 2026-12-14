@@ -150,7 +150,17 @@ const Auth = {
    */
   setCurrentUser(user) {
     if (user) {
-      localStorage.setItem(window.CONFIG?.USER_KEY || 'careerpath_user', JSON.stringify(user));
+      let prev = {};
+      try {
+        prev = JSON.parse(localStorage.getItem(window.CONFIG?.USER_KEY || 'careerpath_user') || '{}') || {};
+      } catch (_) {}
+      const merged = {
+        ...user,
+        ...(user.role === undefined && prev.role ? { role: prev.role } : {}),
+        ...(user.isAdmin === undefined && prev.isAdmin !== undefined ? { isAdmin: prev.isAdmin } : {}),
+        ...(user.phone === undefined && prev.phone ? { phone: prev.phone } : {}),
+      };
+      localStorage.setItem(window.CONFIG?.USER_KEY || 'careerpath_user', JSON.stringify(merged));
     }
   },
 
@@ -446,6 +456,14 @@ const Auth = {
             <i class="bi bi-mortarboard-fill text-success"></i>
             <span>Student</span>
           </a>
+          <a href="recruiter-dashboard.html" class="nav-role-chip nav-role-chip-recruiter d-none d-xl-inline-flex" title="Corporate Recruiter Portal">
+            <i class="bi bi-buildings-fill text-success"></i>
+            <span>Recruiter</span>
+          </a>
+          <a href="tpo-dashboard.html" class="nav-role-chip nav-role-chip-student d-none d-xl-inline-flex" title="College TPO Cockpit">
+            <i class="bi bi-bank2 text-primary"></i>
+            <span>College</span>
+          </a>
         `;
       } else if (isVerified) {
         roleChip = `
@@ -559,9 +577,9 @@ function injectPhoneGateStyles() {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(10, 15, 29, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 1rem;
       animation: spgFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -572,12 +590,12 @@ function injectPhoneGateStyles() {
     .spg-card {
       width: 100%;
       max-width: 480px;
-      background: linear-gradient(180deg, #182234 0%, #0d1524 100%);
-      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
       border-radius: 1.25rem;
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 30px rgba(99, 102, 241, 0.2);
+      box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.14);
       padding: 2rem;
-      color: #f8fafc;
+      color: #0f172a;
       position: relative;
       animation: spgSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -589,9 +607,9 @@ function injectPhoneGateStyles() {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(37, 211, 102, 0.15);
-      color: #25D366;
-      border: 1px solid rgba(37, 211, 102, 0.3);
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
       padding: 5px 14px;
       border-radius: 9999px;
       font-size: 0.78rem;
@@ -603,50 +621,50 @@ function injectPhoneGateStyles() {
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(37, 211, 102, 0.25) 0%, rgba(37, 211, 102, 0.05) 70%);
-      border: 1px solid rgba(37, 211, 102, 0.4);
-      color: #25D366;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.75rem;
       margin: 0 auto;
-      box-shadow: 0 0 20px rgba(37, 211, 102, 0.25);
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2);
     }
     .spg-title {
       font-size: 1.35rem;
       font-weight: 800;
-      color: #ffffff;
+      color: #0f172a;
       margin-top: 0.5rem;
     }
     .spg-subtitle {
       font-size: 0.875rem;
-      color: #94a3b8;
+      color: #475569;
       line-height: 1.5;
     }
     .spg-notice-card {
-      background: rgba(30, 41, 59, 0.6);
-      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 0.75rem;
       padding: 0.75rem 1rem;
       font-size: 0.8rem;
-      color: #cbd5e1;
+      color: #334155;
     }
     .spg-input-group {
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      border: 1px solid #cbd5e1;
       border-radius: 0.65rem;
       overflow: hidden;
       transition: all 0.2s ease;
-      background: #0b1120;
+      background: #ffffff;
     }
     .spg-input-group:focus-within {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
     }
     .spg-prefix-addon {
-      background: #1e293b !important;
+      background: #f1f5f9 !important;
       border: none !important;
-      color: #f1f5f9 !important;
+      color: #0f172a !important;
       font-weight: 700;
       font-size: 0.95rem;
       padding: 0.65rem 0.9rem;
@@ -654,7 +672,7 @@ function injectPhoneGateStyles() {
     .spg-input-field {
       background: transparent !important;
       border: none !important;
-      color: #ffffff !important;
+      color: #0f172a !important;
       font-size: 1.1rem !important;
       font-weight: 700 !important;
       letter-spacing: 0.08em;
@@ -682,9 +700,9 @@ function injectPhoneGateStyles() {
       font-size: 1.4rem;
       font-weight: 800;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #ffffff;
-      background: #0b1120 !important;
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #0f172a;
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1;
       border-radius: 0.6rem;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       outline: none;
@@ -693,26 +711,26 @@ function injectPhoneGateStyles() {
       background-repeat: no-repeat !important;
     }
     .spg-otp-digit:focus {
-      border-color: #25D366;
-      box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.3);
-      background: #111c30 !important;
+      border-color: #047857;
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
+      background: #ffffff !important;
     }
     .spg-otp-digit.is-filled {
-      border-color: #6366f1;
-      background: #131d33 !important;
+      border-color: #2563eb;
+      background: #eff6ff !important;
     }
     .spg-otp-digit.is-error {
       border-color: #ef4444 !important;
       box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
     }
     .spg-link-switch {
-      color: #94a3b8;
+      color: #475569;
       font-size: 0.82rem;
       text-decoration: none;
       transition: color 0.2s;
     }
     .spg-link-switch:hover {
-      color: #f1f5f9;
+      color: #0f172a;
       text-decoration: underline;
     }
     @media (max-width: 420px) {
@@ -763,7 +781,7 @@ function renderStrictPhoneGateModal() {
         <div class="spg-notice-card text-start d-flex align-items-center gap-2.5 mb-3">
           <i class="bi bi-shield-lock-fill text-warning fs-4 flex-shrink-0"></i>
           <div>
-            <strong class="text-white">Strict Student Gate Active:</strong>
+            <strong class="text-slate-900">Strict Student Gate Active:</strong>
             <span> Platform resources are locked until your WhatsApp number is verified.</span>
           </div>
         </div>
@@ -773,7 +791,7 @@ function renderStrictPhoneGateModal() {
 
       <!-- Step 1: Input WhatsApp Number -->
       <div id="spgStep1">
-        <label for="spgPhoneInput" class="form-label small fw-semibold text-slate-300 mb-1.5">
+        <label for="spgPhoneInput" class="form-label small fw-semibold text-slate-700 mb-1.5">
           WhatsApp Mobile Number <span class="text-danger">*</span>
         </label>
         <div class="input-group mb-3 spg-input-group">
@@ -800,7 +818,7 @@ function renderStrictPhoneGateModal() {
       <!-- Step 2: 6-Digit OTP Verification -->
       <div id="spgStep2" class="d-none">
         <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="small text-slate-300">Code sent to: <strong id="spgTargetPhoneDisplay" class="text-white">+91</strong></span>
+          <span class="small text-slate-600">Code sent to: <strong id="spgTargetPhoneDisplay" class="text-slate-900">+91</strong></span>
           <button type="button" id="spgBtnChangePhone" class="btn btn-link btn-sm text-primary p-0 text-decoration-none">
             <i class="bi bi-pencil-square"></i> Change
           </button>

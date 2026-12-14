@@ -135,7 +135,7 @@
   
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
-  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 12px rgba(15, 23, 42, 0.08);
   --shadow-glow-cyan: none;
   --shadow-glow-violet: none;
 
@@ -310,7 +310,8 @@ textarea:focus-visible,
 .cp-btn-primary,
 .btn-profile-primary {
   color: #FFFFFF;
-  background: var(--primary) !important;
+  background-color: #2563EB !important;
+  background-image: var(--gradient-primary) !important;
   border-color: var(--primary) !important;
 }
 
@@ -318,7 +319,7 @@ textarea:focus-visible,
 .cp-btn-primary:hover,
 .btn-profile-primary:hover {
   color: #FFFFFF;
-  background: var(--primary-hover) !important;
+  background-color: #1D4ED8 !important;
   border-color: var(--primary-hover) !important;
 }
 

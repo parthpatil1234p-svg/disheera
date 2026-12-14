@@ -49,7 +49,7 @@
     const modalHtml = `
       <div class="modal fade" id="${MODAL_ID}" tabindex="-1" aria-labelledby="${MODAL_ID}Label" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: min(1360px, 96vw); width: 96vw; margin: 1.25rem auto;">
-          <div class="modal-content" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.15);">
+          <div class="modal-content" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.12);">
             
             <!-- Modal Header -->
             <div class="modal-header border-bottom px-4 py-3" style="background: #FFFFFF; border-color: #E2E8F0 !important;">

@@ -1,6 +1,11 @@
 /* Disheera — Consolidated Production Stylesheet */
 
 /* --- Module: tokens.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — EduTech Modern Design Tokens (tokens.css)
    Clean Modern Light Theme · Indigo, Blue & Cyan Accents
@@ -133,7 +138,7 @@
   
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
-  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 12px rgba(15, 23, 42, 0.08);
   --shadow-glow-cyan: none;
   --shadow-glow-violet: none;
 
@@ -308,7 +313,8 @@ textarea:focus-visible,
 .cp-btn-primary,
 .btn-profile-primary {
   color: #FFFFFF;
-  background: var(--primary) !important;
+  background-color: #2563EB !important;
+  background-image: var(--gradient-primary) !important;
   border-color: var(--primary) !important;
 }
 
@@ -316,7 +322,7 @@ textarea:focus-visible,
 .cp-btn-primary:hover,
 .btn-profile-primary:hover {
   color: #FFFFFF;
-  background: var(--primary-hover) !important;
+  background-color: #1D4ED8 !important;
   border-color: var(--primary-hover) !important;
 }
 
@@ -470,6 +476,11 @@ table thead th {
 
 
 /* --- Module: base.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Base & Typography (base.css)
    Clean Modern EduTech Aesthetics · Indigo, Blue & Cyan Accents
@@ -755,6 +766,11 @@ small, .small {
 
 
 /* --- Module: layout.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Layout & Grid (layout.css)
    Clean Modern EduTech Layout · Max Width Constraints · Responsive
@@ -816,8 +832,8 @@ small, .small {
 .cp-navbar,
 .atlas-navbar {
   background: rgba(255, 255, 255, 0.96) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border) !important;
   padding: 0.85rem 0;
   transition: all var(--transition-normal);
@@ -828,7 +844,7 @@ small, .small {
 .atlas-navbar.scrolled {
   background: rgba(255, 255, 255, 0.98) !important;
   border-bottom-color: #CBD5E1 !important;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .navbar-brand {
@@ -849,14 +865,14 @@ small, .small {
   min-width: 46px;
   min-height: 46px;
   background: #080B16;
-  border: 1.5px solid rgba(0, 242, 254, 0.45);
+  border: 1.5px solid rgba(37, 99, 235, 0.45);
   color: #00F2FE;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
-  box-shadow: 0 4px 14px rgba(0, 242, 254, 0.2), 0 2px 6px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2), 0 2px 6px rgba(79, 70, 229, 0.15);
   transition: all var(--transition-fast);
   overflow: hidden;
   padding: 3px;
@@ -893,8 +909,8 @@ small, .small {
 .navbar-brand:hover .brand-icon,
 .navbar-brand:hover .brand-compass {
   transform: translateY(-1px) scale(1.06);
-  border-color: rgba(0, 242, 254, 0.85);
-  box-shadow: 0 8px 24px rgba(0, 242, 254, 0.35), 0 0 14px rgba(99, 102, 241, 0.3);
+  border-color: rgba(37, 99, 235, 0.85);
+  box-shadow: 0 8px 12px rgba(37, 99, 235, 0.35), 0 0 14px rgba(99, 102, 241, 0.3);
 }
 
 .navbar-brand:hover .brand-icon img {
@@ -1080,6 +1096,11 @@ div[id].cp-section {
 
 
 /* --- Module: components.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — EduTech Component Design System (components.css)
    Clean Modern Aesthetics · Indigo, Blue & Cyan Accents
@@ -1541,7 +1562,7 @@ div[id].cp-section {
   background: #FFFFFF !important;
   border: 1px solid var(--color-border) !important;
   border-radius: var(--radius-md) !important;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.12) !important;
   color: var(--color-text-secondary);
 }
 
@@ -1885,7 +1906,7 @@ div[id].cp-section {
   background: #FFFFFF;
   border-color: #3B82F6;
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 10px 12px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
 }
 
 /* Code Verified Skill Badge */
@@ -2006,7 +2027,7 @@ div[id].cp-section {
   border: 1px solid #E2E8F0;
   border-radius: 16px;
   padding: 1.75rem;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
@@ -2017,7 +2038,7 @@ div[id].cp-section {
 
 .bento-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.1);
   border-color: #CBD5E1;
 }
 
@@ -2145,7 +2166,7 @@ div[id].cp-section {
   border: 1px solid #E2E8F0;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 25px -4px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06);
 }
 
 .comparison-col-header-trad {
@@ -2193,6 +2214,11 @@ div[id].cp-section {
 
 
 /* --- Module: pages.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera - EduTech Page Styles (pages.css)
    Clean Modern Light Aesthetics | Indigo, Blue & Cyan Accents
@@ -2252,7 +2278,7 @@ div[id].cp-section {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.06);
 }
 
 .hero-route-header {
@@ -2348,7 +2374,7 @@ div[id].cp-section {
   width: 35%;
   background: linear-gradient(90deg, #10B981 0%, #00F2FE 100%);
   border-radius: 9999px;
-  box-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
   transition: width 0.4s ease;
 }
 
@@ -3039,7 +3065,7 @@ div[id].cp-section {
   background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08);
   overflow: hidden;
 }
 
@@ -3487,7 +3513,7 @@ div[id].cp-section {
   background: linear-gradient(135deg, #0369A1 0%, #075985 100%);
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
-  color: #FFFFFF !important;
+  color: #0F172A !important;
 }
 .btn-grid-take-quiz:active {
   transform: translateY(0);
@@ -3598,7 +3624,7 @@ div[id].cp-section {
 
 .top-match-card {
   border: 1.5px solid var(--color-indigo-600);
-  box-shadow: 0 10px 30px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 10px 12px rgba(79, 70, 229, 0.1);
 }
 
 .match-score-badge {
@@ -3756,7 +3782,7 @@ div[id].cp-section {
 
 .week-card.active-week {
   border-color: var(--color-indigo-500);
-  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
 }
 
 .week-card.completed-week {
@@ -3876,7 +3902,7 @@ div[id].cp-section {
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
   display: inline-flex;
 }
 
@@ -3916,17 +3942,17 @@ div[id].cp-section {
 /* Track Card Color Accents */
 .career-card-business:hover {
   border-color: #F59E0B !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
 .career-card-marketing:hover {
   border-color: #10B981 !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
 .career-card-creative:hover {
   border-color: #8B5CF6 !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Domain Badges & Tags */
@@ -4040,13 +4066,13 @@ div[id].cp-section {
 .stream-card:hover {
   border-color: #94A3B8;
   transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.06);
 }
 
 .stream-card.selected {
   border-color: var(--color-indigo-600) !important;
   background: #F8FAFC !important;
-  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.16) !important;
+  box-shadow: 0 8px 12px rgba(79, 70, 229, 0.16) !important;
 }
 
 .stream-card.selected::after {
@@ -4112,7 +4138,7 @@ div[id].cp-section {
 .cross-track-card:hover {
   border-color: var(--color-indigo-500);
   background: #FFFFFF;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 12px rgba(15, 23, 42, 0.08);
 }
 
 /* --------------------------------------------------------------------------
@@ -4175,13 +4201,13 @@ div[id].cp-section {
   transition: all var(--transition-fast);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .solution-card:hover {
   transform: translateY(-5px);
   border-color: #CBD5E1;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08);
 }
 
 .solution-card-student {
@@ -4315,17 +4341,17 @@ div[id].cp-section {
   flex-direction: column;
   position: relative;
   transition: all var(--transition-fast);
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .pricing-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 12px rgba(15, 23, 42, 0.08);
 }
 
 .pricing-card.popular {
   border: 2px solid var(--color-indigo-600);
-  box-shadow: 0 12px 36px rgba(79, 70, 229, 0.14);
+  box-shadow: 0 12px 12px rgba(79, 70, 229, 0.14);
 }
 
 .popular-badge {
@@ -4548,6 +4574,11 @@ div[id].cp-section {
 
 
 /* --- Module: three.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Three.js EduTech Canvas & Clean Tooltips (three.css)
    Soft Indigo/Blue Canvas Canvas · Accessible HUD
@@ -4573,7 +4604,7 @@ div[id].cp-section {
 .three-canvas-wrapper:hover,
 .canvas-placeholder:hover {
   border-color: #CBD5E1;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 12px rgba(15, 23, 42, 0.08);
 }
 
 .three-canvas-wrapper canvas,
@@ -4608,7 +4639,7 @@ div[id].cp-section {
   overflow: hidden;
   background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.7) 0%, rgba(15, 23, 42, 0.95) 100%), #0A0D14;
   border: 1px solid rgba(99, 102, 241, 0.28);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 35px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 10px 12px rgba(0, 0, 0, 0.25), 0 0 12px rgba(79, 70, 229, 0.15);
 }
 
 @media (max-width: 991px) {
@@ -4634,7 +4665,7 @@ div[id].cp-section {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .skill-showcase-header {
@@ -4797,7 +4828,7 @@ div[id].cp-section {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.career-skill-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+.career-skill-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 12px rgba(15, 23, 42, 0.08); }
 .career-skill-tile:focus-visible,
 .skill-logo-card:focus-visible,
 .skill-dialog-close:focus-visible,
@@ -4838,7 +4869,7 @@ div[id].cp-section {
   border-radius: 20px;
   background: #FFFFFF;
   color: var(--color-text-primary);
-  box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 12px 12px -4px rgba(15, 23, 42, 0.18);
 }
 
 .skill-detail-dialog::backdrop { background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px); }
@@ -4966,7 +4997,7 @@ div[id].cp-section {
   transition: opacity 0.2s ease, transform 0.2s ease;
   background: #FFFFFF;
   border: 1px solid #C7D2FE;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 12px rgba(15, 23, 42, 0.08);
   border-radius: var(--radius-md);
   padding: 0.9rem 1.1rem;
   z-index: 50;
@@ -5073,6 +5104,11 @@ div[id].cp-section {
 
 
 /* --- Module: roadmap.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Learning Roadmap Stylesheet (roadmap.css)
    Clean Modern EduTech Aesthetics · Indigo, Blue & Cyan Accents
@@ -5186,7 +5222,7 @@ div[id].cp-section {
   height: 100%;
   background: linear-gradient(90deg, #10B981 0%, #00F2FE 100%);
   border-radius: 999px;
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+  box-shadow: none;
   transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -5276,19 +5312,19 @@ div[id].cp-section {
 .state-completed .station-node-pin {
   border-color: #10B981;
   background: #ECFDF5;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .state-active .station-node-pin {
-  border-color: #00F2FE;
+  border-color: #2563EB;
   background: #0F172A;
-  box-shadow: 0 0 16px rgba(0, 242, 254, 0.45);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
 }
 
 .state-awaiting-test .station-node-pin {
   border-color: #F59E0B;
   background: #FFFBEB;
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
 }
 
 .state-locked .station-node-pin {
@@ -5305,7 +5341,7 @@ div[id].cp-section {
   right: -6px;
   bottom: -6px;
   border-radius: 50%;
-  border: 2px solid rgba(0, 242, 254, 0.6);
+  border: 2px solid rgba(37, 99, 235, 0.6);
   animation: stationBeaconPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
   pointer-events: none;
 }
@@ -5315,7 +5351,7 @@ div[id].cp-section {
   left: -12px;
   right: -12px;
   bottom: -12px;
-  border-color: rgba(0, 242, 254, 0.3);
+  border-color: rgba(37, 99, 235, 0.3);
   animation-delay: 0.5s;
 }
 
@@ -5362,13 +5398,13 @@ div[id].cp-section {
 
 .route-station:hover .station-card {
   border-color: #38BDF8;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07);
 }
 
 .route-station.is-active-station .station-card {
-  border-color: #00F2FE;
+  border-color: #2563EB;
   background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%);
-  box-shadow: 0 6px 18px rgba(0, 242, 254, 0.15);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.15);
 }
 
 .station-week-pill {
@@ -5376,10 +5412,10 @@ div[id].cp-section {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #0F172A;
-  background: #F1F5F9;
-  padding: 2px 8px;
-  border-radius: 6px;
+  color: #1D4ED8;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
 }
 
 .station-title {
@@ -5449,13 +5485,13 @@ div[id].cp-section {
 
 @keyframes stationFocusPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.8), 0 0 25px rgba(0, 242, 254, 0.4);
-    border-color: #00F2FE;
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35);
+    border-color: #2563EB;
     transform: translateY(-4px);
   }
   30% {
-    box-shadow: 0 0 0 10px rgba(0, 242, 254, 0.25), 0 0 20px rgba(0, 242, 254, 0.3);
-    border-color: #00F2FE;
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
+    border-color: #2563EB;
     transform: translateY(-4px);
   }
   100% {
@@ -5599,7 +5635,7 @@ div[id].cp-section {
 
 .week-card.active-week {
   border-color: var(--color-indigo-600);
-  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
 }
 
 .week-card.completed-week {
@@ -5913,7 +5949,7 @@ div[id].cp-section {
 
 .week-card.awaiting-test-week {
   border-color: #FCD34D !important;
-  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12) !important;
 }
 
 .test-question-item {
@@ -5928,7 +5964,7 @@ div[id].cp-section {
 
 .test-question-item:hover {
   border-color: #CBD5E1;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.04);
 }
 
 .test-question-item.is-answered {
@@ -6108,7 +6144,7 @@ div[id].cp-section {
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.05);
 }
 
 .milestone-hud-header {
@@ -6297,7 +6333,7 @@ div[id].cp-section {
 .milestone-timer-pill.is-urgent {
   background: #7F1D1D;
   border-color: #EF4444;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.16);
 }
 
 .milestone-timer-pill.is-urgent .timer-digits {
@@ -6403,7 +6439,7 @@ div[id].cp-section {
   padding: 0.85rem;
   font-size: 0.76rem;
   color: #334155;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
   z-index: 1055;
   line-height: 1.5;
 }
@@ -6530,7 +6566,7 @@ div[id].cp-section {
   background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
   border: 1px solid #E2E8F0;
   border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .result-score-label {
@@ -6714,7 +6750,7 @@ div[id].cp-section {
 
 .dev-stage-card:hover {
   border-color: #BFDBFE;
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
 }
 
 .dev-stage-badge {
@@ -6768,7 +6804,7 @@ div[id].cp-section {
 .dev-node-card:hover {
   background: #FFFFFF;
   border-color: #3B82F6;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.12);
   transform: translateY(-2px);
 }
 
@@ -6824,7 +6860,7 @@ div[id].cp-section {
 
 .dev-node-card:hover .dev-node-action {
   gap: 0.5rem;
-  color: #1D4ED8;
+  color: #0F172A;
 }
 
 /* Concept Checklist Items */
@@ -7012,7 +7048,7 @@ div[id].cp-section {
 /* Sharpen hierarchy in the assignment's score and question panels. */
 #weeklyAssignmentModal #wam-overview > .mb-4.p-3.rounded-3 {
   border-radius: 14px !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.045) !important;
 }
 
 #weeklyAssignmentModal #wam-overview .row.g-3 > div > div {
@@ -7028,7 +7064,7 @@ div[id].cp-section {
 
 #weeklyAssignmentModal #wamQuestionsList > div:hover {
   border-color: #B8CCF4 !important;
-  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.06) !important;
 }
 
 #weeklyAssignmentModal #wamQuestionsList > div > .d-flex.mb-2 > div:first-child {
@@ -7108,7 +7144,127 @@ div[id].cp-section {
 }
 
 
+/* Focus Video Chamber Modal (Light-Theme Responsive & Clip-Safe Layout) */
+#focusVideoChamberModal .modal-body {
+  overflow-x: hidden !important;
+}
+
+#focusVideoChamberModal .card {
+  overflow: clip !important;
+  transform: none !important;
+}
+
+#focusVideoChamberModal .vc-part-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px !important;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#focusVideoChamberModal .vc-part-card:hover:not(:disabled) {
+  border-color: #93C5FD;
+  background: #F8FAFC;
+}
+
+#focusVideoChamberModal .vc-part-card.is-active {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+}
+
+#focusVideoChamberModal .vc-part-card:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+#focusVideoChamberModal .vc-alt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 999px !important;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+#focusVideoChamberModal .vc-alt-btn:hover {
+  border-color: #2563EB;
+  color: #2563EB;
+  background: #EFF6FF;
+}
+
+#focusVideoChamberModal .vc-alt-btn .vc-alt-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 230px;
+}
+
+@media (max-width: 575.98px) {
+  #focusVideoChamberModal .modal-dialog {
+    margin: 0.5rem !important;
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
+
+  #focusVideoChamberModal .vc-alt-btn {
+    width: 100%;
+  }
+
+  #focusVideoChamberModal .vc-alt-btn .vc-alt-label {
+    max-width: calc(100% - 1.5rem);
+  }
+}
+
+
+/* Locked Week Interaction Blockers */
+.week-card.locked-week {
+  cursor: not-allowed;
+}
+
+.week-card.locked-week .tasks-list,
+.week-card.locked-week .task-item,
+.week-card.locked-week .resource-link-btn,
+.week-card.locked-week .btn-open-video-chamber,
+.week-card.locked-week .btn-link-repo,
+.week-card.locked-week button,
+.week-card.locked-week a {
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+}
+
+.resource-link-btn.is-locked {
+  opacity: 0.65;
+  background: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+  color: #64748B !important;
+}
+
+
 /* --- Module: dashboard.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Student Dashboard Stylesheet (dashboard.css)
    Clean Modern EduTech Aesthetics · Indigo, Blue & Cyan Accents
@@ -7204,7 +7360,7 @@ div[id].cp-section {
   font-size: 1.75rem;
   font-weight: 800;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 0 0 1px #E2E8F0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 0 0 1px #E2E8F0;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
@@ -7212,7 +7368,7 @@ div[id].cp-section {
 
 .dashboard-avatar:hover {
   transform: scale(1.04);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 0 0 1px #BAE6FD;
+  box-shadow: 0 8px 12px rgba(15, 23, 42, 0.08), 0 0 0 1px #BAE6FD;
 }
 
 .dashboard-avatar img {
@@ -7387,7 +7543,7 @@ div[id].cp-section {
 
 .btn-profile-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16) !important;
   color: #FFFFFF !important;
 }
 
@@ -7803,7 +7959,7 @@ div[id].cp-section {
   border: 1px solid #DCE7F6;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+  box-shadow: 0 8px 12px rgba(37, 99, 235, 0.06);
 }
 
 #readinessHeroCard .readiness-gauge-circle {
@@ -7883,7 +8039,7 @@ div[id].cp-section {
   color: #0F172A;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 10px 12px -5px rgba(37, 99, 235, 0.08);
 }
 
 .readiness-hero-card::after {
@@ -7906,7 +8062,7 @@ div[id].cp-section {
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .readiness-gauge-inner {
@@ -8112,7 +8268,7 @@ div[id].cp-section {
 }
 
 .resume-preview-wrapper img {
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 10px 12px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
   border: 1px solid #E2E8F0;
   transition: transform 0.2s ease;
 }
@@ -8135,7 +8291,7 @@ div[id].cp-section {
   background: #FFFFFF !important;
   color: #334155 !important;
   border: 1px solid #E2E8F0 !important;
-  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.14) !important;
   border-radius: 16px !important;
   overflow: hidden;
 }
@@ -8365,7 +8521,7 @@ div[id].cp-section {
 
 @keyframes avatarVoiceGlow {
   0% { box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15); border-color: #C7D2FE; }
-  100% { box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3); border-color: #2563EB; color: #1D4ED8; }
+  100% { box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); border-color: #2563EB; color: #1D4ED8; }
 }
 
 #mockInterviewModal #currentQuestionText {
@@ -8648,12 +8804,12 @@ div[id].cp-section {
   font-weight: 700 !important;
   font-size: 0.85rem !important;
   padding: 0.48rem 1.45rem !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
   transition: all 0.2s ease !important;
 }
 
 #mockInterviewModal #btnNextQuestion:hover {
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16) !important;
   transform: translateY(-1px);
 }
 
@@ -8712,7 +8868,7 @@ div[id].cp-section {
 .repo-card-study:hover {
   background: #FFFFFF !important;
   border-color: #3B82F6 !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 10px 12px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
   transform: translateY(-2px) !important;
 }
 
@@ -9137,7 +9293,7 @@ div[id].cp-section {
   background-color: #0B1120;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.25);
   overflow: hidden;
   max-height: 96vh;
 }
@@ -9163,7 +9319,7 @@ body.modal-open .cp-chat-card {
   background: #FFFFFF;
   position: relative;
   border-radius: 6px;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(226, 232, 240, 0.9);
   overflow: hidden !important;
   width: 100%;
   max-width: 1120px;
@@ -9546,7 +9702,7 @@ body.modal-open .cp-chat-card {
 
 .cert-rosette-medal:hover {
   transform: scale(1.08) rotate(4deg);
-  box-shadow: 0 8px 20px rgba(10, 34, 64, 0.32), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 12px rgba(10, 34, 64, 0.32), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(0, 0, 0, 0.45);
 }
 
 .medal-inner-ring {
@@ -9640,7 +9796,7 @@ body.modal-open .cp-chat-card {
   background-image: radial-gradient(circle at 50% 50%, #151E32 0%, #0D1424 60%, #080D18 100%);
   border-color: #D4AF37;
   outline-color: #8C6D23;
-  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 12px -6px rgba(0, 0, 0, 0.45);
   color: #F8FAFC;
 }
 
@@ -9927,6 +10083,11 @@ body.modal-open .cp-chat-card {
 
 
 /* --- Module: chat.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Student-Portal AI Career Mentor (chat.css)
    Enterprise Student Portal Aesthetics · Indigo, Violet & Emerald Accents
@@ -9939,20 +10100,21 @@ body.modal-open .cp-chat-card {
    -------------------------------------------------------------------------- */
 .cp-chat-trigger {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: 18px;
+  right: 18px;
   z-index: 9999;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 154px;
+  min-width: 140px;
   width: auto;
-  height: 50px;
-  padding: 0 1.25rem;
+  height: 44px;
+  padding: 0 1rem;
+  background-color: #4338CA !important;
   background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 9999px;
-  box-shadow: 0 8px 24px -4px rgba(79, 70, 229, 0.42), 0 0 0 1px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.28), 0 0 0 1px rgba(79, 70, 229, 0.12);
   cursor: pointer;
   user-select: none;
   outline: none;
@@ -9963,9 +10125,10 @@ body.modal-open .cp-chat-card {
 }
 
 .cp-chat-trigger:hover {
+  background-color: #3730A3 !important;
   background: linear-gradient(135deg, #4338CA 0%, #3730A3 100%);
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 12px 28px -4px rgba(79, 70, 229, 0.55), 0 0 0 2px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 6px 12px -2px rgba(79, 70, 229, 0.35), 0 0 0 2px rgba(99, 102, 241, 0.25);
 }
 
 .cp-chat-trigger:active {
@@ -10009,7 +10172,6 @@ body.modal-open .cp-chat-card {
   border-radius: 50%;
   background: #34D399;
   display: inline-block;
-  box-shadow: 0 0 6px #34D399;
 }
 
 /* --------------------------------------------------------------------------
@@ -10024,7 +10186,7 @@ body.modal-open .cp-chat-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: 16px;
-  box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 8px 12px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
   padding: 1rem 1.1rem;
   display: flex;
   flex-direction: column;
@@ -10139,7 +10301,7 @@ body.modal-open .cp-chat-trigger {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 50px -10px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.05);
   display: none !important;
   flex-direction: column;
   overflow: hidden;
@@ -10983,6 +11145,11 @@ body.modal-open .cp-chat-trigger {
 
 
 /* --- Module: radial-glow-button.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — EduTech Radial Button (radial-glow-button.css)
    Clean Indigo & Blue Primary CTA Micro-interaction
@@ -11024,7 +11191,7 @@ a.rg-button {
 a.rg-button:hover {
   transform: translateY(-2px);
   background: linear-gradient(135deg, #4338CA 0%, #1D4ED8 100%);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
 }
 
 .rg-button:active,
@@ -11043,6 +11210,11 @@ a.rg-button:active {
 
 
 /* --- Module: notch-navbar.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — EduTech Dynamic Navbar (notch-navbar.css)
    Ultra-Premium Floating Glass Island · High-End Design · Responsive
@@ -11081,11 +11253,11 @@ body.assessment-page .cp-navbar-notch {
   right: 0 !important;
   z-index: 1040 !important;
   background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
   border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
   padding: 8px 0 !important;
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05) !important;
   pointer-events: auto !important;
 }
 
@@ -11141,12 +11313,12 @@ body.assessment-page .assessment-layout {
   max-width: 1840px;
   min-height: 56px;
   background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
   border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: 9999px;
   padding: 0.35rem 1.25rem 0.35rem 1.5rem;
-  box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(15, 23, 42, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   margin: 0 auto;
   box-sizing: border-box;
@@ -11233,8 +11405,8 @@ body.assessment-page .assessment-layout {
 
 .notch-nav-island .navbar-brand:hover .brand-icon {
   transform: translateY(-1px) scale(1.05);
-  border-color: rgba(0, 242, 254, 0.85);
-  box-shadow: 0 6px 18px rgba(0, 242, 254, 0.35);
+  border-color: rgba(37, 99, 235, 0.85);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.35);
 }
 
 .notch-nav-island .brand-icon img,
@@ -11410,11 +11582,11 @@ body.assessment-page .assessment-layout {
   left: 0;
   right: 0;
   background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid #E2E8F0;
   border-radius: 20px;
-  box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.12);
   padding: 1.15rem 1.35rem;
 }
 
@@ -11832,6 +12004,11 @@ body.assessment-page .assessment-layout {
 
 
 /* --- Module: animated-icons.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — 21st.dev Animated Icons System (animated-icons.css)
    Micro-animations · State Transitions · Spring Physics · Ambient Glow
@@ -11912,18 +12089,18 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-compass-spin {
-  0%   { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.4)); }
-  25%  { transform: rotate(38deg) scale(1.12); filter: drop-shadow(0 0 14px rgba(0, 242, 254, 0.75)); }
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(38deg) scale(1.12); }
   45%  { transform: rotate(15deg) scale(1.03); }
-  70%  { transform: rotate(-30deg) scale(1.1); filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.65)); }
+  70%  { transform: rotate(-30deg) scale(1.1); }
   85%  { transform: rotate(-8deg) scale(1.02); }
-  100% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.4)); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 
 .brand-icon:hover,
 .navbar-brand:hover .brand-icon {
   transform: scale(1.15) !important;
-  box-shadow: 0 0 24px rgba(0, 242, 254, 0.6) !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
 }
 
 .brand-icon:hover i,
@@ -11932,8 +12109,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-compass-hyper {
-  0%   { transform: rotate(-55deg) scale(1.22); filter: drop-shadow(0 0 18px #00F2FE); }
-  100% { transform: rotate(55deg) scale(1.3); filter: drop-shadow(0 0 28px #38BDF8); }
+  0%   { transform: rotate(-55deg) scale(1.22); }
+  100% { transform: rotate(55deg) scale(1.3); }
 }
 
 /* ⚡ Lightning / Spark Pulse (Clean Amber subtle pulse without cyan drop-shadow boxes) */
@@ -11958,8 +12135,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-rocket-float {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); filter: drop-shadow(0 0 4px rgba(0, 242, 254, 0.3)); }
-  50%      { transform: translate(3px, -4px) rotate(4deg); filter: drop-shadow(0 4px 12px rgba(0, 242, 254, 0.7)); }
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(3px, -4px) rotate(4deg); }
 }
 
 /* ⏱️ Speedometer Sweep */
@@ -11971,8 +12148,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-speedometer-sweep {
-  0%, 100% { transform: rotate(0deg); filter: drop-shadow(0 0 4px rgba(0, 242, 254, 0.3)); }
-  30%      { transform: rotate(18deg) scale(1.1); filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.65)); }
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(18deg) scale(1.1); }
   60%      { transform: rotate(-10deg) scale(1.05); }
 }
 
@@ -11986,8 +12163,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-stars-twinkle {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.3)); }
-  50%      { transform: scale(1.22) rotate(180deg); opacity: 1; filter: drop-shadow(0 0 16px #FBBF24); }
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+  50%      { transform: scale(1.22) rotate(180deg); opacity: 1; }
 }
 
 /* 🔥 Flame / Fire Ember Pulse */
@@ -11998,9 +12175,9 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-fire-pulse {
-  0%, 100% { transform: scale(1) skewX(0deg); filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.4)); }
-  25%      { transform: scale(1.15, 1.22) skewX(-4deg); filter: drop-shadow(0 0 14px #EF4444); }
-  75%      { transform: scale(1.1, 1.18) skewX(4deg); filter: drop-shadow(0 0 12px #F97316); }
+  0%, 100% { transform: scale(1) skewX(0deg); }
+  25%      { transform: scale(1.15, 1.22) skewX(-4deg); }
+  75%      { transform: scale(1.1, 1.18) skewX(4deg); }
 }
 
 /* 🧠 CPU & Neural Graph Synapse Pulse */
@@ -12014,8 +12191,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-cpu-pulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.3)); }
-  50%      { transform: scale(1.12); filter: drop-shadow(0 0 15px rgba(168, 85, 247, 0.7)); }
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
 }
 
 /* 🗺️ Roadmap & Map Waypoint Shimmer */
@@ -12027,7 +12204,7 @@ body.assessment-page .assessment-layout {
 
 @keyframes anim-map-wobble {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-3px) scale(1.05); filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.5)); }
+  50%      { transform: translateY(-3px) scale(1.05); }
 }
 
 /* ✅ Success Checkmark Pop */
@@ -12039,8 +12216,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-check-pop {
-  0%, 80%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.3)); }
-  88%           { transform: scale(1.28); filter: drop-shadow(0 0 14px #10B981); }
+  0%, 80%, 100% { transform: scale(1); }
+  88%           { transform: scale(1.28); }
   94%           { transform: scale(0.95); }
 }
 
@@ -12054,7 +12231,7 @@ body.assessment-page .assessment-layout {
 
 @keyframes anim-cap-tilt {
   0%, 100% { transform: rotate(0deg); }
-  35%      { transform: rotate(-8deg) scale(1.08); filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.5)); }
+  35%      { transform: rotate(-8deg) scale(1.08); }
   70%      { transform: rotate(6deg) scale(1.04); }
 }
 
@@ -12068,8 +12245,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-trophy-sheen {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(234, 179, 8, 0.4)); }
-  50%      { transform: scale(1.15) rotate(5deg); filter: drop-shadow(0 0 18px #EAB308); }
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15) rotate(5deg); }
 }
 
 /* 🎯 Target / Crosshair Pulse */
@@ -12080,8 +12257,8 @@ body.assessment-page .assessment-layout {
 }
 
 @keyframes anim-target-pulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(244, 63, 94, 0.3)); }
-  50%      { transform: scale(1.18); filter: drop-shadow(0 0 14px #F43F5E); }
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.18); }
 }
 
 /* 💻 Code / Brackets Squeeze */
@@ -12095,7 +12272,7 @@ body.assessment-page .assessment-layout {
 
 @keyframes anim-code-squeeze {
   0%, 100% { transform: scale(1); }
-  45%      { transform: scaleX(0.85) scaleY(1.12); filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.6)); }
+  45%      { transform: scaleX(0.85) scaleY(1.12); }
   55%      { transform: scaleX(1.18) scaleY(0.92); }
 }
 
@@ -12116,11 +12293,16 @@ body.assessment-page .assessment-layout {
 }
 
 .anim-state-icon-wrapper:hover svg {
-  filter: drop-shadow(0 0 12px #00F2FE);
+  transform: scale(1.06);
 }
 
 
 /* --- Module: typing-character-fx.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    typing-character-fx.css — Keystroke Character Pop-up Micro-Animation
    Disheera · Enterprise Edition
@@ -12242,6 +12424,11 @@ body.assessment-page .assessment-layout {
 
 
 /* --- Module: quiz.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Adaptive Skill Reality-Check Micro-Quiz (quiz.css)
    Clean Modern Light Theme · Indigo, Emerald & Amber Accents
@@ -12263,7 +12450,7 @@ body.assessment-page .assessment-layout {
   background: #FFFFFF;
   border: 1px solid var(--color-border, #E2E8F0);
   border-radius: 1.25rem;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 8px 12px -4px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
   overflow: hidden;
   transition: all 0.25s ease;
 }
@@ -12943,7 +13130,7 @@ body.assessment-page .assessment-layout {
   padding: 1.5rem;
   margin-top: 1.5rem;
   margin-bottom: 1.75rem;
-  box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.05);
   transition: all 0.25s ease;
 }
 
@@ -13182,7 +13369,7 @@ body.assessment-page .assessment-layout {
   min-height: 560px;
   border: none;
   border-radius: 1.25rem;
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.25);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -13422,7 +13609,7 @@ body.assessment-page .assessment-layout {
   border-radius: 1rem;
   width: 100%;
   max-width: 520px;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 12px rgba(0, 0, 0, 0.28);
   overflow: hidden;
   text-align: center;
   position: relative;
@@ -13443,7 +13630,7 @@ body.assessment-page .assessment-layout {
 /* Strike 2: Crimson Final Warning */
 .strike-card-2 {
   border: 2px solid #EF4444;
-  box-shadow: 0 8px 16px -2px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 8px 12px -2px rgba(15, 23, 42, 0.2);
 }
 .strike-card-2 .strike-card-header {
   background: #FEF2F2;
@@ -13464,7 +13651,7 @@ body.assessment-page .assessment-layout {
   border: 2px solid #DC2626;
   background: #0F172A;
   color: #F8FAFC;
-  box-shadow: 0 10px 20px -3px rgba(15, 23, 42, 0.4);
+  box-shadow: 0 8px 12px -3px rgba(15, 23, 42, 0.28);
 }
 .strike-card-3 .strike-card-header {
   background: #1E293B;
@@ -13506,6 +13693,11 @@ body.assessment-page .assessment-layout {
 
 
 /* --- Module: scroll-dissolve.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Scroll Dissolve Transformation Section (scroll-dissolve.css)
    Clean Modern EduTech Transformation · Indigo & Blue Highlights
@@ -13536,7 +13728,7 @@ body.assessment-page .assessment-layout {
   border-radius: 20px;
   background: #FFFFFF;
   border: 1.5px solid #CBD5E1;
-  box-shadow: 0 8px 16px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px #F1F5F9;
+  box-shadow: 0 8px 12px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px #F1F5F9;
   overflow: hidden;
 }
 
@@ -13772,6 +13964,11 @@ body.assessment-page .assessment-layout {
 
 
 /* --- Module: usability-overrides.css --- */
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
 /* ==========================================================================
    Disheera — Floto Usability Heuristics Normalization Overrides
    Resolves all 13 Usability Heuristic Issues (Score 90+)
@@ -13947,6 +14144,40 @@ a.rg-button i {
   font-weight: 600 !important;
 }
 
+.btn-outline-danger {
+  color: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible {
+  background-color: #B91C1C !important;
+  border-color: #B91C1C !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-warning {
+  color: #92400E !important;
+  border-color: #D97706 !important;
+  background-color: #FFFBEB !important;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible {
+  background-color: #B45309 !important;
+  border-color: #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-success {
+  color: #047857 !important;
+  border-color: #047857 !important;
+}
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible {
+  background-color: #047857 !important;
+  border-color: #047857 !important;
+  color: #FFFFFF !important;
+}
+
 .hero-title {
   font-size: var(--fs-3xl) !important; /* 44px */
 }
@@ -14059,10 +14290,11 @@ img {
   font-size: var(--fs-sm) !important;
   font-weight: 600;
   border-radius: var(--radius-pill) !important;
-  background: var(--gradient-primary);
+  background-color: #2563EB !important;
+  background-image: var(--gradient-primary) !important;
   color: #FFFFFF !important;
   border: none;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
   transition: all 0.2s ease;
   cursor: pointer;
   text-decoration: none;
@@ -14071,7 +14303,7 @@ img {
 .btn-primary:hover,
 .cp-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.14);
   color: #FFFFFF !important;
 }
 
@@ -14157,7 +14389,8 @@ img {
    5. Standardized 'Assess' Actions
    -------------------------------------------------------------------------- */
 .track-block-header .cp-btn-primary {
-  background: var(--gradient-primary) !important;
+  background-color: #2563EB !important;
+  background-image: var(--gradient-primary) !important;
   border: none !important;
   color: #FFFFFF !important;
 }
@@ -14246,7 +14479,7 @@ img {
    -------------------------------------------------------------------------- */
 .skill-showcase {
   background: var(--color-surface) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
   border: 1px solid var(--color-border) !important;
 }
 
@@ -14371,7 +14604,7 @@ img {
   background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
 }
 
 .hero-route-header {
@@ -14497,7 +14730,7 @@ img {
   width: 35%;
   background: linear-gradient(90deg, #10B981 0%, #00F2FE 100%);
   border-radius: 9999px;
-  box-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
   transition: width 0.4s ease;
 }
 
@@ -14930,6 +15163,87 @@ main:has(#verifyLoadingState:not(.d-none), #verifyErrorState:not(.d-none), #veri
 .dashboard-page .btn-bridge-gap {
   color: #B91C1C !important;
   border-color: #B91C1C !important;
+}
+
+/* Global WCAG AA Accessible Controls, Disabled Buttons & Touch Targets */
+.cp-chat-trigger,
+#cpChatTrigger {
+  background-color: #4338CA !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-danger {
+  color: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible {
+  background-color: #B91C1C !important;
+  border-color: #B91C1C !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-warning {
+  color: #92400E !important;
+  border-color: #D97706 !important;
+  background-color: #FFFBEB !important;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible {
+  background-color: #B45309 !important;
+  border-color: #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-success {
+  color: #047857 !important;
+  border-color: #047857 !important;
+}
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible {
+  background-color: #047857 !important;
+  border-color: #047857 !important;
+  color: #FFFFFF !important;
+}
+
+.btn:disabled,
+.btn.disabled,
+.cp-btn:disabled,
+.cp-btn-primary:disabled,
+.cp-btn-outline:disabled {
+  background-color: #E2E8F0 !important;
+  background-image: none !important;
+  color: #334155 !important;
+  border: 1px solid #CBD5E1 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+.status-toggle-btn:not(.active) {
+  color: #334155 !important;
+}
+
+.btn-close {
+  min-width: 40px !important;
+  min-height: 40px !important;
+  box-sizing: border-box !important;
+}
+
+.text-teal,
+.station-focus-btn {
+  color: #0369A1 !important;
+}
+
+.shadow-lg {
+  box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.08) !important;
+}
+
+.shadow {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07) !important;
+}
+
+.shadow-sm {
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06) !important;
 }
 
 

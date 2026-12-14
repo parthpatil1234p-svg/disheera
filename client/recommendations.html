@@ -256,19 +256,21 @@
       <!-- ============================================================
            STITCH TOP DIAGNOSTIC HEADER & SYNTHESIS PANEL (SCREEN 6)
            ============================================================ -->
-      <section class="w-100 rounded-2xl bg-surface-pure shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)] p-4 sm:p-5 mb-4 relative overflow-hidden border border-whisper" data-mcp-action="get_recommendations" data-mcp-description="Retrieve weighted career matches and skill gap breakdown" data-mcp-params='{"targetUrl": "/recommendations.html", "method": "GET"}'>
+      <section class="w-100 rounded-2xl bg-surface-pure shadow-[0_4px_12px_-2px_rgba(15,23,42,0.07)] p-4 sm:p-5 mb-4 relative overflow-hidden border border-whisper" data-mcp-action="get_recommendations" data-mcp-description="Retrieve weighted career matches and skill gap breakdown" data-mcp-params='{"targetUrl": "/recommendations.html", "method": "GET"}'>
         <div class="d-flex flex-column lg:flex-row lg:items-center justify-content-between gap-4 relative z-10">
           <!-- Left: Diagnostic Meta & Blueprint Description -->
           <div class="flex-1 min-w-0 flex flex-col gap-2">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="atlas-badge">
-                <i class="bi bi-compass text-teal"></i> CAREER FIT RESULTS
+            <div class="d-flex align-items-center gap-2 flex-wrap text-xs">
+              <span class="text-teal fw-bold text-uppercase font-mono">
+                <i class="bi bi-compass text-teal me-1"></i>CAREER FIT RESULTS
               </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-soft text-primary font-code-sm text-xs border border-blue-200/50">
-                <i class="bi bi-analytics"></i> Career fit summary
+              <span aria-hidden="true" class="text-slate-300">&middot;</span>
+              <span class="text-primary font-code-sm fw-semibold">
+                <i class="bi bi-analytics me-1"></i>Career fit summary
               </span>
-              <span class="badge bg-emerald-soft text-secondary font-mono border border-emerald-200/50" style="font-size: 0.72rem;">
-                <i class="bi bi-graph-up-arrow me-1"></i> Career insights
+              <span aria-hidden="true" class="text-slate-300">&middot;</span>
+              <span class="text-secondary font-mono fw-semibold">
+                <i class="bi bi-graph-up-arrow me-1 text-emerald-700"></i>Career insights
               </span>
             </div>
             <h1 class="h2 font-bold text-on-background tracking-tight mb-1 mt-1">
@@ -277,14 +279,11 @@
             <p class="text-slate-body text-md mb-2 max-w-3xl">
               Career fit uses <strong class="text-primary font-semibold">60% Skills</strong>, <strong class="text-teal font-semibold">25% Interests</strong>, and <strong class="text-gold font-semibold">15% Education</strong> for a personalized career match.
             </p>
-            <!-- Verified Strength Badges -->
-            <div class="d-flex flex-wrap items-center gap-2 pt-1">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft text-secondary font-caption text-xs">
-                <i class="bi bi-info-circle text-secondary"></i> Profile data is not available in this preview.
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-soft text-primary font-caption text-xs">
-                <i class="bi bi-info-circle text-primary"></i> Add skills and interests to personalize these results.
-              </span>
+            <!-- Verified Strength Summary -->
+            <div class="d-flex flex-wrap items-center gap-3 pt-1 font-caption text-xs text-slate-600">
+              <span><i class="bi bi-info-circle text-secondary me-1"></i>Profile data is not available in this preview.</span>
+              <span aria-hidden="true" class="text-slate-300">&middot;</span>
+              <span class="text-primary"><i class="bi bi-info-circle text-primary me-1"></i>Add skills and interests to personalize these results.</span>
             </div>
           </div>
 
@@ -322,7 +321,7 @@
             <div>
               <div class="fw-bold text-ink small d-flex align-items-center gap-2">
                 <span>Adaptive Skill Reality-Check</span>
-                <span class="badge badge-leaf font-mono" style="font-size: 0.65rem;">High Impact</span>
+                <span class="text-success font-mono fw-semibold" style="font-size: 0.72rem;">&middot; High Impact</span>
               </div>
               <p class="text-secondary small mb-0" style="font-size: 0.8rem;">
                 Self-rated skills and verified milestone results dynamically update your career trajectory.
@@ -341,15 +340,15 @@
           <div class="card p-4 border border-whisper shadow-sm rounded-xl bg-surface-pure">
             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 gap-2">
               <div>
-                <span class="atlas-badge mb-1">
+                <span class="text-teal fw-bold text-uppercase font-mono small d-block mb-1">
                   <i class="bi bi-grid-3x3-gap me-1 text-teal"></i> INTERACTIVE SKILL MAP
                 </span>
                 <h2 class="h5 fw-bold text-ink mb-0" id="skillOrbitTitle">Top Career Skill Map</h2>
               </div>
-              <div class="d-flex align-items-center gap-3 small flex-wrap">
-                <span class="badge badge-matched"><i class="bi bi-check2"></i> Matched</span>
-                <span class="badge badge-weak"><i class="bi bi-arrow-up"></i> Developing</span>
-                <span class="badge badge-missing"><i class="bi bi-plus"></i> Missing</span>
+              <div class="d-flex align-items-center gap-3 small flex-wrap fw-semibold">
+                <span class="text-success"><i class="bi bi-check2 me-1"></i>Matched</span>
+                <span class="text-warning-emphasis"><i class="bi bi-arrow-up me-1"></i>Developing</span>
+                <span class="text-danger"><i class="bi bi-plus me-1"></i>Missing</span>
                 <span class="text-muted font-mono" style="font-size: 0.72rem;">Select a skill to open its learning guide</span>
               </div>
             </div>
@@ -406,7 +405,7 @@
             <div>
               <div class="fw-bold text-ink small d-flex align-items-center gap-2 flex-wrap">
                 <span>Active Career Route: <strong id="bannerActiveCareerTitle" class="text-teal">Full-Stack Developer</strong></span>
-                <span class="badge badge-teal font-mono" id="bannerActiveProgress">0% Complete</span>
+                <span class="text-teal fw-semibold small font-mono" id="bannerActiveProgress">0% Complete</span>
               </div>
               <p class="text-secondary small mb-0" id="bannerActiveSubtitle" style="font-size: 0.8rem;">
                 You are currently enrolled in this career track. To preserve progression integrity, you can only pursue one route at a time. Complete all weekly milestone tests to graduate and open other routes, or abandon if you want to switch tracks.
@@ -417,7 +416,7 @@
             <a href="roadmap.html" class="btn cp-btn-primary btn-sm px-3 text-nowrap" id="bannerContinueRouteBtn">
               <i class="bi bi-map-fill me-1"></i> Continue Active Route
             </a>
-            <button type="button" class="btn btn-outline-danger btn-sm px-2 text-nowrap" id="btnAbandonRouteBanner" data-bs-toggle="modal" data-bs-target="#modalAbandonRoute" title="Abandon current route to pick a new track">
+            <button type="button" class="btn btn-outline-danger btn-sm px-2 text-nowrap" style="color: #B91C1C; border-color: #B91C1C;" id="btnAbandonRouteBanner" data-bs-toggle="modal" data-bs-target="#modalAbandonRoute" title="Abandon current route to pick a new track">
               <i class="bi bi-x-circle me-1"></i> Abandon Route
             </button>
           </div>
@@ -643,7 +642,7 @@
         <div class="modal-content">
           <div class="modal-header border-bottom border-line pb-3">
             <div class="d-flex align-items-center gap-2">
-              <span class="atlas-badge text-cyan border-cyan"><i class="bi bi-shield-check me-1"></i> RESILIENCE METRIC</span>
+              <span class="font-mono small fw-bold text-primary text-uppercase"><i class="bi bi-shield-check me-1"></i> RESILIENCE METRIC</span>
               <h2 class="modal-title h5 text-ink fw-bold mb-0" id="futureProofModalLabel">
                 Future-Proof Score Breakdown
               </h2>
@@ -653,10 +652,10 @@
           <div class="modal-body py-4">
             <!-- Header bar with Target Role & Score Gauge -->
             <div class="p-3 rounded-3 mb-4 text-center" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
-              <span class="atlas-badge mb-1" id="fpModalRoleBadge">TARGET TRACK</span>
+              <span class="font-mono small fw-bold text-secondary text-uppercase mb-1 d-block" id="fpModalRoleBadge">TARGET TRACK</span>
               <h3 class="h4 text-ink fw-bold mb-1" id="fpModalCareerTitle">Front-End Developer</h3>
               <div class="display-6 fw-bold text-cyan font-mono my-2" id="fpModalScoreDisplay">87/100</div>
-              <div class="badge bg-success font-mono px-3 py-1" id="fpModalRatingBadge">High Resilience</div>
+              <div class="font-mono small fw-bold text-success" id="fpModalRatingBadge">High Resilience</div>
               <div class="mt-2 text-muted font-mono" style="font-size: 0.72rem;">
                 <i class="bi bi-shield-check me-1 text-teal"></i> Career resilience indicator based on verified industry hiring data
               </div>
@@ -744,7 +743,7 @@
         <div class="modal-content">
           <div class="modal-header border-bottom border-line pb-3">
             <div class="d-flex align-items-center gap-2">
-              <span class="atlas-badge text-warning border-warning"><i class="bi bi-lightning-charge-fill me-1"></i> WHAT-IF SIMULATOR</span>
+              <span class="font-mono small fw-bold text-warning-emphasis text-uppercase"><i class="bi bi-lightning-charge-fill me-1"></i> WHAT-IF SIMULATOR</span>
               <h2 class="modal-title h5 text-ink fw-bold mb-0" id="whatIfModalLabel">
                 Simulate Skill Upgrade
               </h2>
@@ -756,7 +755,7 @@
             <!-- Career Banner -->
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center p-3 rounded-3 mb-4" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
               <div>
-                <span class="atlas-badge mb-1">TARGET CAREER PATHWAY</span>
+                <span class="font-mono small fw-bold text-secondary text-uppercase mb-1 d-block">TARGET CAREER PATHWAY</span>
                 <h3 class="h5 text-ink fw-bold mb-0" id="whatIfCareerTitle">Front-End Developer</h3>
                 <span class="text-muted small">Simulate closing skill bottlenecks before committing to a learning roadmap</span>
               </div>
@@ -798,12 +797,12 @@
             <!-- LIVE IMPACT DASHBOARD -->
             <div class="p-3 p-md-4 rounded-3 mb-4" style="background: #F0FDF4; border: 1px solid #BBF7D0;">
               <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <span class="badge bg-success font-mono px-3 py-1 text-uppercase" style="letter-spacing: 0.05em;">
+                <span class="font-mono small fw-bold text-success text-uppercase" style="letter-spacing: 0.05em;">
                   <i class="bi bi-graph-up-arrow me-1"></i> Simulated Projection
                 </span>
                 <div class="d-flex align-items-center gap-2">
                   <span class="text-muted font-mono small">Career Match Boost:</span>
-                  <span class="badge bg-success text-white font-mono fs-6 px-3 py-1" id="whatIfDeltaBadge">+18% Boost</span>
+                  <span class="font-mono fs-6 fw-bold text-success" id="whatIfDeltaBadge">+18% Boost</span>
                 </div>
               </div>
 
@@ -876,7 +875,7 @@
     <!-- Abandon Route Confirmation Modal -->
     <div class="modal fade" id="modalAbandonRoute" tabindex="-1" aria-labelledby="modalAbandonRouteTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-line shadow-lg">
+        <div class="modal-content border-line shadow-md">
           <div class="modal-header border-bottom border-line">
             <h5 class="modal-title text-danger d-flex align-items-center gap-2" id="modalAbandonRouteTitle">
               <i class="bi bi-exclamation-triangle-fill text-danger"></i> Abandon Career Route?
@@ -922,9 +921,10 @@
             <div class="footer-title fw-bold text-on-background">Disheera &mdash; Career Tracks</div>
             <div class="text-slate-caption small">Autonomous AI Career Guidance &amp; Skill Roadmap Ecosystem</div>
           </div>
-          <div class="col-md-6 text-center text-md-end">
-            <span class="badge bg-emerald-soft text-secondary border border-emerald-200/50 font-monospace me-2">Enterprise Edition</span>
-            <span class="badge bg-slate-900 text-white font-monospace px-3 py-1">&copy; 2026 Disheera</span>
+          <div class="col-md-6 text-center text-md-end small text-slate-caption font-monospace">
+            <span>Enterprise Edition</span>
+            <span aria-hidden="true" class="mx-2">&middot;</span>
+            <span class="fw-semibold text-on-background">&copy; 2026 Disheera</span>
           </div>
         </div>
         <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 mt-3 border-top border-whisper small text-slate-caption">

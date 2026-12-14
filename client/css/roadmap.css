@@ -116,7 +116,7 @@
   height: 100%;
   background: linear-gradient(90deg, #10B981 0%, #00F2FE 100%);
   border-radius: 999px;
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+  box-shadow: none;
   transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -206,19 +206,19 @@
 .state-completed .station-node-pin {
   border-color: #10B981;
   background: #ECFDF5;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .state-active .station-node-pin {
-  border-color: #00F2FE;
+  border-color: #2563EB;
   background: #0F172A;
-  box-shadow: 0 0 16px rgba(0, 242, 254, 0.45);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
 }
 
 .state-awaiting-test .station-node-pin {
   border-color: #F59E0B;
   background: #FFFBEB;
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
 }
 
 .state-locked .station-node-pin {
@@ -235,7 +235,7 @@
   right: -6px;
   bottom: -6px;
   border-radius: 50%;
-  border: 2px solid rgba(0, 242, 254, 0.6);
+  border: 2px solid rgba(37, 99, 235, 0.6);
   animation: stationBeaconPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
   pointer-events: none;
 }
@@ -245,7 +245,7 @@
   left: -12px;
   right: -12px;
   bottom: -12px;
-  border-color: rgba(0, 242, 254, 0.3);
+  border-color: rgba(37, 99, 235, 0.3);
   animation-delay: 0.5s;
 }
 
@@ -292,13 +292,13 @@
 
 .route-station:hover .station-card {
   border-color: #38BDF8;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07);
 }
 
 .route-station.is-active-station .station-card {
-  border-color: #00F2FE;
+  border-color: #2563EB;
   background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%);
-  box-shadow: 0 6px 18px rgba(0, 242, 254, 0.15);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.15);
 }
 
 .station-week-pill {
@@ -306,10 +306,10 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #0F172A;
-  background: #F1F5F9;
-  padding: 2px 8px;
-  border-radius: 6px;
+  color: #1D4ED8;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
 }
 
 .station-title {
@@ -379,13 +379,13 @@
 
 @keyframes stationFocusPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.8), 0 0 25px rgba(0, 242, 254, 0.4);
-    border-color: #00F2FE;
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35);
+    border-color: #2563EB;
     transform: translateY(-4px);
   }
   30% {
-    box-shadow: 0 0 0 10px rgba(0, 242, 254, 0.25), 0 0 20px rgba(0, 242, 254, 0.3);
-    border-color: #00F2FE;
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12);
+    border-color: #2563EB;
     transform: translateY(-4px);
   }
   100% {
@@ -529,7 +529,7 @@
 
 .week-card.active-week {
   border-color: var(--color-indigo-600);
-  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
 }
 
 .week-card.completed-week {
@@ -843,7 +843,7 @@
 
 .week-card.awaiting-test-week {
   border-color: #FCD34D !important;
-  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12) !important;
 }
 
 .test-question-item {
@@ -858,7 +858,7 @@
 
 .test-question-item:hover {
   border-color: #CBD5E1;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.04);
 }
 
 .test-question-item.is-answered {
@@ -1038,7 +1038,7 @@
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.05);
 }
 
 .milestone-hud-header {
@@ -1227,7 +1227,7 @@
 .milestone-timer-pill.is-urgent {
   background: #7F1D1D;
   border-color: #EF4444;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.16);
 }
 
 .milestone-timer-pill.is-urgent .timer-digits {
@@ -1333,7 +1333,7 @@
   padding: 0.85rem;
   font-size: 0.76rem;
   color: #334155;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
   z-index: 1055;
   line-height: 1.5;
 }
@@ -1460,7 +1460,7 @@
   background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
   border: 1px solid #E2E8F0;
   border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .result-score-label {
@@ -1644,7 +1644,7 @@
 
 .dev-stage-card:hover {
   border-color: #BFDBFE;
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
 }
 
 .dev-stage-badge {
@@ -1698,7 +1698,7 @@
 .dev-node-card:hover {
   background: #FFFFFF;
   border-color: #3B82F6;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.12);
   transform: translateY(-2px);
 }
 
@@ -1754,7 +1754,7 @@
 
 .dev-node-card:hover .dev-node-action {
   gap: 0.5rem;
-  color: #1D4ED8;
+  color: #0F172A;
 }
 
 /* Concept Checklist Items */
@@ -1942,7 +1942,7 @@
 /* Sharpen hierarchy in the assignment's score and question panels. */
 #weeklyAssignmentModal #wam-overview > .mb-4.p-3.rounded-3 {
   border-radius: 14px !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.045) !important;
 }
 
 #weeklyAssignmentModal #wam-overview .row.g-3 > div > div {
@@ -1958,7 +1958,7 @@
 
 #weeklyAssignmentModal #wamQuestionsList > div:hover {
   border-color: #B8CCF4 !important;
-  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.06) !important;
 }
 
 #weeklyAssignmentModal #wamQuestionsList > div > .d-flex.mb-2 > div:first-child {
@@ -2035,4 +2035,119 @@
     max-width: calc(100vw - 0.25rem) !important;
     margin: 0.25rem 0 !important;
   }
+}
+
+
+/* Focus Video Chamber Modal (Light-Theme Responsive & Clip-Safe Layout) */
+#focusVideoChamberModal .modal-body {
+  overflow-x: hidden !important;
+}
+
+#focusVideoChamberModal .card {
+  overflow: clip !important;
+  transform: none !important;
+}
+
+#focusVideoChamberModal .vc-part-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px !important;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#focusVideoChamberModal .vc-part-card:hover:not(:disabled) {
+  border-color: #93C5FD;
+  background: #F8FAFC;
+}
+
+#focusVideoChamberModal .vc-part-card.is-active {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+}
+
+#focusVideoChamberModal .vc-part-card:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+#focusVideoChamberModal .vc-alt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 999px !important;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+#focusVideoChamberModal .vc-alt-btn:hover {
+  border-color: #2563EB;
+  color: #2563EB;
+  background: #EFF6FF;
+}
+
+#focusVideoChamberModal .vc-alt-btn .vc-alt-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 230px;
+}
+
+@media (max-width: 575.98px) {
+  #focusVideoChamberModal .modal-dialog {
+    margin: 0.5rem !important;
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
+
+  #focusVideoChamberModal .vc-alt-btn {
+    width: 100%;
+  }
+
+  #focusVideoChamberModal .vc-alt-btn .vc-alt-label {
+    max-width: calc(100% - 1.5rem);
+  }
+}
+
+
+/* Locked Week Interaction Blockers */
+.week-card.locked-week {
+  cursor: not-allowed;
+}
+
+.week-card.locked-week .tasks-list,
+.week-card.locked-week .task-item,
+.week-card.locked-week .resource-link-btn,
+.week-card.locked-week .btn-open-video-chamber,
+.week-card.locked-week .btn-link-repo,
+.week-card.locked-week button,
+.week-card.locked-week a {
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+}
+
+.resource-link-btn.is-locked {
+  opacity: 0.65;
+  background: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+  color: #64748B !important;
 }

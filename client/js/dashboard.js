@@ -300,10 +300,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                       Week ${task.weekNumber}: ${escapeHtml(task.title)}
                     </div>
                     <div class="d-flex align-items-center gap-2 mt-1.5 flex-wrap">
-                      <span class="badge badge-type-${taskType} text-uppercase font-monospace px-2 py-1" style="font-size: 0.72rem; letter-spacing: 0.04em; border-radius: 6px;">
+                      <span class="text-uppercase font-monospace fw-bold text-primary" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                         ${escapeHtml(taskType)}
                       </span>
-                      <span class="badge badge-priority-${priorityVal} text-capitalize px-2 py-1" style="font-size: 0.72rem; border-radius: 6px;">
+                      <span class="text-capitalize text-secondary fw-semibold font-mono" style="font-size: 0.72rem;">&middot;
                         ${escapeHtml(priorityVal)}
                       </span>
                       <span class="text-secondary fw-semibold" style="font-size: 0.75rem; font-family: var(--font-mono);">
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (trackCapacityBadge) {
         trackCapacityBadge.textContent = activeRoadmaps.length === 1 ? '1/2 TRACK ENROLLED' : '2/2 PARALLEL TRACKS ACTIVE';
-        trackCapacityBadge.className = `badge font-mono ${activeRoadmaps.length === 1 ? 'badge-gold' : 'badge-teal'}`;
+        trackCapacityBadge.className = 'font-mono small fw-bold text-primary';
       }
 
       if (btnEnrollSecond) {
@@ -482,7 +482,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 1. Update Counter Badge
         if (counterBadge) {
           counterBadge.textContent = `${verifiedCount} / ${totalSkills} Verified (180d Currency)`;
-          counterBadge.className = `badge font-mono small ${verifiedCount > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning border border-warning-subtle'}`;
+          counterBadge.className = `font-mono small fw-semibold ${verifiedCount > 0 ? 'text-success' : 'text-warning-emphasis'}`;
         }
 
         // 2. Render Interactive Skill Chips with Popovers
@@ -528,10 +528,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                      title="Audit Trail: ${escapeHtml(e.displayName || e.name)}">
                   ${statusIcon}
                   <span class="fw-semibold text-ink small">${escapeHtml(e.displayName || e.name)}</span>
-                  <span class="badge ${badgeClass} text-uppercase font-monospace" style="font-size: 0.68rem; letter-spacing: 0.5px;">
+                  <span class="text-uppercase font-monospace text-muted fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.04em;">&middot;
                     ${escapeHtml(prof)}
                   </span>
-                  <span class="badge ${e.hasEvidence ? 'bg-success bg-opacity-10 text-success' : 'bg-secondary bg-opacity-10 text-secondary'} font-mono" style="font-size: 0.68rem;">
+                  <span class="${e.hasEvidence ? 'text-success' : 'text-secondary'} font-mono fw-medium" style="font-size: 0.68rem;">&middot;
                     ${escapeHtml(e.methodLabel)}
                   </span>
                 </div>
@@ -554,8 +554,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               const isExpired = e.status === 'refresh_needed';
               const currencyHtml = e.refreshByDate
                 ? (isExpired
-                    ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">⚠️ Expired (&gt;180d)</span>'
-                    : `<span class="badge bg-success-subtle text-success border border-success-subtle">Valid to ${new Date(e.refreshByDate).toLocaleDateString()}</span>`)
+                    ? '<span class="small fw-semibold text-danger">Expired (&gt;180d)</span>'
+                    : `<span class="small fw-semibold text-success">Valid to ${new Date(e.refreshByDate).toLocaleDateString()}</span>`)
                 : '<span class="text-muted">N/A</span>';
 
               const actionHtml = e.hasEvidence
@@ -572,9 +572,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                       <span>${escapeHtml(e.displayName || e.name)}</span>
                     </div>
                   </td>
-                  <td><span class="badge bg-light text-secondary border font-mono">${escapeHtml(e.claimedLevel)}</span></td>
-                  <td>${e.verifiedLevel ? `<span class="badge bg-teal-subtle text-teal font-mono">${escapeHtml(e.verifiedLevel)}</span>` : '<span class="text-muted fst-italic">Unverified</span>'}</td>
-                  <td><span class="badge bg-secondary bg-opacity-25 text-primary font-mono">${escapeHtml(e.methodLabel)}</span></td>
+                  <td><span class="text-secondary font-mono small">${escapeHtml(e.claimedLevel)}</span></td>
+                  <td>${e.verifiedLevel ? `<span class="text-teal fw-semibold font-mono small">${escapeHtml(e.verifiedLevel)}</span>` : '<span class="text-muted fst-italic">Unverified</span>'}</td>
+                  <td><span class="text-primary font-mono small">${escapeHtml(e.methodLabel)}</span></td>
                   <td class="font-mono text-dark">${escapeHtml(e.latestResult)}</td>
                   <td class="text-muted">${e.verifiedDate ? new Date(e.verifiedDate).toLocaleDateString() : '—'}</td>
                   <td>${currencyHtml}</td>
@@ -830,14 +830,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     container.innerHTML = completed.map((cp, idx) => {
       const dateStr = cp.completionDate ? new Date(cp.completionDate).toLocaleDateString() : 'Completed';
       const skillsHtml = (cp.skillsGained || [])
-        .map((s) => `<span class="badge bg-light text-secondary border border-line font-mono" style="font-size:0.7rem;">${escapeHtml(typeof s === 'string' ? s : s.name)}</span>`)
-        .join('');
+        .map((s) => `<span class="text-secondary font-mono" style="font-size:0.72rem;">${escapeHtml(typeof s === 'string' ? s : s.name)}</span>`)
+        .join(' · ');
 
       return `
         <div class="p-3 border border-line rounded-2 mb-2 bg-white d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-sm">
           <div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="badge badge-leaf font-mono"><i class="bi bi-mortarboard-fill me-1"></i> Graduated</span>
+              <span class="text-success fw-bold small font-mono"><i class="bi bi-mortarboard-fill me-1"></i> Graduated</span>
               <strong class="text-ink">${escapeHtml(cp.role || cp.careerTitle || 'Graduated Track')}</strong>
               <span class="text-muted small">· Completed on ${dateStr}</span>
             </div>
@@ -1257,7 +1257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const color = getLanguageColor(lang);
             const logoImg = window.TechLogos?.getLogoImg(lang, { size: 15 }) || `<span class="rounded-circle d-inline-block" style="width: 8px; height: 8px; background-color: ${color};"></span>`;
             return `
-              <span class="gh-lang-pill">
+              <span class="d-inline-flex align-items-center gap-1.5 small fw-semibold text-ink me-2">
                 ${logoImg}
                 <span>${escapeHtml(lang)}</span>
               </span>
@@ -1292,7 +1292,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           githubReposContainer.innerHTML = repos.map(repo => {
             const starCount = repo.stargazersCount || 0;
             const starBadge = starCount > 0
-              ? `<span class="badge bg-warning bg-opacity-10 text-warning d-inline-flex align-items-center gap-1" style="font-size: 0.7rem; font-weight: 600;"><i class="bi bi-star-fill"></i>${starCount}</span>`
+              ? `<span class="text-warning-emphasis d-inline-flex align-items-center gap-1" style="font-size: 0.72rem; font-weight: 600;"><i class="bi bi-star-fill text-warning"></i>${starCount}</span>`
               : '';
 
             const rawLang = repo.language && repo.language.trim().toLowerCase() !== 'code' ? repo.language.trim() : '';
@@ -1336,7 +1336,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <a href="${escapeHtml(repo.htmlUrl)}" target="_blank" rel="noopener noreferrer" class="gh-repo-title text-truncate" title="${escapeHtml(repo.name)}">
                           ${escapeHtml(repo.name)}
                         </a>
-                        <span class="gh-repo-visibility-badge">Public</span>
+                        <span class="font-mono text-muted flex-shrink-0" style="font-size: 0.7rem;">Public</span>
                       </div>
                       ${starBadge}
                     </div>
@@ -1491,7 +1491,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (isQuizVerified || (isVerified && !isCodeVerified)) {
           badgeHtml = `
-            <span class="badge bg-success-subtle text-success border border-success font-mono px-2 py-1 small text-nowrap" title="Calibrated & Locked via Reality Check Quiz (${escapeHtml(profDisplay)})">
+            <span class="text-success font-mono small fw-semibold text-nowrap" title="Calibrated & Locked via Reality Check Quiz (${escapeHtml(profDisplay)})">
               <i class="bi bi-patch-check-fill me-1"></i>${escapeHtml(profDisplay)}
             </span>
           `;
@@ -1502,7 +1502,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           `;
         } else if (isCodeVerified) {
           badgeHtml = `
-            <span class="badge bg-info-subtle text-info border border-info font-mono px-2 py-1 small text-nowrap" title="Calibrated & Locked via GitHub Repository Code (${escapeHtml(profDisplay)})">
+            <span class="text-primary font-mono small fw-semibold text-nowrap" title="Calibrated & Locked via GitHub Repository Code (${escapeHtml(profDisplay)})">
               <i class="bi bi-github me-1"></i>${escapeHtml(profDisplay)}
             </span>
           `;
@@ -1513,7 +1513,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           `;
         } else {
           badgeHtml = `
-            <span class="badge bg-warning-subtle text-warning border border-warning font-mono px-2 py-1 small text-nowrap" title="Proficiency locked: complete 90s reality-check quiz to calibrate level">
+            <span class="text-warning-emphasis font-mono small fw-semibold text-nowrap" title="Proficiency locked: complete 90s reality-check quiz to calibrate level">
               <i class="bi bi-lock-fill me-1"></i>Level Pending
             </span>
           `;
@@ -1527,7 +1527,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `
           <div class="d-flex align-items-center justify-content-between p-2 rounded-2 stat-box-atlas border border-line gap-2 flex-wrap">
             <div class="d-flex align-items-center gap-2" style="min-width: 0;">
-              <span class="badge badge-navy small text-nowrap" style="font-family: var(--font-body);">${escapeHtml(s.category || 'tech')}</span>
+              <span class="text-muted small fw-semibold text-uppercase text-nowrap" style="font-size: 0.7rem;">${escapeHtml(s.category || 'tech')}</span>
               ${skillLogo}
               <span class="fw-semibold text-ink small text-truncate" title="${escapeHtml(s.displayName || s.name)}">${escapeHtml(s.displayName || s.name)}</span>
             </div>
@@ -1985,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (readinessGaugeCircle) readinessGaugeCircle.style.setProperty('--readiness-pct', score);
 
       if (readinessTierBadge) {
-        readinessTierBadge.className = `badge font-monospace text-uppercase badge-tier-${data.tier || 'foundational'}`;
+        readinessTierBadge.className = `small fw-bold font-monospace text-uppercase text-primary`;
         readinessTierBadge.textContent = data.tierLabel || 'Foundational Learner';
       }
 
@@ -2030,7 +2030,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (jobReadyCard) {
         jobReadyCard.classList.toggle('all-passed', isJobReady);
         jobReadyCard.style.cssText = isJobReady 
-          ? 'background: #F0FDF4 !important; border: 1.5px solid #86EFAC !important; border-radius: 16px; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.08);'
+          ? 'background: #F0FDF4 !important; border: 1.5px solid #86EFAC !important; border-radius: 16px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);'
           : 'background: #FFFFFF !important; border: 1px solid #E2E8F0 !important; border-radius: 16px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);';
       }
 
@@ -2049,7 +2049,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (dashJobReadyScore) {
         const displayScore = isAdminUser ? Math.max(score, 94) : score;
         dashJobReadyScore.innerHTML = `
-          <span class="badge ${isJobReady ? 'bg-white text-dark border border-success border-opacity-30' : 'bg-light text-secondary border border-line'} font-mono px-3 py-1.5" style="font-size: 0.8rem; font-weight: 600; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+          <span class="font-mono small text-secondary fw-semibold">
             Readiness: <strong class="${isJobReady ? 'text-success' : 'text-dark'}">${displayScore}%</strong> &middot; <strong class="${isJobReady ? 'text-success' : 'text-primary'}">${isJobReady ? '4/4 Benchmarks Met ✓' : `${4 - missingCriteria.length}/4 Met`}</strong>
           </span>
         `;
@@ -2087,7 +2087,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <i class="bi ${icon} ${passed ? 'text-success' : 'text-warning'} me-1 fs-6"></i>
                   <span>${escapeHtml(title)}</span>
                 </span>
-                <span class="tile-badge badge" style="background: ${passed ? '#15803D' : '#B45309'} !important; color: #FFFFFF !important; font-size: 0.7rem; font-weight: 700; border-radius: 9999px; padding: 0.22rem 0.55rem; letter-spacing: 0.03em;">
+                <span class="small fw-bold font-mono" style="color: ${passed ? '#15803D' : '#B45309'}; font-size: 0.72rem; letter-spacing: 0.03em;">
                   ${passed ? '✓ PASSED' : '✗ PENDING'}
                 </span>
               </div>
@@ -2646,7 +2646,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         bulletsContainer.innerHTML = bullets.map((b, idx) => `
           <div class="bullet-rewrite-card">
             <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="badge bg-primary bg-opacity-10 text-primary small font-mono">Formula X-Y-Z Rewrite #${idx + 1}</span>
+              <span class="text-primary fw-bold small font-mono">Formula X-Y-Z Rewrite #${idx + 1}</span>
             </div>
             <div>${escapeHtml(b.replace(/^Rewrite:\s*/i, ''))}</div>
           </div>
@@ -2718,14 +2718,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const missingList = job.missingSkills || job.missingTags || [];
 
         const verifiedTags = verifiedList.map(s => `
-          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small">
+          <span class="text-success small fw-semibold me-2">
             <i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(s)}
           </span>
         `).join('');
 
         const missingTags = missingList.map(s => `
           <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 font-mono btn-bridge-gap" data-skill="${escapeHtml(s)}" data-job="${escapeHtml(job.title)}" title="1-Click: Add 1-week learning micro-task to your roadmap" style="font-size: 0.72rem;">
-            <i class="bi bi-plus-circle me-1"></i>${escapeHtml(s)} <span class="badge bg-danger text-white ms-1" style="font-size: 0.6rem;">Bridge</span>
+            <i class="bi bi-plus-circle me-1"></i>${escapeHtml(s)} &middot; Bridge
           </button>
         `).join('');
 
@@ -2747,7 +2747,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                       <i class="bi bi-building me-1 text-teal"></i> ${escapeHtml(jobCompany)} · <i class="bi bi-geo-alt me-1 text-muted"></i> ${escapeHtml(job.location)}
                     </div>
                   </div>
-                  <span class="job-match-badge ${isHighMatch ? 'job-match-high' : ''}">
+                  <span class="font-mono small fw-bold ${isHighMatch ? 'text-success' : 'text-primary'} text-nowrap">
                     ${job.matchPercentage}% Match
                   </span>
                 </div>

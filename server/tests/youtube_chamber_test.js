@@ -136,8 +136,11 @@ async function runTestSuite() {
         thumbnailUrl: 'https://i.ytimg.com/vi/SqcY0GlETPk/hqdefault.jpg',
       };
 
+      const prevResource = sampleTask.resource && typeof sampleTask.resource.toObject === 'function'
+        ? sampleTask.resource.toObject()
+        : (sampleTask.resource && typeof sampleTask.resource === 'object' ? sampleTask.resource : {});
       sampleTask.resource = {
-        ...(sampleTask.resource ? sampleTask.resource.toObject() : {}),
+        ...prevResource,
         title: newVideo.title,
         url: `https://www.youtube.com/watch?v=${newVideo.videoId}`,
         provider: newVideo.channelTitle,

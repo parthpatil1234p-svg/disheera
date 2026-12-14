@@ -184,12 +184,31 @@ async function calculateMeritScoreForStudent(userId) {
   return meritRecord;
 }
 
+const PUBLIC_STUDENT_USER_FILTER = {
+  role: 'student',
+  NOT: [
+    { email: { endsWith: '@disheera.site' } },
+    { email: { contains: 'tester@' } },
+  ],
+};
+
+function isPublicLeaderboardUser(user) {
+  if (!user || user.role !== 'student') return false;
+  const email = String(user.email || '').toLowerCase();
+  if (email.endsWith('@disheera.site') || email.startsWith('tester@')) return false;
+  return true;
+}
+
 /**
  * Recalculates Cumulative Merit Scores for all students and updates national ranks.
  */
 async function recalculateGlobalLeaderboard() {
+  await prisma.studentMeritScore.deleteMany({
+    where: { user: { NOT: PUBLIC_STUDENT_USER_FILTER } }
+  });
+
   const students = await prisma.user.findMany({
-    where: { role: 'student' },
+    where: PUBLIC_STUDENT_USER_FILTER,
     select: { id: true }
   });
 
@@ -197,8 +216,9 @@ async function recalculateGlobalLeaderboard() {
     await calculateMeritScoreForStudent(student.id);
   }
 
-  // Fetch all scores sorted descending
+  // Fetch all public student scores sorted descending
   const allScores = await prisma.studentMeritScore.findMany({
+    where: { user: PUBLIC_STUDENT_USER_FILTER },
     orderBy: { totalMeritScore: 'desc' }
   });
 
@@ -246,19 +266,20 @@ async function recalculateGlobalLeaderboard() {
 async function getLeaderboardData({ careerId, currentUserId, limit = 50 } = {}) {
   await seedInternshipRewards();
 
-  // If current user is authenticated, ensure their merit score is updated
+  // Only calculate merit standings for public student accounts (keep admin/test/recruiter accounts off public rankings)
   if (currentUserId) {
-    await calculateMeritScoreForStudent(currentUserId);
+    const reqUser = await prisma.user.findUnique({ where: { id: currentUserId }, select: { role: true, email: true } });
+    if (isPublicLeaderboardUser(reqUser)) {
+      await calculateMeritScoreForStudent(currentUserId);
+    }
   }
 
-  const where = {};
-  if (careerId) {
-    where.user = {
-      roadmaps: {
-        some: { careerId, status: 'active' }
-      }
-    };
-  }
+  const where = {
+    user: {
+      ...PUBLIC_STUDENT_USER_FILTER,
+      ...(careerId ? { roadmaps: { some: { careerId, status: 'active' } } } : {}),
+    },
+  };
 
   const scores = await prisma.studentMeritScore.findMany({
     where,
@@ -269,7 +290,6 @@ async function getLeaderboardData({ careerId, currentUserId, limit = 50 } = {}) 
         select: {
           id: true,
           name: true,
-          email: true,
           avatarUrl: true,
           education: true,
           primaryStream: true,
@@ -285,10 +305,13 @@ async function getLeaderboardData({ careerId, currentUserId, limit = 50 } = {}) 
 
   const formattedRankings = scores.map((s, idx) => {
     const rank = idx + 1;
-    let badge = s.topperBadge;
-    if (rank === 1 && s.totalMeritScore > 0) badge = 'GOLD';
-    else if (rank === 2 && s.totalMeritScore > 0) badge = 'SILVER';
-    else if (rank === 3 && s.totalMeritScore > 0) badge = 'BRONZE';
+    let badge = null;
+    if (s.totalMeritScore > 0) {
+      if (rank === 1) badge = 'GOLD';
+      else if (rank === 2) badge = 'SILVER';
+      else if (rank === 3) badge = 'BRONZE';
+      else if (rank <= 10) badge = 'TOP_10';
+    }
 
     const activeCareer = s.user?.roadmaps?.[0]?.career?.title || 'Full-Stack Developer';
     const college = s.user?.education?.college || s.user?.education?.institution || 'College of Engineering';
@@ -297,7 +320,6 @@ async function getLeaderboardData({ careerId, currentUserId, limit = 50 } = {}) 
       rank,
       studentId: s.userId,
       studentName: s.user?.name || 'Anonymous Student',
-      studentEmail: s.user?.email,
       avatarUrl: s.user?.avatarUrl,
       careerTitle: activeCareer,
       college,
@@ -322,17 +344,25 @@ async function getLeaderboardData({ careerId, currentUserId, limit = 50 } = {}) 
     if (myMatch) {
       currentUserStanding = myMatch;
     } else {
-      const myScore = await prisma.studentMeritScore.findUnique({
-        where: { userId: currentUserId },
-        include: { user: true }
+      const myUser = await prisma.user.findUnique({
+        where: { id: currentUserId },
+        select: { name: true, role: true, email: true, education: true, roadmaps: { where: { status: 'active' }, take: 1, include: { career: { select: { title: true } } } } }
       });
-      if (myScore) {
+      const myIsPublic = isPublicLeaderboardUser(myUser);
+      const myScore = myIsPublic
+        ? await prisma.studentMeritScore.findUnique({ where: { userId: currentUserId } })
+        : null;
+      if (myScore || myUser) {
+        const meritVal = myScore?.totalMeritScore || 0;
         currentUserStanding = {
-          rank: myScore.currentRank || 99,
+          rank: myIsPublic ? (myScore?.currentRank || null) : null,
           studentId: currentUserId,
-          studentName: myScore.user?.name,
-          totalMeritScore: myScore.totalMeritScore,
-          topperBadge: myScore.topperBadge,
+          studentName: myUser?.name || 'Student',
+          careerTitle: myUser?.roadmaps?.[0]?.career?.title || 'Full-Stack Developer',
+          college: myUser?.education?.college || myUser?.education?.institution || 'Engineering',
+          totalMeritScore: meritVal,
+          topperBadge: meritVal > 0 && myIsPublic ? (myScore?.topperBadge || null) : null,
+          isAdminAccount: !myIsPublic,
           isCurrentUser: true
         };
       }

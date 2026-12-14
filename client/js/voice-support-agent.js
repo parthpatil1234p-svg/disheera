@@ -116,7 +116,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.35);
+        box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.25);
         cursor: pointer;
         transition: all 0.2s ease;
         user-select: none;
@@ -124,7 +124,7 @@
       .voice-call-fab:hover {
         background: #1D4ED8;
         transform: translateY(-2px);
-        box-shadow: 0 14px 28px -4px rgba(37, 99, 235, 0.45);
+        box-shadow: 0 6px 12px -2px rgba(37, 99, 235, 0.32);
       }
       .voice-call-fab .pulse-dot {
         width: 9px;
@@ -171,11 +171,13 @@
         justify-content: center;
         padding: 16px;
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.25s ease;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
       }
       .voice-modal-overlay.active {
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
       }
       .voice-modal-sheet {
@@ -184,7 +186,7 @@
         border-radius: 20px;
         width: 100%;
         max-width: 480px;
-        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+        box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.16);
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -211,6 +213,16 @@
         align-items: center;
         gap: 8px;
       }
+      #voiceCloseBtn {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        min-height: 42px !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        flex-shrink: 0;
+        border-radius: 10px;
+      }
       .voice-sheet-body {
         padding: 24px;
         display: flex;
@@ -232,7 +244,7 @@
         height: 80px;
         border-radius: 50%;
         background: radial-gradient(circle, #2563EB 0%, #3B82F6 60%, #93C5FD 100%);
-        box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+        box-shadow: 0 0 12px rgba(37, 99, 235, 0.3);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -244,8 +256,8 @@
         animation: orbTalk 1.2s infinite ease-in-out;
       }
       @keyframes orbTalk {
-        0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(37, 99, 235, 0.4); }
-        50% { transform: scale(1.15); box-shadow: 0 0 35px rgba(37, 99, 235, 0.7); }
+        0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(37, 99, 235, 0.35); }
+        50% { transform: scale(1.15); box-shadow: 0 0 14px rgba(37, 99, 235, 0.55); }
       }
       .voice-status-text {
         font-size: 14px;

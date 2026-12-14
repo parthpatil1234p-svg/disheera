@@ -40,38 +40,46 @@ const generateRoadmapTasks = (user, career, durationWeeks = 4) => {
     const weeks = [];
     const skillsPerWeek = Math.max(1, Math.ceil(reqSkills.length / durationWeeks));
 
+    const levelStage = (weekNum, totalW) => {
+      if (weekNum === 1) return { tag: 'Beginner Foundation', depth: 'introductory core principles, clear terminology, and guided setup' };
+      if (weekNum <= Math.max(2, Math.floor(totalW * 0.5))) return { tag: 'Beginner → Intermediate', depth: 'step-by-step applied workflows, real examples, and structured exercises' };
+      if (weekNum < totalW) return { tag: 'Intermediate Mastery', depth: 'production patterns, edge cases, optimization, and practical case studies' };
+      return { tag: 'Applied Capstone & Readiness', depth: 'end-to-end deliverable synthesis, peer/portfolio critique, and role readiness' };
+    };
+
     for (let w = 1; w <= durationWeeks; w++) {
       const startIdx = (w - 1) * skillsPerWeek;
       const weekSkills = reqSkills.slice(startIdx, startIdx + skillsPerWeek);
+      const stage = levelStage(w, durationWeeks);
       const tasks = [];
 
       if (weekSkills.length === 0) {
         tasks.push({
           order: 1,
-          title: `${career.title} Capstone Project & Production Readiness`,
-          description: `Synthesize all competencies learned so far into an end-to-end production-grade portfolio project demonstrating real-world readiness for ${career.title} roles.`,
+          title: `${career.title} Capstone Project & Portfolio Case Study (${stage.tag})`,
+          description: `[${stage.tag}] Combine every beginner and intermediate skill from Weeks 1–${Math.max(1, w - 1)} into a complete, portfolio-ready ${career.title} deliverable with documented rationale, real metrics, and measurable outcomes.`,
           type: 'project',
           skillName: (reqSkills[0]?.skill?.name || reqSkills[0]?.skillName || 'problem-solving'),
           priority: 'high',
           estimatedHours: 8,
           resource: {
-            title: `${career.title} Open Source Reference Projects`,
+            title: `${career.title} Portfolio Case Study Guide`,
             url: 'https://github.com/topics/portfolio-project',
-            provider: 'GitHub & Open Source Community',
+            provider: 'Disheera Career Studio',
           },
         });
         tasks.push({
           order: 2,
-          title: `${career.title} Technical Screening & Mock Assessment`,
-          description: `Review foundational algorithms, domain-specific architecture questions, and refine resume project impact bullets.`,
+          title: `${career.title} Interview Screening & Role Readiness Review`,
+          description: `[${stage.tag}] Walk through beginner-to-intermediate scenario questions, common pitfalls, and portfolio defense bullets tailored for ${career.title} interviews.`,
           type: 'assessment',
           skillName: 'communication',
           priority: 'high',
           estimatedHours: 4,
           resource: {
-            title: 'Technical Interview Preparation Handbook',
+            title: 'Role Readiness & Interview Playbook',
             url: 'https://github.com/jwasham/coding-interview-university',
-            provider: 'Tech Interview Handbook',
+            provider: 'Disheera Interview Hub',
           },
         });
       } else {
@@ -81,8 +89,12 @@ const generateRoadmapTasks = (user, career, durationWeeks = 4) => {
 
           tasks.push({
             order: i * 2 + 1,
-            title: `Master ${sName} Architecture & Core Principles`,
-            description: `Deep dive into theoretical foundations, syntactical patterns, and industry best practices for ${sName} in modern enterprise software.`,
+            title: w === 1
+              ? `Beginner Foundation: Core ${sName} Concepts for ${career.title}`
+              : w === 2
+              ? `Guided Practice: Core ${sName} Workflows (${stage.tag})`
+              : `Intermediate Application: Real-World ${sName} Patterns`,
+            description: `[${stage.tag}] Build a crystal-clear understanding of ${sName} through ${stage.depth}. Covers what ${sName} solves in ${career.title}, step-by-step examples, and key mistakes beginners should avoid.`,
             type: 'learn',
             skillName: sKey,
             priority: rs.importance === 'high' ? 'high' : 'medium',
@@ -90,25 +102,27 @@ const generateRoadmapTasks = (user, career, durationWeeks = 4) => {
             isVideoTask: false,
             videoDurationSeconds: 0,
             resource: {
-              title: `${sName} Official Documentation & Architecture Guide`,
-              url: `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(sName)}`,
-              provider: 'Official Documentation & MDN',
+              title: `${sName} Beginner-to-Intermediate Guide`,
+              url: `https://www.google.com/search?q=${encodeURIComponent(`${sName} ${career.title} beginner to intermediate guide`)}`,
+              provider: 'Disheera Learning Guide',
               mediaType: 'doc',
             },
           });
 
           tasks.push({
             order: i * 2 + 2,
-            title: `Hands-On Lab: Build & Test ${sName} Implementation`,
-            description: `Construct a functional component or module demonstrating practical proficiency with ${sName}, including error handling and unit validation.`,
+            title: w === 1
+              ? `Starter Exercise: Apply ${sName} Step by Step`
+              : `Hands-On Lab: Build & Critique ${sName} Project Task`,
+            description: `[${stage.tag}] Translate concepts into practice by completing a scoped ${sName} mini-deliverable for ${career.title}, verifying outputs step-by-step and documenting intermediate improvements.`,
             type: 'practice',
             skillName: sKey,
             priority: rs.importance === 'high' ? 'high' : 'medium',
             estimatedHours: 4,
             resource: {
-              title: `${sName} Interactive Hands-On Lab`,
-              url: `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(sName)}`,
-              provider: 'Interactive Learning Resource',
+              title: `${sName} Applied Practice Lab`,
+              url: `https://www.google.com/search?q=${encodeURIComponent(`${sName} practical exercise tutorial`)}`,
+              provider: 'Interactive Practice Resource',
             },
           });
         });

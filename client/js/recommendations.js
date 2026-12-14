@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (fpModalScoreDisplay) fpModalScoreDisplay.textContent = `${metrics.score}/100`;
     if (fpModalRatingBadge) {
       fpModalRatingBadge.textContent = metrics.rating;
-      fpModalRatingBadge.className = `badge font-mono px-3 py-1 ${metrics.score >= 88 ? 'bg-success' : 'bg-primary'}`;
+      fpModalRatingBadge.className = `font-mono small fw-bold ${metrics.score >= 88 ? 'text-success' : 'text-primary'}`;
     }
     if (fpTransferableVal) fpTransferableVal.textContent = `${metrics.transferable}/100`;
     if (fpTransferableBar) fpTransferableBar.style.width = `${metrics.transferable}%`;
@@ -630,14 +630,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const title1 = r1.career?.title || 'Active Track';
         const pct1 = Math.round(r1.progressPercentage || 0);
         const weekStr1 = r1.currentWeekString || `Week ${r1.currentWeekNumber || 1} of ${r1.durationWeeks || 4}`;
-        if (bannerTitle) bannerTitle.innerHTML = `<span class="badge badge-navy me-1 font-mono">1/2</span> ${escapeHtml(title1)}`;
+        if (bannerTitle) bannerTitle.innerHTML = `<span class="text-primary font-mono me-1">1/2</span> ${escapeHtml(title1)}`;
         if (bannerProgress) bannerProgress.textContent = `${weekStr1} · ${pct1}% Complete`;
         if (bannerSubtitle) {
           bannerSubtitle.innerHTML = `You are actively enrolled in <strong>1 of 2 allowed courses</strong>. You can enroll in a <strong>2nd related course</strong> in parallel to build complementary technical skills!`;
         }
       } else {
         const titles = userActiveRoadmaps.map(r => `${escapeHtml(r.career?.title || 'Track')} (${Math.round(r.progressPercentage || 0)}%)`).join(' & ');
-        if (bannerTitle) bannerTitle.innerHTML = `<span class="badge badge-navy me-1 font-mono">2/2 Active</span> ${titles}`;
+        if (bannerTitle) bannerTitle.innerHTML = `<span class="text-primary font-mono me-1">2/2 Active</span> ${titles}`;
         if (bannerProgress) bannerProgress.textContent = `2 Parallel Courses Active`;
         if (bannerSubtitle) {
           bannerSubtitle.textContent = `You have reached the maximum concurrency limit of 2 active courses. Complete milestone tests to graduate or abandon a track to enroll in a new one.`;
@@ -792,7 +792,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="form-check p-2.5 rounded border border-line mb-2 bg-light d-flex align-items-center gap-2">
               <input class="form-check-input ms-1 me-2" type="radio" name="abandonTargetChoice" id="abandonTarget_${escapeHtml(rId)}" value="${escapeHtml(rId)}" ${isSelected ? 'checked' : ''}>
               <label class="form-check-label fw-semibold text-ink m-0 cursor-pointer flex-grow-1" for="abandonTarget_${escapeHtml(rId)}">
-                ${escapeHtml(title)} <span class="badge bg-secondary font-mono ms-1">${pct}% Complete</span>
+                ${escapeHtml(title)} <span class="text-secondary small font-mono ms-1">&middot; ${pct}% Complete</span>
               </label>
             </div>
           `;
@@ -915,13 +915,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       let domainBadgeHtml = '';
       const domainKey = career.domain || (['finance', 'business'].includes(career.category) ? 'business' : ['marketing'].includes(career.category) ? 'marketing' : ['design'].includes(career.category) ? 'creative' : 'engineering');
       if (domainKey === 'business') {
-        domainBadgeHtml = `<span class="badge badge-gold"><i class="bi bi-briefcase me-1"></i> Business & Finance</span>`;
+        domainBadgeHtml = `<span class="text-warning-emphasis small fw-semibold"><i class="bi bi-briefcase me-1"></i> Business & Finance</span>`;
       } else if (domainKey === 'marketing') {
-        domainBadgeHtml = `<span class="badge badge-emerald"><i class="bi bi-graph-up-arrow me-1"></i> Digital Marketing</span>`;
+        domainBadgeHtml = `<span class="text-success small fw-semibold"><i class="bi bi-graph-up-arrow me-1"></i> Digital Marketing</span>`;
       } else if (domainKey === 'creative') {
-        domainBadgeHtml = `<span class="badge badge-purple"><i class="bi bi-palette me-1"></i> Design & Creative</span>`;
+        domainBadgeHtml = `<span class="text-primary small fw-semibold"><i class="bi bi-palette me-1"></i> Design & Creative</span>`;
       } else {
-        domainBadgeHtml = `<span class="badge badge-cyan"><i class="bi bi-laptop me-1"></i> Tech & Engineering</span>`;
+        domainBadgeHtml = `<span class="text-primary small fw-semibold"><i class="bi bi-laptop me-1"></i> Tech & Engineering</span>`;
       }
 
       const careerSlugNorm = (career.slug || '').toLowerCase().trim();
@@ -941,17 +941,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (isActiveThisCareer) {
         const weekStr = activeMatch.currentWeekString || `Week ${activeMatch.currentWeekNumber || 1} of ${activeMatch.durationWeeks || 4}`;
         const pct = Math.round(activeMatch.progressPercentage || 0);
-        routeStatusBadge = `<span class="badge badge-teal font-mono"><i class="bi bi-lightning-charge-fill me-1"></i> ACTIVE COURSE · ${escapeHtml(weekStr)} (${pct}% Tasks)</span>`;
+        routeStatusBadge = `<span class="text-teal small fw-bold font-mono"><i class="bi bi-lightning-charge-fill me-1"></i> ACTIVE COURSE · ${escapeHtml(weekStr)} (${pct}% Tasks)</span>`;
       } else if (isGraduated) {
-        routeStatusBadge = `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-50 font-mono"><i class="bi bi-patch-check-fill me-1"></i> CREDENTIAL VERIFIED · 100% MASTERED</span>`;
+        routeStatusBadge = `<span class="text-success small fw-bold font-mono"><i class="bi bi-patch-check-fill me-1"></i> CREDENTIAL VERIFIED · 100% MASTERED</span>`;
       } else if (userActiveRoadmaps.length === 1 && !window.Auth?.isAdmin()) {
         if (isRelatedForSecondTrack) {
-          routeStatusBadge = `<span class="badge badge-teal font-mono"><i class="bi bi-link-45deg me-1"></i> RELATED TRACK (2nd Slot Open)</span>`;
+          routeStatusBadge = `<span class="text-teal small fw-bold font-mono"><i class="bi bi-link-45deg me-1"></i> RELATED TRACK (2nd Slot Open)</span>`;
         } else {
-          routeStatusBadge = `<span class="badge bg-secondary text-light font-mono"><i class="bi bi-lock-fill me-1"></i> UNRELATED TRACK</span>`;
+          routeStatusBadge = `<span class="text-secondary small fw-semibold font-mono"><i class="bi bi-lock-fill me-1"></i> UNRELATED TRACK</span>`;
         }
       } else if (userActiveRoadmaps.length >= 2 && !window.Auth?.isAdmin()) {
-        routeStatusBadge = `<span class="badge bg-secondary text-light font-mono"><i class="bi bi-lock-fill me-1"></i> LOCKED (Max 2 Active)</span>`;
+        routeStatusBadge = `<span class="text-secondary small fw-semibold font-mono"><i class="bi bi-lock-fill me-1"></i> LOCKED (Max 2 Active)</span>`;
       }
 
       const card = document.createElement('div');
@@ -961,17 +961,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         <!-- Header: Top Match Badge / Rank & Title -->
         <div class="row align-items-center mb-4 g-3">
           <div class="col-md-8">
-            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2.5 mb-2 flex-wrap small">
               ${
                 isGraduated
-                  ? `<span class="badge bg-success text-white px-3 py-1 fw-bold font-mono shadow-sm"><i class="bi bi-mortarboard-fill me-1 text-warning"></i> 🎓 GRADUATED CAREER ROUTE</span>`
+                  ? `<span class="text-success fw-bold font-mono"><i class="bi bi-mortarboard-fill me-1 text-warning"></i> GRADUATED CAREER ROUTE</span>`
                   : isTopRank
-                  ? `<span class="badge badge-navy px-3 py-1 fw-bold">★ BEST ROUTE FOR NOW</span>`
-                  : `<span class="badge cp-tag px-3 py-1 fw-bold">ROUTE #${rank}</span>`
+                  ? `<span class="text-primary fw-bold text-uppercase font-mono">★ BEST ROUTE FOR NOW</span>`
+                  : `<span class="text-secondary fw-bold text-uppercase font-mono">ROUTE #${rank}</span>`
               }
-              ${routeStatusBadge}
+              ${routeStatusBadge ? `<span aria-hidden="true" class="text-muted">&middot;</span> ${routeStatusBadge}` : ''}
+              <span aria-hidden="true" class="text-muted">&middot;</span>
               ${domainBadgeHtml}
-              <span class="atlas-badge text-capitalize">
+              <span aria-hidden="true" class="text-muted">&middot;</span>
+              <span class="text-secondary text-capitalize fw-medium">
                 ${escapeHtml(career.category)}
               </span>
             </div>
@@ -983,12 +985,12 @@ document.addEventListener('DOMContentLoaded', async () => {
               ${escapeHtml(career.shortDescription)}
             </p>
             <div class="mt-3 d-flex align-items-center gap-2 flex-wrap">
-              <div class="future-proof-pill d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill">
-                <i class="bi bi-shield-check text-cyan"></i>
-                <span class="fw-semibold text-ink" style="font-size: 0.88rem;">Future-Proof:</span>
-                <span class="badge font-mono ${fpMetrics.score >= 88 ? 'bg-success' : 'bg-primary'}" style="font-size: 0.82rem;">${fpMetrics.score}/100</span>
-                <span class="text-muted font-mono" style="font-size: 0.82rem;">· ${fpMetrics.rating}</span>
-                <button type="button" class="btn btn-link p-0 text-cyan ms-1 future-proof-info-btn" data-career-title="${escapeHtml(career.title)}" data-career-slug="${escapeHtml(career.slug || '')}" data-career-category="${escapeHtml(career.category || '')}" title="View Future-Proof Score formula & breakdown">
+              <div class="d-inline-flex align-items-center gap-2 small">
+                <i class="bi bi-shield-check text-primary"></i>
+                <span class="fw-semibold text-ink">Future-Proof:</span>
+                <span class="font-mono fw-bold ${fpMetrics.score >= 88 ? 'text-success' : 'text-primary'}">${fpMetrics.score}/100</span>
+                <span class="text-muted font-mono">&middot; ${fpMetrics.rating}</span>
+                <button type="button" class="btn btn-link p-0 text-primary ms-1 future-proof-info-btn" data-career-title="${escapeHtml(career.title)}" data-career-slug="${escapeHtml(career.slug || '')}" data-career-category="${escapeHtml(career.category || '')}" title="View Future-Proof Score formula & breakdown">
                   <i class="bi bi-info-circle"></i>
                 </button>
               </div>
@@ -1052,7 +1054,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="ai-brief-card p-3 p-md-4 mb-4">
           <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
-              <span class="badge-ai-pulse"><span class="pulse-dot"></span> AI CAREER BRIEF</span>
+              <span class="text-primary fw-bold font-mono small"><span class="pulse-dot me-1"></span> AI CAREER BRIEF</span>
               <span class="text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">2026–27 INDUSTRY TELEMETRY</span>
             </div>
             <div class="d-flex align-items-center gap-2 text-cyan fw-bold" style="font-size: 0.88rem;">
@@ -1126,28 +1128,28 @@ document.addEventListener('DOMContentLoaded', async () => {
                             if (tier === 'interview_verified') {
                               verIcon = 'bi-mic-fill text-warning';
                               borderClass = 'border-warning';
-                              tierBadge = `<span class="passport-tier-badge badge-passport-t3 ms-1" style="font-size:0.6rem; padding: 1px 5px;"><i class="bi bi-mic-fill"></i> T3: Interview</span>`;
+                              tierBadge = `<span class="ms-1 text-warning-emphasis fw-medium" style="font-size:0.68rem;">&middot; Interview</span>`;
                             } else if (tier === 'project_verified' || s.isCodeVerified) {
                               verIcon = 'bi-github text-success';
                               borderClass = 'border-success';
-                              tierBadge = `<span class="passport-tier-badge badge-passport-t2 ms-1" style="font-size:0.6rem; padding: 1px 5px;"><i class="bi bi-github"></i> T2: Code</span>`;
+                              tierBadge = `<span class="ms-1 text-success fw-medium" style="font-size:0.68rem;">&middot; Code</span>`;
                             } else if (tier === 'quiz_verified' || s.isQuizVerified) {
                               verIcon = 'bi-patch-check-fill text-primary';
                               borderClass = 'border-primary';
                               if (isUnconfirmed) {
-                                tierBadge = `<span class="badge-status-unconfirmed ms-1" style="font-size:0.58rem; padding: 1px 4px;" title="Telemetry Anomaly: Tab changes or velocity anomalies"><i class="bi bi-exclamation-triangle-fill"></i> Unconfirmed</span>`;
+                                tierBadge = `<span class="ms-1 text-danger fw-medium" style="font-size:0.68rem;">&middot; Unconfirmed</span>`;
                               } else {
-                                tierBadge = `<span class="passport-tier-badge badge-passport-t1 ms-1" style="font-size:0.6rem; padding: 1px 5px;"><i class="bi bi-shield-check"></i> T1: Quiz</span>`;
+                                tierBadge = `<span class="ms-1 text-primary fw-medium" style="font-size:0.68rem;">&middot; Quiz</span>`;
                               }
                             } else {
-                              tierBadge = `<span class="passport-tier-badge badge-passport-t0 ms-1" style="font-size:0.6rem; padding: 1px 5px;"><i class="bi bi-person"></i> T0: 70%</span>`;
+                              tierBadge = `<span class="ms-1 text-muted fw-medium" style="font-size:0.68rem;">&middot; 70%</span>`;
                             }
 
                             const sName = s.displayName || s.name;
                             const logoHtml = window.TechLogos?.getLogoImg(sName, { size: 14, className: 'me-1' }) || '';
                             return `
-                              <span class="skill-pill matched-pill ${borderClass}" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; font-size:0.78rem; font-weight:600; background-color:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; line-height:1.3; text-decoration:none;" title="Proficiency: ${s.userProficiency} · Passport Tier: ${tier}">
-                                ${logoHtml || `<i class="bi ${verIcon} me-1"></i>`} <span class="skill-pill-name" style="color:inherit;">${escapeHtml(sName)}</span> ${tierBadge}
+                              <span class="border rounded px-2 py-1 text-xs fw-semibold" style="display:inline-flex; align-items:center; gap:5px; border-radius:6px !important; background-color:#ECFDF5; color:#065F46; border-color:#A7F3D0;" title="Proficiency: ${s.userProficiency} · Passport Tier: ${tier}">
+                                ${logoHtml || `<i class="bi ${verIcon} me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span> ${tierBadge}
                               </span>
                             `;
                           })
@@ -1175,12 +1177,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                             const hasGaps = Array.isArray(s.quizGaps) && s.quizGaps.length > 0;
                             const gapTooltip = hasGaps ? ` · Reality-check focus areas: ${s.quizGaps.join(', ')}` : '';
                             const isQuizVer = Boolean(s.isQuizVerified);
-                            const tierBadge = isQuizVer ? `<span class="passport-tier-badge badge-passport-t1 ms-1" style="font-size:0.58rem; padding: 1px 4px;"><i class="bi bi-shield-check"></i> Quiz</span>` : '';
+                            const tierBadge = isQuizVer ? `<span class="ms-1 text-primary fw-medium" style="font-size:0.66rem;">&middot; Quiz</span>` : '';
                             const logoHtml = window.TechLogos?.getLogoImg(sName, { size: 14, className: 'me-1' }) || '';
                             return `
-                              <span class="skill-pill weak-pill" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; font-size:0.78rem; font-weight:600; background-color:#FFFBEB; color:#92400E; border:1px solid #FDE68A; line-height:1.3; text-decoration:none;" title="Current: ${s.userProficiency}, Required: ${s.requiredProficiency}${gapTooltip}">
-                                ${logoHtml || `<i class="bi bi-arrow-up-circle-fill text-warning me-1"></i>`} <span class="skill-pill-name" style="color:inherit;">${escapeHtml(sName)}</span> ${tierBadge}
-                                ${hasGaps ? '<span class="badge bg-danger-subtle text-danger ms-1" style="font-size: 0.6rem; font-weight: 600;">Focus: ' + escapeHtml(s.quizGaps[0]) + '</span>' : ''}
+                              <span class="border rounded px-2 py-1 text-xs fw-semibold" style="display:inline-flex; align-items:center; gap:5px; border-radius:6px !important; background-color:#FFFBEB; color:#92400E; border-color:#FDE68A;" title="Current: ${s.userProficiency}, Required: ${s.requiredProficiency}${gapTooltip}">
+                                ${logoHtml || `<i class="bi bi-arrow-up-circle-fill text-warning me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span> ${tierBadge}
+                                ${hasGaps ? '<span class="text-danger ms-1" style="font-size: 0.65rem; font-weight: 600;">· Focus: ' + escapeHtml(s.quizGaps[0]) + '</span>' : ''}
                               </span>
                             `;
                           })
@@ -1208,8 +1210,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                               const sName = s.displayName || s.name;
                               const logoHtml = window.TechLogos?.getLogoImg(sName, { size: 14, className: 'me-1' }) || '';
                               return `
-                                <span class="skill-pill missing-pill" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:9999px; font-size:0.78rem; font-weight:600; background-color:#FEF2F2; color:#991B1B; border:1px solid #FECACA; line-height:1.3; text-decoration:none;" title="Required: ${s.requiredProficiency} (${s.importance} importance)">
-                                  ${logoHtml || `<i class="bi bi-plus-circle-fill text-danger me-1"></i>`} <span class="skill-pill-name" style="color:inherit;">${escapeHtml(sName)}</span>
+                                <span class="border rounded px-2 py-1 text-xs fw-semibold" style="display:inline-flex; align-items:center; gap:5px; border-radius:6px !important; background-color:#FEF2F2; color:#991B1B; border-color:#FECACA;" title="Required: ${s.requiredProficiency} (${s.importance} importance)">
+                                  ${logoHtml || `<i class="bi bi-plus-circle-fill text-danger me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span>
                                 </span>
                               `;
                             }

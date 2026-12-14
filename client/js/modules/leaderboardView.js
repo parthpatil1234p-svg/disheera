@@ -45,19 +45,28 @@
     if (document.getElementById(MODAL_ID)) return;
 
     const modalHtml = `
+      <style>
+        #leaderboardModal .modal-header .flex-grow-1 > div:last-child { min-width: 0; }
+        #leaderboardModal .modal-header .badge { max-width: 100%; white-space: normal; text-align: left; }
+        @media (max-width: 767.98px) {
+          #leaderboardModal .lb-kpi-cluster { width: 100%; display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem !important; }
+          #leaderboardModal .lb-kpi-box { min-width: 0 !important; padding: 0.55rem 0.5rem !important; white-space: normal !important; }
+          #leaderboardModal .lb-kpi-box .small { font-size: 0.62rem !important; line-height: 1.25; }
+        }
+      </style>
       <div class="modal fade" id="${MODAL_ID}" tabindex="-1" aria-labelledby="${MODAL_ID}Label" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: min(1380px, 96vw); width: 96vw; margin: 1.25rem auto;">
           <div class="modal-content" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.15);">
             
             <!-- Modal Header -->
             <div class="modal-header border-bottom px-4 py-3" style="background: #FFFFFF; border-color: #E2E8F0 !important;">
-              <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-3">
-                  <div class="rounded-3 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #FEF3C7, #FDE68A); border: 1px solid #FCD34D; width: 44px; height: 44px; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);">
+              <div class="d-flex align-items-start align-items-sm-center justify-content-between w-100 gap-2">
+                <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 0;">
+                  <div class="rounded-3 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #FEF3C7, #FDE68A); border: 1px solid #FCD34D; width: 44px; height: 44px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);">
                     <i class="bi bi-trophy-fill fs-4" style="color: #D97706;"></i>
                   </div>
                   <div>
-                    <div class="d-flex align-items-center gap-2 mb-0.5">
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                       <span class="badge" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-weight: 700; border-radius: 12px; font-size: 0.75rem;">
                         NATIONAL MERIT STANDINGS
                       </span>
@@ -66,7 +75,7 @@
                     <h4 class="modal-title h5 fw-bold mb-0" style="color: #0F172A;">Disheera Cumulative Merit Leaderboard & Rewards</h4>
                   </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
                   <button type="button" class="btn btn-sm btn-outline-secondary" id="lbRefreshBtn" title="Refresh Leaderboard" style="border-radius: 8px;">
                     <i class="bi bi-arrow-clockwise"></i>
                   </button>
@@ -79,9 +88,9 @@
             <div class="modal-body p-4" style="background: #F8FAFC; max-height: calc(88vh - 120px); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent;">
               
               <!-- User Standing Sticky HUD -->
-              <div id="lbUserStandingCard" class="p-3 mb-4 rounded-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 bg-white" style="border: 1px solid #E2E8F0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); border-radius: 14px;">
-                <div class="d-flex align-items-center gap-3">
-                  <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; font-size: 1.15rem; border: 2px solid #DBEAFE; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);" id="lbUserAvatar">
+              <div id="lbUserStandingCard" class="p-3 px-md-4 mb-4 rounded-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 bg-white" style="border: 1px solid #E2E8F0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); border-radius: 14px;">
+                <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 0;">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px; flex-shrink: 0; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; font-size: 1.15rem; border: 2px solid #DBEAFE; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);" id="lbUserAvatar">
                     U
                   </div>
                   <div>
@@ -92,12 +101,12 @@
                     <div class="small text-muted" id="lbUserSubtext">Calculating current position...</div>
                   </div>
                 </div>
-                <div class="d-flex align-items-center gap-3 flex-wrap">
-                  <div class="p-2.5 px-3 rounded-2 text-center" style="background: #EFF6FF; border: 1px solid #BFDBFE; min-width: 140px;">
+                <div class="d-flex align-items-stretch gap-2 gap-md-3 flex-nowrap flex-shrink-0 ms-md-auto lb-kpi-cluster">
+                  <div class="py-2 px-3 rounded-3 text-center d-flex flex-column justify-content-center flex-fill flex-md-grow-0 lb-kpi-box" style="background: #EFF6FF; border: 1px solid #BFDBFE; min-width: 165px; white-space: nowrap;">
                     <div class="small text-uppercase fw-bold" style="font-size: 0.68rem; color: #1D4ED8; letter-spacing: 0.5px;">Cumulative Merit Score</div>
                     <div class="fs-4 fw-bold font-monospace" style="color: #2563EB;" id="lbUserCmsScore">0.0<span class="fs-6 text-muted">/100</span></div>
                   </div>
-                  <div class="p-2.5 px-3 rounded-2 text-center" id="lbUserRankContainer" style="background: #F1F5F9; border: 1px solid #E2E8F0; min-width: 110px;">
+                  <div class="py-2 px-3 rounded-3 text-center d-flex flex-column justify-content-center flex-fill flex-md-grow-0 lb-kpi-box" id="lbUserRankContainer" style="background: #F1F5F9; border: 1px solid #E2E8F0; min-width: 130px; white-space: nowrap;">
                     <div class="small text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">National Rank</div>
                     <div class="fs-4 fw-bold font-monospace" style="color: #0F172A;" id="lbUserRank">#—</div>
                   </div>
@@ -139,17 +148,17 @@
                 <!-- 1. Leaderboard Table View -->
                 <div class="tab-pane fade show active" id="lb-table-view" role="tabpanel">
                   <div class="table-responsive rounded-3 bg-white shadow-xs" style="border: 1px solid #E2E8F0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent;">
-                    <table class="table table-hover mb-0 align-middle" style="min-width: 1040px; width: 100%;">
+                    <table class="table table-hover mb-0 align-middle" style="min-width: 780px; width: 100%;">
                       <thead class="table-light text-secondary" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1.5px solid #E2E8F0;">
                         <tr>
-                          <th scope="col" class="py-3 px-3 text-center" style="width: 75px; min-width: 75px; white-space: nowrap;">Rank</th>
-                          <th scope="col" class="py-3 px-3" style="min-width: 220px; white-space: nowrap;">Student</th>
-                          <th scope="col" class="py-3 px-3" style="min-width: 170px; white-space: nowrap;">Career Track</th>
-                          <th scope="col" class="py-3 px-3" style="min-width: 180px; white-space: nowrap;">College / Institution</th>
-                          <th scope="col" class="py-3 px-3 text-center" style="min-width: 140px; white-space: nowrap;">Assignments (40%)</th>
-                          <th scope="col" class="py-3 px-3 text-center" style="min-width: 125px; white-space: nowrap;">Quizzes (30%)</th>
-                          <th scope="col" class="py-3 px-3 text-center" style="min-width: 130px; white-space: nowrap;">Progress (20%)</th>
-                          <th scope="col" class="py-3 px-3 text-end" style="min-width: 110px; white-space: nowrap;">Total CMS</th>
+                          <th scope="col" class="py-3 px-2 text-center" style="width: 64px; min-width: 64px; white-space: nowrap;">Rank</th>
+                          <th scope="col" class="py-3 px-2" style="min-width: 155px; white-space: nowrap;">Student</th>
+                          <th scope="col" class="py-3 px-2" style="min-width: 135px; white-space: nowrap;">Career Track</th>
+                          <th scope="col" class="py-3 px-2" style="min-width: 145px; white-space: nowrap;">Institution</th>
+                          <th scope="col" class="py-3 px-2 text-center" style="min-width: 100px; white-space: nowrap;">Assign (40%)</th>
+                          <th scope="col" class="py-3 px-2 text-center" style="min-width: 90px; white-space: nowrap;">Quiz (30%)</th>
+                          <th scope="col" class="py-3 px-2 text-center" style="min-width: 100px; white-space: nowrap;">Progress (20%)</th>
+                          <th scope="col" class="py-3 px-2 text-end" style="min-width: 90px; white-space: nowrap;">Total CMS</th>
                         </tr>
                       </thead>
                       <tbody id="lbTableBody">
@@ -269,7 +278,8 @@
     const rankContainer = document.getElementById('lbUserRankContainer');
     const rankText = document.getElementById('lbUserRank');
 
-    if (currentUser.topperBadge === 'GOLD' || currentUser.rank === 1) {
+    const hasEarnedMerit = Number(currentUser.totalMeritScore || 0) > 0 && !currentUser.isAdminAccount;
+    if (hasEarnedMerit && (currentUser.topperBadge === 'GOLD' || currentUser.rank === 1)) {
       badgeHtml = '<span class="badge" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">👑 GOLD TOPPER</span>';
       if (rankContainer) {
         rankContainer.style.background = '#FEF3C7';
@@ -279,7 +289,7 @@
         rankText.style.color = '#78350F';
         rankText.innerHTML = '👑 #' + (currentUser.rank || 1);
       }
-    } else if (currentUser.topperBadge === 'SILVER' || currentUser.rank === 2) {
+    } else if (hasEarnedMerit && (currentUser.topperBadge === 'SILVER' || currentUser.rank === 2)) {
       badgeHtml = '<span class="badge" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">🥈 SILVER TOPPER</span>';
       if (rankContainer) {
         rankContainer.style.background = '#F1F5F9';
@@ -289,7 +299,7 @@
         rankText.style.color = '#1E293B';
         rankText.innerHTML = '🥈 #' + currentUser.rank;
       }
-    } else if (currentUser.topperBadge === 'BRONZE' || currentUser.rank === 3) {
+    } else if (hasEarnedMerit && (currentUser.topperBadge === 'BRONZE' || currentUser.rank === 3)) {
       badgeHtml = '<span class="badge" style="background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">🥉 BRONZE TOPPER</span>';
       if (rankContainer) {
         rankContainer.style.background = '#FFEDD5';
@@ -299,7 +309,7 @@
         rankText.style.color = '#7C2D12';
         rankText.innerHTML = '🥉 #' + currentUser.rank;
       }
-    } else if (currentUser.rank <= 10) {
+    } else if (hasEarnedMerit && currentUser.rank && currentUser.rank <= 10) {
       badgeHtml = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="padding: 4px 10px; border-radius: 9999px; font-weight: 600;">TOP 10 MERIT</span>';
       if (rankContainer) {
         rankContainer.style.background = '#F1F5F9';
@@ -310,6 +320,9 @@
         rankText.textContent = '#' + currentUser.rank;
       }
     } else {
+      badgeHtml = currentUser.isAdminAccount
+        ? '<span class="badge" style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 4px 10px; border-radius: 9999px; font-weight: 600;">ADMIN PREVIEW</span>'
+        : '<span class="badge" style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 4px 10px; border-radius: 9999px; font-weight: 600;">ACTIVE LEARNER</span>';
       if (rankContainer) {
         rankContainer.style.background = '#F1F5F9';
         rankContainer.style.borderColor = '#E2E8F0';
@@ -356,8 +369,8 @@
                   </div>
                   <span class="position-absolute bottom-0 end-0 badge rounded-pill fw-bold" style="background: #64748B; color: #FFFFFF; font-size: 0.72rem; padding: 3px 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">2</span>
                 </div>
-                <h6 class="fw-bold mb-0 text-truncate w-100" style="color: #0F172A; font-size: 0.92rem;" title="${silver.studentName}">${silver.studentName}</h6>
-                <div class="small text-muted mb-1.5 text-truncate w-100" style="font-size: 0.72rem;">${silver.college || 'Engineering'}</div>
+                <h6 class="fw-bold mb-0 text-truncate w-100" style="color: #0F172A; font-size: 0.92rem;" title="${escapeHtml(silver.studentName || '')}">${escapeHtml(silver.studentName || '')}</h6>
+                <div class="small text-muted mb-1.5 text-truncate w-100" style="font-size: 0.72rem;">${escapeHtml(silver.college || 'Engineering')}</div>
                 <div class="badge font-monospace fw-bold" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; font-size: 0.76rem; padding: 4px 9px;">${silver.totalMeritScore.toFixed(1)} CMS</div>
               </div>
 
@@ -379,18 +392,18 @@
                 <div class="position-relative d-inline-block mb-1">
                   <!-- Crown Ornament -->
                   <div class="mb-1" style="font-size: 1.6rem; line-height: 1; filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.4));">👑</div>
-                  <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 74px; height: 74px; background: linear-gradient(135deg, #FEF08A 0%, #FDE047 50%, #F59E0B 100%); color: #78350F; font-size: 1.6rem; border: 4px solid #FFFFFF; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 74px; height: 74px; background: linear-gradient(135deg, #FEF08A 0%, #FDE047 50%, #F59E0B 100%); color: #78350F; font-size: 1.6rem; border: 4px solid #FFFFFF; box-shadow: 0 6px 12px rgba(245, 158, 11, 0.35);">
                     ${getInitials(gold.studentName, 'G')}
                   </div>
                   <span class="position-absolute bottom-0 end-0 badge rounded-pill fw-bold" style="background: #D97706; color: #FFFFFF; font-size: 0.82rem; padding: 4px 7px; border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.25);">1</span>
                 </div>
-                <h5 class="fw-bold mb-0 text-truncate w-100" style="color: #0F172A; font-size: 1.05rem;" title="${gold.studentName}">${gold.studentName}</h5>
-                <div class="small text-muted mb-1.5 text-truncate w-100" style="font-size: 0.75rem;">${gold.college || 'Engineering'}</div>
+                <h5 class="fw-bold mb-0 text-truncate w-100" style="color: #0F172A; font-size: 1.05rem;" title="${escapeHtml(gold.studentName || '')}">${escapeHtml(gold.studentName || '')}</h5>
+                <div class="small text-muted mb-1.5 text-truncate w-100" style="font-size: 0.75rem;">${escapeHtml(gold.college || 'Engineering')}</div>
                 <div class="badge font-monospace fw-bold" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 0.84rem; padding: 5px 12px; box-shadow: 0 1px 3px rgba(245, 158, 11, 0.15);">${gold.totalMeritScore.toFixed(1)} CMS</div>
               </div>
 
               <!-- Stepped Pedestal Block -->
-              <div class="cms-pedestal-block w-100 d-flex flex-column justify-content-between align-items-center py-2 px-2" style="height: 165px; background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%); border: 2px solid #D97706; border-bottom: none; border-radius: 16px 16px 0 0; box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.8), 0 8px 24px rgba(245, 158, 11, 0.25);">
+              <div class="cms-pedestal-block w-100 d-flex flex-column justify-content-between align-items-center py-2 px-2" style="height: 165px; background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%); border: 2px solid #D97706; border-bottom: none; border-radius: 16px 16px 0 0; box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.8), 0 8px 12px rgba(245, 158, 11, 0.25);">
                 <div class="cms-rank-watermark fw-bold" style="font-size: 3.6rem; font-weight: 900; color: #92400E; opacity: 0.35; line-height: 1;">1</div>
                 <div class="w-100 py-2 px-2 rounded-2 text-center fw-bold" style="background: #FFFFFF; color: #78350F; font-size: 0.82rem; letter-spacing: 0.5px; border: 1px solid #FDE68A; box-shadow: 0 2px 6px rgba(120, 53, 15, 0.12);">
                   👑 NATIONAL GOLD TOPPER
@@ -410,8 +423,8 @@
                   </div>
                   <span class="position-absolute bottom-0 end-0 badge rounded-pill fw-bold" style="background: #C2410C; color: #FFFFFF; font-size: 0.72rem; padding: 3px 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">3</span>
                 </div>
-                <h6 class="fw-bold mb-0 text-truncate w-100" style="color: #0F172A; font-size: 0.9rem;" title="${bronze.studentName}">${bronze.studentName}</h6>
-                <div class="small text-muted mb-1.5 text-truncate w-100" style="font-size: 0.72rem;">${bronze.college || 'Engineering'}</div>
+                <h6 class="fw-bold mb-0 text-truncate w-100" style="color: #0F172A; font-size: 0.9rem;" title="${escapeHtml(bronze.studentName || '')}">${escapeHtml(bronze.studentName || '')}</h6>
+                <div class="small text-muted mb-1.5 text-truncate w-100" style="font-size: 0.72rem;">${escapeHtml(bronze.college || 'Engineering')}</div>
                 <div class="badge font-monospace fw-bold" style="background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; font-size: 0.76rem; padding: 4px 9px;">${bronze.totalMeritScore.toFixed(1)} CMS</div>
               </div>
 
@@ -428,7 +441,7 @@
         </div>
 
         <!-- Unified Podium Stage Base Foundation -->
-        <div class="cms-podium-base-stage mx-auto" style="max-width: 820px; height: 16px; background: linear-gradient(90deg, #CBD5E1 0%, #94A3B8 50%, #CBD5E1 100%); border-radius: 0 0 12px 12px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); border: 1px solid #94A3B8; border-top: none;"></div>
+        <div class="cms-podium-base-stage mx-auto" style="max-width: 820px; height: 16px; background: linear-gradient(90deg, #CBD5E1 0%, #94A3B8 50%, #CBD5E1 100%); border-radius: 0 0 12px 12px; box-shadow: 0 6px 12px rgba(15, 23, 42, 0.12); border: 1px solid #94A3B8; border-top: none;"></div>
       </div>
     `;
   }
@@ -454,40 +467,38 @@
 
       return `
         <tr style="${rowStyle}">
-          <td class="text-center py-3" style="white-space: nowrap;">${rankBadge}</td>
-          <td style="min-width: 220px;">
+          <td class="text-center py-3 px-2" style="white-space: nowrap;">${rankBadge}</td>
+          <td class="px-2" style="min-width: 155px;">
             <div class="d-flex align-items-center gap-2.5">
               <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px; background: #EFF6FF; color: #2563EB; font-size: 0.85rem; border: 1px solid #DBEAFE; flex-shrink: 0;">
-                ${getInitials(r.studentName, 'U')}
+                ${escapeHtml(getInitials(r.studentName, 'U'))}
               </div>
               <div style="min-width: 0;">
-                <div class="fw-bold small text-truncate" style="color: #0F172A; max-width: 190px;" title="${escapeHtml(r.studentName)}">
+                <div class="fw-bold small text-truncate" style="color: #0F172A; max-width: 145px;" title="${escapeHtml(r.studentName)}">
                   ${escapeHtml(r.studentName)} ${isCurrent ? '<span class="badge bg-primary ms-1" style="font-size: 0.65rem;">YOU</span>' : ''}
                 </div>
-                <div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 190px;" title="${escapeHtml(r.studentEmail || '')}">
-                  ${escapeHtml(r.studentEmail || '')}
-                </div>
+                  
               </div>
             </div>
           </td>
-          <td style="white-space: nowrap;">
+          <td class="px-2" style="white-space: nowrap;">
             <span class="badge bg-light text-secondary border font-monospace small" style="font-weight: 500;">
               ${escapeHtml(r.careerTitle || 'Developer')}
             </span>
           </td>
-          <td class="small text-muted text-truncate" style="max-width: 210px;" title="${escapeHtml(r.college || 'Engineering')}">
+          <td class="small text-muted text-truncate px-2" style="max-width: 145px;" title="${escapeHtml(r.college || 'Engineering')}">
             ${escapeHtml(r.college || 'Engineering')}
           </td>
-          <td class="text-center font-monospace small fw-semibold" style="color: #334155; white-space: nowrap;">
+          <td class="text-center font-monospace small fw-semibold px-2" style="color: #334155; white-space: nowrap;">
             ${r.assignmentMarks != null ? r.assignmentMarks.toFixed(1) : '—'}
           </td>
-          <td class="text-center font-monospace small fw-semibold" style="color: #334155; white-space: nowrap;">
+          <td class="text-center font-monospace small fw-semibold px-2" style="color: #334155; white-space: nowrap;">
             ${r.quizMarks != null ? r.quizMarks.toFixed(1) : '—'}
           </td>
-          <td class="text-center font-monospace small fw-semibold" style="color: #334155; white-space: nowrap;">
+          <td class="text-center font-monospace small fw-semibold px-2" style="color: #334155; white-space: nowrap;">
             ${r.progressMarks != null ? r.progressMarks.toFixed(1) : '—'}%
           </td>
-          <td class="text-end" style="white-space: nowrap;">
+          <td class="text-end px-2" style="white-space: nowrap;">
             <span class="badge font-monospace fw-bold fs-6" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 5px 10px;">
               ${r.totalMeritScore.toFixed(1)}
             </span>
@@ -525,7 +536,7 @@
           <div class="h-100 bg-white rounded-3 p-3.5 d-flex flex-column justify-content-between" style="border: 1.5px solid #E2E8F0; border-radius: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); transition: transform 0.2s, box-shadow 0.2s;">
             <div>
               <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
                   <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px; background: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1; font-size: 0.82rem; flex-shrink: 0;">
                     ${companyInitials}
                   </div>

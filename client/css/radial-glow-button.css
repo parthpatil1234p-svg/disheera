@@ -44,7 +44,7 @@ a.rg-button {
 a.rg-button:hover {
   transform: translateY(-2px);
   background: linear-gradient(135deg, #4338CA 0%, #1D4ED8 100%);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
 }
 
 .rg-button:active,

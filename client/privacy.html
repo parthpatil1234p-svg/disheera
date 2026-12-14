@@ -91,10 +91,15 @@
         font-weight: 600;
       }
       .grievance-card {
-        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-        color: #FFFFFF;
+        background-color: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        color: #0F172A;
         border-radius: var(--radius-md);
         padding: 2rem;
+      }
+      .legal-hero p,
+      main p {
+        max-width: 680px !important;
       }
     </style>
   <link rel="stylesheet" href="css/tokens.css">
@@ -168,7 +173,7 @@
     </nav>
 
     <!-- Header Section with Breadcrumbs -->
-    <header class="legal-hero">
+    <section class="legal-hero">
       <div class="container">
         <!-- Breadcrumb Navigation -->
         <nav aria-label="breadcrumb" class="mb-3">
@@ -183,10 +188,11 @@
           <span class="atlas-kicker">
             <span class="pulse-dot"></span> STATUTORY DATA PROTECTION CHARTER
           </span>
-          <a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf" target="_blank" rel="noopener noreferrer" class="badge badge-leaf font-mono text-decoration-none">
+          <a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf" target="_blank" rel="noopener noreferrer" class="small fw-semibold text-success font-mono text-decoration-none">
             <i class="bi bi-file-earmark-pdf-fill me-1 text-danger"></i> The DPDP Act, 2023 (Act No. 22 of 2023)
           </a>
-          <span class="badge bg-light text-muted border font-mono">
+          <span aria-hidden="true" class="text-muted">&middot;</span>
+          <span class="small text-muted font-mono">
             MeitY Gazette &bull; Version 2.5
           </span>
         </div>
@@ -194,7 +200,7 @@
         <h1 class="hero-title mb-2">
           Privacy Policy &amp; Data Governance
         </h1>
-        <p class="hero-subtitle mb-3" style="max-width: 820px;">
+        <p class="hero-subtitle mb-3">
           Formulated pursuant to <strong>The Digital Personal Data Protection Act, 2023</strong> (Ministry of Electronics and Information Technology, Government of India), the Information Technology Act 2000, and IT Rules 2021.
         </p>
 
@@ -209,7 +215,7 @@
           </div>
         </div>
       </div>
-    </header>
+    </section>
 
     <!-- Main Content Layout with Sidebar -->
     <main class="container py-5">
@@ -258,7 +264,7 @@
           <!-- Section 1: Statutory Framework & Official Roles -->
           <section class="legal-section-card" id="sec-controller">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 1</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 1</span>
               <h2 class="h4 fw-bold text-ink mb-0">Statutory Framework &amp; DPDP Act 2023 Roles</h2>
             </div>
             <p>
@@ -316,7 +322,7 @@
           <!-- Section 2: Notice & Consent Architecture -->
           <section class="legal-section-card" id="sec-notice">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 2</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 2</span>
               <h2 class="h4 fw-bold text-ink mb-0">Statutory Notice &amp; Consent Architecture (Sections 5 &amp; 6)</h2>
             </div>
             <p>
@@ -333,7 +339,7 @@
           <!-- Section 3: Information We Collect -->
           <section class="legal-section-card" id="sec-collected">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 3</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 3</span>
               <h2 class="h4 fw-bold text-ink mb-0">Personal Data Collected &amp; Purpose Specification</h2>
             </div>
             <p>Under the principle of data minimization, we collect only digital personal data necessary to evaluate technical competencies, construct roadmaps, and facilitate verified hiring:</p>
@@ -381,7 +387,7 @@
           <!-- Section 4: Protection of Children & Minors -->
           <section class="legal-section-card" id="sec-children">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 4</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 4</span>
               <h2 class="h4 fw-bold text-ink mb-0">Protection of Personal Data of Children &amp; Minors (Section 9)</h2>
             </div>
             <p>
@@ -426,7 +432,7 @@
           <!-- Section 5: GitHub AST & Telemetry Scope -->
           <section class="legal-section-card" id="sec-github">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 5</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 5</span>
               <h2 class="h4 fw-bold text-ink mb-0">GitHub AST &amp; Code Telemetry Scope</h2>
             </div>
             <p>
@@ -464,7 +470,7 @@
           <!-- Section 6: Resume & Document Engine -->
           <section class="legal-section-card" id="sec-resume">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 6</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 6</span>
               <h2 class="h4 fw-bold text-ink mb-0">Single Resume &amp; Document Storage</h2>
             </div>
             <p>
@@ -480,7 +486,7 @@
           <!-- Section 7: BYOK Policy -->
           <section class="legal-section-card" id="sec-byok">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 7</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 7</span>
               <h2 class="h4 fw-bold text-ink mb-0">BYOK (Bring Your Own Key) Isolation Guarantee</h2>
             </div>
             <p>
@@ -500,7 +506,7 @@
           <!-- Section 8: AI Processing & Zero Training -->
           <section class="legal-section-card" id="sec-ai">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 8</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 8</span>
               <h2 class="h4 fw-bold text-ink mb-0">AI Data Processing &amp; Zero Model Training</h2>
             </div>
             <p>
@@ -532,7 +538,7 @@
           <!-- Section 9: Recruiter Radar Sharing -->
           <section class="legal-section-card" id="sec-recruiter">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 9</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 9</span>
               <h2 class="h4 fw-bold text-ink mb-0">Recruiter Talent Radar &amp; Candidate Consent</h2>
             </div>
             <p>
@@ -554,7 +560,7 @@
           <!-- Section 10: WhatsApp Protocol -->
           <section class="legal-section-card" id="sec-whatsapp">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 10</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 10</span>
               <h2 class="h4 fw-bold text-ink mb-0">WhatsApp Automation &amp; Mobile Communications</h2>
             </div>
             <p>
@@ -570,7 +576,7 @@
           <!-- Section 11: Statutory Rights of the Data Principal -->
           <section class="legal-section-card" id="sec-rights">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 11</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 11</span>
               <h2 class="h4 fw-bold text-ink mb-0">Statutory Rights of the Data Principal (Sections 11 - 14)</h2>
             </div>
             <p>
@@ -616,7 +622,7 @@
           <!-- Section 12: Statutory Duties of the Data Principal -->
           <section class="legal-section-card" id="sec-duties">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 12</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 12</span>
               <h2 class="h4 fw-bold text-ink mb-0">Statutory Duties of the Data Principal (Section 15)</h2>
             </div>
             <p>
@@ -634,7 +640,7 @@
           <!-- Section 13: Reasonable Security Safeguards & Breach Protocol -->
           <section class="legal-section-card" id="sec-security">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 13</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 13</span>
               <h2 class="h4 fw-bold text-ink mb-0">Security Safeguards &amp; Breach Protocol (Section 8(5) &amp; 8(6))</h2>
             </div>
             <p>
@@ -650,7 +656,7 @@
           <!-- Section 14: Data Retention & Storage Boundaries -->
           <section class="legal-section-card" id="sec-retention">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="badge badge-navy font-mono">Section 14</span>
+              <span class="small fw-bold text-primary font-mono text-uppercase tracking-wider">Section 14</span>
               <h2 class="h4 fw-bold text-ink mb-0">Data Retention &amp; Storage Boundaries (Section 8(7))</h2>
             </div>
             <p>
@@ -667,60 +673,61 @@
           <section class="legal-section-card p-0 overflow-hidden border-0 shadow-md" id="sec-grievance">
             <div class="grievance-card">
               <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge bg-warning text-dark font-mono"><i class="bi bi-person-badge-fill me-1"></i> STATUTORY DESIGNATION</span>
-                <span class="badge bg-success bg-opacity-25 text-white font-mono">Section 8(10) &amp; Section 13 DPDP Act 2023</span>
+                <span class="small fw-bold text-dark font-mono"><i class="bi bi-person-badge-fill me-1 text-warning-emphasis"></i> STATUTORY DESIGNATION</span>
+                <span aria-hidden="true" class="text-muted">&middot;</span>
+                <span class="small fw-semibold font-mono" style="color: #065F46;">Section 8(10) &amp; Section 13 DPDP Act 2023</span>
               </div>
-              <h3 class="h3 fw-bold text-white mb-2">Grievance Redressal Officer &amp; DPBI Appeal Pathway</h3>
-              <p class="text-white-50 small mb-4">
+              <h3 class="h3 fw-bold text-ink mb-2" style="color: #0F172A;">Grievance Redressal Officer &amp; DPBI Appeal Pathway</h3>
+              <p class="text-secondary small mb-4" style="color: #334155;">
                 In compliance with Section 8(10) and Section 13 of the Digital Personal Data Protection Act 2023 and Rule 3(2) of the IT Rules 2021, the contact coordinates of our designated Grievance Redressal Officer are published below:
               </p>
 
               <div class="row g-3">
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Officer Name:</div>
-                  <div class="fw-bold text-white">Parth Patil</div>
+                  <div class="text-muted small" style="color: #475569;">Officer Name:</div>
+                  <div class="fw-bold text-ink" style="color: #0F172A;">Parth Patil</div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Designation:</div>
-                  <div class="fw-bold text-white">Chief Technology Officer &amp; Grievance Redressal Officer</div>
+                  <div class="text-muted small" style="color: #475569;">Designation:</div>
+                  <div class="fw-bold text-ink" style="color: #0F172A;">Chief Technology Officer &amp; Grievance Redressal Officer</div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Academic Institution:</div>
-                  <div class="fw-bold text-white">G.H. Raisoni College of Engineering and Management (GHRCEM)</div>
+                  <div class="text-muted small" style="color: #475569;">Academic Institution:</div>
+                  <div class="fw-bold text-ink" style="color: #0F172A;">G.H. Raisoni College of Engineering and Management (GHRCEM)</div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Physical Address:</div>
-                  <div class="fw-bold text-white">Gat No. 57/1, Shirsoli Road, Mohadi, Jalgaon, Maharashtra 425002, India</div>
+                  <div class="text-muted small" style="color: #475569;">Physical Address:</div>
+                  <div class="fw-bold text-ink" style="color: #0F172A;">Gat No. 57/1, Shirsoli Road, Mohadi, Jalgaon, Maharashtra 425002, India</div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Official Grievance Email:</div>
-                  <div><a href="mailto:support@disheera.site" class="text-warning text-decoration-none fw-bold font-mono">support@disheera.site</a></div>
+                  <div class="text-muted small" style="color: #475569;">Official Grievance Email:</div>
+                  <div><a href="mailto:support@disheera.site" class="text-primary text-decoration-none fw-bold font-mono">support@disheera.site</a></div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Official WhatsApp Support:</div>
+                  <div class="text-muted small" style="color: #475569;">Official WhatsApp Support:</div>
                   <div>
-                    <a href="https://wa.me/917499085045" target="_blank" class="text-success text-decoration-none fw-bold font-mono">
+                    <a href="https://wa.me/917499085045" target="_blank" class="text-decoration-none fw-bold font-mono" style="color: #047857;">
                       <i class="bi bi-whatsapp me-1"></i>+91 74990 85045
                     </a>
-                    <span class="badge bg-success bg-opacity-25 text-white ms-1 font-mono" style="font-size: 0.7rem;">WhatsApp Chat Only</span>
+                    <span class="ms-1 small font-mono fw-semibold" style="color: #065F46;">(WhatsApp Chat Only)</span>
                   </div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Official Contact Email:</div>
-                  <div><a href="mailto:support@disheera.site" class="text-white-50 text-decoration-none fw-bold font-mono">support@disheera.site</a></div>
+                  <div class="text-muted small" style="color: #475569;">Official Contact Email:</div>
+                  <div><a href="mailto:support@disheera.site" class="text-primary text-decoration-none fw-bold font-mono">support@disheera.site</a></div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-white-50 small">Web Support Ticket:</div>
-                  <div><a href="support.html" class="text-info text-decoration-none fw-bold font-mono"><i class="bi bi-ticket-perforated me-1"></i>Submit Web Ticket</a></div>
+                  <div class="text-muted small" style="color: #475569;">Web Support Ticket:</div>
+                  <div><a href="support.html" class="text-primary text-decoration-none fw-bold font-mono"><i class="bi bi-ticket-perforated me-1"></i>Submit Web Ticket</a></div>
                 </div>
               </div>
 
-              <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 small text-white-50">
-                <i class="bi bi-clock-history me-1 text-warning"></i> <strong>Statutory Redressal SLA:</strong> Grievance communications are acknowledged within <strong>24 hours</strong> of receipt and resolved within <strong>15 calendar days</strong> as mandated by law.
+              <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 small text-secondary" style="color: #334155;">
+                <i class="bi bi-clock-history me-1 text-primary"></i> <strong>Statutory Redressal SLA:</strong> Grievance communications are acknowledged within <strong>24 hours</strong> of receipt and resolved within <strong>15 calendar days</strong> as mandated by law.
               </div>
 
-              <div class="mt-3 p-3 rounded-2 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small text-white-50">
-                <div class="fw-semibold text-white mb-1"><i class="bi bi-bank text-warning me-1"></i> Appellate Pathway &middot; Data Protection Board of India (DPBI):</div>
+              <div class="mt-3 p-3 rounded-2 bg-white border border-line small text-secondary" style="color: #334155;">
+                <div class="fw-semibold text-ink mb-1" style="color: #0F172A;"><i class="bi bi-bank text-primary me-1"></i> Appellate Pathway &middot; Data Protection Board of India (DPBI):</div>
                 Under Section 13(3) and Chapter V of the DPDP Act 2023, if you are unsatisfied with the grievance redressal outcome or have not received a response within the statutory period, you possess the right to make a formal complaint to the <strong>Data Protection Board of India (DPBI)</strong>. Any order of the Board may further be appealed before the <strong>Telecom Disputes Settlement and Appellate Tribunal (TDSAT)</strong> under Section 29 of the Act.
               </div>
             </div>
@@ -759,9 +766,10 @@
             <p class="small text-muted mb-2">
               Career planning and skill verification for students, universities, and recruiters. India's verifiable talent platform.
             </p>
-            <div class="d-flex flex-wrap gap-1 mt-2">
-              <span class="badge bg-white border border-secondary border-opacity-25 text-secondary small">Disheera Technologies Inc.</span>
-              <span class="badge bg-white border border-secondary border-opacity-25 text-secondary small">DPDP Act 2023 Aligned</span>
+            <div class="d-flex flex-wrap gap-2 mt-2 small text-muted font-mono">
+              <span>Disheera Technologies Inc.</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>DPDP Act 2023 Aligned</span>
             </div>
           </div>
 
@@ -805,7 +813,7 @@
               &copy; 2026 Disheera Technologies Inc. All rights reserved.
             </p>
             <p class="mb-0 small text-muted" style="font-size: 0.78rem;">
-              <span class="badge bg-success-subtle text-success me-1"><i class="bi bi-gift-fill me-1"></i>100% Free For Students</span>
+              <span class="text-success fw-semibold me-1"><i class="bi bi-gift-fill me-1"></i>100% Free For Students</span> &middot;
               Originated at GHRCEM, Jalgaon, Maharashtra, India.
             </p>
           </div>

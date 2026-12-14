@@ -102,13 +102,13 @@
     const badgeEl = document.getElementById('pCredentialStatusBadge');
     if (badgeEl) {
       if (isRevoked) {
-        badgeEl.className = 'badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-30 rounded-pill font-mono small';
+        badgeEl.className = 'text-danger font-mono small fw-bold';
         badgeEl.innerHTML = '<i class="bi bi-shield-x me-1"></i> Revoked';
       } else if (isVerified) {
-        badgeEl.className = 'badge bg-success bg-opacity-10 text-success border border-success border-opacity-30 rounded-pill font-mono small';
+        badgeEl.className = 'text-success font-mono small fw-bold';
         badgeEl.innerHTML = '<i class="bi bi-patch-check-fill me-1"></i> Verified Talent';
       } else {
-        badgeEl.className = 'badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-30 rounded-pill font-mono small';
+        badgeEl.className = 'text-secondary font-mono small fw-semibold';
         badgeEl.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Pending Verification';
       }
     }
@@ -169,10 +169,10 @@
 
     skills.forEach(s => {
       const chip = document.createElement('div');
-      let badgeClass = 'badge bg-secondary-subtle text-secondary border border-secondary-subtle';
-      if (s.tier === 'Project Verified') badgeClass = 'badge badge-verified-project';
-      else if (s.tier === 'Quiz Verified') badgeClass = 'badge badge-verified-quiz';
-      else if (s.tier === 'Code Verified') badgeClass = 'badge badge-verified-code';
+      let badgeClass = 'text-secondary';
+      if (s.tier === 'Project Verified') badgeClass = 'text-success';
+      else if (s.tier === 'Quiz Verified') badgeClass = 'text-primary';
+      else if (s.tier === 'Code Verified') badgeClass = 'text-warning-emphasis';
 
       chip.className = `p-2.5 rounded-3 skill-chip-card d-flex align-items-center justify-content-between gap-3 shadow-xs`;
       chip.style.minWidth = '220px';
@@ -181,7 +181,7 @@
           <div class="fw-bold text-ink small">${s.displayName || s.name}</div>
           <div class="text-muted font-mono" style="font-size: 0.7rem;"><i class="bi bi-shield-check text-primary me-1"></i>${s.verifiedSource || 'Verified by Protocol'}</div>
         </div>
-        <span class="${badgeClass} font-mono small fw-semibold">${s.badge || s.tier}</span>
+        <span class="${badgeClass} font-mono small fw-semibold text-nowrap">${s.badge || s.tier}</span>
       `;
       skillsContainer.appendChild(chip);
     });

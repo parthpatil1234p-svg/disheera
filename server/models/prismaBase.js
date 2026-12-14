@@ -612,6 +612,9 @@ function unpackDottedUpdates(updateData, existing = {}) {
             }
           }
 
+          if (!createData.id) {
+            createData.id = crypto.randomBytes(12).toString('hex');
+          }
           const cleanCreate = filterAllowedFields(modelName, createData);
           const created = await prisma[delegate].create({ data: cleanCreate });
           return new PrismaDocument(created, modelName, fieldMap);

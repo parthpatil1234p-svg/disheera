@@ -33,6 +33,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   let currentUser = window.Auth.getCurrentUser();
+  if (currentUser && (currentUser.role === 'admin' || currentUser.isAdmin)) {
+    document.getElementById('adminTpoNavItem')?.classList.remove('d-none');
+    document.getElementById('adminTpoMobileNavItem')?.classList.remove('d-none');
+  }
 
   // DOM Elements - Profile & KPIs
   const recruiterGreeting = document.getElementById('recruiterGreeting');
@@ -237,7 +241,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             ${deadlineNotice}
           </td>
           <td>
-            <button class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1.5 px-2.5 py-1 btn-view-applicants" data-job-id="${job._id}" data-job-title="${escapeHtml(job.title)}">
+            <button class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1.5 px-3 py-2 btn-view-applicants" style="min-height: 40px;" data-job-id="${job._id}" data-job-title="${escapeHtml(job.title)}">
               <i class="bi bi-people-fill"></i>
               <span class="fw-bold">${job.applicantsCount || 0}</span>
               <span class="d-none d-sm-inline">Applicants</span>

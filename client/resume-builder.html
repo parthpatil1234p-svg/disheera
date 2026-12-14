@@ -198,8 +198,8 @@
     <!-- ============================================================
          STICKY TEMPLATE & ACTION BAR (Stitch Studio Control)
          ============================================================ -->
-    <header class="builder-header-bar sticky-top bg-white border-bottom shadow-sm py-2 px-3" style="top: 64px; margin-top: 64px; z-index: 1030; border-color: #E2E8F0 !important;">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mx-auto" style="max-width: 1400px;">
+    <header class="builder-header-bar sticky-top bg-white border-bottom shadow-sm py-1.5 px-3" style="top: 64px; margin-top: 64px; z-index: 1030; border-color: #E2E8F0 !important;">
+      <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mx-auto overflow-x-auto" style="max-width: 1400px; scrollbar-width: none;">
         <!-- Template Selection Pills -->
         <div class="flex items-center gap-2 overflow-x-auto py-1" style="max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
           <span class="text-slate-caption font-code-sm text-xs font-semibold uppercase tracking-wider hidden md:inline">Template:</span>
@@ -218,8 +218,8 @@
         </div>
 
         <!-- Global Action Buttons -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <button class="btn btn-outline-danger btn-sm rounded-xl d-flex align-items-center gap-1 px-3 py-1.5 text-xs font-semibold" id="btnClearResume" title="Clear all fields and start fresh with an empty resume">
+        <div class="flex items-center gap-2 flex-nowrap flex-shrink-0">
+          <button class="btn btn-outline-danger btn-sm rounded-xl d-flex align-items-center gap-1 px-3 py-1.5 text-xs font-semibold text-nowrap" style="color: #B91C1C; border-color: #B91C1C;" id="btnClearResume" title="Clear all fields and start fresh with an empty resume">
             <i class="bi bi-trash3"></i>
             <span>Start Blank</span>
           </button>
@@ -255,7 +255,7 @@
     <main class="builder-container w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex-grow-1">
       <!-- Page Title & Overview (Semantic H1) -->
       <div class="mb-5">
-        <h1 class="font-headline-lg text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">AI Resume Builder &amp; ATS Job Matcher</h1>
+        <h1 class="font-headline-lg text-[32px] leading-tight sm:text-4xl font-bold text-on-surface tracking-tight">AI Resume Builder &amp; ATS Job Matcher</h1>
         <p class="font-body-base text-slate-caption text-sm sm:text-base mt-1">Generate recruiter-ready, ATS-optimized resumes auto-synced with your verified Disheera skill passport.</p>
       </div>
 
@@ -497,7 +497,7 @@
           <div class="preview-chamber bg-surface-muted p-4 sm:p-6 rounded-2xl border border-border-whisper shadow-inner sticky top-36">
             <div class="preview-scroll-wrapper overflow-auto flex justify-center max-h-[calc(100vh-12rem)]" id="previewScrollWrapper">
               <!-- Live A4 Paper -->
-              <div class="resume-paper template-student bg-white shadow-xl rounded-md" id="resumePaper">
+              <div class="resume-paper template-student bg-white shadow-md rounded-md" id="resumePaper">
                 <!-- Live resume markup dynamically injected here -->
               </div>
             </div>
@@ -511,7 +511,7 @@
          ============================================================ -->
     <div class="modal fade" id="aiImproveModal" tabindex="-1" aria-labelledby="aiImproveModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content bg-white text-dark border border-border-whisper rounded-2xl shadow-xl overflow-hidden">
+        <div class="modal-content bg-white text-dark border border-border-whisper rounded-2xl shadow-md overflow-hidden">
           <div class="modal-header border-b border-border-whisper p-4">
             <div class="d-flex align-items-center gap-2">
               <div class="w-10 h-10 rounded-xl bg-blue-soft text-primary flex items-center justify-center">
@@ -559,7 +559,7 @@
          ============================================================ -->
     <div class="modal fade" id="jobMatchModal" tabindex="-1" aria-labelledby="jobMatchModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content bg-white text-dark border border-border-whisper rounded-2xl shadow-xl overflow-hidden">
+        <div class="modal-content bg-white text-dark border border-border-whisper rounded-2xl shadow-md overflow-hidden">
           <div class="modal-header border-b border-border-whisper p-4">
             <div class="d-flex align-items-center gap-2">
               <div class="w-10 h-10 rounded-xl bg-blue-soft text-primary flex items-center justify-center">

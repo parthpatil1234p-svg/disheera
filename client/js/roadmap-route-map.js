@@ -88,7 +88,7 @@
     const completionPercentBadge = document.getElementById('routeCompletionPercentBadge');
     if (completionPercentBadge) {
       completionPercentBadge.textContent = `${overallPct}% Mastered`;
-      completionPercentBadge.className = `badge font-monospace ${overallPct >= 100 ? 'bg-success text-white' : 'badge-teal text-teal'}`;
+      completionPercentBadge.className = `small font-monospace fw-semibold ${overallPct >= 100 ? 'text-success' : 'text-teal'}`;
     }
 
     const milestonesCountLabel = document.getElementById('routeMilestonesCountLabel');
@@ -131,26 +131,26 @@
       const isLocked = !isCompleted && !isActive && !isAwaitingTest && idx > activeWeekIndex;
 
       let stationStateClass = 'state-locked';
-      let stateBadge = `<span class="badge cp-tag"><i class="bi bi-lock-fill me-1"></i> Locked</span>`;
+      let stateBadge = `<span class="text-secondary small fw-semibold"><i class="bi bi-lock-fill me-1"></i> Locked</span>`;
       let statusIcon = `<i class="bi bi-lock text-secondary"></i>`;
-      let testBadge = `<span class="route-test-pill pill-locked"><i class="bi bi-lock me-1"></i> Test Locked</span>`;
+      let testBadge = `<span class="text-secondary small font-mono"><i class="bi bi-lock me-1"></i> Test Locked</span>`;
 
       if (isCompleted) {
         stationStateClass = 'state-completed';
-        stateBadge = `<span class="badge badge-matched"><i class="bi bi-check2-circle me-1"></i> Completed</span>`;
+        stateBadge = `<span class="text-success small fw-bold"><i class="bi bi-check2-circle me-1"></i> Completed</span>`;
         statusIcon = `<i class="bi bi-check-lg text-success"></i>`;
         const scoreText = week.testPercent ? `${week.testPercent}%` : (week.testScore ? `${week.testScore}/10` : 'Verified');
-        testBadge = `<span class="route-test-pill pill-passed" title="Server-Verified Milestone Quiz"><i class="bi bi-patch-check-fill me-1"></i> Passed (${scoreText})</span>`;
+        testBadge = `<span class="text-success small fw-bold font-mono" title="Server-Verified Milestone Quiz"><i class="bi bi-patch-check-fill me-1"></i> Passed (${scoreText})</span>`;
       } else if (isAwaitingTest) {
         stationStateClass = 'state-awaiting-test';
-        stateBadge = `<span class="badge bg-warning text-dark"><i class="bi bi-lightning-charge-fill me-1"></i> Test Ready</span>`;
+        stateBadge = `<span class="text-warning-emphasis small fw-bold"><i class="bi bi-lightning-charge-fill me-1"></i> Test Ready</span>`;
         statusIcon = `<i class="bi bi-award-fill text-warning"></i>`;
         testBadge = `<button class="route-test-pill pill-ready btn-launch-station-test" data-week="${wNum}"><i class="bi bi-stopwatch me-1"></i> Launch Test</button>`;
       } else if (isActive) {
         stationStateClass = 'state-active';
-        stateBadge = `<span class="badge badge-teal"><span class="station-pulse-dot"></span> Current Focus</span>`;
+        stateBadge = `<span class="text-teal small fw-bold d-inline-flex align-items-center gap-1"><span class="station-pulse-dot"></span> Current Focus</span>`;
         statusIcon = `<i class="bi bi-bullseye text-teal"></i>`;
-        testBadge = `<span class="route-test-pill pill-inprogress"><i class="bi bi-arrow-repeat me-1"></i> Tasks in Progress</span>`;
+        testBadge = `<span class="text-primary small fw-semibold"><i class="bi bi-arrow-repeat me-1"></i> Tasks in Progress</span>`;
       }
 
       const cleanTitle = week.title ? week.title.replace(/^Week\s*\d+\s*:\s*/i, '') : `Curriculum Stage ${wNum}`;
@@ -173,7 +173,7 @@
           <div class="station-card">
             <div class="station-card-header d-flex align-items-center justify-content-between gap-2 mb-2">
               <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                <span class="station-week-pill">WEEK ${wNum}</span>
+                <span class="station-week-kicker font-mono fw-bold text-primary text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.06em;">WEEK ${wNum}</span>
                 ${stateBadge}
               </div>
               <span class="station-step-indicator small font-monospace text-muted">Stop ${wNum}/${totalWeeks}</span>
@@ -203,7 +203,7 @@
               <div class="station-test-wrapper">
                 ${testBadge}
               </div>
-              <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none text-teal fw-semibold station-focus-btn" data-week="${wNum}">
+              <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-semibold station-focus-btn" style="color: #0369A1;" data-week="${wNum}">
                 Focus Tasks <i class="bi bi-arrow-right-short"></i>
               </button>
             </div>

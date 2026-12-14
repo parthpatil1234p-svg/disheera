@@ -64,8 +64,8 @@
 .cp-navbar,
 .atlas-navbar {
   background: rgba(255, 255, 255, 0.96) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border) !important;
   padding: 0.85rem 0;
   transition: all var(--transition-normal);
@@ -76,7 +76,7 @@
 .atlas-navbar.scrolled {
   background: rgba(255, 255, 255, 0.98) !important;
   border-bottom-color: #CBD5E1 !important;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .navbar-brand {
@@ -97,14 +97,14 @@
   min-width: 46px;
   min-height: 46px;
   background: #080B16;
-  border: 1.5px solid rgba(0, 242, 254, 0.45);
+  border: 1.5px solid rgba(37, 99, 235, 0.45);
   color: #00F2FE;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
-  box-shadow: 0 4px 14px rgba(0, 242, 254, 0.2), 0 2px 6px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2), 0 2px 6px rgba(79, 70, 229, 0.15);
   transition: all var(--transition-fast);
   overflow: hidden;
   padding: 3px;
@@ -141,8 +141,8 @@
 .navbar-brand:hover .brand-icon,
 .navbar-brand:hover .brand-compass {
   transform: translateY(-1px) scale(1.06);
-  border-color: rgba(0, 242, 254, 0.85);
-  box-shadow: 0 8px 24px rgba(0, 242, 254, 0.35), 0 0 14px rgba(99, 102, 241, 0.3);
+  border-color: rgba(37, 99, 235, 0.85);
+  box-shadow: 0 8px 12px rgba(37, 99, 235, 0.35), 0 0 14px rgba(99, 102, 241, 0.3);
 }
 
 .navbar-brand:hover .brand-icon img {

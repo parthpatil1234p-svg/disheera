@@ -133,12 +133,12 @@
       /* Hero Identity Card */
       .recruiter-hero-card {
         background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
         border: 1px solid #E2E8F0;
         border-radius: 20px;
         padding: 1.75rem 2rem;
-        box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
         position: relative;
         overflow: hidden;
       }
@@ -164,7 +164,7 @@
         font-family: 'Outfit', sans-serif;
         font-weight: 800;
         font-size: 1.65rem;
-        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
         flex-shrink: 0;
       }
 
@@ -213,7 +213,7 @@
       .recruiter-kpi-card:hover {
         transform: translateY(-3px);
         border-color: #CBD5E1;
-        box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 8px 14px -4px rgba(15, 23, 42, 0.08);
       }
       .kpi-icon-wrapper {
         width: 44px;
@@ -235,20 +235,25 @@
 
       /* Recruiter CTA Button */
       .btn-recruiter-cta {
-        background: linear-gradient(135deg, #059669 0%, #10B981 100%);
-        color: #FFFFFF;
+        background-color: #047857 !important;
+        background-image: linear-gradient(135deg, #047857 0%, #065F46 100%) !important;
+        color: #FFFFFF !important;
         border: none;
         font-weight: 600;
         border-radius: 10px;
         padding: 0.6rem 1.35rem;
-        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        min-height: 44px;
+        min-width: 44px;
+        box-shadow: 0 3px 10px rgba(4, 120, 87, 0.25);
         transition: all 0.2s ease;
+        white-space: nowrap;
       }
       .btn-recruiter-cta:hover {
-        background: linear-gradient(135deg, #047857 0%, #059669 100%);
-        color: #FFFFFF;
+        background-color: #065F46 !important;
+        background-image: linear-gradient(135deg, #065F46 0%, #064E3B 100%) !important;
+        color: #FFFFFF !important;
         transform: translateY(-1px);
-        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.32);
       }
 
       /* Main Card */
@@ -256,7 +261,7 @@
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-radius: 18px;
-        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
         overflow: hidden;
       }
       .recruiter-card-header {
@@ -276,7 +281,7 @@
       }
       .applicant-card:hover {
         border-color: #CBD5E1;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 6px 12px rgba(15, 23, 42, 0.06);
       }
 
       @media (max-width: 575.98px) {
@@ -329,7 +334,7 @@
               <span class="brand-name leading-tight">Dishe<span class="brand-accent">era</span></span>
               <span class="font-caption text-[10px] text-slate-500 uppercase tracking-wider font-semibold leading-none">Talent OS</span>
             </div>
-            <span class="badge bg-success-subtle text-success ms-2 px-2.5 py-1 rounded-pill small border border-success-subtle" style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;">
+            <span class="ms-2 text-emerald-700 font-mono small fw-bold d-none d-sm-inline-flex align-items-center" style="font-size: 0.72rem; letter-spacing: 0.04em;">
               <span class="pulse-dot-green d-inline-block me-1" style="width: 6px; height: 6px;"></span> RECRUITER
             </span>
           </a>
@@ -339,44 +344,51 @@
             <li>
               <a class="notch-nav-link active" href="recruiter-dashboard.html" aria-current="page">
                 <i class="bi bi-broadcast me-1"></i>
-                <span class="nav-text-full">Talent Discovery &amp; Radar</span>
+                <span class="nav-text-full">Talent Radar</span>
                 <span class="nav-text-short">Radar</span>
               </a>
             </li>
             <li>
               <a class="notch-nav-link" href="jobs.html">
                 <i class="bi bi-briefcase me-1"></i>
-                <span class="nav-text-full">Public Job Board</span>
+                <span class="nav-text-full">Job Board</span>
                 <span class="nav-text-short">Jobs</span>
               </a>
             </li>
             <li>
               <a class="notch-nav-link" href="dashboard.html">
                 <i class="bi bi-mortarboard me-1"></i>
-                <span class="nav-text-full">Student View</span>
+                <span class="nav-text-full">Student</span>
                 <span class="nav-text-short">Student</span>
+              </a>
+            </li>
+            <li id="adminTpoNavItem" class="d-none">
+              <a class="notch-nav-link" href="tpo-dashboard.html">
+                <i class="bi bi-bank2 me-1"></i>
+                <span class="nav-text-full">College TPO</span>
+                <span class="nav-text-short">College</span>
               </a>
             </li>
           </ul>
 
           <!-- Recruiter Profile & Actions -->
-          <div class="d-flex align-items-center gap-2" id="recruiterNavActions">
+          <div class="d-flex align-items-center gap-2 flex-shrink-0" id="recruiterNavActions">
             <!-- TPO Live Status Beacon -->
-            <div class="d-none d-xl-flex align-items-center gap-2 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200 whitespace-nowrap flex-shrink-0">
+            <div class="d-none d-xxl-flex align-items-center gap-2 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200 whitespace-nowrap flex-shrink-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
               <span class="text-xs font-semibold text-emerald-800 whitespace-nowrap">Recruiter Network · Active</span>
             </div>
 
-            <!-- Company Name Pill -->
-            <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-white border shadow-xs" style="border-color: #E2E8F0;">
-              <i class="bi bi-building text-success"></i>
-              <span class="fw-semibold text-ink small" id="navCompanyName">Company profile</span>
-              <i class="bi bi-patch-check-fill text-success" title="Verified Corporate Partner"></i>
+            <!-- Company Name Text -->
+            <div class="d-none d-md-flex align-items-center gap-1.5 px-2 text-slate-700 flex-shrink-0" style="max-width: 175px;">
+              <i class="bi bi-building text-success flex-shrink-0"></i>
+              <span class="fw-semibold text-ink small text-truncate" id="navCompanyName">Company profile</span>
+              <i class="bi bi-patch-check-fill text-success flex-shrink-0" title="Verified Corporate Partner"></i>
             </div>
 
             <!-- Post Opening CTA -->
             <button
-              class="btn btn-recruiter-cta btn-sm px-3 d-flex align-items-center gap-1.5 shadow-sm"
+              class="btn btn-recruiter-cta btn-sm px-3 d-flex align-items-center gap-1.5 shadow-sm flex-shrink-0"
               data-bs-toggle="modal"
               data-bs-target="#postJobModal"
             >
@@ -387,8 +399,9 @@
 
             <!-- Sign Out -->
             <button
-              class="btn btn-outline-danger btn-sm px-2.5 py-1 d-none d-sm-inline-flex align-items-center"
+              class="btn btn-outline-danger btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center justify-content-center flex-shrink-0"
               id="btnRecruiterLogout"
+              style="min-width: 44px; min-height: 44px;"
               title="Sign Out"
             >
               <i class="bi bi-box-arrow-right"></i>
@@ -426,6 +439,11 @@
                   <i class="bi bi-mortarboard text-secondary"></i> Student View
                 </a>
               </li>
+              <li id="adminTpoMobileNavItem" class="d-none">
+                <a href="tpo-dashboard.html">
+                  <i class="bi bi-bank2 text-primary"></i> College TPO
+                </a>
+              </li>
               <li class="pt-2 border-top border-secondary border-opacity-25">
                 <button class="btn btn-outline-danger btn-sm w-100" onclick="window.Auth.logout()">
                   <i class="bi bi-box-arrow-right me-1"></i> Sign Out
@@ -448,23 +466,24 @@
                 R
               </div>
               <div>
-                <div class="d-flex align-items-center flex-wrap gap-2 mb-1.5">
-                  <span class="recruiter-verified-chip">
+                <div class="d-flex align-items-center flex-wrap gap-3 mb-2 text-xs text-slate-600">
+                  <span class="d-inline-flex align-items-center gap-1.5 fw-semibold text-emerald-700">
                     <span class="pulse-dot-green"></span> Verified Corporate Recruiter
                   </span>
-                  <span class="badge bg-white text-secondary font-mono small border" id="companyDomainBadge" style="border-color: #CBD5E1 !important;">
+                  <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                  <span class="font-mono text-slate-700 fw-semibold" id="companyDomainBadge">
                     razorpay.com
                   </span>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-mono font-semibold border border-blue-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
+                  <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                  <span class="font-mono text-blue-700 fw-semibold">
                     Ledger Sync: Block #94821
                   </span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span aria-hidden="true" class="text-slate-300">&middot;</span>
+                  <span class="text-emerald-700 fw-semibold">
                     Collegiate Oracle Attested
                   </span>
                 </div>
-                <h1 class="h3 fw-bold text-ink mb-1" id="recruiterGreeting">
+                <h1 class="fw-bold text-ink mb-2" id="recruiterGreeting" style="font-size: clamp(2rem, 2.5vw, 2.25rem); line-height: 1.2;">
                   Welcome back, recruiter
                 </h1>
                 <p class="text-muted small mb-0" id="companySubtitle">
@@ -573,13 +592,13 @@
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div class="d-flex align-items-center gap-3 flex-wrap">
               <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2.5 py-1 text-xs rounded-full d-inline-flex align-items-center gap-1.5 shadow-xs">
+                <span class="text-blue-700 font-semibold text-xs text-uppercase tracking-wider d-inline-flex align-items-center gap-1.5">
                   <i class="bi bi-shield-check text-blue-600"></i> Corporate Starter Tier
                 </span>
                 <span class="fw-bold text-slate-900 text-sm">Free Employer Account</span>
               </div>
               <div class="vr d-none d-md-block" style="height: 20px; opacity: 0.15;"></div>
-              <div class="d-flex align-items-center gap-2 text-xs text-slate-600 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-xs">
+              <div class="d-flex align-items-center gap-2 text-xs text-slate-600">
                 <i class="bi bi-person-badge text-blue-600"></i>
                 <span>Candidate Unlocks: <strong class="text-slate-900 font-bold" id="recruiterUnlocksCount">0 Available</strong></span>
               </div>
@@ -589,7 +608,7 @@
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-              <button class="btn btn-sm px-3.5 py-2 rounded-xl fw-semibold text-xs text-white shadow-xs d-inline-flex align-items-center gap-1.5" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); border: none;" data-bs-toggle="modal" data-bs-target="#modalRecruiterPlanDetails">
+              <button class="btn btn-sm px-4 py-2 rounded-xl fw-semibold text-xs text-white shadow-xs d-inline-flex align-items-center gap-1.5" style="background-color: #1D4ED8; background-image: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); border: none; color: #FFFFFF; min-height: 44px;" data-bs-toggle="modal" data-bs-target="#modalRecruiterPlanDetails">
                 <i class="bi bi-stars"></i> Upgrade to Talent Radar Pro
               </button>
             </div>
@@ -792,8 +811,8 @@
                     </div>
                   </td>
                   <td class="py-3.5 px-4">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-                      <span class="material-symbols-outlined text-[14px]">security</span>
+                    <span class="inline-flex items-center gap-1.5 text-emerald-700 text-xs font-semibold">
+                      <span class="material-symbols-outlined text-[15px]">security</span>
                       SHA-256 Verified Passport
                     </span>
                   </td>
@@ -807,7 +826,7 @@
                         <span class="material-symbols-outlined text-[15px]">badge</span>
                         View Dossier
                       </button>
-                      <button type="button" class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors" title="Shortlisted">
+                      <button type="button" class="p-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors inline-flex items-center justify-center min-w-[44px] min-h-[44px]" title="Shortlisted" aria-label="Shortlisted candidate">
                         <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: 'FILL' 1;">bookmark</span>
                       </button>
                     </div>
@@ -857,8 +876,8 @@
                     </div>
                   </td>
                   <td class="py-3.5 px-4">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-                      <span class="material-symbols-outlined text-[14px]">security</span>
+                    <span class="inline-flex items-center gap-1.5 text-emerald-700 text-xs font-semibold">
+                      <span class="material-symbols-outlined text-[15px]">security</span>
                       SHA-256 Verified Passport
                     </span>
                   </td>
@@ -872,7 +891,7 @@
                         <span class="material-symbols-outlined text-[15px]">badge</span>
                         View Dossier
                       </button>
-                      <button type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors" title="Shortlist">
+                      <button type="button" class="p-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors inline-flex items-center justify-center min-w-[44px] min-h-[44px]" title="Shortlist" aria-label="Shortlist candidate">
                         <span class="material-symbols-outlined text-[17px]">bookmark_border</span>
                       </button>
                     </div>
@@ -922,8 +941,8 @@
                     </div>
                   </td>
                   <td class="py-3.5 px-4">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-                      <span class="material-symbols-outlined text-[14px]">verified</span>
+                    <span class="inline-flex items-center gap-1.5 text-emerald-700 text-xs font-semibold">
+                      <span class="material-symbols-outlined text-[15px]">verified</span>
                       99.8% Authentic (3 Sprints)
                     </span>
                   </td>
@@ -937,7 +956,7 @@
                         <span class="material-symbols-outlined text-[15px]">badge</span>
                         View Dossier
                       </button>
-                      <button type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors" title="Shortlist">
+                      <button type="button" class="p-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors inline-flex items-center justify-center min-w-[44px] min-h-[44px]" title="Shortlist" aria-label="Shortlist candidate">
                         <span class="material-symbols-outlined text-[17px]">bookmark_border</span>
                       </button>
                     </div>
@@ -949,10 +968,10 @@
           <!-- Compact Pagination Strip -->
           <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <div>Showing <strong class="text-slate-900 font-bold">1 - 3</strong> of <strong class="text-slate-900 font-bold">312</strong> vetted candidates</div>
-            <div class="flex items-center gap-1">
-              <span class="px-2.5 py-1 rounded bg-blue-600 text-white font-mono font-bold text-xs">1</span>
-              <button class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-mono text-xs">2</button>
-              <button class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-mono text-xs">3</button>
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded bg-blue-600 text-white font-mono font-bold text-xs">1</span>
+              <button type="button" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-mono text-xs">2</button>
+              <button type="button" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-3 py-2 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-mono text-xs">3</button>
             </div>
           </div>
         </div>

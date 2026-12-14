@@ -114,6 +114,11 @@
           <i class="bi bi-shield-exclamation text-amber-600"></i> Sandbox Preview Mode
         </span>
 
+        <div id="adminPortalSwitcher" class="hidden items-center gap-1.5">
+          <a href="dashboard.html" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 text-decoration-none">Student</a>
+          <a href="recruiter-dashboard.html" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-decoration-none">Recruiter</a>
+        </div>
+
         <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
           <div class="text-right hidden md:block">
             <div class="text-xs font-bold text-slate-900 leading-tight" id="headerTpoName">Placement Cell</div>
@@ -531,12 +536,42 @@
       return '/api';
     }
 
+    function getEffectiveTpoToken() {
+      const tpoToken = localStorage.getItem('disheera_tpo_token');
+      if (tpoToken) return tpoToken;
+      try {
+        const rawUser = localStorage.getItem('careerpath_user') || localStorage.getItem('user');
+        const generalToken = localStorage.getItem('careerpath_token') || localStorage.getItem('token');
+        if (rawUser && generalToken) {
+          const u = JSON.parse(rawUser);
+          if (u && (u.role === 'admin' || u.isAdmin)) {
+            return generalToken;
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
     // 1. Session Isolation Guard
     (function checkTpoAuth() {
-      const token = localStorage.getItem('disheera_tpo_token');
+      const token = getEffectiveTpoToken();
       if (!token) {
         window.location.replace('tpo-login.html');
       }
+      try {
+        const rawUser = localStorage.getItem('disheera_tpo_user') || localStorage.getItem('careerpath_user');
+        const u = rawUser ? JSON.parse(rawUser) : null;
+        if (u && (u.role === 'admin' || u.isAdmin)) {
+          document.addEventListener('DOMContentLoaded', () => {
+            const switcher = document.getElementById('adminPortalSwitcher');
+            if (switcher) switcher.classList.replace('hidden', 'flex');
+            const nameEl = document.getElementById('headerTpoName');
+            const roleEl = document.getElementById('headerTpoRole');
+            if (nameEl && u.name) nameEl.textContent = u.name;
+            if (roleEl) roleEl.textContent = 'Admin · All Portals';
+          });
+        }
+      } catch (_) {}
     })();
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -544,7 +579,7 @@
     });
 
         async function loadTpoProfileAndTelemetry() {
-      const token = localStorage.getItem('disheera_tpo_token');
+      const token = getEffectiveTpoToken();
       if (!token) {
         window.location.replace('tpo-login.html');
         return;

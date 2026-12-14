@@ -50,10 +50,10 @@
 
   <!-- Main Login / Registration Form -->
   <main class="flex-grow flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-xl bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+    <div class="w-full max-w-xl bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
       
       <!-- Card Header -->
-      <div class="p-6 sm:p-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white relative">
+      <div class="p-6 sm:p-8 bg-blue-700 bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white relative" style="background-color: #1D4ED8;">
         <div class="flex items-center gap-3 mb-3">
           <div class="w-10 h-10 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center shrink-0">
             <img src="assets/logo.svg" alt="Disheera Logo" class="w-full h-full object-contain" />
@@ -62,10 +62,10 @@
             <i class="bi bi-building"></i> Higher Education Institutional Access
           </div>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        <h1 class="text-[32px] leading-tight sm:text-4xl font-extrabold tracking-tight">
           Campus TPO Cockpit
         </h1>
-        <p class="text-blue-100 text-xs sm:text-sm mt-1">
+        <p class="text-blue-50 text-xs sm:text-sm leading-relaxed mt-1">
           Real-time batch skill telemetry, NAAC Criterion 5 automation & verified student passports.
         </p>
 
@@ -74,14 +74,14 @@
           <button 
             id="tabBtnLogin" 
             onclick="switchAuthTab('login')" 
-            class="flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-white text-blue-700 shadow-sm"
+            class="flex-1 py-3 min-h-[44px] rounded-xl text-xs font-bold transition-all bg-white text-blue-700 shadow-sm inline-flex items-center justify-center" style="min-height: 44px;"
           >
             TPO Sign In
           </button>
           <button 
             id="tabBtnRegister" 
             onclick="switchAuthTab('register')" 
-            class="flex-1 py-2 rounded-xl text-xs font-bold transition-all text-white hover:bg-white/10"
+            class="flex-1 py-3 min-h-[44px] rounded-xl text-xs font-bold transition-all text-white hover:bg-white/10 inline-flex items-center justify-center" style="min-height: 44px; background-color: rgba(29, 78, 216, 0.9);"
           >
             College Onboarding (4-Tier)
           </button>
@@ -139,7 +139,7 @@
 
         <p class="text-center text-xs text-slate-500 pt-2">
           New educational institution? 
-          <button type="button" onclick="switchAuthTab('register')" class="text-blue-600 font-bold hover:underline">
+          <button type="button" onclick="switchAuthTab('register')" class="text-blue-700 font-bold hover:underline inline-flex items-center px-2 min-h-[44px]" style="min-height: 44px;">
             Register with AISHE Code &rarr;
           </button>
         </p>
@@ -433,6 +433,10 @@
           localStorage.setItem('disheera_tpo_token', data.token);
           localStorage.setItem('disheera_tpo_user', JSON.stringify(data.user));
           if (data.college) localStorage.setItem('disheera_tpo_college', JSON.stringify(data.college));
+          if (data.user && (data.user.role === 'admin' || data.user.isAdmin)) {
+            localStorage.setItem('careerpath_token', data.token);
+            localStorage.setItem('careerpath_user', JSON.stringify({ ...data.user, isVerified: true, hasCompletedSkillVerification: true, profileCompleted: true }));
+          }
 
           alertBox.className = 'p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs block';
           alertBox.textContent = 'Login successful! Launching Campus OS...';
@@ -499,6 +503,10 @@
           localStorage.setItem('disheera_tpo_token', data.token);
           localStorage.setItem('disheera_tpo_user', JSON.stringify(data.user));
           if (data.college) localStorage.setItem('disheera_tpo_college', JSON.stringify(data.college));
+          if (data.user && (data.user.role === 'admin' || data.user.isAdmin)) {
+            localStorage.setItem('careerpath_token', data.token);
+            localStorage.setItem('careerpath_user', JSON.stringify({ ...data.user, isVerified: true, hasCompletedSkillVerification: true, profileCompleted: true }));
+          }
 
           // Switch to OTP Verification View
           document.getElementById('viewRegister').classList.add('hidden');

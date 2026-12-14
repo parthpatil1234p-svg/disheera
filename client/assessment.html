@@ -287,7 +287,7 @@
               <i class="bi bi-compass text-indigo-600"></i>
               <span id="diagnosticWelcomeText">Welcome back, Student! Let's map your technical career path</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <h1 class="text-[32px] leading-tight sm:text-4xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
               Skill Assessment &amp; Career Roadmap
             </h1>
             <p class="text-slate-600 text-sm max-w-3xl leading-relaxed">
@@ -319,11 +319,11 @@
           </div>
         </div>
         <div class="flex items-center gap-2 self-end md:self-center shrink-0 relative z-10">
-          <button type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-600/30 transition flex items-center space-x-1.5" id="btnApplyGithubSuperpowers" onclick="if(window.Assessment && window.Assessment.quickImportGithubSkills){window.Assessment.quickImportGithubSkills();}">
+          <button type="button" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center space-x-1.5" style="background-color: #047857; color: #FFFFFF;" id="btnApplyGithubSuperpowers" onclick="if(window.Assessment && window.Assessment.quickImportGithubSkills){window.Assessment.quickImportGithubSkills();}">
             <span>Use Verified Skills</span>
             <i class="bi bi-lightning-charge-fill"></i>
           </button>
-          <button type="button" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-white/50" onclick="document.getElementById('githubSuperpowersBanner').classList.add('hidden');">
+          <button type="button" class="text-slate-600 hover:text-slate-800 min-w-[40px] min-h-[40px] w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-white/60" aria-label="Dismiss GitHub Skills Banner" onclick="document.getElementById('githubSuperpowersBanner').classList.add('hidden');">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
@@ -365,7 +365,7 @@
       <div class="assessment-container grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Left Column: Desktop Step Navigation (Cols 1-4) -->
-        <aside class="step-nav-desktop lg:col-span-4 bg-surface-pure p-4 sm:p-5 rounded-2xl border border-border-whisper shadow-[0_4px_20px_rgba(15,23,42,0.04)] sticky top-36" id="stepIndicator" aria-label="Assessment step progress">
+        <aside class="step-nav-desktop lg:col-span-4 bg-surface-pure p-4 sm:p-5 rounded-2xl border border-border-whisper shadow-[0_4px_12px_rgba(15,23,42,0.05)] sticky top-36" id="stepIndicator" aria-label="Assessment step progress">
           <div class="text-xs font-caption text-slate-caption font-bold text-uppercase tracking-wider mb-4 px-1 flex items-center justify-between">
             <span class="flex items-center gap-1.5"><i class="bi bi-compass text-primary text-sm"></i> Diagnostic Progress</span>
             <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[11px] font-semibold text-blue-700 border border-blue-100 font-mono">5 MILESTONES</span>
@@ -455,7 +455,7 @@
             <!-- ========================================================
                  STEP 0: Choose Your Primary Stream
                  ======================================================== -->
-            <div class="assessment-step-panel active bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_24px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel0">
+            <div class="assessment-step-panel active bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_14px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel0">
               <div class="text-center mb-6 pb-4 border-b border-border-whisper">
                 <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-soft text-primary font-code-sm font-bold text-sm mb-2 shadow-sm border border-blue-100">00</span>
                 <h2 class="font-headline-md text-2xl font-bold text-on-surface tracking-tight">Choose Your Primary Stream / Track</h2>
@@ -538,7 +538,7 @@
             <!-- ========================================================
                  STEP 1: Academic Background
                  ======================================================== -->
-            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_24px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel1">
+            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_14px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel1">
               <div class="d-flex align-items-center gap-3 mb-6 pb-4 border-b border-border-whisper">
                 <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-soft text-primary font-code-sm font-bold text-sm shadow-sm border border-blue-100">01</span>
                 <div>
@@ -638,7 +638,7 @@
             <!-- ========================================================
                  STEP 2: Career Interests
                  ======================================================== -->
-            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_24px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel2">
+            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_14px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel2">
               <div class="d-flex align-items-center gap-3 mb-6 pb-4 border-b border-border-whisper">
                 <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-soft text-primary font-code-sm font-bold text-sm shadow-sm border border-blue-100">02</span>
                 <div>
@@ -676,7 +676,7 @@
             <!-- ========================================================
                  STEP 3: Skills & Proficiency
                  ======================================================== -->
-            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_24px_rgba(15,23,42,0.06)] p-5 sm:p-7" id="stepPanel3">
+            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_14px_rgba(15,23,42,0.06)] p-5 sm:p-7" id="stepPanel3">
               <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-3 border-b border-border-whisper flex-wrap">
                 <div class="d-flex align-items-center gap-3">
                   <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-soft text-primary font-code-sm font-bold text-sm shadow-sm border border-blue-100">03</span>
@@ -844,7 +844,7 @@
             <!-- ========================================================
                  STEP 4: Career Goals & Submission
                  ======================================================== -->
-            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_24px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel4">
+            <div class="assessment-step-panel bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_4px_14px_rgba(15,23,42,0.06)] p-6 sm:p-8" id="stepPanel4">
               <div class="d-flex align-items-center gap-3 mb-6 pb-4 border-b border-border-whisper">
                 <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-soft text-primary font-code-sm font-bold text-sm shadow-sm border border-blue-100">04</span>
                 <div>
@@ -910,7 +910,7 @@
          ============================================================ -->
     <div class="modal fade" id="skillCheckModal" tabindex="-1" aria-labelledby="skillCheckModalTitle" aria-hidden="true" data-bs-backdrop="static">
       <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content rounded-2xl border border-border-whisper shadow-xl overflow-hidden bg-white">
+        <div class="modal-content rounded-2xl border border-border-whisper shadow-md overflow-hidden bg-white">
           <!-- Header -->
           <div class="modal-header d-flex justify-content-between align-items-center border-b border-border-whisper bg-surface-pure px-4 py-3">
             <div class="d-flex align-items-center gap-2 flex-wrap">

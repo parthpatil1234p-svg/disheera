@@ -62,7 +62,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.06);
 }
 
 .hero-route-header {
@@ -158,7 +158,7 @@
   width: 35%;
   background: linear-gradient(90deg, #10B981 0%, #00F2FE 100%);
   border-radius: 9999px;
-  box-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
   transition: width 0.4s ease;
 }
 
@@ -849,7 +849,7 @@
   background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08);
   overflow: hidden;
 }
 
@@ -1408,7 +1408,7 @@
 
 .top-match-card {
   border: 1.5px solid var(--color-indigo-600);
-  box-shadow: 0 10px 30px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 10px 12px rgba(79, 70, 229, 0.1);
 }
 
 .match-score-badge {
@@ -1566,7 +1566,7 @@
 
 .week-card.active-week {
   border-color: var(--color-indigo-500);
-  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
 }
 
 .week-card.completed-week {
@@ -1686,7 +1686,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
   display: inline-flex;
 }
 
@@ -1726,17 +1726,17 @@
 /* Track Card Color Accents */
 .career-card-business:hover {
   border-color: #F59E0B !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
 .career-card-marketing:hover {
   border-color: #10B981 !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
 .career-card-creative:hover {
   border-color: #8B5CF6 !important;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Domain Badges & Tags */
@@ -1850,13 +1850,13 @@
 .stream-card:hover {
   border-color: #94A3B8;
   transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.06);
 }
 
 .stream-card.selected {
   border-color: var(--color-indigo-600) !important;
   background: #F8FAFC !important;
-  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.16) !important;
+  box-shadow: 0 8px 12px rgba(79, 70, 229, 0.16) !important;
 }
 
 .stream-card.selected::after {
@@ -1922,7 +1922,7 @@
 .cross-track-card:hover {
   border-color: var(--color-indigo-500);
   background: #FFFFFF;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 12px rgba(15, 23, 42, 0.08);
 }
 
 /* --------------------------------------------------------------------------
@@ -1985,13 +1985,13 @@
   transition: all var(--transition-fast);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .solution-card:hover {
   transform: translateY(-5px);
   border-color: #CBD5E1;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.08);
 }
 
 .solution-card-student {
@@ -2125,17 +2125,17 @@
   flex-direction: column;
   position: relative;
   transition: all var(--transition-fast);
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .pricing-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 12px rgba(15, 23, 42, 0.08);
 }
 
 .pricing-card.popular {
   border: 2px solid var(--color-indigo-600);
-  box-shadow: 0 12px 36px rgba(79, 70, 229, 0.14);
+  box-shadow: 0 12px 12px rgba(79, 70, 229, 0.14);
 }
 
 .popular-badge {

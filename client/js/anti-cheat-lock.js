@@ -346,7 +346,7 @@
           border-radius: 8px;
           font-family: var(--font-sans, system-ui, sans-serif);
           font-size: 0.88rem;
-          box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+          box-shadow: 0 8px 12px rgba(0,0,0,0.22);
           border-left: 4px solid #F59E0B;
           pointer-events: none;
           transition: opacity 0.3s ease, transform 0.3s ease;
@@ -395,7 +395,7 @@
           width: 100%;
           border-radius: 16px;
           padding: 28px;
-          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+          box-shadow: 0 10px 12px -4px rgba(0, 0, 0, 0.28);
           text-align: center;
           position: relative;
           border: 2px solid transparent;

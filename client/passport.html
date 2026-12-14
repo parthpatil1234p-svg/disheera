@@ -93,7 +93,7 @@
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 1rem;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
@@ -144,7 +144,7 @@
       border: 1.5px solid #E2E8F0;
       border-radius: 1rem;
       padding: 1.25rem 1.35rem;
-      box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.04);
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
       overflow: hidden;
@@ -162,7 +162,7 @@
     }
     .project-portfolio-card:hover {
       border-color: #BFDBFE;
-      box-shadow: 0 12px 28px -4px rgba(37, 99, 235, 0.12), 0 0 0 1px #BFDBFE;
+      box-shadow: 0 6px 12px -2px rgba(37, 99, 235, 0.12), 0 0 0 1px #BFDBFE;
       transform: translateY(-3px);
     }
     .project-portfolio-card:hover::before {
@@ -237,7 +237,7 @@
           <span class="font-headline-sm text-xl font-bold text-on-surface tracking-tight">Dishe<span class="text-primary">era</span></span>
         </a>
         <div class="h-5 w-px bg-border-whisper hidden md:block"></div>
-        <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full font-code-sm text-xs bg-blue-soft text-primary font-semibold border border-blue-100">
+        <span class="hidden md:inline-flex items-center font-code-sm text-xs text-primary font-semibold">
           <span class="w-1.5 h-1.5 rounded-full bg-primary me-1.5"></span>
           Verifiable Skill Passport
         </span>
@@ -274,16 +274,13 @@
         <span class="text-slate-caption text-xs font-code-sm hidden sm:inline">/</span>
         <span class="font-code-sm text-xs text-slate-caption hidden sm:inline">Cryptographic Credential Ledger</span>
         <span class="text-slate-caption text-xs font-code-sm hidden sm:inline">/</span>
-        <span class="font-code-sm text-xs text-primary font-medium tracking-tight bg-blue-soft px-2 py-0.5 rounded border border-blue-100">
+        <span class="font-code-sm text-xs text-primary font-semibold tracking-tight">
           #DSH-PASS-2026-LIVE
         </span>
       </div>
       <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft text-secondary font-caption text-xs font-semibold border border-secondary-container">
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
-          </span>
+        <span class="inline-flex items-center gap-1.5 text-secondary font-caption text-xs font-semibold">
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
           Status: Issued &amp; Verifiable on Registry
         </span>
       </div>
@@ -324,7 +321,7 @@
         <div class="flex flex-col gap-1 min-w-0">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-[26px]">verified_user</span>
-            <h1 class="font-headline-lg text-2xl font-bold text-on-surface tracking-tight mb-0">Verifiable Career Passport</h1>
+            <h1 class="font-headline-lg text-[32px] leading-tight sm:text-4xl font-bold text-on-surface tracking-tight mb-0">Verifiable Career Passport</h1>
           </div>
           <p class="font-body-sm text-slate-caption text-xs mb-0">
             Cryptographic SHA-256 verification grounded in proctored code viva defense.
@@ -358,10 +355,11 @@
           <div class="col">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
               <h2 class="font-headline-md text-2xl font-bold text-on-surface mb-0" id="pName">--</h2>
-              <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-30 rounded-full font-code-sm text-xs px-2.5 py-1" id="pCredentialStatusBadge">
+              <span class="font-code-sm text-xs text-secondary fw-semibold" id="pCredentialStatusBadge">
                 <i class="bi bi-hourglass-split me-1"></i> Pending Verification
               </span>
-              <span class="badge bg-blue-soft text-primary border border-blue-100 rounded-full font-code-sm text-xs px-2.5 py-1" id="pStream">
+              <span aria-hidden="true" class="text-slate-300">&middot;</span>
+              <span class="font-code-sm text-xs text-primary fw-semibold text-uppercase tracking-wider" id="pStream">
                 Engineering Track
               </span>
             </div>
@@ -436,7 +434,7 @@
               <h5 class="font-headline-sm text-base font-bold text-on-surface mb-0 d-flex align-items-center gap-2">
                 <i class="bi bi-award-fill text-amber-500"></i> Verified Skills Matrix
               </h5>
-              <span class="badge bg-blue-soft text-primary font-code-sm text-xs px-2.5 py-1 rounded-md border border-blue-100" id="pSkillsSummary">--</span>
+              <span class="font-code-sm text-xs text-primary fw-bold" id="pSkillsSummary">--</span>
             </div>
 
             <p class="font-body-sm text-slate-caption text-xs mb-3">Each skill is cryptographically validated through automated GitHub telemetry or proctored exam chambers.</p>
@@ -451,9 +449,9 @@
                 <span>Verification Proof Legend:</span>
               </div>
               <div class="d-flex flex-wrap gap-3 mt-1.5 font-caption text-[11px]">
-                <span class="d-flex align-items-center gap-1"><span class="badge badge-verified-project font-mono px-2 py-0.5 rounded">Verified Code Artifact</span> Plan 46 Multi-Tier Rubric Review Passed</span>
-                <span class="d-flex align-items-center gap-1"><span class="badge badge-verified-quiz font-mono px-2 py-0.5 rounded"><i class="bi bi-patch-check me-1"></i>Quiz Verified</span> Proctored micro-quiz passed</span>
-                <span class="d-flex align-items-center gap-1"><span class="badge badge-verified-code font-mono px-2 py-0.5 rounded"><i class="bi bi-code-slash me-1"></i>Code Verified</span> Public GitHub repository AST verified</span>
+                <span class="d-flex align-items-center gap-1"><strong class="text-emerald-700 font-mono">Verified Code Artifact</strong> Plan 46 Multi-Tier Rubric Review Passed</span>
+                <span class="d-flex align-items-center gap-1"><strong class="text-primary font-mono"><i class="bi bi-patch-check me-1"></i>Quiz Verified</strong> Proctored micro-quiz passed</span>
+                <span class="d-flex align-items-center gap-1"><strong class="text-amber-700 font-mono"><i class="bi bi-code-slash me-1"></i>Code Verified</strong> Public GitHub repository AST verified</span>
               </div>
             </div>
           </div>
@@ -493,7 +491,7 @@
           <h5 class="font-headline-sm text-base font-bold text-on-surface mb-0 d-flex align-items-center gap-2">
             <i class="bi bi-folder-check text-secondary"></i> Evaluated Practical Projects
           </h5>
-          <span class="badge bg-emerald-soft text-secondary border border-secondary-container font-code-sm text-xs px-2.5 py-1 rounded-md">
+          <span class="font-code-sm text-xs text-secondary fw-semibold">
             4D Rubric Graded
           </span>
         </div>
@@ -519,8 +517,8 @@
               </p>
             </div>
           </div>
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white shadow-xs border border-emerald-100">
-            <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+          <div class="inline-flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
             <span class="font-code-sm text-xs text-secondary font-bold uppercase tracking-wider">Live Verification: PASS</span>
           </div>
         </div>
@@ -568,7 +566,7 @@
        ============================================================ -->
   <div class="modal fade" id="vivaChamberModal" tabindex="-1" aria-labelledby="vivaChamberModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content rounded-3xl border border-border-whisper shadow-2xl overflow-hidden bg-surface-pure">
+      <div class="modal-content rounded-3xl border border-border-whisper shadow-md overflow-hidden bg-surface-pure">
         
         <!-- Modal Header -->
         <div class="modal-header border-b border-border-whisper px-5 py-4 bg-surface-muted/40 d-flex justify-content-between align-items-center">

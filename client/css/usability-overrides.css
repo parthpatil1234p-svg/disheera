@@ -178,6 +178,40 @@ a.rg-button i {
   font-weight: 600 !important;
 }
 
+.btn-outline-danger {
+  color: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible {
+  background-color: #B91C1C !important;
+  border-color: #B91C1C !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-warning {
+  color: #92400E !important;
+  border-color: #D97706 !important;
+  background-color: #FFFBEB !important;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible {
+  background-color: #B45309 !important;
+  border-color: #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-success {
+  color: #047857 !important;
+  border-color: #047857 !important;
+}
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible {
+  background-color: #047857 !important;
+  border-color: #047857 !important;
+  color: #FFFFFF !important;
+}
+
 .hero-title {
   font-size: var(--fs-3xl) !important; /* 44px */
 }
@@ -290,10 +324,11 @@ img {
   font-size: var(--fs-sm) !important;
   font-weight: 600;
   border-radius: var(--radius-pill) !important;
-  background: var(--gradient-primary);
+  background-color: #2563EB !important;
+  background-image: var(--gradient-primary) !important;
   color: #FFFFFF !important;
   border: none;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
   transition: all 0.2s ease;
   cursor: pointer;
   text-decoration: none;
@@ -302,7 +337,7 @@ img {
 .btn-primary:hover,
 .cp-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.14);
   color: #FFFFFF !important;
 }
 
@@ -388,7 +423,8 @@ img {
    5. Standardized 'Assess' Actions
    -------------------------------------------------------------------------- */
 .track-block-header .cp-btn-primary {
-  background: var(--gradient-primary) !important;
+  background-color: #2563EB !important;
+  background-image: var(--gradient-primary) !important;
   border: none !important;
   color: #FFFFFF !important;
 }
@@ -477,7 +513,7 @@ img {
    -------------------------------------------------------------------------- */
 .skill-showcase {
   background: var(--color-surface) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
   border: 1px solid var(--color-border) !important;
 }
 
@@ -602,7 +638,7 @@ img {
   background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
 }
 
 .hero-route-header {
@@ -728,7 +764,7 @@ img {
   width: 35%;
   background: linear-gradient(90deg, #10B981 0%, #00F2FE 100%);
   border-radius: 9999px;
-  box-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
   transition: width 0.4s ease;
 }
 
@@ -1161,5 +1197,86 @@ main:has(#verifyLoadingState:not(.d-none), #verifyErrorState:not(.d-none), #veri
 .dashboard-page .btn-bridge-gap {
   color: #B91C1C !important;
   border-color: #B91C1C !important;
+}
+
+/* Global WCAG AA Accessible Controls, Disabled Buttons & Touch Targets */
+.cp-chat-trigger,
+#cpChatTrigger {
+  background-color: #4338CA !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-danger {
+  color: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible {
+  background-color: #B91C1C !important;
+  border-color: #B91C1C !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-warning {
+  color: #92400E !important;
+  border-color: #D97706 !important;
+  background-color: #FFFBEB !important;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning:focus-visible {
+  background-color: #B45309 !important;
+  border-color: #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-success {
+  color: #047857 !important;
+  border-color: #047857 !important;
+}
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible {
+  background-color: #047857 !important;
+  border-color: #047857 !important;
+  color: #FFFFFF !important;
+}
+
+.btn:disabled,
+.btn.disabled,
+.cp-btn:disabled,
+.cp-btn-primary:disabled,
+.cp-btn-outline:disabled {
+  background-color: #E2E8F0 !important;
+  background-image: none !important;
+  color: #334155 !important;
+  border: 1px solid #CBD5E1 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+.status-toggle-btn:not(.active) {
+  color: #334155 !important;
+}
+
+.btn-close {
+  min-width: 40px !important;
+  min-height: 40px !important;
+  box-sizing: border-box !important;
+}
+
+.text-teal,
+.station-focus-btn {
+  color: #0369A1 !important;
+}
+
+.shadow-lg {
+  box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.08) !important;
+}
+
+.shadow {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07) !important;
+}
+
+.shadow-sm {
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06) !important;
 }
 
