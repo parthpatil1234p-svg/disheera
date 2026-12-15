@@ -191,17 +191,28 @@ exports.handleWebhook = async (req, res) => {
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
     const rawBody = req.rawBody || JSON.stringify(req.body);
 
-    if (webhookSecret && signature) {
-      const crypto = require('crypto');
-      const expectedSignature = crypto
-        .createHmac('sha256', webhookSecret)
-        .update(rawBody)
-        .digest('hex');
+    if (!webhookSecret) {
+      console.error('❌ [PaymentWebhook] Razorpay webhook secret not configured.');
+      return res.status(500).json({ success: false, message: 'Webhook secret not configured' });
+    }
 
-      if (expectedSignature !== signature && process.env.NODE_ENV === 'production') {
-        console.warn('⚠️ [PaymentWebhook] Invalid Razorpay webhook signature detected');
-        return res.status(400).json({ success: false, message: 'Invalid signature' });
-      }
+    if (!signature || typeof signature !== 'string') {
+      console.warn('⚠️ [PaymentWebhook] Missing x-razorpay-signature header');
+      return res.status(401).json({ success: false, message: 'Missing webhook signature' });
+    }
+
+    const crypto = require('crypto');
+    const expectedSignature = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(rawBody)
+      .digest('hex');
+
+    const expectedBuf = Buffer.from(expectedSignature, 'utf8');
+    const providedBuf = Buffer.from(signature.trim(), 'utf8');
+
+    if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+      console.warn('⚠️ [PaymentWebhook] Invalid Razorpay webhook signature detected');
+      return res.status(400).json({ success: false, message: 'Invalid signature' });
     }
 
     const payload = req.body;

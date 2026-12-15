@@ -207,8 +207,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Render GitHub Study Lab & Repositories Card
     renderGitHubStudyLab(user);
 
+    let currentSelectedRoadmap = activeRoadmap || null;
+
     // Active Roadmap Card Renderer
     const renderActiveRoadmapCard = (currentActive) => {
+      currentSelectedRoadmap = currentActive || null;
       if (currentActive) {
         activeCareerTitle.textContent = currentActive.career?.title || 'Selected Career';
         activeCareerDesc.textContent =
@@ -255,14 +258,31 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     };
 
-    // Reusable Upcoming Tasks Renderer
-    const renderUpcomingTasksList = (tasks = []) => {
+    // Reusable Upcoming Tasks Renderer (read-only overview; task verification lives in Roadmap)
+    const renderUpcomingTasksList = (tasks = [], roadmapCtx = currentSelectedRoadmap) => {
       if (!upcomingTasksList) return;
       if (tasks && tasks.length > 0) {
+        const isAdminUser = Boolean(user?.role === 'admin' || user?.isAdmin);
+        const isRoadmapDone = Boolean(
+          roadmapCtx && (roadmapCtx.status === 'completed' || Number(roadmapCtx.progressPercentage) >= 100)
+        );
+        const weekProgressList = Array.isArray(roadmapCtx?.weekProgress) ? roadmapCtx.weekProgress : [];
+        const targetRoadmapId = roadmapCtx?.id || roadmapCtx?._id || '';
+        const roadmapBaseUrl = targetRoadmapId ? `roadmap.html?id=${encodeURIComponent(targetRoadmapId)}` : 'roadmap.html';
+
+        const isTaskWeekLocked = (wkNum) => {
+          if (isAdminUser || isRoadmapDone) return false;
+          const wk = Number(wkNum) || 1;
+          const wp = weekProgressList.find((w) => Number(w.weekNumber) === wk);
+          return wp ? wp.status === 'locked' : wk > 1;
+        };
+
         upcomingTasksList.innerHTML = tasks
           .map((task) => {
-            const resourceBadge = task.resource?.url
-              ? `<a href="${escapeHtml(task.resource.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-2" style="font-size: 0.75rem; border-radius: var(--radius-sm);">
+            const isLocked = isTaskWeekLocked(task.weekNumber);
+            const isDone = Boolean(task.completed);
+            const resourceBadge = !isLocked && task.resource?.url
+              ? `<a href="${escapeHtml(task.resource.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2.5" style="font-size: 0.75rem; border-radius: var(--radius-sm);">
                   <i class="bi bi-box-arrow-up-right me-1"></i>${escapeHtml(task.resource.type || 'Resource')}
                  </a>`
               : '';
@@ -285,21 +305,29 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const priorityVal = (task.priority || 'medium').trim().toLowerCase();
 
+            const statusTile = isDone
+              ? `<span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3" style="width:36px;height:36px;background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;" title="Verified complete"><i class="bi bi-patch-check-fill"></i></span>`
+              : isLocked
+                ? `<span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3" style="width:36px;height:36px;background:#F1F5F9;border:1px solid #CBD5E1;color:#64748B;" title="Complete previous week to unlock"><i class="bi bi-lock-fill"></i></span>`
+                : `<span class="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-3" style="width:36px;height:36px;background:#EFF6FF;border:1px solid #BFDBFE;color:#2563EB;" title="Open in Roadmap to verify"><i class="bi bi-play-circle-fill"></i></span>`;
+
+            const actionControl = isDone
+              ? `<span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 fw-semibold" style="font-size: 0.73rem;">Verified</span>`
+              : isLocked
+                ? `<span class="badge bg-light text-secondary border px-2.5 py-1.5 fw-semibold" style="font-size: 0.73rem;"><i class="bi bi-lock me-1"></i>Locked</span>`
+                : `<a href="${roadmapBaseUrl}" class="btn cp-btn-outline btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1" style="font-size: 0.75rem; border-radius: var(--radius-sm);">
+                    <span>Verify in Roadmap</span><i class="bi bi-arrow-right"></i>
+                   </a>`;
+
             return `
-              <div class="dashboard-task-item d-flex align-items-center justify-content-between gap-3 flex-wrap ${task.completed ? 'is-completed' : ''}" data-task-id="${task._id}">
+              <div class="dashboard-task-item d-flex align-items-center justify-content-between gap-3 flex-wrap ${isDone ? 'is-completed' : ''} ${isLocked ? 'opacity-75' : ''}" data-task-id="${task._id}">
                 <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 0;">
-                  <input
-                    type="checkbox"
-                    class="task-checkbox-input"
-                    ${task.completed ? 'checked' : ''}
-                    data-task-id="${task._id}"
-                    aria-label="Mark task ${escapeHtml(task.title)} complete"
-                  />
-                  <div>
+                  ${statusTile}
+                  <div style="min-width: 0;">
                     <div class="fw-semibold small task-title mb-0" style="color: var(--ink);">
                       Week ${task.weekNumber}: ${escapeHtml(task.title)}
                     </div>
-                    <div class="d-flex align-items-center gap-2 mt-1.5 flex-wrap">
+                    <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
                       <span class="text-uppercase font-monospace fw-bold text-primary" style="font-size: 0.72rem; letter-spacing: 0.04em;">
                         ${escapeHtml(taskType)}
                       </span>
@@ -314,62 +342,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
                 <div class="d-flex align-items-center gap-2">
                   ${resourceBadge}
+                  ${actionControl}
                 </div>
               </div>
             `;
           })
           .join('');
-
-        // Wire Task Checkbox Toggles
-        upcomingTasksList.querySelectorAll('.task-checkbox-input').forEach((cb) => {
-          cb.addEventListener('change', async (e) => {
-            const taskId = e.target.getAttribute('data-task-id');
-            const isChecked = e.target.checked;
-            const parentItem = e.target.closest('.dashboard-task-item');
-
-            // DISABLE to prevent spamming
-            const allCheckboxes = upcomingTasksList.querySelectorAll('.task-checkbox-input');
-            allCheckboxes.forEach(c => c.disabled = true);
-
-            if (parentItem) {
-              parentItem.classList.toggle('is-completed', isChecked);
-            }
-
-            try {
-              const res = await window.API.patch(`/roadmaps/tasks/${taskId}/toggle`, {}, { auth: true });
-
-              if (res.success && res.data) {
-                const { roadmap } = res.data;
-                // Refresh telemetry
-                const pct = Math.round(roadmap.progressPercentage || 0);
-                statPercentage.textContent = `${pct}%`;
-                statTasks.textContent = `${roadmap.completedTasksCount} / ${roadmap.totalTasksCount}`;
-
-                if (window.initProgressOrb) {
-                  window.initProgressOrb('progress-orb', pct);
-                }
-
-                showAlert('Task progress updated!', 'success');
-                // Reload dashboard after a brief delay to refresh the first 5 upcoming list
-                setTimeout(() => {
-                  loadDashboard();
-                }, 800);
-              } else {
-                e.target.checked = !isChecked;
-                if (parentItem) parentItem.classList.toggle('is-completed', !isChecked);
-                showAlert(res.message || 'Failed to toggle task.');
-              }
-            } catch (err) {
-              console.error('Toggle error:', err);
-              e.target.checked = !isChecked;
-              if (parentItem) parentItem.classList.toggle('is-completed', !isChecked);
-              showAlert(err.message || 'Error updating task.');
-            } finally {
-              // RE-ENABLE
-              allCheckboxes.forEach(c => c.disabled = false);
-            }
-          });
-        });
       } else {
         upcomingTasksList.innerHTML = `
           <div class="text-secondary small py-3 text-center">
@@ -415,7 +393,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               try {
                 const taskRes = await window.API.get(`/roadmaps/current?roadmapId=${rid}`, { auth: true });
                 if (taskRes.success && taskRes.data?.tasks) {
-                  renderUpcomingTasksList(taskRes.data.tasks.filter(t => !t.completed).slice(0, 5));
+                  renderUpcomingTasksList(taskRes.data.tasks.filter(t => !t.completed).slice(0, 5), targetRoadmap);
                 }
               } catch (e) {
                 console.warn('Failed to load track tasks:', e);
@@ -2861,13 +2839,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     const currentQuestionText = document.getElementById('currentQuestionText');
     const feedbackCard = document.getElementById('evaluationFeedbackCard');
     const interviewVoiceSelector = document.getElementById('interviewVoiceSelector');
+    const interviewSpeedSelector = document.getElementById('interviewSpeedSelector');
+    const btnToggleAutoRead = document.getElementById('btnToggleAutoRead');
+    const autoReadIcon = document.getElementById('autoReadIcon');
+    const autoReadText = document.getElementById('autoReadText');
+    const interviewMicAccent = document.getElementById('interviewMicAccent');
+    const micAudioLevelBar = document.getElementById('micAudioLevelBar');
+    const whisperRefineBadge = document.getElementById('whisperRefineBadge');
+    const btnSpeakFeedback = document.getElementById('btnSpeakFeedback');
     const btnSpeakText = document.getElementById('btnSpeakText');
     const btnSpeakIcon = document.getElementById('btnSpeakIcon');
     const audioWaveBars = document.getElementById('audioWaveBars');
     const interviewAudioSpectrum = document.getElementById('interviewAudioSpectrum');
     const aiAvatarIcon = document.getElementById('aiAvatarIcon');
     const voiceLiveIndicator = document.getElementById('voiceLiveIndicator');
+    const voiceRecordingTimer = document.getElementById('voiceRecordingTimer');
     const answerCharCount = document.getElementById('answerCharCount');
+    const answerWordBadge = document.getElementById('answerWordBadge');
+    const btnClearAnswer = document.getElementById('btnClearAnswer');
+    const micIcon = document.getElementById('micIcon');
+    const interviewPromptCue = document.getElementById('interviewPromptCue');
+    const interviewInlineAlert = document.getElementById('interviewInlineAlert');
+    const interviewInlineAlertText = document.getElementById('interviewInlineAlertText');
+
+    const showInterviewNotice = (message) => {
+      if (interviewInlineAlert && interviewInlineAlertText) {
+        interviewInlineAlertText.textContent = message;
+        interviewInlineAlert.classList.remove('d-none');
+        interviewInlineAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      showAlert(message, 'warning');
+    };
+
+    const clearInterviewNotice = () => {
+      if (interviewInlineAlert) {
+        interviewInlineAlert.classList.add('d-none');
+      }
+      if (interviewInlineAlertText) {
+        interviewInlineAlertText.textContent = '';
+      }
+    };
 
     if (!btnLaunch || !modalEl) return;
 
@@ -2888,6 +2899,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Launch button handler
     btnLaunch.onclick = async () => {
+      if (typeof ensureAudioContextResumed === 'function') ensureAudioContextResumed();
       const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
       modalInstance.show();
 
@@ -2939,6 +2951,55 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     };
 
+    const formatCategoryLabel = (rawCategory) => {
+      const key = String(rawCategory || 'technical').toLowerCase();
+      if (key.includes('behavior') || key.includes('star')) return 'Behavioral (STAR)';
+      if (key.includes('arch') || key.includes('system')) return 'System Architecture';
+      if (key.includes('sec')) return 'Security & Auth';
+      if (key.includes('data') || key.includes('db') || key.includes('sql')) return 'Database Design';
+      return 'Technical Deep Dive';
+    };
+
+    const getInterviewerCue = (rawCategory) => {
+      const key = String(rawCategory || 'technical').toLowerCase();
+      if (key.includes('behavior') || key.includes('star')) {
+        return 'Walk through one real example: quick Situation/Task, Actions you owned, and measurable Result.';
+      }
+      if (key.includes('arch') || key.includes('system') || key.includes('sec') || key.includes('data')) {
+        return 'Cover your high-level design, key trade-offs, and how you handle failure or scale.';
+      }
+      return 'Explain the core concept clearly, then walk through how you diagnose and optimize it in practice.';
+    };
+
+    const normalizeSpokenTranscript = (rawText) => {
+      if (!rawText) return '';
+      return String(rawText)
+        .replace(/\s+/g, ' ')
+        .replace(/\b(\w+)\s+\1\b/gi, '$1')
+        .replace(/\bi\b/g, 'I')
+        .replace(/^\s*([a-z])/, (_, ch) => ch.toUpperCase())
+        .replace(/([.!?]\s+)([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase())
+        .trim();
+    };
+
+    const updateAnswerTelemetry = () => {
+      const val = answerInput ? answerInput.value : '';
+      const trimmed = val.trim();
+      const charLen = val.length;
+      const wordCount = trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
+
+      if (answerCharCount) {
+        answerCharCount.textContent = `${charLen} char${charLen === 1 ? '' : 's'}`;
+      }
+      if (answerWordBadge) {
+        answerWordBadge.textContent = `${wordCount} word${wordCount === 1 ? '' : 's'}`;
+        answerWordBadge.classList.toggle('d-none', wordCount === 0);
+      }
+      if (btnClearAnswer) {
+        btnClearAnswer.classList.toggle('d-none', charLen === 0 || (answerInput && answerInput.disabled));
+      }
+    };
+
     const renderInterviewQuestion = () => {
       stopInterviewAudio();
       if (!interviewSession || !interviewSession.questions || !interviewSession.questions.length) return;
@@ -2949,20 +3010,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (questionContainerEl) questionContainerEl.classList.remove('d-none');
 
       const qText = q.question || q.questionText || 'Walk through your technical approach and architectural decision-making process.';
-      const rawCategory = q.questionType || q.category || 'TECHNICAL';
-      const qCategory = String(rawCategory).replace(/_/g, ' ').toUpperCase();
+      const rawCategory = q.questionType || q.category || 'technical';
 
       if (interviewTargetRole) interviewTargetRole.textContent = interviewSession.targetRole || 'Full-Stack Developer';
       if (interviewProgressText) interviewProgressText.textContent = `Question ${currentQuestionIdx + 1} of ${interviewSession.questions.length}`;
-      if (questionCategoryBadge) questionCategoryBadge.textContent = `${qCategory} SCENARIO`;
+      if (questionCategoryBadge) questionCategoryBadge.textContent = formatCategoryLabel(rawCategory);
       if (currentQuestionText) currentQuestionText.textContent = qText;
+      if (interviewPromptCue) interviewPromptCue.textContent = getInterviewerCue(rawCategory);
 
       if (answerInput) {
         answerInput.value = '';
         answerInput.disabled = false;
         answerInput.focus();
       }
-      if (answerCharCount) answerCharCount.textContent = '0 chars';
+      clearInterviewNotice();
+      updateAnswerTelemetry();
       if (feedbackCard) feedbackCard.classList.add('d-none');
 
       if (btnSubmit) {
@@ -2972,14 +3034,179 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (btnNext) btnNext.classList.add('d-none');
       if (btnFinalize) btnFinalize.classList.add('d-none');
+
+      // Zero-latency background prefetch for current and next question audio
+      prefetchInterviewQuestions(currentQuestionIdx);
+      if (autoReadEnabled && userGestureUnlockedAudio) {
+        setTimeout(() => {
+          if (currentQuestionIdx === interviewSession?.questions?.indexOf(q)) {
+            speakTextWithNeuralPipeline(qText);
+          }
+        }, 120);
+      }
     };
 
     // ========================================================================
-    // NATURAL HUMAN VOICE READER ENGINE (CLOUD NEURAL + BROWSER NATURAL)
+    // STUDIO HD VOICE ENGINE (96KBPS NEURAL + WEB AUDIO MASTERING + WHISPER STT)
     // ========================================================================
     let currentAudioInstance = null;
     let isAudioPlaying = false;
+    let isAudioLoading = false;
     let cachedVoices = [];
+    let audioLoadTimeout = null;
+    let speechKeepAliveInterval = null;
+    let speechSessionId = 0;
+    const ttsAudioCache = new Map();
+    const ttsPendingCache = new Map();
+    let micTimerInterval = null;
+    let micStartedAt = 0;
+    let playbackAudioCtx = null;
+    let autoReadEnabled = localStorage.getItem('interview_autoread') !== 'false';
+    let userGestureUnlockedAudio = false;
+    let activeMediaStream = null;
+    let activeMediaRecorder = null;
+    let recordedAudioChunks = [];
+    let micMonitorCtx = null;
+    let micAnalyserInterval = null;
+
+    const getAudioPlaybackRate = () => {
+      const val = parseFloat(interviewSpeedSelector?.value || localStorage.getItem('interview_voice_speed') || '1.0');
+      return Number.isFinite(val) ? Math.min(1.25, Math.max(0.8, val)) : 1.0;
+    };
+
+    const ensureAudioContextResumed = () => {
+      userGestureUnlockedAudio = true;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!playbackAudioCtx) {
+          playbackAudioCtx = new AudioCtx();
+        }
+        if (playbackAudioCtx.state === 'suspended') {
+          playbackAudioCtx.resume().catch(() => {});
+        }
+        return playbackAudioCtx;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const syncAutoReadUi = () => {
+      if (!btnToggleAutoRead) return;
+      btnToggleAutoRead.setAttribute('aria-pressed', autoReadEnabled ? 'true' : 'false');
+      if (autoReadText) autoReadText.textContent = autoReadEnabled ? 'Auto-Read: On' : 'Auto-Read: Off';
+      if (autoReadIcon) autoReadIcon.className = autoReadEnabled ? 'bi bi-broadcast text-primary' : 'bi bi-volume-mute text-secondary';
+    };
+    syncAutoReadUi();
+
+    if (btnToggleAutoRead) {
+      btnToggleAutoRead.addEventListener('click', () => {
+        ensureAudioContextResumed();
+        autoReadEnabled = !autoReadEnabled;
+        localStorage.setItem('interview_autoread', autoReadEnabled ? 'true' : 'false');
+        syncAutoReadUi();
+      });
+    }
+
+    if (interviewSpeedSelector) {
+      const savedSpeed = localStorage.getItem('interview_voice_speed');
+      if (savedSpeed) interviewSpeedSelector.value = savedSpeed;
+      interviewSpeedSelector.addEventListener('change', () => {
+        localStorage.setItem('interview_voice_speed', interviewSpeedSelector.value);
+        if (currentAudioInstance) {
+          try { currentAudioInstance.playbackRate = getAudioPlaybackRate(); } catch (_) {}
+        }
+      });
+    }
+
+    if (interviewMicAccent) {
+      const savedAccent = localStorage.getItem('interview_mic_accent');
+      if (savedAccent) interviewMicAccent.value = savedAccent;
+      interviewMicAccent.addEventListener('change', () => {
+        localStorage.setItem('interview_mic_accent', interviewMicAccent.value);
+      });
+    }
+
+    const fetchTtsAudioCached = async (cleanText, voice) => {
+      const key = `${voice}:${cleanText}`;
+      if (ttsAudioCache.has(key)) return ttsAudioCache.get(key);
+      if (ttsPendingCache.has(key)) return await ttsPendingCache.get(key);
+      const promise = (async () => {
+        try {
+          const ttsRes = await window.API.post('/interview/tts', { text: cleanText, voice }, { auth: true });
+          if (ttsRes?.success && ttsRes.data?.audioUrl) {
+            ttsAudioCache.set(key, ttsRes.data.audioUrl);
+            return ttsRes.data.audioUrl;
+          }
+        } catch (_) {}
+        return null;
+      })();
+      ttsPendingCache.set(key, promise);
+      try {
+        return await promise;
+      } finally {
+        ttsPendingCache.delete(key);
+      }
+    };
+
+    const prefetchInterviewQuestions = (startIdx) => {
+      if (!interviewSession?.questions) return;
+      const selectedVoice = interviewVoiceSelector ? interviewVoiceSelector.value : 'Joanna';
+      if (selectedVoice === 'browser_natural') return;
+      [startIdx, startIdx + 1].forEach((idx) => {
+        const item = interviewSession.questions[idx];
+        const raw = item?.question || item?.questionText || '';
+        if (raw.trim()) {
+          const clean = preprocessForNaturalSpeech(raw);
+          fetchTtsAudioCached(clean, selectedVoice).catch(() => {});
+        }
+      });
+    };
+
+    const clearMicTimer = () => {
+      if (micTimerInterval) {
+        clearInterval(micTimerInterval);
+        micTimerInterval = null;
+      }
+      if (voiceRecordingTimer) voiceRecordingTimer.textContent = '00:00';
+    };
+
+    const startMicTimer = () => {
+      clearMicTimer();
+      micStartedAt = Date.now();
+      micTimerInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - micStartedAt) / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        if (voiceRecordingTimer) voiceRecordingTimer.textContent = `${mm}:${ss}`;
+      }, 500);
+    };
+
+    const setMicUiState = (state) => {
+      if (state === 'listening') {
+        isSpeechRecording = true;
+        if (btnToggleMic) btnToggleMic.className = 'btn btn-danger btn-sm px-3 py-1 mic-recording-pulse';
+        if (micIcon) micIcon.className = 'bi bi-stop-circle-fill me-1';
+        if (micStatusText) micStatusText.textContent = 'Stop Voice Answer';
+        if (voiceLiveIndicator) voiceLiveIndicator.classList.remove('d-none');
+        if (interviewAudioSpectrum) {
+          interviewAudioSpectrum.classList.remove('d-none');
+          interviewAudioSpectrum.classList.add('mic-active');
+        }
+        startMicTimer();
+      } else {
+        isSpeechRecording = false;
+        clearMicTimer();
+        if (btnToggleMic) btnToggleMic.className = 'btn btn-outline-danger btn-sm px-3 py-1';
+        if (micIcon) micIcon.className = 'bi bi-mic-fill me-1';
+        if (micStatusText) micStatusText.textContent = 'Start Voice Answer';
+        if (voiceLiveIndicator) voiceLiveIndicator.classList.add('d-none');
+        if (interviewAudioSpectrum && !isAudioPlaying) {
+          interviewAudioSpectrum.classList.add('d-none');
+          interviewAudioSpectrum.classList.remove('mic-active');
+        }
+      }
+    };
 
     // Preload speech synthesis voices for instant browser selection
     const refreshVoices = () => {
@@ -3000,7 +3227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       interviewVoiceSelector.addEventListener('change', () => {
         localStorage.setItem('interview_voice_preference', interviewVoiceSelector.value);
-        if (isAudioPlaying) {
+        if (isAudioPlaying || isAudioLoading) {
           stopInterviewAudio();
         }
       });
@@ -3009,6 +3236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const setAudioButtonState = (state) => {
       if (state === 'playing') {
         isAudioPlaying = true;
+        isAudioLoading = false;
         if (btnSpeakText) btnSpeakText.textContent = 'Stop Audio';
         if (btnSpeakIcon) btnSpeakIcon.className = 'bi bi-stop-circle-fill text-danger';
         if (audioWaveBars) audioWaveBars.classList.remove('d-none');
@@ -3017,31 +3245,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         if (aiAvatarIcon) aiAvatarIcon.classList.add('speaking-pulse');
         if (btnSpeak) {
-          btnSpeak.classList.remove('btn-outline-info');
+          btnSpeak.classList.remove('cp-btn-outline');
           btnSpeak.classList.add('btn-outline-danger');
         }
       } else if (state === 'loading') {
         isAudioPlaying = false;
+        isAudioLoading = true;
         if (btnSpeakText) btnSpeakText.textContent = 'Loading Voice...';
-        if (btnSpeakIcon) btnSpeakIcon.className = 'spinner-border spinner-border-sm text-info';
+        if (btnSpeakIcon) btnSpeakIcon.className = 'spinner-border spinner-border-sm text-primary';
         if (audioWaveBars) audioWaveBars.classList.add('d-none');
         if (interviewAudioSpectrum && !isSpeechRecording) interviewAudioSpectrum.classList.add('d-none');
         if (aiAvatarIcon) aiAvatarIcon.classList.remove('speaking-pulse');
       } else {
         isAudioPlaying = false;
+        isAudioLoading = false;
         if (btnSpeakText) btnSpeakText.textContent = 'Read Question';
-        if (btnSpeakIcon) btnSpeakIcon.className = 'bi bi-volume-up-fill';
+        if (btnSpeakIcon) btnSpeakIcon.className = 'bi bi-volume-up-fill text-primary';
         if (audioWaveBars) audioWaveBars.classList.add('d-none');
         if (interviewAudioSpectrum && !isSpeechRecording) interviewAudioSpectrum.classList.add('d-none');
         if (aiAvatarIcon) aiAvatarIcon.classList.remove('speaking-pulse');
         if (btnSpeak) {
           btnSpeak.classList.remove('btn-outline-danger');
-          btnSpeak.classList.add('btn-outline-info');
+          btnSpeak.classList.add('cp-btn-outline');
         }
       }
     };
 
     const stopInterviewAudio = () => {
+      speechSessionId++;
+      if (audioLoadTimeout) {
+        clearTimeout(audioLoadTimeout);
+        audioLoadTimeout = null;
+      }
+      if (speechKeepAliveInterval) {
+        clearInterval(speechKeepAliveInterval);
+        speechKeepAliveInterval = null;
+      }
       if (currentAudioInstance) {
         try {
           currentAudioInstance.pause();
@@ -3051,7 +3290,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if ('speechSynthesis' in window) {
         try {
-          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
         } catch (_) {}
       }
       setAudioButtonState('idle');
@@ -3081,275 +3322,478 @@ document.addEventListener('DOMContentLoaded', async () => {
         .trim();
     };
 
-    const playBrowserNaturalVoice = (cleanText, voiceOption = 'browser_natural') => {
+    const playBrowserNaturalVoice = (cleanText, voiceOption = 'browser_natural', sessionToken = speechSessionId) => {
       if (!('speechSynthesis' in window)) {
-        showAlert('Text-to-speech audio is not supported in this browser.', 'info');
+        showAlert('Voice playback is not supported in this browser.', 'info');
         setAudioButtonState('idle');
         return;
       }
 
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const startSpeaking = () => {
+        if (sessionToken !== speechSessionId) return;
 
-      const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
-      const engVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+        const engVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
 
-      let chosenVoice = null;
-      if (engVoices.length > 0) {
-        const scored = engVoices.map(v => {
-          const name = (v.name || '').toLowerCase();
-          let score = 0;
-          if (name.includes('natural') || name.includes('online (natural)')) score += 120;
-          else if (name.includes('neural') || name.includes('wavenet') || name.includes('enhanced')) score += 100;
-          else if (name.includes('google')) score += 80;
-          else if (name.includes('samantha') || name.includes('ava') || name.includes('daniel') || name.includes('karen')) score += 70;
-          else if (name.includes('desktop') || name.includes('sapi')) score -= 60; // Reject robotic desktop voice!
+        let chosenVoice = null;
+        if (engVoices.length > 0) {
+          const scored = engVoices.map(v => {
+            const name = (v.name || '').toLowerCase();
+            let score = 20;
+            if (name.includes('natural') || name.includes('online (natural)')) score += 120;
+            else if (name.includes('neural') || name.includes('wavenet') || name.includes('enhanced')) score += 100;
+            else if (name.includes('google')) score += 80;
+            else if (name.includes('samantha') || name.includes('ava') || name.includes('daniel') || name.includes('karen')) score += 70;
+            else if (name.includes('desktop') || name.includes('sapi')) score -= 10;
 
-          if (voiceOption === 'Matthew') {
-            if (name.includes('guy') || name.includes('male') || name.includes('daniel') || name.includes('george')) score += 25;
-          } else if (voiceOption === 'Amy' || voiceOption === 'Brian') {
-            if ((v.lang || '').includes('GB') || name.includes('united kingdom') || name.includes('sonia') || name.includes('uk')) score += 35;
-          } else {
-            if (name.includes('jenny') || name.includes('female') || name.includes('aria') || name.includes('samantha')) score += 25;
-          }
-          return { voice: v, score };
-        });
+            if (voiceOption === 'Matthew') {
+              if (name.includes('guy') || name.includes('male') || name.includes('daniel') || name.includes('george') || name.includes('david')) score += 25;
+            } else if (voiceOption === 'Amy' || voiceOption === 'Brian') {
+              if ((v.lang || '').includes('GB') || name.includes('united kingdom') || name.includes('sonia') || name.includes('uk')) score += 35;
+            } else {
+              if (name.includes('jenny') || name.includes('female') || name.includes('aria') || name.includes('zira') || name.includes('samantha')) score += 25;
+            }
+            return { voice: v, score };
+          });
 
-        scored.sort((a, b) => b.score - a.score);
-        if (scored.length > 0 && scored[0].score > -50) {
+          scored.sort((a, b) => b.score - a.score);
           chosenVoice = scored[0].voice;
         }
+
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+        }
+        utterance.lang = (voiceOption === 'Amy' || voiceOption === 'Brian')
+          ? 'en-GB'
+          : (voiceOption === 'Neerja' || voiceOption === 'Prabhat')
+          ? 'en-IN'
+          : 'en-US';
+        utterance.rate = Math.min(1.3, Math.max(0.75, 0.96 * getAudioPlaybackRate()));
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+
+        let started = false;
+        const startWatchdog = setTimeout(() => {
+          if (!started && sessionToken === speechSessionId) {
+            setAudioButtonState('idle');
+            showAlert('Browser speech engine did not start audio output. Check your OS sound/speech settings or select Joanna / Matthew neural voice.', 'info');
+          }
+        }, 2000);
+
+        utterance.onstart = () => {
+          if (sessionToken !== speechSessionId) return;
+          started = true;
+          clearTimeout(startWatchdog);
+          setAudioButtonState('playing');
+          if (speechKeepAliveInterval) clearInterval(speechKeepAliveInterval);
+          speechKeepAliveInterval = setInterval(() => {
+            if ('speechSynthesis' in window && window.speechSynthesis.speaking && window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+          }, 4000);
+        };
+        utterance.onend = () => {
+          clearTimeout(startWatchdog);
+          if (speechKeepAliveInterval) {
+            clearInterval(speechKeepAliveInterval);
+            speechKeepAliveInterval = null;
+          }
+          if (sessionToken === speechSessionId) setAudioButtonState('idle');
+        };
+        utterance.onerror = (err) => {
+          clearTimeout(startWatchdog);
+          if (speechKeepAliveInterval) {
+            clearInterval(speechKeepAliveInterval);
+            speechKeepAliveInterval = null;
+          }
+          console.warn('SpeechSynthesis error:', err);
+          if (sessionToken === speechSessionId) setAudioButtonState('idle');
+        };
+
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          clearTimeout(startWatchdog);
+          setAudioButtonState('idle');
+          showAlert('Could not start browser speech output.', 'warning');
+        }
+      };
+
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+        setTimeout(startSpeaking, 80);
+      } else {
+        startSpeaking();
       }
-
-      if (chosenVoice) {
-        utterance.voice = chosenVoice;
-      }
-
-      utterance.rate = 0.93;
-      utterance.pitch = 1.02;
-      utterance.volume = 1.0;
-
-      utterance.onstart = () => {
-        setAudioButtonState('playing');
-      };
-      utterance.onend = () => {
-        setAudioButtonState('idle');
-      };
-      utterance.onerror = (err) => {
-        console.warn('SpeechSynthesis error:', err);
-        setAudioButtonState('idle');
-      };
-
-      setAudioButtonState('playing');
-      window.speechSynthesis.speak(utterance);
     };
 
-    const playInterviewAudio = () => {
-      if (!interviewSession || !interviewSession.questions) return;
-      const q = interviewSession.questions[currentQuestionIdx];
-      if (!q) return;
-      const rawText = q.question || q.questionText || '';
-      if (!rawText.trim()) return;
+    const applyStudioMasteringChain = (audioEl) => {
+      try {
+        const ctx = ensureAudioContextResumed();
+        if (!ctx || audioEl._mastered) return;
+        const src = ctx.createMediaElementSource(audioEl);
+        const hpFilter = ctx.createBiquadFilter();
+        hpFilter.type = 'highpass';
+        hpFilter.frequency.value = 80;
 
-      if (isAudioPlaying) {
+        const presenceEq = ctx.createBiquadFilter();
+        presenceEq.type = 'highshelf';
+        presenceEq.frequency.value = 3000;
+        presenceEq.gain.value = 2.2;
+
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -18;
+        compressor.knee.value = 12;
+        compressor.ratio.value = 3;
+        compressor.attack.value = 0.005;
+        compressor.release.value = 0.12;
+
+        src.connect(hpFilter);
+        hpFilter.connect(presenceEq);
+        presenceEq.connect(compressor);
+        compressor.connect(ctx.destination);
+        audioEl._mastered = true;
+      } catch (_) {}
+    };
+
+    const speakTextWithNeuralPipeline = async (rawText) => {
+      if (!rawText || !rawText.trim()) return;
+      ensureAudioContextResumed();
+
+      if (isAudioPlaying || isAudioLoading) {
         stopInterviewAudio();
         return;
+      }
+
+      // Stop mic cleanly (barge-in safety against acoustic loopback)
+      if (isSpeechRecording) {
+        await stopVoiceRecordingFlow(false);
       }
 
       const cleanText = preprocessForNaturalSpeech(rawText);
       const selectedVoice = interviewVoiceSelector ? interviewVoiceSelector.value : 'Joanna';
 
+      stopInterviewAudio();
+      const mySession = speechSessionId;
+
       if (selectedVoice === 'browser_natural') {
-        playBrowserNaturalVoice(cleanText, selectedVoice);
+        playBrowserNaturalVoice(cleanText, selectedVoice, mySession);
         return;
       }
 
-      // High-Definition Neural Cloud Voice Reader (Amazon Polly Joanna / Matthew / Amy / Brian)
       setAudioButtonState('loading');
-      stopInterviewAudio();
 
-      const audioUrl = `https://api.streamelements.com/kappa/v2/speech?voice=${encodeURIComponent(selectedVoice)}&text=${encodeURIComponent(cleanText)}`;
-      const audio = new Audio(audioUrl);
-      currentAudioInstance = audio;
+      const playAudioSrc = (audioSrc) => {
+        if (mySession !== speechSessionId) return;
+        const audio = new Audio(audioSrc);
+        audio.crossOrigin = 'anonymous';
+        audio.volume = 1.0;
+        audio.playbackRate = getAudioPlaybackRate();
+        currentAudioInstance = audio;
+        if (audioSrc.startsWith('data:')) {
+          applyStudioMasteringChain(audio);
+        }
 
-      audio.onplay = () => {
-        setAudioButtonState('playing');
-      };
+        let startedPlayback = false;
+        const playbackWatchdog = setTimeout(() => {
+          if (!startedPlayback && mySession === speechSessionId) {
+            if (currentAudioInstance === audio) {
+              try { audio.pause(); } catch (_) {}
+              currentAudioInstance = null;
+            }
+            playBrowserNaturalVoice(cleanText, selectedVoice, mySession);
+          }
+        }, 3500);
 
-      audio.onended = () => {
-        stopInterviewAudio();
-      };
+        audio.onplaying = () => {
+          if (mySession !== speechSessionId) return;
+          startedPlayback = true;
+          clearTimeout(playbackWatchdog);
+          setAudioButtonState('playing');
+        };
 
-      audio.onerror = (e) => {
-        console.warn('Neural cloud stream unavailable; falling back to browser natural voice engine:', e);
-        currentAudioInstance = null;
-        playBrowserNaturalVoice(cleanText, selectedVoice);
-      };
+        audio.onended = () => {
+          clearTimeout(playbackWatchdog);
+          if (mySession === speechSessionId) stopInterviewAudio();
+        };
 
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((err) => {
-          console.warn('Audio play prevented or blocked, falling back to browser natural voice:', err);
+        audio.onerror = () => {
+          clearTimeout(playbackWatchdog);
+          if (mySession !== speechSessionId) return;
           currentAudioInstance = null;
-          playBrowserNaturalVoice(cleanText, selectedVoice);
-        });
+          playBrowserNaturalVoice(cleanText, selectedVoice, mySession);
+        };
+
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            clearTimeout(playbackWatchdog);
+            if (mySession !== speechSessionId) return;
+            console.warn('Audio element play blocked; falling back to browser voice:', err);
+            currentAudioInstance = null;
+            playBrowserNaturalVoice(cleanText, selectedVoice, mySession);
+          });
+        }
+      };
+
+      const cachedOrFetchedUrl = await fetchTtsAudioCached(cleanText, selectedVoice);
+      if (mySession !== speechSessionId) return;
+      if (cachedOrFetchedUrl) {
+        playAudioSrc(cachedOrFetchedUrl);
+        return;
       }
+
+      playBrowserNaturalVoice(cleanText, selectedVoice, mySession);
     };
 
-    // Attach click handler to Speak button
+    const playInterviewAudio = async () => {
+      if (!interviewSession || !interviewSession.questions) return;
+      const q = interviewSession.questions[currentQuestionIdx];
+      if (!q) return;
+      const rawText = q.question || q.questionText || '';
+      await speakTextWithNeuralPipeline(rawText);
+    };
+
     if (btnSpeak) {
       btnSpeak.onclick = playInterviewAudio;
     }
 
-    // Web Speech API STT
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (btnToggleMic) {
-      if (!SpeechRecognition) {
-        btnToggleMic.title = 'Speech recognition not supported in this browser. Please type your answer.';
+    if (btnSpeakFeedback) {
+      btnSpeakFeedback.onclick = () => {
+        const fbTxt = document.getElementById('evalFeedbackText')?.textContent?.trim();
+        if (fbTxt) speakTextWithNeuralPipeline(fbTxt);
+      };
+    }
+
+    const cleanupMicHardware = () => {
+      if (micAnalyserInterval) {
+        clearInterval(micAnalyserInterval);
+        micAnalyserInterval = null;
+      }
+      if (micAudioLevelBar) micAudioLevelBar.style.width = '10%';
+      if (micMonitorCtx) {
+        try { micMonitorCtx.close(); } catch (_) {}
+        micMonitorCtx = null;
+      }
+      if (activeMediaStream) {
+        try { activeMediaStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+        activeMediaStream = null;
+      }
+    };
+
+    const blobToBase64 = (blob) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result || ''));
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+
+    const transcribeCapturedChunks = async (basePrefix, mimeType) => {
+      const chunks = recordedAudioChunks.slice();
+      recordedAudioChunks = [];
+      if (!chunks.length) return;
+      const audioBlob = new Blob(chunks, { type: mimeType || 'audio/webm' });
+      if (audioBlob.size < 1024 || audioBlob.size > 4.8 * 1024 * 1024) return;
+
+      if (whisperRefineBadge) whisperRefineBadge.classList.remove('d-none');
+      try {
+        const dataUrl = await blobToBase64(audioBlob);
+        const sttRes = await window.API.post('/interview/transcribe', {
+          audioBase64: dataUrl,
+          mimeType: mimeType || 'audio/webm',
+          accent: interviewMicAccent?.value || 'en-IN',
+          targetRole: interviewSession?.targetRole || 'Full-Stack Developer',
+        }, { auth: true });
+
+        if (sttRes?.success && sttRes.data?.transcript) {
+          const refined = normalizeSpokenTranscript(sttRes.data.transcript);
+          if (refined && answerInput && !answerInput.disabled) {
+            answerInput.value = [basePrefix, refined].filter(Boolean).join(' ').trim();
+            updateAnswerTelemetry();
+          }
+        }
+      } catch (sttErr) {
+        console.warn('[Hybrid STT] Keeping live caption transcript cleanly:', sttErr.message);
+      } finally {
+        if (whisperRefineBadge) whisperRefineBadge.classList.add('d-none');
+      }
+    };
+
+    const stopVoiceRecordingFlow = async (runWhisperRefine = true) => {
+      const baseSnapshot = activeMediaRecorder?._baseText || '';
+      const recMime = activeMediaRecorder?.mimeType || 'audio/webm';
+
+      if (recognitionInstance) {
+        try { recognitionInstance.stop(); } catch (_) {}
       }
 
+      if (activeMediaRecorder && activeMediaRecorder.state !== 'inactive') {
+        await new Promise((resolve) => {
+          activeMediaRecorder.onstop = () => resolve();
+          try { activeMediaRecorder.stop(); } catch (_) { resolve(); }
+          setTimeout(resolve, 600);
+        });
+      }
+      activeMediaRecorder = null;
+      cleanupMicHardware();
+      setMicUiState('idle');
+
+      if (runWhisperRefine && recordedAudioChunks.length > 0) {
+        await transcribeCapturedChunks(baseSnapshot, recMime);
+      } else {
+        recordedAudioChunks = [];
+      }
+    };
+
+    // Hybrid Acoustic STT: AEC/NS/AGC + AnalyserNode VU + Live Browser Captions + Whisper HD Refinement
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (btnToggleMic) {
       btnToggleMic.onclick = async () => {
-        if (!SpeechRecognition) {
-          showAlert('Voice recognition is not supported in this browser. You can type your response directly in the box below!', 'info');
-          if (answerInput) answerInput.focus();
-          return;
-        }
-
+        ensureAudioContextResumed();
         if (isSpeechRecording) {
-          if (recognitionInstance) {
-            try { recognitionInstance.stop(); } catch (e) {}
-          }
-          isSpeechRecording = false;
-          btnToggleMic.className = 'btn btn-outline-danger btn-sm px-2 py-0.5';
-          if (micStatusText) micStatusText.textContent = 'Start Voice Answer';
-          if (voiceLiveIndicator) voiceLiveIndicator.classList.add('d-none');
-          if (interviewAudioSpectrum && !isAudioPlaying) {
-            interviewAudioSpectrum.classList.add('d-none');
-            interviewAudioSpectrum.classList.remove('mic-active');
-          }
+          await stopVoiceRecordingFlow(true);
           return;
         }
 
-        // Explicitly request microphone access first (prompts browser permission prompt on Vercel/HTTPS)
+        // Barge-in: halt Interviewer TTS immediately so candidate starts speaking cleanly
+        stopInterviewAudio();
+
+        let micStream = null;
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            // Release the microphone track immediately so SpeechRecognition has uncontended hardware access
-            stream.getTracks().forEach(track => track.stop());
+            micStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                channelCount: 1,
+                sampleRate: 16000,
+              },
+            });
           } catch (micErr) {
-            console.warn('Microphone permission check failed:', micErr);
+            console.warn('Microphone permission failed:', micErr);
             if (micErr.name === 'NotAllowedError' || micErr.name === 'PermissionDeniedError') {
-              showAlert('Microphone access was blocked. Please click the camera/lock icon in your browser address bar to allow microphone access, or type your answer below.', 'warning');
+              showAlert('Microphone access was blocked. Allow microphone permission in your browser bar, or type your response below.', 'warning');
               if (answerInput) answerInput.focus();
               return;
             }
           }
         }
 
-        try {
-          if (recognitionInstance) {
-            try { recognitionInstance.abort(); } catch (e) {}
+        const baseText = answerInput ? answerInput.value.trim() : '';
+        recordedAudioChunks = [];
+
+        if (micStream) {
+          activeMediaStream = micStream;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              micMonitorCtx = new AudioCtx();
+              const src = micMonitorCtx.createMediaStreamSource(micStream);
+              const analyser = micMonitorCtx.createAnalyser();
+              analyser.fftSize = 256;
+              src.connect(analyser);
+              const bins = new Uint8Array(analyser.frequencyBinCount);
+              micAnalyserInterval = setInterval(() => {
+                analyser.getByteFrequencyData(bins);
+                let sum = 0;
+                for (let i = 0; i < bins.length; i++) sum += bins[i];
+                const avg = sum / bins.length;
+                const pct = Math.min(100, Math.max(10, Math.round(avg * 1.9)));
+                if (micAudioLevelBar) micAudioLevelBar.style.width = `${pct}%`;
+              }, 65);
+            }
+          } catch (_) {}
+
+          try {
+            const mimeOpt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(
+              (m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)
+            );
+            activeMediaRecorder = mimeOpt
+              ? new MediaRecorder(micStream, { mimeType: mimeOpt, audioBitsPerSecond: 48000 })
+              : new MediaRecorder(micStream);
+            activeMediaRecorder._baseText = baseText;
+            activeMediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
+            };
+            activeMediaRecorder.start(500);
+          } catch (recErr) {
+            console.warn('MediaRecorder unavailable, continuing with live Web Speech:', recErr.message);
+            cleanupMicHardware();
           }
+        }
 
-          recognitionInstance = new SpeechRecognition();
-          recognitionInstance.continuous = true;
-          recognitionInstance.interimResults = true;
-          recognitionInstance.lang = 'en-US';
-          recognitionInstance.maxAlternatives = 1;
+        setMicUiState('listening');
 
-          let baseText = answerInput ? answerInput.value.trim() : '';
-          if (baseText) baseText += ' ';
-
-          recognitionInstance.onstart = () => {
-            isSpeechRecording = true;
-            btnToggleMic.className = 'btn btn-danger btn-sm px-2 py-0.5 mic-recording-pulse';
-            if (micStatusText) micStatusText.textContent = 'Listening (Speak now)...';
-            if (voiceLiveIndicator) voiceLiveIndicator.classList.remove('d-none');
-            if (interviewAudioSpectrum) {
-              interviewAudioSpectrum.classList.remove('d-none');
-              interviewAudioSpectrum.classList.add('mic-active');
+        if (SpeechRecognition) {
+          try {
+            if (recognitionInstance) {
+              try { recognitionInstance.abort(); } catch (_) {}
             }
-          };
+            recognitionInstance = new SpeechRecognition();
+            recognitionInstance.continuous = true;
+            recognitionInstance.interimResults = true;
+            recognitionInstance.lang = interviewMicAccent?.value || 'en-IN';
+            recognitionInstance.maxAlternatives = 1;
 
-          recognitionInstance.onresult = (event) => {
-            let finalAccumulator = '';
-            let interimAccumulator = '';
-
-            for (let i = 0; i < event.results.length; ++i) {
-              const res = event.results[i];
-              if (res.isFinal) {
-                finalAccumulator += res[0].transcript + ' ';
-              } else {
-                interimAccumulator += res[0].transcript;
+            recognitionInstance.onresult = (event) => {
+              let finalAccumulator = '';
+              let interimAccumulator = '';
+              for (let i = 0; i < event.results.length; ++i) {
+                const res = event.results[i];
+                if (res.isFinal) finalAccumulator += res[0].transcript + ' ';
+                else interimAccumulator += res[0].transcript;
               }
-            }
-
-            if (answerInput) {
-              answerInput.value = (baseText + finalAccumulator + interimAccumulator).trim();
-              if (answerCharCount) {
-                const len = answerInput.value.length;
-                answerCharCount.textContent = `${len} char${len === 1 ? '' : 's'}`;
+              if (answerInput) {
+                const combinedSpoken = normalizeSpokenTranscript(`${finalAccumulator} ${interimAccumulator}`);
+                answerInput.value = [baseText, combinedSpoken].filter(Boolean).join(' ').trim();
+                updateAnswerTelemetry();
               }
-            }
-          };
+            };
 
-          recognitionInstance.onerror = (event) => {
-            console.warn('Speech recognition error event:', event.error || event);
-            isSpeechRecording = false;
-            btnToggleMic.className = 'btn btn-outline-danger btn-sm px-2 py-0.5';
-            if (micStatusText) micStatusText.textContent = 'Start Voice Answer';
-            if (voiceLiveIndicator) voiceLiveIndicator.classList.add('d-none');
-            if (interviewAudioSpectrum && !isAudioPlaying) {
-              interviewAudioSpectrum.classList.add('d-none');
-              interviewAudioSpectrum.classList.remove('mic-active');
-            }
+            recognitionInstance.onerror = (event) => {
+              const errCode = event.error || '';
+              if (errCode === 'not-allowed') {
+                stopVoiceRecordingFlow(false);
+                showAlert('Microphone permission blocked. Allow mic access or type below.', 'warning');
+              }
+            };
 
-            const errCode = event.error || '';
-            if (errCode === 'not-allowed') {
-              showAlert('Microphone permission was denied. Please allow microphone permissions in your browser or type your answer below.', 'warning');
-            } else if (errCode === 'service-not-allowed') {
-              showAlert('Voice recognition service is disabled in your browser (common in Brave/private mode). You can type your answer directly in the box below!', 'info');
-            } else if (errCode === 'network') {
-              showAlert('Speech recognition network service is currently unreachable. You can type your answer directly.', 'warning');
-            } else if (errCode === 'no-speech') {
-              showAlert('No speech detected. Click "Start Voice Answer" when ready to speak, or type below.', 'info');
-            } else if (errCode !== 'aborted') {
-              showAlert(`Microphone status: ${errCode || 'unavailable'}. You can type your response below!`, 'info');
-            }
-          };
-
-          recognitionInstance.onend = () => {
-            isSpeechRecording = false;
-            btnToggleMic.className = 'btn btn-outline-danger btn-sm px-2 py-0.5';
-            if (micStatusText) micStatusText.textContent = 'Start Voice Answer';
-            if (voiceLiveIndicator) voiceLiveIndicator.classList.add('d-none');
-            if (interviewAudioSpectrum && !isAudioPlaying) {
-              interviewAudioSpectrum.classList.add('d-none');
-              interviewAudioSpectrum.classList.remove('mic-active');
-            }
-          };
-
-          recognitionInstance.start();
-        } catch (startErr) {
-          console.warn('Failed to start SpeechRecognition:', startErr);
-          isSpeechRecording = false;
-          btnToggleMic.className = 'btn btn-outline-danger btn-sm px-2 py-0.5';
-          if (micStatusText) micStatusText.textContent = 'Start Voice Answer';
-          if (voiceLiveIndicator) voiceLiveIndicator.classList.add('d-none');
-          if (interviewAudioSpectrum && !isAudioPlaying) {
-            interviewAudioSpectrum.classList.add('d-none');
-            interviewAudioSpectrum.classList.remove('mic-active');
+            recognitionInstance.start();
+          } catch (startErr) {
+            console.warn('Live Web Speech overlay skipped, relying on Whisper HD capture:', startErr);
           }
-          showAlert('Could not activate microphone recognition. Please check your browser permissions or type your answer directly.', 'warning');
+        } else if (!micStream) {
+          setMicUiState('idle');
+          showAlert('Voice capture unavailable in this browser. Type your response directly below.', 'info');
         }
       };
+    }
 
-      if (answerInput && answerCharCount) {
-        answerInput.addEventListener('input', () => {
-          const len = answerInput.value.length;
-          answerCharCount.textContent = `${len} char${len === 1 ? '' : 's'}`;
-        });
-      }
+    if (answerInput) {
+      answerInput.addEventListener('input', () => {
+        clearInterviewNotice();
+        updateAnswerTelemetry();
+      });
+    }
+
+    if (btnClearAnswer) {
+      btnClearAnswer.onclick = () => {
+        if (isSpeechRecording && recognitionInstance) {
+          try { recognitionInstance.stop(); } catch (_) {}
+          setMicUiState('idle');
+        }
+        clearInterviewNotice();
+        if (answerInput && !answerInput.disabled) {
+          answerInput.value = '';
+          answerInput.focus();
+          updateAnswerTelemetry();
+        }
+      };
     }
 
     // Submit Answer & Evaluate
@@ -3358,31 +3802,56 @@ document.addEventListener('DOMContentLoaded', async () => {
         stopInterviewAudio();
         const text = answerInput ? answerInput.value.trim() : '';
         if (!text || text.length < 10) {
-          showAlert('Please provide an answer of at least 10 characters (either spoken or typed).', 'warning');
+          showInterviewNotice('Please provide an answer of at least 10 characters (spoken or typed).');
           if (answerInput) answerInput.focus();
           return;
         }
 
-        // Stop mic if recording
-        if (isSpeechRecording && recognitionInstance) {
-          recognitionInstance.stop();
-          isSpeechRecording = false;
-          if (btnToggleMic) btnToggleMic.className = 'btn btn-outline-danger btn-sm px-2.5 py-1';
-          if (micStatusText) micStatusText.textContent = 'Start Voice Answer';
+        if (isSpeechRecording) {
+          await stopVoiceRecordingFlow(false);
         }
+        const cleanedSubmission = normalizeSpokenTranscript(text);
+        if (answerInput && cleanedSubmission) {
+          answerInput.value = cleanedSubmission;
+          updateAnswerTelemetry();
+        }
+
+        const currentQ = interviewSession.questions[currentQuestionIdx];
+        const qText = currentQ.question || currentQ.questionText || '';
+
+        // Anti-cheat guard: block pasting/repeating the interview question as the answer
+        const tokenize = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+        const normQ = String(qText).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        const normA = String(cleanedSubmission || text).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        const qSet = new Set(tokenize(qText));
+        const aTokens = tokenize(cleanedSubmission || text);
+        let qOverlap = 0;
+        let novelCount = 0;
+        for (const t of aTokens) {
+          if (qSet.has(t)) qOverlap++;
+          else novelCount++;
+        }
+        const isEchoed = Boolean(
+          (normQ && (normA === normQ || (normQ.includes(normA) && normA.length >= 25) || (normA.includes(normQ) && normA.length - normQ.length < 30))) ||
+          (qSet.size >= 6 && aTokens.length > 0 && (qOverlap / aTokens.length) >= 0.72 && novelCount < 8)
+        );
+        if (isEchoed) {
+          showInterviewNotice('Please write or speak your own answer instead of pasting the interview question.');
+          if (answerInput) answerInput.focus();
+          return;
+        }
+        clearInterviewNotice();
 
         btnSubmit.disabled = true;
         btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1.5"></span> AI Evaluating...';
 
         try {
-          const currentQ = interviewSession.questions[currentQuestionIdx];
-          const qText = currentQ.question || currentQ.questionText || '';
           const qType = currentQ.questionType || currentQ.category || 'technical';
           const targetRole = interviewSession.targetRole || 'Full-Stack Developer';
 
           const evalRes = await window.API.post('/interview/evaluate', {
             question: qText,
-            answer: text,
+            answer: cleanedSubmission || text,
             questionType: qType,
             targetRole: targetRole,
             sessionId: interviewSession.sessionId,
@@ -3398,7 +3867,46 @@ document.addEventListener('DOMContentLoaded', async () => {
             const feedback = evalData.feedback || 'Good structured response.';
             const modelAnswer = evalData.modelAnswer || evalData.modelAnswerSnippet || 'Detailed technical design answer.';
 
-            // Record into session history
+            // Populate feedback card
+            const evalScoreBadge = document.getElementById('evalScoreBadge');
+            const evalFeedbackText = document.getElementById('evalFeedbackText');
+            const evalTechScore = document.getElementById('evalTechScore');
+            const evalCommScore = document.getElementById('evalCommScore');
+            const evalPracScore = document.getElementById('evalPracScore');
+            const evalModelAnswer = document.getElementById('evalModelAnswer');
+
+            if (evalScoreBadge) {
+              evalScoreBadge.textContent = `Score: ${compositeScore}/100`;
+              evalScoreBadge.classList.remove('vui-score-fail', 'vui-score-warn', 'vui-score-pass');
+              if (compositeScore < 50) evalScoreBadge.classList.add('vui-score-fail');
+              else if (compositeScore < 70) evalScoreBadge.classList.add('vui-score-warn');
+              else evalScoreBadge.classList.add('vui-score-pass');
+            }
+            if (evalFeedbackText) evalFeedbackText.textContent = feedback;
+            if (evalTechScore) evalTechScore.textContent = `${techScore}%`;
+            if (evalCommScore) evalCommScore.textContent = `${commScore}%`;
+            if (evalPracScore) evalPracScore.textContent = `${pracScore}%`;
+            if (evalModelAnswer) evalModelAnswer.textContent = modelAnswer;
+
+            if (feedbackCard) {
+              feedbackCard.classList.remove('d-none');
+              setTimeout(() => {
+                feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }, 80);
+            }
+
+            if (evalData.rejectedAsEcho || compositeScore === 0) {
+              btnSubmit.classList.remove('d-none');
+              btnSubmit.disabled = false;
+              btnSubmit.innerHTML = '<i class="bi bi-lightning-charge-fill me-1"></i> Retry Answer';
+              if (answerInput) {
+                answerInput.disabled = false;
+                answerInput.focus();
+              }
+              return;
+            }
+
+            // Record valid scored attempt into session history
             sessionHistory.push({
               question: qText,
               questionType: qType,
@@ -3411,24 +3919,9 @@ document.addEventListener('DOMContentLoaded', async () => {
               modelAnswer: modelAnswer
             });
 
-            // Populate feedback card
-            const evalScoreBadge = document.getElementById('evalScoreBadge');
-            const evalFeedbackText = document.getElementById('evalFeedbackText');
-            const evalTechScore = document.getElementById('evalTechScore');
-            const evalCommScore = document.getElementById('evalCommScore');
-            const evalPracScore = document.getElementById('evalPracScore');
-            const evalModelAnswer = document.getElementById('evalModelAnswer');
-
-            if (evalScoreBadge) evalScoreBadge.textContent = `Score: ${compositeScore}/100`;
-            if (evalFeedbackText) evalFeedbackText.textContent = feedback;
-            if (evalTechScore) evalTechScore.textContent = `${techScore}%`;
-            if (evalCommScore) evalCommScore.textContent = `${commScore}%`;
-            if (evalPracScore) evalPracScore.textContent = `${pracScore}%`;
-            if (evalModelAnswer) evalModelAnswer.textContent = modelAnswer;
-
-            if (feedbackCard) feedbackCard.classList.remove('d-none');
             btnSubmit.classList.add('d-none');
             if (answerInput) answerInput.disabled = true;
+            if (btnClearAnswer) btnClearAnswer.classList.add('d-none');
 
             // Determine if more questions or finalize
             if (currentQuestionIdx < interviewSession.questions.length - 1) {
@@ -3507,10 +4000,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Modal hide cleanup
     modalEl.addEventListener('hidden.bs.modal', () => {
       stopInterviewAudio();
-      if (isSpeechRecording && recognitionInstance) {
-        recognitionInstance.stop();
-        isSpeechRecording = false;
-      }
+      stopVoiceRecordingFlow(false);
     });
   };
 

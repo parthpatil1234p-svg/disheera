@@ -21,7 +21,7 @@ const fs = require('fs');
 const rootDir = path.resolve(__dirname, '..');
 const serverDir = path.join(rootDir, 'server');
 const frontendDistDir = path.join(rootDir, 'frontend', 'dist');
-const clientDir = fs.existsSync(frontendDistDir) ? frontendDistDir : path.join(rootDir, 'client');
+const clientDir = path.join(rootDir, 'client');
 const adminClientDir = path.join(rootDir, 'admin-client');
 
 // Release ports if previously occupied by orphaned processes to avoid EADDRINUSE

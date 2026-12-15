@@ -172,26 +172,31 @@ const CHECKPOINT_BANK = {
  * @param {string} [params.videoTitle]
  * @returns {Promise<Object>} Checkpoint question structure
  */
-async function getVideoConceptCheckpoint({ taskTitle = '', skillName = '', videoTitle = '' }) {
+async function getVideoConceptCheckpoint({ taskTitle = '', skillName = '', videoTitle = '', language = 'en' }) {
+  const isHindi = String(language || '').toLowerCase().startsWith('hi');
   const normalizedSkill = (skillName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-  // 1. Check curated bank
-  for (const [key, checkpoint] of Object.entries(CHECKPOINT_BANK)) {
-    if (normalizedSkill.includes(key) || key.includes(normalizedSkill) || taskTitle.toLowerCase().includes(key)) {
-      return {
-        success: true,
-        source: 'curated_bank',
-        checkpoint: { ...checkpoint }
-      };
+  if (!isHindi) {
+    for (const [key, checkpoint] of Object.entries(CHECKPOINT_BANK)) {
+      if (normalizedSkill.includes(key) || key.includes(normalizedSkill) || taskTitle.toLowerCase().includes(key)) {
+        return {
+          success: true,
+          source: 'curated_bank',
+          checkpoint: { ...checkpoint }
+        };
+      }
     }
   }
 
-  // 2. Dynamic generation using Groq Llama 3.3
   try {
+    const langHint = isHindi
+      ? 'Write the question, all 4 options, and explanation in clear natural Hindi/Hinglish (Devanagari or easy Hindi-English mix), keeping code identifiers accurate.'
+      : 'Write in crisp English.';
     const prompt = `You are an expert technical interviewer. Generate 1 multiple-choice comprehension question based on this lesson:
 Topic: "${taskTitle}"
 Skill: "${skillName}"
 Video: "${videoTitle || taskTitle}"
+Language Instruction: ${langHint}
 
 Return ONLY valid JSON matching this schema with NO markdown wrapping:
 {
@@ -207,7 +212,7 @@ Return ONLY valid JSON matching this schema with NO markdown wrapping:
     ];
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
+    const timeout = setTimeout(() => controller.abort(), 3500);
     const reply = await callGroq(messages, controller.signal);
     clearTimeout(timeout);
 
@@ -225,77 +230,97 @@ Return ONLY valid JSON matching this schema with NO markdown wrapping:
     // Fall through to generic high-quality conceptual checkpoint
   }
 
-  // 3. Fallback generic technical checkpoint
   return {
     success: true,
     source: 'fallback',
     checkpoint: {
-      question: `When implementing ${skillName || 'this technology'} in production, which architectural practice is most critical?`,
-      options: [
-        'Writing modular, well-tested code with defensive error boundaries and clear separation of concerns.',
-        'Hardcoding configuration credentials directly into source files for faster execution.',
-        'Avoiding version control systems to speed up deployments.',
-        'Disabling all logging and metrics to conserve storage.'
-      ],
+      question: isHindi
+        ? `${skillName || 'इस टेक्नोलॉजी'} को प्रोडक्शन में उपयोग करते समय कौन सी अभ्यास पद्धति सबसे महत्वपूर्ण है?`
+        : `When implementing ${skillName || 'this technology'} in production, which architectural practice is most critical?`,
+      options: isHindi
+        ? [
+            'स्पष्ट error boundaries और automated testing के साथ modular कोड लिखना।',
+            'सोर्स कोड में सीधे पासवर्ड और API कुंजी हार्डकोड करना।',
+            'डिप्लॉयमेंट तेज़ करने के लिए version control सिस्टम को अनदेखा करना।',
+            'स्टोरेज बचाने के लिए सभी लॉग्स और मॉनिटरिंग बंद कर देना।'
+          ]
+        : [
+            'Writing modular, well-tested code with defensive error boundaries and clear separation of concerns.',
+            'Hardcoding configuration credentials directly into source files for faster execution.',
+            'Avoiding version control systems to speed up deployments.',
+            'Disabling all logging and metrics to conserve storage.'
+          ],
       correctIndex: 0,
-      explanation: 'Production software requires modularity, automated testing, and comprehensive error handling to ensure resilience, maintainability, and security.'
+      explanation: isHindi
+        ? 'प्रोडक्शन सॉफ्टवेयर में स्थिरता, सुरक्षा और आसान रखरखाव के लिए modular आर्किटेक्चर, टेस्टिंग और error handling अनिवार्य है।'
+        : 'Production software requires modularity, automated testing, and comprehensive error handling to ensure resilience, maintainability, and security.'
     }
   };
 }
 
 /**
- * Evaluates student's post-video reflection using AI (Groq / Gemini) with strict heuristic anti-spam fallback.
- *
- * @param {Object} params
- * @param {string} params.taskTitle
- * @param {string} params.skillName
- * @param {string} [params.videoTitle]
- * @param {string} params.reflectionText
- * @returns {Promise<Object>} { passed: boolean, score: number, feedback: string, keyConceptsIdentified: string[] }
+ * Evaluates student bilingual post-video reflection (English, Hindi Devanagari, or Hinglish)
+ * using AI (Groq / Gemini) with strict bilingual heuristic anti-spam fallback.
  */
-async function evaluateVideoReflection({ taskTitle = '', skillName = '', videoTitle = '', reflectionText = '' }) {
+async function evaluateVideoReflection({ taskTitle = '', skillName = '', videoTitle = '', reflectionText = '', language = 'en' }) {
   const text = (reflectionText || '').trim();
+  const isHindiPref = String(language || '').toLowerCase().startsWith('hi');
+  const hasDevanagari = /[ऀ-ॿ]/.test(text);
 
-  // Basic length & anti-spam validation
-  if (text.length < 35) {
+  if (text.length < 30) {
     return {
       passed: false,
       score: 25,
-      feedback: 'Your reflection is too brief. Active learning requires at least 2–3 meaningful sentences explaining key concepts or how you will apply them.',
+      detectedLanguage: hasDevanagari ? 'hi' : 'en',
+      feedback: isHindiPref || hasDevanagari
+        ? 'आपका सारांश बहुत छोटा है। कृपया वीडियो से सीखे 2-3 मुख्य तकनीकी बिंदु लिखें (हिंदी, Hinglish या English में)।'
+        : 'Your reflection is too brief. Please summarize 2-3 meaningful concepts from the video (English, Hindi, or Hinglish accepted).',
       keyConceptsIdentified: []
     };
   }
 
-  // Check for repeated spam characters / trivial keyboard mash (e.g. "aaaaa", "asdfasdf", "good good good")
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = text.toLowerCase().split(/s+/).filter(Boolean);
   const uniqueWords = new Set(words);
   if (words.length > 5 && uniqueWords.size / words.length < 0.4) {
     return {
       passed: false,
       score: 20,
-      feedback: 'Low effort or repetitive text detected. Please summarize genuine technical takeaways from the video lesson.',
+      detectedLanguage: hasDevanagari ? 'hi' : 'en',
+      feedback: isHindiPref || hasDevanagari
+        ? 'दोहराया हुआ या अस्पष्ट टेक्स्ट मिला है। कृपया वीडियो से सीखी वास्तविक तकनीकी जानकारी लिखें।'
+        : 'Low effort or repetitive text detected. Please summarize genuine technical takeaways from the video lesson.',
       keyConceptsIdentified: []
     };
   }
 
-  const commonSpamPhrases = ['nice video', 'good video', 'watched it', 'i watched', 'done', 'completed', 'good', 'ok', 'very good', 'thank you', 'thanks'];
-  if (words.length <= 6 && commonSpamPhrases.some(p => text.toLowerCase().includes(p))) {
+  const commonSpamPhrases = [
+    'nice video', 'good video', 'watched it', 'i watched', 'done', 'completed', 'good', 'ok',
+    'very good', 'thank you', 'thanks', 'bahut accha', 'accha video', 'mast video', 'dhanyawad',
+    'अच्छा वीडियो', 'बहुत अच्छा', 'धन्यवाद', 'हो गया'
+  ];
+  if (words.length <= 6 && commonSpamPhrases.some((p) => text.toLowerCase().includes(p))) {
     return {
       passed: false,
       score: 30,
-      feedback: 'Please describe the specific technical concepts covered in this lesson rather than generic comments.',
+      detectedLanguage: hasDevanagari ? 'hi' : 'en',
+      feedback: isHindiPref || hasDevanagari
+        ? 'कृपया केवल अच्छा वीडियो लिखने के बजाय इस पाठ के मुख्य तकनीकी कॉन्सेप्ट्स समझाएं।'
+        : 'Please describe the specific technical concepts covered in this lesson rather than generic comments.',
       keyConceptsIdentified: []
     };
   }
 
-  // Attempt evaluation using Groq Llama 3.3
   try {
-    const prompt = `You are a strict technical mentor evaluating a student's post-video learning reflection.
+    const feedbackLangRule = (isHindiPref || hasDevanagari)
+      ? 'Write constructive feedback primarily in natural Hindi (or easy Hindi-English mix).'
+      : 'Write constructive feedback in clear English.';
+    const prompt = `You are a strict bilingual technical mentor evaluating a student post-video learning summary.
+Accept valid technical explanations written in English, Hindi (Devanagari script), or Hinglish equally without penalizing language choice.
 Lesson Title: "${taskTitle}"
 Core Skill: "${skillName}"
 Video: "${videoTitle || taskTitle}"
 
-Student Reflection:
+Student Summary:
 """
 ${text}
 """
@@ -305,24 +330,27 @@ Evaluate across:
 2. Conceptual depth & terminology (0-40)
 3. Practical application or takeaway (0-20)
 
+Note: Students are asked for a SHORT 2-3 sentence summary of key takeaways. If the summary genuinely describes accurate technical concepts from the lesson (even concisely in simple English, Hindi, or Hinglish), award >= 70 (passed: true).
 Passing threshold: total score >= 60.
-Reject gibberish, copy-paste fluff, or off-topic summaries.
+Reject gibberish, prompt copy-paste, off-topic text, or empty generic praise.
+${feedbackLangRule}
 
 Return ONLY valid JSON matching this schema:
 {
   "passed": true,
   "score": 85,
+  "detectedLanguage": "en",
   "feedback": "Concise 1-2 sentence constructive feedback on what was good and what could be deepened.",
   "keyConceptsIdentified": ["concept1", "concept2"]
 }`;
 
     const messages = [
-      { role: 'system', content: 'You evaluate technical reflections and return only valid JSON.' },
+      { role: 'system', content: 'You evaluate bilingual (English/Hindi/Hinglish) technical reflections and return only valid JSON.' },
       { role: 'user', content: prompt }
     ];
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
+    const timeout = setTimeout(() => controller.abort(), 4500);
     const reply = await callGroq(messages, controller.signal);
     clearTimeout(timeout);
 
@@ -333,14 +361,14 @@ Return ONLY valid JSON matching this schema:
       return {
         passed: parsed.score >= 60,
         score: Math.min(100, Math.max(0, Math.round(parsed.score))),
+        detectedLanguage: parsed.detectedLanguage || (hasDevanagari ? 'hi' : (isHindiPref ? 'hi' : 'en')),
         feedback: parsed.feedback || (parsed.passed ? 'Excellent reflection demonstrating clear comprehension.' : 'Please expand on key technical principles.'),
         keyConceptsIdentified: Array.isArray(parsed.keyConceptsIdentified) ? parsed.keyConceptsIdentified : []
       };
     }
   } catch (err) {
-    // If Groq fails, attempt Gemini Flash
     try {
-      const geminiPrompt = `Evaluate this student reflection for "${taskTitle}" (${skillName}): "${text}". Return JSON with { "passed": boolean, "score": number (0-100), "feedback": string, "keyConceptsIdentified": string[] }. Score >= 60 passes.`;
+      const geminiPrompt = `Evaluate this bilingual (English, Hindi, or Hinglish allowed) student summary for "${taskTitle}" (${skillName}): "${text}". Return JSON with { "passed": boolean, "score": number (0-100), "detectedLanguage": "en"|"hi", "feedback": string, "keyConceptsIdentified": string[] }. Score >= 60 passes.`;
       const reply = await callGemini([{ role: 'user', parts: [{ text: geminiPrompt }] }], null, null, 'You output only valid JSON.');
       const cleaned = reply.replace(/```json/gi, '').replace(/```/g, '').trim();
       const parsed = JSON.parse(cleaned);
@@ -349,6 +377,7 @@ Return ONLY valid JSON matching this schema:
         return {
           passed: parsed.score >= 60,
           score: Math.min(100, Math.max(0, Math.round(parsed.score))),
+          detectedLanguage: parsed.detectedLanguage || (hasDevanagari ? 'hi' : (isHindiPref ? 'hi' : 'en')),
           feedback: parsed.feedback || 'Good grasp of core principles.',
           keyConceptsIdentified: Array.isArray(parsed.keyConceptsIdentified) ? parsed.keyConceptsIdentified : []
         };
@@ -358,37 +387,53 @@ Return ONLY valid JSON matching this schema:
     }
   }
 
-  // Robust Heuristic Pedagogical Fallback Evaluator
-  return evaluateWithHeuristics(text, skillName, taskTitle);
+  return evaluateWithHeuristics(text, skillName, taskTitle, language);
 }
 
 /**
- * Deterministic heuristic evaluation for offline / quota exhaustion situations.
+ * Deterministic bilingual heuristic evaluation for offline / quota exhaustion situations.
  */
-function evaluateWithHeuristics(text, skillName, taskTitle) {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const skillKeywords = (skillName || '').toLowerCase().split(/[-_ ]+/).filter(w => w.length > 2);
-  const titleKeywords = (taskTitle || '').toLowerCase().split(/[-_ ]+/).filter(w => w.length > 3);
+function evaluateWithHeuristics(text, skillName, taskTitle, language = 'en') {
+  const lower = text.toLowerCase();
+  const hasDevanagari = /[ऀ-ॿ]/.test(text);
+  const isHindiPref = String(language || '').toLowerCase().startsWith('hi') || hasDevanagari;
+  const words = lower.split(/s+/).filter(Boolean);
+  const skillKeywords = (skillName || '').toLowerCase().split(/[-_ ]+/).filter((w) => w.length > 2);
+  const titleKeywords = (taskTitle || '').toLowerCase().split(/[-_ ]+/).filter((w) => w.length > 3);
+  const bilingualActionSignals = [
+    'सीखा', 'समझा', 'उपयोग', 'बनाया', 'करता', 'कैसे', 'प्रयोग', 'फायदा', 'नियम', 'कोड', 'डेटा', 'सिस्टम',
+    'sikha', 'samjha', 'use', 'hota', 'banate', 'kiya', 'jaise', 'matlab', 'kyuki', 'aur', 'par',
+    'learn', 'learned', 'understood', 'build', 'work', 'works', 'example', 'concept', 'using', 'apply'
+  ];
 
   let relevanceHits = 0;
-  skillKeywords.forEach(k => { if (text.toLowerCase().includes(k)) relevanceHits++; });
-  titleKeywords.forEach(k => { if (text.toLowerCase().includes(k)) relevanceHits++; });
+  skillKeywords.forEach((k) => { if (lower.includes(k)) relevanceHits++; });
+  titleKeywords.forEach((k) => { if (lower.includes(k)) relevanceHits++; });
+  let comprehensionHits = 0;
+  bilingualActionSignals.forEach((sig) => { if (lower.includes(sig)) comprehensionHits++; });
 
   const wordCount = words.length;
-  let score = 50;
+  let score = 48;
 
-  if (wordCount >= 20) score += 15;
-  if (wordCount >= 35) score += 10;
+  if (wordCount >= 12) score += 12;
+  if (wordCount >= 22) score += 10;
+  if (hasDevanagari && text.length >= 60) score += 10;
   if (relevanceHits >= 1) score += 15;
-  if (relevanceHits >= 2) score += 10;
+  if (relevanceHits >= 2) score += 8;
+  if (comprehensionHits >= 1) score += 10;
 
   const passed = score >= 60;
   return {
     passed,
     score: Math.min(95, score),
+    detectedLanguage: hasDevanagari ? 'hi' : (isHindiPref ? 'hi' : 'en'),
     feedback: passed
-      ? `Strong reflection! You clearly articulated the core principles of ${skillName || 'this module'} and summarized practical takeaways.`
-      : `Good start, but please mention specific technical concepts from ${skillName || 'the topic'} to demonstrate full comprehension.`,
+      ? (hasDevanagari || isHindiPref
+          ? `शानदार सारांश! आपने ${skillName || 'इस मॉड्यूल'} के मुख्य सिद्धांत और व्यावहारिक उपयोग को स्पष्ट रूप से समझाया है।`
+          : `Strong reflection! You clearly articulated the core principles of ${skillName || 'this module'} and summarized practical takeaways.`)
+      : (hasDevanagari || isHindiPref
+          ? `अच्छी शुरुआत, लेकिन पूर्ण सत्यापन के लिए कृपया ${skillName || 'इस विषय'} के कम से कम 1-2 मुख्य तकनीकी शब्दों या उदाहरणों का उल्लेख करें।`
+          : `Good start, but please mention specific technical concepts from ${skillName || 'the topic'} to demonstrate full comprehension.`),
     keyConceptsIdentified: skillKeywords.length > 0 ? skillKeywords : ['practical-learning']
   };
 }

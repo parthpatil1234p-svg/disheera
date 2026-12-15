@@ -281,7 +281,7 @@ function initCareerSearch() {
     });
 
     if (careerSearchStatusText) {
-      careerSearchStatusText.innerHTML = `<span class="text-primary fw-semibold"><i class="bi bi-stars text-warning me-1"></i>BM25 Found ${visibleCount} pathway${visibleCount === 1 ? '' : 's'} matching "${escapeFn(query)}"</span>`;
+      careerSearchStatusText.innerHTML = `<span class="text-primary fw-semibold"><i class="bi bi-stars text-warning me-1"></i>Found ${visibleCount} pathway${visibleCount === 1 ? '' : 's'} matching "${escapeFn(query)}"</span>`;
     }
   };
 

@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             <!-- Job Description Snippet -->
             <p class="text-secondary small mb-3" style="line-height:1.5;">
-              ${escapeHtml(job.description.slice(0, 160))}${job.description.length > 160 ? '...' : ''}
+              ${escapeHtml(job.description.replace(/^Official verified opening at [^.]*\.\s*/i, '').slice(0, 120))}${job.description.length > 120 ? '...' : ''}
             </p>
 
             <!-- Required Skills Tag Container -->
@@ -207,9 +207,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <!-- Footer: Application Button & Deadline -->
           <div class="pt-3 border-top border-line d-flex align-items-center justify-content-between">
             <div class="d-flex flex-column">
-              <span class="small text-muted font-mono" style="font-size:0.75rem;">
-                Posted by Authorized Recruiter
-              </span>
+              
               ${job.deadline ? `
                 <span class="small text-secondary font-mono d-inline-flex align-items-center gap-1 mt-0.5" style="font-size:0.72rem;">
                   <i class="bi bi-clock-history text-primary"></i>
@@ -304,7 +302,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const rankedJobs = searchResults.map(res => res.item);
     if (searchRelevanceBadge) {
-      searchRelevanceBadge.innerHTML = `<i class="bi bi-stars text-warning me-1"></i>BM25: ${rankedJobs.length} match${rankedJobs.length === 1 ? '' : 'es'}`;
+      searchRelevanceBadge.innerHTML = `<i class="bi bi-stars text-warning me-1"></i>${rankedJobs.length} match${rankedJobs.length === 1 ? '' : 'es'}`;
     }
     renderOpeningsList(rankedJobs);
   };

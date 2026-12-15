@@ -63,7 +63,7 @@ function updatePilotKPIs(students) {
   if (elAvg) elAvg.textContent = `${avgProgress}%`;
   if (elAtRisk) {
     elAtRisk.textContent = atRiskCount;
-    elAtRisk.style.color = atRiskCount > 0 ? '#FB7185' : '#34D399';
+    elAtRisk.style.color = atRiskCount > 0 ? '#BE123C' : '#047857';
   }
   if (elReady) elReady.textContent = placementReadyCount;
 }
@@ -149,7 +149,7 @@ function renderPilotCohortTable(students) {
         <td style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">${dateStr}</td>
         <td style="text-align: right;">
           <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-            <a href="${s.passportUrl || '#'}" target="_blank" class="btn-action" style="font-size: 0.75rem; padding: 4px 8px; text-decoration: none;" title="Inspect candidate Skill Passport">
+            <a href="${escapeHtml(safeHttpUrl(s.passportUrl, '#'))}" target="_blank" rel="noopener noreferrer" class="btn-action" style="font-size: 0.75rem; padding: 4px 8px; text-decoration: none;" title="Inspect candidate Skill Passport">
               <i class="bi bi-box-arrow-up-right"></i> Passport
             </a>
           </div>
@@ -160,13 +160,32 @@ function renderPilotCohortTable(students) {
 }
 
 /**
- * Trigger placement-ready CSV download
+ * Trigger placement-ready CSV download using authenticated session cookie
  */
-function exportPilotCohortCsv() {
+async function exportPilotCohortCsv() {
   const exportUrl = `${API_BASE}/api/campus/export-roster-csv?college=GHRCEM`;
-  window.open(exportUrl, '_blank');
-  if (typeof showToast === 'function') {
-    showToast('Placement-ready candidate roster CSV generated.', 'success');
+  try {
+    const res = await fetch(exportUrl, { credentials: 'include' });
+    if (!res.ok) {
+      throw new Error(`Export failed (${res.status})`);
+    }
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'disheera_ghrcem_placement_roster.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    if (typeof showToast === 'function') {
+      showToast('Placement-ready candidate roster CSV generated.', 'success');
+    }
+  } catch (err) {
+    console.error('[PilotDashboard] CSV export failed:', err);
+    if (typeof showToast === 'function') {
+      showToast(err.message || 'Failed to export roster CSV.', 'error');
+    }
   }
 }
 

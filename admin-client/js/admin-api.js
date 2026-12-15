@@ -30,6 +30,40 @@ function escapeHtml(unsafe) {
 }
 
 /**
+ * Validates URLs so only http/https or safe root-relative paths are rendered in href/src.
+ */
+function safeHttpUrl(rawUrl, fallback = '#') {
+  if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  try {
+    const parsed = new URL(trimmed, 'https://disheera.site');
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch (_) {}
+  return fallback;
+}
+
+/**
+ * Serializes an untrusted string safely for inline JS attribute arguments (e.g. onclick="fn(${safeJsArg(val)})").
+ */
+function safeJsArg(val) {
+  return escapeHtml(
+    JSON.stringify(String(val ?? ''))
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026')
+      .replace(/'/g, '\\u0027')
+  );
+}
+
+window.escapeHtml = escapeHtml;
+window.safeHttpUrl = safeHttpUrl;
+window.safeJsArg = safeJsArg;
+
+/**
  * Returns consistent badge color class based on audit/action semantics
  */
 function getActionBadgeClass(action) {

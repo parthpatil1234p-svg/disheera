@@ -182,9 +182,9 @@
       gap: 0.3rem;
     }
     .project-btn-github {
-      background: #0F172A;
-      color: #FFFFFF !important;
-      border: 1px solid #0F172A;
+      background: #FFFFFF;
+      color: #0F172A !important;
+      border: 1px solid #CBD5E1;
       font-size: 0.78rem;
       font-weight: 600;
       padding: 0.38rem 0.9rem;
@@ -196,10 +196,11 @@
       text-decoration: none;
     }
     .project-btn-github:hover {
-      background: #1E293B;
-      color: #FFFFFF !important;
+      background: #EFF6FF;
+      color: #2563EB !important;
+      border-color: #2563EB;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
     }
     .project-btn-live {
       background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
@@ -223,48 +224,38 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42);
     }
   </style>
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 <body class="bg-canvas-white font-body-base text-on-surface antialiased min-h-screen flex flex-col">
 
-  <!-- Top Navigation Bar (Stitch Notch Header) -->
-  <header class="fixed top-0 w-full z-50 bg-surface-pure/95 backdrop-blur-md border-b border-border-whisper shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-4">
-        <a class="flex items-center gap-2 text-decoration-none" href="index.html">
-          <div class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center font-bold text-sm shadow-sm">
-            <i class="bi bi-shield-check"></i>
-          </div>
-          <span class="font-headline-sm text-xl font-bold text-on-surface tracking-tight">Dishe<span class="text-primary">era</span></span>
+  <!-- Top Floating Navigation Bar (Homepage Matched Pill Capsule) -->
+  <header class="vui-pill-header fixed top-0 left-0 right-0 z-50 pt-3 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-[1400px] mx-auto pointer-events-auto h-[74px] bg-surface-pure/95 backdrop-blur-xl border border-border-whisper rounded-full shadow-[0_4px_14px_-2px_rgba(15,23,42,0.08)] px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <a class="flex items-center gap-2.5 text-decoration-none group" href="index.html">
+          <img src="assets/logo.svg" alt="Disheera Logo" class="h-9 w-9 object-contain" width="36" height="36" />
+          <span class="font-headline-sm text-lg font-bold text-on-background tracking-tight">Disheera</span>
         </a>
-        <div class="h-5 w-px bg-border-whisper hidden md:block"></div>
-        <span class="hidden md:inline-flex items-center font-code-sm text-xs text-primary font-semibold">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary me-1.5"></span>
-          Verifiable Skill Passport
-        </span>
       </div>
 
-      <nav class="hidden lg:flex items-center gap-2">
-        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="index.html">Home</a>
-        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="dashboard.html">Dashboard</a>
-        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="recommendations.html">Recommendations</a>
-        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="roadmap.html">Roadmap</a>
-        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary-container text-white text-decoration-none" style="background-color: #2563EB; color: #FFFFFF !important;" href="passport.html" aria-current="page">Passport</a>
-        <a class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none" href="resume-builder.html">Resume Studio</a>
+      <nav class="hidden lg:flex items-center vui-nav-track flex-nowrap">
+        <a class="text-decoration-none" href="index.html">Home</a>
+        <a class="text-decoration-none" href="dashboard.html">Dashboard</a>
+        <a class="text-decoration-none" href="roadmap.html">Roadmap</a>
+        <a class="active text-decoration-none" href="passport.html" aria-current="page">Passport</a>
+        <a class="text-decoration-none" href="resume-builder.html">Resume</a>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <a href="dashboard.html" class="btn cp-btn-outline btn-sm rounded-xl font-body-sm-medium px-3 py-1.5 text-xs">
-          <i class="bi bi-arrow-left me-1"></i><span class="hidden sm:inline">Dashboard</span>
-        </a>
-        <button type="button" class="btn cp-btn-primary btn-sm rounded-xl font-body-sm-medium px-3.5 py-1.5 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5" id="btnSharePassport">
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm rounded-full font-body-sm-medium px-4 py-2 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap" id="btnSharePassport">
           <i class="bi bi-share"></i><span>Share</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Sub-header Breadcrumb / Registry Ledger Bar -->
-  <section class="w-full bg-surface-pure border-b border-border-whisper shadow-sm mt-16">
+  <!-- Sub-header Breadcrumb / Registry Ledger Bar (Shown only when active passport loads) -->
+  <section id="passportLedgerStrip" class="d-none w-full bg-surface-pure border-b border-border-whisper shadow-sm mt-24">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-y-2 text-on-surface">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="font-code-sm text-xs text-slate-caption flex items-center gap-1.5">
@@ -287,31 +278,31 @@
     </div>
   </section>
 
-  <!-- Main Content Container -->
-  <main class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex-grow-1">
+    <!-- Main Content Container -->
+    <main class="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-8 flex-grow-1">
 
-    <!-- Loading State -->
-    <div id="passportLoading" class="text-center py-5">
-      <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
-        <span class="visually-hidden">Loading Passport...</span>
+      <!-- Loading State -->
+      <div id="passportLoading" class="text-center py-5">
+        <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+          <span class="visually-hidden">Loading Passport...</span>
+        </div>
+        <p class="text-slate-caption text-xs">Loading verified Skill Passport...</p>
       </div>
-      <p class="text-slate-caption font-code-sm text-xs">Compiling Verified Candidate Dossier &amp; Cryptographic Ledger Hash...</p>
-    </div>
 
-    <!-- Error / Not Found State -->
-    <div id="passportError" class="d-none text-center py-5">
-      <div class="mb-3 text-secondary">
-        <i class="bi bi-person-x-fill display-4 text-warning"></i>
+      <!-- Error / Not Found State -->
+      <div id="passportError" class="d-none text-center py-5">
+        <div class="mb-3 text-secondary">
+          <i class="bi bi-person-badge display-4 text-primary"></i>
+        </div>
+        <h3 class="font-headline-md text-xl font-bold text-on-surface mb-2" id="passportErrorTitle">Sign In to View Your Skill Passport</h3>
+        <p class="font-body-sm text-slate-caption text-sm mx-auto mb-4 max-w-md" id="passportErrorMessage">
+          Sign in with your student account, or open a shared candidate credential link.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="login.html" class="btn cp-btn-primary btn-sm rounded-full px-4 font-body-sm-medium">Sign In</a>
+          <a href="dashboard.html" class="btn cp-btn-outline btn-sm rounded-full px-4 font-body-sm-medium">Dashboard</a>
+        </div>
       </div>
-      <h3 class="font-headline-md text-xl font-bold text-on-surface mb-2" id="passportErrorTitle">Skill Passport Not Found</h3>
-      <p class="font-body-sm text-slate-caption text-xs mx-auto mb-4 max-w-lg" id="passportErrorMessage">
-        Please sign in with your student account or provide a valid candidate reference in the URL to view verified credentials.
-      </p>
-      <div class="d-flex justify-content-center gap-2">
-        <a href="login.html" class="btn cp-btn-primary btn-sm rounded-xl px-4 font-body-sm-medium">Sign In</a>
-        <a href="dashboard.html" class="btn cp-btn-outline btn-sm rounded-xl px-4 font-body-sm-medium">Dashboard</a>
-      </div>
-    </div>
 
     <!-- Active Passport View -->
     <div id="passportContent" class="d-none flex flex-col gap-6">
@@ -324,7 +315,7 @@
             <h1 class="font-headline-lg text-[32px] leading-tight sm:text-4xl font-bold text-on-surface tracking-tight mb-0">Verifiable Career Passport</h1>
           </div>
           <p class="font-body-sm text-slate-caption text-xs mb-0">
-            Cryptographic SHA-256 verification grounded in proctored code viva defense.
+            Verified skills backed by proctored assessments and live project review.
           </p>
         </div>
         <!-- Action Button Group -->
@@ -542,7 +533,7 @@
           <div class="flex flex-col gap-1">
             <span class="font-caption text-[11px] text-slate-caption uppercase tracking-wider font-semibold">Plagiarism &amp; Integrity</span>
             <span class="font-body-sm-medium text-xs text-emerald-600 font-semibold flex items-center gap-1"><i class="bi bi-shield-check"></i> Code-Grounded Voice Viva</span>
-            <span class="font-code-sm text-[11px] text-slate-caption">AST AST Analysis &amp; 45s Speech Cadence Verified</span>
+            <span class="font-code-sm text-[11px] text-slate-caption">Repository AST &amp; Oral Viva Verified</span>
           </div>
         </div>
       </section>
@@ -551,10 +542,9 @@
   </main>
 
   <!-- Footer -->
-  <footer class="mt-auto py-4 border-t border-border-whisper text-center text-slate-caption text-xs font-mono bg-surface-pure">
+  <footer class="mt-auto py-4 border-t border-border-whisper text-center text-slate-caption text-xs bg-surface-pure">
     <div class="container max-w-[1360px]">
-      <div>Disheera &middot; Digital Personal Data Protection (DPDP) Act 2023 Compliant Talent Protocol</div>
-      <div class="text-slate-caption mt-1 text-[11px]">Grievance Officer: Parth Patil (support@disheera.site) &middot; Official Support Desk: support@disheera.site</div>
+      <div>Disheera &middot; Privacy &amp; Support: <a href="mailto:support@disheera.site" class="text-primary text-decoration-none">support@disheera.site</a></div>
     </div>
   </footer>
 
@@ -687,5 +677,6 @@
   <script src="js/modules/vivaChamber.js"></script>
 
   <script src="js/passport.js"></script>
+  <script defer src="js/vui-enhance.js"></script>
 </body>
 </html>

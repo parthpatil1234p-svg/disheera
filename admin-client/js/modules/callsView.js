@@ -99,7 +99,7 @@ async function loadCallLogs(page = 1) {
         : '<span class="text-muted small" style="font-size: 11px;">Text/No Audio</span>';
 
       const phoneLink = call.userPhone && call.userPhone.replace(/\D/g, '').length >= 10
-        ? `<a href="https://wa.me/${escapeHtml(call.userPhone.replace(/\D/g, ''))}" target="_blank" class="text-decoration-none text-success small fw-semibold"><i class="bi bi-whatsapp me-1"></i>${escapeHtml(call.userPhone)}</a>`
+        ? `<a href="https://wa.me/${escapeHtml(call.userPhone.replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-success small fw-semibold"><i class="bi bi-whatsapp me-1"></i>${escapeHtml(call.userPhone)}</a>`
         : `<span class="text-muted small">${escapeHtml(call.userPhone || 'Not Set')}</span>`;
 
       return `
@@ -122,7 +122,7 @@ async function loadCallLogs(page = 1) {
           <td>${audioHtml}</td>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <button class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 11px;" onclick="openCallTranscriptModal('${escapeHtml(call.id)}')">
+              <button class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 11px;" onclick="openCallTranscriptModal(${safeJsArg(call.id)})">
                 <i class="bi bi-chat-left-text me-1"></i>Transcript
               </button>
             </div>

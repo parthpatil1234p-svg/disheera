@@ -398,17 +398,6 @@ const Auth = {
       if (isAuthed && (isRecruiter || onRecruiterPage)) {
         brand.setAttribute('href', 'recruiter-dashboard.html');
         brand.setAttribute('title', 'Recruiter Portal Home');
-
-        // Ensure a stylish recruiter badge is rendered if not already present
-        if (!brand.querySelector('.brand-recruiter-badge') && !brand.querySelector('.badge')) {
-          const badge = document.createElement('span');
-          badge.className = 'badge bg-success-subtle text-success border border-success-subtle ms-2 font-mono brand-recruiter-badge';
-          badge.style.fontSize = '0.68rem';
-          badge.style.padding = '2px 7px';
-          badge.style.borderRadius = '9999px';
-          badge.innerHTML = '<span class="pulse-dot-green d-inline-block me-1" style="width: 5px; height: 5px; border-radius: 50%; background: #10B981;"></span> RECRUITER';
-          brand.appendChild(badge);
-        }
       } else {
         brand.setAttribute('href', 'index.html');
         brand.setAttribute('title', 'Disheera Home');
@@ -440,50 +429,56 @@ const Auth = {
         .map(p => p[0].toUpperCase())
         .join('') || 'U';
 
-      let roleChip = '';
+      let portalSwitcherHtml = '';
+      let mobileRoleLinks = '';
       let targetDashboardUrl = isRecruiter ? 'recruiter-dashboard.html' : 'dashboard.html';
 
-      if (isRecruiter) {
-        roleChip = `
-          <a href="recruiter-dashboard.html" class="nav-role-chip nav-role-chip-recruiter" title="Verified Corporate Recruiter Portal">
-            <i class="bi bi-buildings-fill text-success"></i>
-            <span>Recruiter</span>
-          </a>
+      if (isAdmin) {
+        const activePortalLabel = currentPath.includes('recruiter')
+          ? 'Recruiter'
+          : currentPath.includes('tpo')
+            ? 'College'
+            : 'Portals';
+        portalSwitcherHtml = `
+          <div class="nav-portal-dropdown position-relative" id="vuiPortalSwitcher">
+            <button type="button"
+                    id="vuiPortalSwitchBtn"
+                    class="nav-portal-switch-btn"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    title="Switch Portal Workspace">
+              <i class="bi bi-layers text-primary"></i>
+              <span class="d-none d-xl-inline">${activePortalLabel}</span>
+              <i class="bi bi-chevron-down" style="font-size: 0.65rem; opacity: 0.7;"></i>
+            </button>
+            <div class="nav-portal-menu" id="vuiPortalSwitchMenu" role="menu" hidden>
+              <a class="nav-portal-menu-item ${!currentPath.includes('recruiter') && !currentPath.includes('tpo') ? 'is-active' : ''}" href="dashboard.html" role="menuitem">
+                <i class="bi bi-grid-1x2 text-primary"></i>
+                <span>Student Hub</span>
+              </a>
+              <a class="nav-portal-menu-item ${currentPath.includes('recruiter') ? 'is-active' : ''}" href="recruiter-dashboard.html" role="menuitem">
+                <i class="bi bi-buildings text-success"></i>
+                <span>Recruiter Portal</span>
+              </a>
+              <a class="nav-portal-menu-item ${currentPath.includes('tpo') ? 'is-active' : ''}" href="tpo-dashboard.html" role="menuitem">
+                <i class="bi bi-bank2 text-primary"></i>
+                <span>College TPO</span>
+              </a>
+            </div>
+          </div>
         `;
-      } else if (isAdmin) {
-        roleChip = `
-          <a href="dashboard.html" class="nav-role-chip nav-role-chip-student" title="Student Hub & Learning Dashboard">
-            <i class="bi bi-mortarboard-fill text-success"></i>
-            <span>Student</span>
-          </a>
-          <a href="recruiter-dashboard.html" class="nav-role-chip nav-role-chip-recruiter d-none d-xl-inline-flex" title="Corporate Recruiter Portal">
-            <i class="bi bi-buildings-fill text-success"></i>
-            <span>Recruiter</span>
-          </a>
-          <a href="tpo-dashboard.html" class="nav-role-chip nav-role-chip-student d-none d-xl-inline-flex" title="College TPO Cockpit">
-            <i class="bi bi-bank2 text-primary"></i>
-            <span>College</span>
-          </a>
-        `;
-      } else if (isVerified) {
-        roleChip = `
-          <a href="dashboard.html" class="nav-role-chip nav-role-chip-student" title="Student Hub · Account & Skills Verified">
-            <i class="bi bi-patch-check-fill text-success"></i>
-            <span>Student ✓</span>
-          </a>
-        `;
-      } else {
-        roleChip = `
-          <a href="dashboard.html" class="nav-role-chip nav-role-chip-student" title="Student Hub & Learning Dashboard · 100% Free Lifetime Access">
-            <i class="bi bi-mortarboard-fill text-success"></i>
-            <span>Student</span>
-          </a>
+        mobileRoleLinks = `
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="dashboard.html" class="nav-role-chip nav-role-chip-student"><i class="bi bi-mortarboard-fill"></i> Student</a>
+            <a href="recruiter-dashboard.html" class="nav-role-chip nav-role-chip-recruiter"><i class="bi bi-buildings-fill"></i> Recruiter</a>
+            <a href="tpo-dashboard.html" class="nav-role-chip nav-role-chip-verified"><i class="bi bi-bank2"></i> College</a>
+          </div>
         `;
       }
 
       authActions.innerHTML = `
-        <div class="nav-profile-group d-flex align-items-center gap-1.5 text-nowrap">
-          ${roleChip}
+        <div class="nav-profile-group d-flex align-items-center gap-2 text-nowrap">
+          ${portalSwitcherHtml}
           <a href="${targetDashboardUrl}"
              class="nav-user-pill ${isRecruiter ? 'nav-user-pill-recruiter' : ''} d-none d-md-inline-flex align-items-center gap-2"
              title="${isRecruiter ? 'Recruiter Account' : 'Student Account'}: ${escapeHtml(name)} · Click to open ${isRecruiter ? 'Recruiter Portal' : 'Student Dashboard'}">
@@ -496,6 +491,28 @@ const Auth = {
         </div>
       `;
 
+      const portalBtn = document.getElementById('vuiPortalSwitchBtn');
+      const portalMenu = document.getElementById('vuiPortalSwitchMenu');
+      if (portalBtn && portalMenu) {
+        portalBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !portalMenu.hasAttribute('hidden');
+          if (isOpen) {
+            portalMenu.setAttribute('hidden', '');
+            portalBtn.setAttribute('aria-expanded', 'false');
+          } else {
+            portalMenu.removeAttribute('hidden');
+            portalBtn.setAttribute('aria-expanded', 'true');
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!portalMenu.hasAttribute('hidden') && !portalBtn.contains(e.target) && !portalMenu.contains(e.target)) {
+            portalMenu.setAttribute('hidden', '');
+            portalBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
       const mobileDashUrl = isRecruiter ? 'recruiter-dashboard.html' : 'dashboard.html';
       const mobileDashLabel = isRecruiter ? 'Recruiter Portal' : 'Dashboard';
 
@@ -503,7 +520,7 @@ const Auth = {
       if (mobileActions) {
         mobileActions.innerHTML = `
           <div class="d-flex flex-column gap-2 w-100">
-            <div class="d-flex justify-content-center">${roleChip}</div>
+            ${mobileRoleLinks}
             <div class="d-flex gap-2">
               ${!isRecruiter && !isHomePage ? `
                 <a class="btn btn-outline-secondary btn-sm flex-grow-1 text-center" href="index.html" title="Return to Home Landing Page">

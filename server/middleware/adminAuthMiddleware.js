@@ -215,10 +215,72 @@ function requireAdminRole(minOrRoles) {
   };
 }
 
+/**
+ * Cross-portal authorization middleware for endpoints callable from EITHER:
+ *  - Dedicated Admin Portal (httpOnly cookie / ADMIN_JWT_SECRET + AdminSession >= minAdminRole)
+ *  - Main Portal Bearer JWT with matching allowedUserRoles (e.g. 'admin', 'tpo')
+ */
+function protectAdminOrRole(minAdminRole = 'MODERATOR', allowedUserRoles = ['admin']) {
+  const { protect } = require('./authMiddleware');
+
+  return (req, res, next) => {
+    const adminCookie = getCookieName();
+    const rawCookieHeader = req.headers.cookie || '';
+    const hasAdminCookie = Boolean(
+      (req.cookies && req.cookies[adminCookie]) ||
+      rawCookieHeader.includes(`${adminCookie}=`)
+    );
+
+    if (hasAdminCookie) {
+      return verifyAdminAuth(req, res, (err) => {
+        if (err) return next(err);
+        return requireAdminRole(minAdminRole)(req, res, next);
+      });
+    }
+
+    // Try Bearer token: first validate as regular portal JWT, or fallback to admin JWT
+    let fallbackTriggered = false;
+    const mockRes = {
+      status() { return this; },
+      json() {
+        if (!fallbackTriggered) {
+          fallbackTriggered = true;
+          verifyAdminAuth(req, res, (adminErr) => {
+            if (adminErr) return next(adminErr);
+            return requireAdminRole(minAdminRole)(req, res, next);
+          });
+        }
+        return this;
+      }
+    };
+
+    protect(req, mockRes, (userErr) => {
+      if (fallbackTriggered) return;
+      if (!userErr && req.user) {
+        if (req.user.role === 'admin' || allowedUserRoles.includes(req.user.role)) {
+          return next();
+        }
+        return res.status(403).json({
+          success: false,
+          code: 'INSUFFICIENT_PERMISSIONS',
+          message: 'Access denied. Insufficient permissions.'
+        });
+      }
+
+      fallbackTriggered = true;
+      return verifyAdminAuth(req, res, (adminErr) => {
+        if (adminErr) return next(adminErr);
+        return requireAdminRole(minAdminRole)(req, res, next);
+      });
+    });
+  };
+}
+
 module.exports = {
   verifyAdminAuth,
   adminAuth: verifyAdminAuth,
   requireAdminRole,
+  protectAdminOrRole,
   getCookieName,
   ROLE_HIERARCHY
 };

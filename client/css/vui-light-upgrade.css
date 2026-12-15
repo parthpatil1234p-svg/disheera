@@ -1,0 +1,1168 @@
+/*
+ * vui-light-upgrade.css
+ * Light-Theme VengeanceUI + 21st.dev + Stitch Design System Layer for Disheera
+ * Palette: #F8FAFC canvas, #FFFFFF cards, #E2E8F0 borders, #0F172A headings, #2563EB primary
+ * Zero dark-theme slabs. Safe progressive enhancement layer for all disheera/client HTML pages.
+ */
+
+@property --vui-beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --vui-canvas: #F8FAFC;
+  --vui-surface: #FFFFFF;
+  --vui-muted: #F1F5F9;
+  --vui-border: #E2E8F0;
+  --vui-border-strong: #CBD5E1;
+  --vui-ink: #0F172A;
+  --vui-body: #334155;
+  --vui-caption: #475569;
+  --vui-primary: #2563EB;
+  --vui-primary-hover: #1D4ED8;
+  --vui-primary-soft: #EFF6FF;
+  --vui-emerald: #059669;
+  --vui-emerald-soft: #ECFDF5;
+  --vui-shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+  --vui-shadow-md: 0 18px 36px -14px rgba(15, 23, 42, 0.1);
+}
+
+html, body {
+  overflow-x: clip;
+  background-color: var(--vui-canvas);
+  color: var(--vui-body);
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-display, .font-headline-lg, .font-headline-md, .font-headline-sm {
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--vui-ink);
+  letter-spacing: -0.02em;
+}
+
+/* ── 1. Unified Light Ambient Rays Hero Tint (VengeanceUI Animated Rays - Light) ── */
+.vui-rays-bg,
+.legal-hero,
+.chamber-banner-card {
+  position: relative;
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(60% 90% at 15% 0%, rgba(37, 99, 235, 0.07) 0%, transparent 65%),
+    radial-gradient(50% 80% at 88% 10%, rgba(14, 165, 233, 0.055) 0%, transparent 65%);
+}
+
+/* ── 2. Unified Homepage-Matched Floating Pill Navbar (.cp-navbar-notch & subpage headers) ── */
+.cp-navbar-notch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1040;
+  padding: 0.9rem 1rem 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.cp-navbar-notch > .container {
+  max-width: 1400px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.cp-navbar-notch .notch-nav-island {
+  pointer-events: auto;
+  max-width: 1400px !important;
+  width: 100% !important;
+  min-height: 74px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 9999px !important;
+  padding: 0.5rem 1.35rem !important;
+  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cp-navbar-notch .notch-nav-island::before {
+  display: none !important;
+}
+
+.cp-navbar-notch .brand-icon,
+.vui-pill-header .brand-icon {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+}
+
+.cp-navbar-notch .brand-icon img,
+.vui-pill-header .brand-icon img {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  object-fit: contain !important;
+}
+
+.cp-navbar-notch .brand-name,
+.vui-pill-header .brand-name {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  color: #0F172A !important;
+}
+
+.cp-navbar-notch .brand-name .brand-accent,
+.vui-pill-header .brand-name .brand-accent {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #0F172A !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+.cp-navbar-notch .brand-tagline-sub {
+  display: none !important;
+}
+
+.cp-navbar-notch .notch-nav-links,
+.vui-pill-header .vui-nav-track {
+  display: flex;
+  align-items: center;
+  gap: 2px !important;
+  padding: 4px !important;
+  background: rgba(241, 244, 250, 0.85) !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-radius: 9999px !important;
+  margin: 0 !important;
+  list-style: none;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link,
+html body header.vui-pill-header .vui-nav-track a[href]:not(._v1):not(._v2):not(._v3) {
+  border-radius: 9999px !important;
+  padding: 0.44rem 0.8rem !important;
+  font-size: 0.83rem !important;
+  font-weight: 500 !important;
+  color: #475569 !important;
+  border: none !important;
+  background: transparent !important;
+  transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease !important;
+  white-space: nowrap !important;
+}
+
+/* Compact Portal Switcher Pill & Menu (Admin/Tester Workspace Switch) */
+.nav-portal-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 34px;
+  padding: 0 0.72rem;
+  border-radius: 9999px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #0F172A;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.nav-portal-switch-btn:hover,
+.nav-portal-switch-btn[aria-expanded="true"] {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+}
+.nav-portal-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 186px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 0.35rem;
+  box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.16);
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-portal-menu[hidden] {
+  display: none !important;
+}
+.nav-portal-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 10px;
+  color: #334155 !important;
+  text-decoration: none !important;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.nav-portal-menu-item:hover,
+.nav-portal-menu-item.is-active {
+  background: #EFF6FF;
+  color: #1D4ED8 !important;
+}
+@media (max-width: 1200px) {
+  .nav-portal-switch-btn {
+    padding: 0 0.52rem;
+  }
+}
+
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link i,
+html body header.vui-pill-header .vui-nav-track a[href]:not(._v1):not(._v2):not(._v3) i {
+  color: #64748B !important;
+}
+
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link:hover,
+html body header.vui-pill-header .vui-nav-track a[href]:not(._v1):not(._v2):not(._v3):hover {
+  color: #0F172A !important;
+  background-color: #FFFFFF !important;
+}
+
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link:hover i,
+html body header.vui-pill-header .vui-nav-track a[href]:not(._v1):not(._v2):not(._v3):hover i {
+  color: #2563EB !important;
+}
+
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link.active,
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link[aria-current="page"],
+html body header.vui-pill-header .vui-nav-track a.active[href]:not(._v1):not(._v2):not(._v3),
+html body header.vui-pill-header .vui-nav-track a[aria-current="page"][href]:not(._v1):not(._v2):not(._v3) {
+  background-color: #2563EB !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
+}
+
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link.active i,
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link.active span,
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link[aria-current="page"] i,
+html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link[aria-current="page"] span,
+html body header.vui-pill-header .vui-nav-track a.active[href]:not(._v1):not(._v2):not(._v3) i,
+html body header.vui-pill-header .vui-nav-track a.active[href]:not(._v1):not(._v2):not(._v3) span,
+html body header.vui-pill-header .vui-nav-track a[aria-current="page"][href]:not(._v1):not(._v2):not(._v3) i,
+html body header.vui-pill-header .vui-nav-track a[aria-current="page"][href]:not(._v1):not(._v2):not(._v3) span {
+  color: #FFFFFF !important;
+}
+
+@media (max-width: 768px) {
+  .cp-navbar-notch {
+    padding: 0.65rem 0.75rem 0 !important;
+  }
+  .cp-navbar-notch .notch-nav-island {
+    min-height: 62px !important;
+    padding: 0.4rem 0.9rem !important;
+    border-radius: 9999px !important;
+    width: 100% !important;
+  }
+}
+
+/* Ensure fixed 74px floating pill never crowds main content below */
+.legal-hero {
+  padding-top: 7.75rem !important;
+}
+body.dashboard-page > main.container,
+body.assessment-page > main.container,
+body.recommendations-page > main.container,
+body.roadmap-page > main.container,
+body.recruiter-portal-page > main.container {
+  padding-top: 6.75rem !important;
+  margin-top: 0 !important;
+}
+
+/* Normalize primary pill/CTA buttons */
+.cp-btn-primary,
+.btn.cp-btn-primary {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  border: 1px solid #1D4ED8;
+  color: #FFFFFF !important;
+  font-weight: 600;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.4);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.cp-btn-primary:hover,
+.btn.cp-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45);
+  filter: brightness(1.03);
+  color: #FFFFFF !important;
+}
+
+.cp-btn-outline,
+.btn.cp-btn-outline {
+  background: #FFFFFF;
+  border: 1px solid var(--vui-border-strong);
+  color: var(--vui-ink) !important;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.cp-btn-outline:hover,
+.btn.cp-btn-outline:hover {
+  border-color: var(--vui-primary);
+  background: var(--vui-primary-soft);
+  color: var(--vui-primary) !important;
+  transform: translateY(-1px);
+}
+
+/* ── 3. VengeanceUI Spotlight / Glow Cards (Light Surface Only) ── */
+.vui-glow-card,
+.atlas-card,
+.support-card,
+.legal-section-card,
+.verify-lookup-card,
+.ledger-audit-box,
+.job-card,
+.recommendation-card {
+  position: relative;
+  background-color: var(--vui-surface);
+  border: 1px solid var(--vui-border);
+  border-radius: 16px;
+  box-shadow: var(--vui-shadow-sm);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease;
+}
+
+.vui-glow-card::after,
+.atlas-card::after,
+.support-card::after,
+.job-card::after,
+.recommendation-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--vui-mx, 50%) var(--vui-my, 50%),
+    rgba(37, 99, 235, 0.065),
+    transparent 65%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.vui-glow-card:hover,
+.atlas-card:hover,
+.support-card:hover,
+.job-card:hover,
+.recommendation-card:hover {
+  transform: translateY(-2px);
+  border-color: #BFDBFE;
+  box-shadow: var(--vui-shadow-md);
+}
+
+.vui-glow-card:hover::after,
+.atlas-card:hover::after,
+.support-card:hover::after,
+.job-card:hover::after,
+.recommendation-card:hover::after {
+  opacity: 1;
+}
+
+/* ── 4. 21st.dev Light BorderBeam Accent ── */
+.vui-border-beam {
+  position: relative;
+  border-radius: 20px;
+}
+
+@supports (background: conic-gradient(from 0deg, red, blue)) {
+  .vui-border-beam::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--vui-beam-angle, 0deg),
+      transparent 0deg 260deg,
+      rgba(37, 99, 235, 0.55) 310deg,
+      rgba(56, 189, 248, 0.65) 340deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: vui-beam-spin 7s linear infinite;
+    opacity: 0.72;
+  }
+}
+
+@keyframes vui-beam-spin {
+  to {
+    --vui-beam-angle: 360deg;
+  }
+}
+
+/* ── 5. Light-Theme Tabs & Sliding Indicator Polish ── */
+.vui-pill-tabs,
+#jobsTab.nav-pills {
+  background: var(--vui-muted) !important;
+  border: 1px solid var(--vui-border) !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  gap: 4px;
+}
+
+.vui-pill-tabs .nav-link,
+#jobsTab.nav-pills .nav-link {
+  border-radius: 10px !important;
+  color: var(--vui-caption);
+  font-weight: 600;
+  border: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vui-pill-tabs .nav-link.active,
+#jobsTab.nav-pills .nav-link.active {
+  background-color: var(--vui-primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35);
+}
+
+.vui-pill-tabs .nav-link.active i,
+#jobsTab.nav-pills .nav-link.active i {
+  color: #FFFFFF !important;
+}
+
+/* ── 6. Light-Theme Safety Overrides (eliminate dark surfaces / broken white-on-white) ── */
+.chamber-banner-card {
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px !important;
+  box-shadow: var(--vui-shadow-sm);
+}
+
+.resume-viewport-container {
+  background: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+}
+
+#resumeViewerLoading,
+#resumeViewerError {
+  color: #0F172A !important;
+}
+
+#resumeViewerLoading .text-light,
+#resumeViewerError .text-light {
+  color: #475569 !important;
+}
+
+#chamberConsoleOutput {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+/* ── 7. GlassDock Quick Portal Switcher (Placed cleanly in page bottom flow, zero overlap) ── */
+.vui-dock-section {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  background: #F1F5F9;
+  border-top: 1px solid var(--vui-border);
+}
+
+.vui-glass-dock {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--vui-border);
+  border-radius: 9999px;
+  padding: 0.4rem 0.75rem;
+  box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08);
+}
+
+.vui-dock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vui-ink);
+  padding-left: 0.35rem;
+}
+
+.vui-dock-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.vui-dock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.34rem 0.65rem;
+  min-height: 0 !important;
+  line-height: 1.25;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--vui-body);
+  background: #F8FAFC;
+  border: 1px solid var(--vui-border);
+  text-decoration: none;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.vui-dock-pill:hover {
+  background: var(--vui-primary-soft);
+  border-color: #BFDBFE;
+  color: var(--vui-primary);
+  transform: translateY(-1px);
+}
+
+.vui-dock-pill.is-current,
+.vui-dock-pill.is-current:hover,
+.vui-dock-pill.is-current:visited {
+  background: var(--vui-primary) !important;
+  border-color: var(--vui-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.vui-dock-pill.is-current i,
+.vui-dock-pill.is-current span {
+  color: #FFFFFF !important;
+}
+
+@media (min-width: 1200px) {
+  .vui-glass-dock {
+    max-width: 1380px;
+    flex-wrap: nowrap;
+  }
+  .vui-dock-links {
+    flex-wrap: nowrap;
+    gap: 0.26rem;
+  }
+  .vui-dock-pill {
+    padding: 0.32rem 0.58rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .vui-glass-dock {
+    border-radius: 16px;
+    padding: 0.65rem;
+    justify-content: center;
+  }
+  .vui-dock-links {
+    justify-content: center;
+  }
+}
+
+/* ── 8. VengeanceUI AnimatedButton (.vui-shine-btn) ── */
+.vui-shine-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s ease !important;
+}
+.vui-shine-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-110%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.vui-shine-btn:hover::after {
+  transform: translateX(120%) skewX(-20deg);
+}
+.vui-shine-btn:active {
+  transform: scale(0.98) !important;
+}
+
+/* ── 9. VengeanceUI HighlightGrid (Light Theme Port) ── */
+.vui-highlight-grid {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.vui-hg-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 600px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--vui-shadow-sm);
+}
+.vui-hg-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-color: #2563EB;
+  background-image:
+    radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 58%, rgba(15, 23, 42, 0.12));
+  transition-property: transform, width, height, background-color, opacity;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vui-hg-row {
+  display: flex;
+  flex: 1;
+  min-height: 78px;
+}
+.vui-hg-row + .vui-hg-row {
+  border-top: 1px solid #E2E8F0;
+}
+.vui-hg-cell {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.9rem 0.75rem;
+  text-decoration: none !important;
+  cursor: pointer;
+  user-select: none;
+  transition: color 180ms ease;
+}
+.vui-hg-cell + .vui-hg-cell {
+  border-left: 1px solid #E2E8F0;
+}
+.vui-hg-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0F172A;
+  transition: color 180ms ease;
+}
+.vui-hg-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #64748B;
+  transition: color 180ms ease;
+}
+.vui-hg-cell.is-hg-active .vui-hg-label,
+.vui-hg-cell.is-hg-active .vui-hg-sub {
+  color: #FFFFFF !important;
+}
+
+/* ── 10. 21st.dev Spotlight Bento Grid & Logo Marquee ── */
+.vui-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 991.98px) {
+  .vui-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.vui-bento-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--vui-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.vui-bento-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--vui-mx, 50%) var(--vui-my, 50%), rgba(37, 99, 235, 0.07), transparent 65%);
+  transition: opacity 0.22s ease;
+}
+.vui-bento-card:hover {
+  transform: translateY(-2px);
+  border-color: #BFDBFE;
+  box-shadow: var(--vui-shadow-md);
+}
+.vui-bento-card:hover::after {
+  opacity: 1;
+}
+.vui-bento-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #2563EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.vui-marquee-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 0.5rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.vui-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  animation: vui-marquee-scroll 30s linear infinite;
+}
+.vui-marquee-wrap:hover .vui-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes vui-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.vui-marquee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.vui-gauge-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.journey-canvas-card.vui-bento-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px !important;
+  box-shadow: var(--vui-shadow-sm) !important;
+}
+
+/* ── Focus Video Chamber Modal (21st.dev Bento + VengeanceUI Light Theme) ── */
+body.modal-open .voice-call-fab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#focusVideoChamberModal .modal-dialog {
+  max-width: min(1240px, 95vw) !important;
+}
+#focusVideoChamberModal .vc-player-bento {
+  padding: 0 !important;
+}
+#focusVideoChamberModal .vc-alt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+#focusVideoChamberModal .vc-alt-card {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.58rem 0.75rem;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+#focusVideoChamberModal .vc-alt-card:hover {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.15);
+}
+#focusVideoChamberModal .vc-alt-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  color: #2563EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+#focusVideoChamberModal .vc-alt-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#focusVideoChamberModal .vc-alt-channel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#focusVideoChamberModal .vc-alt-title {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  #focusVideoChamberModal .vc-alt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── 11. VengeanceUI Command Search Modal (Light Theme) ── */
+.vui-cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 1rem 1rem;
+}
+.vui-cmd-overlay.is-open {
+  display: flex;
+}
+.vui-cmd-modal {
+  width: 100%;
+  max-width: 560px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+.vui-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid #E2E8F0;
+}
+.vui-cmd-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 0.95rem;
+  color: #0F172A;
+  background: transparent;
+}
+.vui-cmd-list {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+.vui-cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 12px;
+  text-decoration: none !important;
+  color: #334155 !important;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.vui-cmd-item:hover,
+.vui-cmd-item.is-selected {
+  background: #EFF6FF;
+  color: #2563EB !important;
+}
+.vui-cmd-kbd {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  color: #475569;
+}
+
+/* ── 12. Accessibility & Focus ── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--vui-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vui-border-beam::before,
+  .vui-marquee-track {
+    animation: none !important;
+  }
+  .vui-glow-card,
+  .atlas-card,
+  .support-card,
+  .job-card,
+  .recommendation-card,
+  .cp-btn-primary,
+  .cp-btn-outline,
+  .vui-dock-pill,
+  .vui-hg-slider,
+  .vui-bento-card {
+    transition: none !important;
+  }
+}
+
+/* ── 13. Mock Interview Chamber (VengeanceUI + 21st.dev Light Upgrade) ── */
+#mockInterviewModal .modal-content {
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.16) !important;
+}
+
+#mockInterviewModal .vui-modal-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #2563EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+#mockInterviewModal .vui-interview-roleline {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+#mockInterviewModal .chamber-progress-chip {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #334155 !important;
+  border-radius: 9999px !important;
+  padding: 5px 12px !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+#mockInterviewModal .interview-hud-card.vui-bento-card {
+  background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.08) !important;
+}
+
+#mockInterviewModal .chamber-category-badge {
+  background: #EFF6FF !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #BFDBFE !important;
+  font-family: var(--font-sans, 'Inter', sans-serif) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.25px !important;
+  text-transform: none !important;
+  padding: 0.3rem 0.72rem !important;
+  border-radius: 9999px !important;
+}
+
+#mockInterviewModal .voice-select-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important;
+  padding: 3px 10px !important;
+  min-width: 195px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+#mockInterviewModal .ai-interviewer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #2563EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+#mockInterviewModal .vui-interview-cue {
+  color: #64748B !important;
+  font-size: 0.78rem !important;
+  line-height: 1.45;
+}
+
+#mockInterviewModal .vui-answer-studio {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px !important;
+}
+
+/* Fix (2,0,0) ID+ID specificity rules from dashboard.css that forced inline-flex !important over .d-none */
+#mockInterviewModal #voiceLiveIndicator.d-none,
+#mockInterviewModal #btnClearAnswer.d-none,
+#mockInterviewModal #answerWordBadge.d-none,
+#mockInterviewModal #interviewInlineAlert.d-none,
+#mockInterviewModal #evaluationFeedbackCard.d-none,
+#mockInterviewModal #interviewAudioSpectrum.d-none,
+#mockInterviewModal #audioWaveBars.d-none,
+#mockInterviewModal #interviewQuestionLoading.d-none,
+#mockInterviewModal #interviewQuestionContainer.d-none,
+#mockInterviewModal #btnSubmitAnswer.d-none,
+#mockInterviewModal #btnNextQuestion.d-none,
+#mockInterviewModal #btnFinalizeInterview.d-none,
+#mockInterviewModal .d-none {
+  display: none !important;
+}
+
+#mockInterviewModal #interviewAnswerInput {
+  padding: 0.72rem 0.85rem !important;
+  min-height: 88px;
+}
+
+#mockInterviewModal #voiceLiveIndicator {
+  font-size: 0.75rem !important;
+  padding: 4px 10px !important;
+  font-weight: 600 !important;
+}
+
+#mockInterviewModal .vui-word-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+#mockInterviewModal #btnSubmitAnswer {
+  background: #2563EB !important;
+  border-color: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.45) !important;
+}
+
+#mockInterviewModal #btnSubmitAnswer:hover {
+  background: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+}
+
+#mockInterviewModal #btnSubmitAnswer:disabled {
+  background: #DBEAFE !important;
+  border-color: #BFDBFE !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+
+#mockInterviewModal #btnNextQuestion {
+  background: #2563EB !important;
+  border-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+
+#mockInterviewModal #evaluationFeedbackCard {
+  background: #F8FAFC !important;
+  background-image: none !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.08) !important;
+}
+
+#mockInterviewModal .eval-model-answer-box {
+  border-color: #E2E8F0 !important;
+}
+
+#mockInterviewModal #evalScoreBadge.vui-score-fail {
+  background: #FEF2F2 !important;
+  border-color: #FCA5A5 !important;
+  color: #B91C1C !important;
+}
+
+#mockInterviewModal #evalScoreBadge.vui-score-warn {
+  background: #FFFBEB !important;
+  border-color: #FCD34D !important;
+  color: #B45309 !important;
+}
+
+#mockInterviewModal #evalScoreBadge.vui-score-pass {
+  background: #ECFDF5 !important;
+  border-color: #10B981 !important;
+  color: #065F46 !important;
+}
+
+#mockInterviewModal .vui-interview-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+}

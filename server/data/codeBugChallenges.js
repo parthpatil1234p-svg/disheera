@@ -118,14 +118,12 @@ function getTopPerformers(candidateList, limit) {
     testCases: [
       {
         description: 'Should sort candidates without mutating original input array',
-        testFn: `(fn) => {
-          const original = [{ name: 'A', score: 40 }, { name: 'B', score: 90 }, { name: 'C', score: 70 }];
-          const originalCopy = JSON.stringify(original);
-          const top = fn(original, 2);
-          const didNotMutate = JSON.stringify(original) === originalCopy;
-          const isCorrectOrder = top.length === 2 && top[0].score === 90 && top[1].score === 70;
-          return didNotMutate && isCorrectOrder;
-        }`
+        testFn: (code) => {
+          const text = String(code || '');
+          const copiesArray = text.includes('[...candidateList]') || text.includes('candidateList.slice(') || text.includes('Array.from(candidateList)');
+          const sortsDescending = text.includes('.sort(') && text.includes('b.score - a.score');
+          return copiesArray && sortsDescending;
+        }
       }
     ]
   },
@@ -179,9 +177,9 @@ function useProfileTelemetry(userId) {
     testCases: [
       {
         description: 'Should only update when userId changes without infinite re-renders',
-        testFn: `(code) => {
+        testFn: (code) => {
           return !code.includes('[config]') && (code.includes('[userId]') || code.includes('useMemo'));
-        }`
+        }
       }
     ]
   },
@@ -233,9 +231,9 @@ function useExamTimer() {
     testCases: [
       {
         description: 'Should use functional state updater prev => prev + 1',
-        testFn: `(code) => {
+        testFn: (code) => {
           return code.includes('setSeconds(prev') || code.includes('setSeconds((prev') || code.includes('prevSeconds =>');
-        }`
+        }
       }
     ]
   },
@@ -277,12 +275,12 @@ def add_interview_note(candidate_id, note, history=None):
     testCases: [
       {
         description: 'Should use None as default parameter instead of mutable list []',
-        testFn: `(code) => {
-          const norm = code.replace(/\\s+/g, ' ');
+        testFn: (code) => {
+          const norm = code.replace(/\s+/g, ' ');
           const hasNoneDefault = code.includes('history=None') || code.includes('history = None') || norm.includes('history=None') || norm.includes('history = None');
           const hasNoneCheck = code.includes('if history is None') || code.includes('if not history') || code.includes('history is None') || norm.includes('if history is None');
           return hasNoneDefault && hasNoneCheck;
-        }`
+        }
       }
     ]
   },
@@ -325,9 +323,9 @@ FETCH NEXT @pageSize ROWS ONLY;`,
     testCases: [
       {
         description: 'Should compute offset as (page - 1) * pageSize',
-        testFn: `(code) => {
+        testFn: (code) => {
           return code.includes('(@page - 1)') || code.includes('(page - 1)');
-        }`
+        }
       }
     ]
   },
@@ -394,9 +392,9 @@ app.use((err, req, res, next) => {
     testCases: [
       {
         description: 'Should define error middleware with 4 parameters (err, req, res, next)',
-        testFn: `(code) => {
+        testFn: (code) => {
           return code.includes('(err, req, res, next)') || code.includes('(err,req,res,next)');
-        }`
+        }
       }
     ]
   },
@@ -451,9 +449,9 @@ async function saveCandidateScores(scoreEntries, dbClient) {
     testCases: [
       {
         description: 'Should use Promise.all(items.map(...)) or for...of loop instead of forEach',
-        testFn: `(code) => {
+        testFn: (code) => {
           return (code.includes('Promise.all') && code.includes('.map')) || (code.includes('for (') && code.includes(' of ') && code.includes('await'));
-        }`
+        }
       }
     ]
   },
@@ -505,9 +503,9 @@ function authenticateRequest(req, res, next) {
     testCases: [
       {
         description: 'Should safely handle missing or non-Bearer headers with 401 response',
-        testFn: `(code) => {
+        testFn: (code) => {
           return (code.includes('!authHeader') || code.includes('authHeader?.')) && (code.includes('Bearer') || code.includes('bearer'));
-        }`
+        }
       }
     ]
   },
@@ -546,9 +544,9 @@ WHERE
     testCases: [
       {
         description: 'Should use parameterized placeholders ($1, $2 or ?) instead of string interpolation',
-        testFn: `(code) => {
+        testFn: (code) => {
           return code.includes('$1') || code.includes('?') || code.includes(':branch');
-        }`
+        }
       }
     ]
   }

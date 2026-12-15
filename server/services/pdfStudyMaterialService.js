@@ -14,18 +14,442 @@
  */
 
 const PDFDocument = require('pdfkit');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeHttpUrl(raw) {
+  const s = String(raw || '').trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return 'https://disheera.site/roadmap.html';
+}
+
+function findBrowserExecutable() {
+  const candidates = [
+    process.env.CHROMIUM_PATH,
+    process.env.CHROME_PATH,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+  ].filter(Boolean);
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) return p;
+    } catch (_) {}
+  }
+  return null;
+}
+
+function tryLoadPlaywright() {
+  const searchPaths = [
+    path.join(__dirname, '..', 'node_modules'),
+    path.join(__dirname, '..', '..', 'node_modules'),
+    path.join(__dirname, '..', '..', '..', 'disheera-promo', 'node_modules'),
+  ];
+  for (const name of ['playwright', 'playwright-core']) {
+    try {
+      const resolved = require.resolve(name, { paths: searchPaths });
+      return require(resolved);
+    } catch (_) {}
+  }
+  return null;
+}
 
 /**
- * Generates a weekly roadmap study notes PDF buffer
- * @param {object} params
- * @param {string} params.careerTitle - Target career (e.g. "Full Stack Developer")
- * @param {number} params.weekNumber - Active week number (e.g. 1, 2, 3...)
- * @param {string} params.studentName - Recipient student name
- * @param {object} [params.roadmapData] - Active roadmap object
- * @param {Array} [params.tasks] - Array of tasks for this week
- * @returns {Promise<Buffer>} - Buffer containing the generated PDF
+ * Build semantic HTML for A4 bilingual (English & Hindi Devanagari) Study Notes & Cheatsheet PDF.
+ * Follows Chromium/Skia print vector integrity rules: zero CSS filter blurs, exact print colors, break-inside guards.
  */
-function generateWeeklyRoadmapPdf({
+function buildWeeklyStudyNotesHtml({
+  careerTitle = 'Full Stack Developer',
+  weekNumber = 1,
+  studentName = 'Student',
+  language = 'en',
+  roadmapData = null,
+  tasks = [],
+  weekMeta = {},
+}) {
+  const isHi = String(language || '').toLowerCase().startsWith('hi');
+  const totalWeeks = Number(roadmapData?.durationWeeks || 12);
+  const issueDateStr = new Date().toLocaleDateString(isHi ? 'hi-IN' : 'en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const safeCareer = escapeHtml(careerTitle);
+  const safeStudent = escapeHtml(studentName);
+  const moduleTag = escapeHtml(weekMeta?.moduleTag || (isHi ? `मॉड्यूल · सप्ताह ${weekNumber}` : `Module · Week ${weekNumber}`));
+  const weekTheme = escapeHtml(weekMeta?.weekTheme || getWeeklyObjective(careerTitle, weekNumber));
+  const learningObj = escapeHtml(weekMeta?.learningObjective || getWeeklyObjective(careerTitle, weekNumber));
+
+  const weekTasks = Array.isArray(tasks) && tasks.length > 0 ? tasks : getDefaultTasks(careerTitle, weekNumber);
+  const taskCardsHtml = weekTasks.map((task, idx) => {
+    const title = escapeHtml(typeof task === 'string' ? task : (task.title || `Lesson ${idx + 1}`));
+    const desc = escapeHtml(task?.description || '');
+    const res = task?.resource && typeof task.resource === 'object' ? task.resource : {};
+    const videoTitle = escapeHtml(res.videoTitle || '');
+    const videoUrl = res.videoUrl ? safeHttpUrl(res.videoUrl) : '';
+    const lessonOverview = escapeHtml(res.lessonOverview || '');
+    const takeaways = [];
+    if (Array.isArray(res.parts)) {
+      res.parts.forEach((p) => {
+        if (Array.isArray(p.keyTakeaways)) {
+          p.keyTakeaways.forEach((k) => {
+            if (k && takeaways.length < 4 && !takeaways.includes(k)) takeaways.push(k);
+          });
+        }
+      });
+    }
+    const reflection = escapeHtml(task?.videoReflectionSummary || '');
+    const scoreBadge = task?.videoAiScore ? `${Math.round(Number(task.videoAiScore))}/100` : '';
+    const statusLabel = task?.completed
+      ? (isHi ? 'सत्यापित ✓' : 'Verified ✓')
+      : (isHi ? 'अध्ययन शेष' : 'Pending');
+
+    return `
+      <div class="lesson-card">
+        <div class="lesson-head">
+          <div class="lesson-num">${idx + 1}</div>
+          <div class="lesson-title-wrap">
+            <div class="lesson-title">${title}</div>
+            <div class="lesson-meta">
+              <span>${escapeHtml((task?.type || 'learn').toUpperCase())}</span>
+              <span>&middot;</span>
+              <span>${Number(task?.estimatedHours || 3)}h</span>
+              <span>&middot;</span>
+              <span class="status-pill ${task?.completed ? 'is-ok' : 'is-wait'}">${statusLabel}</span>
+            </div>
+          </div>
+        </div>
+        ${desc ? `<p class="lesson-desc">${desc}</p>` : ''}
+        ${lessonOverview && lessonOverview !== desc ? `<p class="lesson-overview"><strong>${isHi ? 'अध्ययन सार:' : 'Study Overview:'}</strong> ${lessonOverview}</p>` : ''}
+        ${videoTitle ? `
+          <div class="video-ref">
+            <span class="ref-label">${isHi ? 'वीडियो पाठ:' : 'Video Lesson:'}</span>
+            <a href="${escapeHtml(videoUrl)}">${videoTitle}</a>
+          </div>
+        ` : ''}
+        ${takeaways.length > 0 ? `
+          <ul class="takeaway-list">
+            ${takeaways.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        ` : ''}
+        ${reflection ? `
+          <div class="reflection-box">
+            <div class="reflection-head">
+              <span>${isHi ? 'आपका सत्यापित सारांश (Learner Summary)' : 'Your Verified Summary Notes'}</span>
+              ${scoreBadge ? `<span class="score-chip">${isHi ? 'स्कोर' : 'Score'}: ${scoreBadge}</span>` : ''}
+            </div>
+            <p class="reflection-body">${reflection}</p>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  const cheatsheet = getCheatsheetContent(careerTitle, weekNumber);
+  const cheatHtml = cheatsheet.map((c) => `
+    <div class="cheat-item">
+      <div class="cheat-title">${escapeHtml(c.title)}</div>
+      <div class="cheat-body">${escapeHtml(c.body)}</div>
+    </div>
+  `).join('');
+
+  const titleHeader = isHi
+    ? `सप्ताह ${weekNumber} अध्ययन नोट्स और चीटशीट`
+    : `WEEK ${weekNumber} STUDY NOTES & CHEATSHEET`;
+  const subHeader = isHi
+    ? 'डिशिरा सत्यापित लर्निंग पोर्टल · हिंदी व अंग्रेजी नोट्स'
+    : 'Disheera Verified Talent OS · Bilingual Edition';
+
+  return `<!DOCTYPE html>
+<html lang="${isHi ? 'hi' : 'en'}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${titleHeader} - ${safeCareer}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 13mm 14mm 13mm;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', system-ui, -apple-system, sans-serif;
+      font-size: 10.5px;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .topbar {
+      background: #1E3A8A;
+      color: #FFFFFF;
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .brand { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-sub { font-size: 8.5px; color: #CBD5E1; margin-top: 2px; }
+    .doc-badge { text-align: right; }
+    .doc-badge-title { font-size: 12px; font-weight: 700; color: #FCD34D; }
+    .doc-badge-sub { font-size: 8.5px; color: #E2E8F0; margin-top: 2px; }
+    .meta-grid {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px 16px;
+      margin-bottom: 12px;
+    }
+    .meta-career { font-size: 13px; font-weight: 700; color: #0F172A; }
+    .meta-row { font-size: 9.5px; color: #475569; }
+    .meta-row strong { color: #0F172A; }
+    .objective-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-left: 4px solid #2563EB;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      break-inside: avoid;
+    }
+    .sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0F172A;
+      border-left: 4px solid #2563EB;
+      padding-left: 8px;
+      margin: 12px 0 8px 0;
+      break-after: avoid;
+    }
+    .lesson-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+    .lesson-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .lesson-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: #2563EB; color: #FFFFFF;
+      font-weight: 700; font-size: 10px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .lesson-title-wrap { flex: 1; min-width: 0; }
+    .lesson-title { font-size: 11px; font-weight: 700; color: #0F172A; }
+    .lesson-meta { font-size: 8.5px; color: #64748B; display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+    .status-pill { padding: 1px 7px; border-radius: 99px; font-weight: 700; font-size: 8px; }
+    .status-pill.is-ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .status-pill.is-wait { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .lesson-desc, .lesson-overview { margin: 4px 0; color: #334155; font-size: 9.5px; }
+    .video-ref { margin-top: 5px; font-size: 9px; color: #2563EB; }
+    .video-ref a { color: #2563EB; text-decoration: none; font-weight: 600; }
+    .takeaway-list { margin: 5px 0 2px 16px; padding: 0; color: #334155; font-size: 9px; }
+    .takeaway-list li { margin-bottom: 2px; }
+    .reflection-box {
+      margin-top: 7px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+    .reflection-head { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 700; color: #065F46; margin-bottom: 3px; }
+    .score-chip { background: #FFFFFF; border: 1px solid #6EE7B7; border-radius: 99px; padding: 0 6px; }
+    .reflection-body { margin: 0; color: #0F172A; font-size: 9.5px; }
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cheat-item {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      break-inside: avoid;
+    }
+    .cheat-title { font-size: 9.5px; font-weight: 700; color: #1E3A8A; margin-bottom: 3px; }
+    .cheat-body { font-size: 8.8px; color: #334155; }
+    .footer-bar {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      color: #64748B;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="brand">DISHEERA</div>
+      <div class="brand-sub">${subHeader}</div>
+    </div>
+    <div class="doc-badge">
+      <div class="doc-badge-title">${titleHeader}</div>
+      <div class="doc-badge-sub">${moduleTag}</div>
+    </div>
+  </div>
+
+  <div class="meta-grid">
+    <div>
+      <div class="meta-career">${safeCareer}</div>
+      <div class="meta-row">${isHi ? 'छात्र' : 'Learner'}: <strong>${safeStudent}</strong></div>
+    </div>
+    <div>
+      <div class="meta-row">${isHi ? 'सप्ताह' : 'Milestone'}: <strong>${isHi ? `सप्ताह ${weekNumber} / ${totalWeeks}` : `Week ${weekNumber} of ${totalWeeks}`}</strong></div>
+      <div class="meta-row">${isHi ? 'दिनांक' : 'Issued'}: <strong>${escapeHtml(issueDateStr)}</strong> &middot; <strong>${isHi ? 'भाषा: हिंदी/English' : 'Language: English'}</strong></div>
+    </div>
+  </div>
+
+  <div class="objective-box">
+    <div style="font-size:9px; font-weight:700; color:#1D4ED8; margin-bottom:2px;">${weekTheme}</div>
+    <div style="font-size:9.5px; color:#1E293B;">${learningObj}</div>
+  </div>
+
+  <div class="sec-title">${isHi ? `सप्ताह ${weekNumber} वीडियो पाठ और आपका सारांश` : `Week ${weekNumber} Video Lessons & Verified Study Notes`}</div>
+  ${taskCardsHtml}
+
+  <div class="sec-title">${isHi ? 'मुख्य इंजीनियरिंग सिद्धांत (Quick Revision Cheatsheet)' : 'Core Architecture & Quick Revision Cheatsheet'}</div>
+  <div class="cheat-grid">
+    ${cheatHtml}
+  </div>
+
+  <div class="footer-bar">
+    <span>Disheera Technologies Inc. &middot; WhatsApp Automated Study Material</span>
+    <span>https://disheera.site/roadmap.html</span>
+  </div>
+</body>
+</html>`;
+}
+
+async function renderHtmlWithPlaywright(html, executablePath) {
+  const pw = tryLoadPlaywright();
+  if (!pw?.chromium) return null;
+  const launchOpts = { headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] };
+  if (executablePath) launchOpts.executablePath = executablePath;
+  const browser = await pw.chromium.launch(launchOpts);
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 4000 });
+    await page.evaluate(() => Promise.race([
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]));
+    return await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      tagged: true,
+      preferCSSPageSize: true,
+    });
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}
+
+function renderHtmlWithChromeCli(html, chromePath) {
+  return new Promise((resolve, reject) => {
+    const stamp = `${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const htmlPath = path.join(os.tmpdir(), `disheera_notes_${stamp}.html`);
+    const pdfPath = path.join(os.tmpdir(), `disheera_notes_${stamp}.pdf`);
+    fs.writeFileSync(htmlPath, html, 'utf8');
+    const fileUrl = `file:///${htmlPath.replace(/\\/g, '/')}`;
+    execFile(
+      chromePath,
+      [
+        '--headless=new',
+        '--disable-gpu',
+        '--no-sandbox',
+        '--no-pdf-header-footer',
+        `--print-to-pdf=${pdfPath}`,
+        fileUrl,
+      ],
+      { timeout: 15000 },
+      (err) => {
+        try { fs.unlinkSync(htmlPath); } catch (_) {}
+        if (err || !fs.existsSync(pdfPath)) {
+          try { fs.unlinkSync(pdfPath); } catch (_) {}
+          return reject(err || new Error('Chrome headless did not output PDF'));
+        }
+        try {
+          const buf = fs.readFileSync(pdfPath);
+          fs.unlinkSync(pdfPath);
+          resolve(buf);
+        } catch (readErr) {
+          reject(readErr);
+        }
+      }
+    );
+  });
+}
+
+/**
+ * Generates a weekly roadmap study notes PDF buffer (bilingual Chromium HTML-to-PDF with PDFKit fallback)
+ */
+async function generateWeeklyRoadmapPdf(options = {}) {
+  const normalized = {
+    careerTitle: options.careerTitle || 'Full Stack Developer',
+    weekNumber: options.weekNumber || 1,
+    studentName: options.studentName || 'Student',
+    language: options.language || 'en',
+    roadmapData: options.roadmapData || null,
+    tasks: options.tasks || [],
+    weekMeta: options.weekMeta || {},
+  };
+
+  try {
+    const html = buildWeeklyStudyNotesHtml(normalized);
+    const chromePath = findBrowserExecutable();
+    const pwBuf = await renderHtmlWithPlaywright(html, chromePath).catch(() => null);
+    if (pwBuf && Buffer.isBuffer(pwBuf) && pwBuf.length > 500) {
+      return pwBuf;
+    }
+    if (chromePath) {
+      const cliBuf = await renderHtmlWithChromeCli(html, chromePath).catch(() => null);
+      if (cliBuf && Buffer.isBuffer(cliBuf) && cliBuf.length > 500) {
+        return cliBuf;
+      }
+    }
+  } catch (htmlPdfErr) {
+    console.warn('[PDFStudyNotes] Chromium HTML-to-PDF fallback triggered:', htmlPdfErr.message);
+  }
+
+  return generateWeeklyRoadmapPdfKitFallback(normalized);
+}
+
+function generateWeeklyRoadmapPdfKitFallback({
   careerTitle = 'Full Stack Developer',
   weekNumber = 1,
   studentName = 'Student',
@@ -358,5 +782,7 @@ function getVideoLessons(careerTitle, weekNumber) {
 }
 
 module.exports = {
-  generateWeeklyRoadmapPdf
+  generateWeeklyRoadmapPdf,
+  generateWeeklyRoadmapPdfKitFallback,
+  buildWeeklyStudyNotesHtml
 };

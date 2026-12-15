@@ -66,10 +66,10 @@ async function loadAdmins() {
             <td style="text-align: right; white-space: nowrap;">
               <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
                 ${!isCurrent ? `
-                  <button class="btn-action" style="font-size: 0.75rem;" onclick="promptChangeAdminRole('${escapeHtml(a.id)}', '${escapeHtml(a.name)}', '${escapeHtml(a.role)}')">
+                  <button class="btn-action" style="font-size: 0.75rem;" onclick="promptChangeAdminRole(${safeJsArg(a.id)}, ${safeJsArg(a.name)}, ${safeJsArg(a.role)})">
                     Role
                   </button>
-                  <button class="${a.isActive ? 'btn-danger' : 'btn-action'}" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" onclick="toggleAdminStatus('${escapeHtml(a.id)}', '${escapeHtml(a.name)}', ${a.isActive})">
+                  <button class="${a.isActive ? 'btn-danger' : 'btn-action'}" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" onclick="toggleAdminStatus(${safeJsArg(a.id)}, ${safeJsArg(a.name)}, ${Boolean(a.isActive)})">
                     ${a.isActive ? 'Deactivate' : 'Activate'}
                   </button>
                 ` : `

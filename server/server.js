@@ -76,7 +76,7 @@ function validateEnv() {
       process.exit(1);
     }
   } else if (adminJwtSecret === process.env.JWT_SECRET) {
-    if (process.env.VERCEL) {
+    if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT) {
       console.warn('\u26a0\ufe0f [Serverless Notice] ADMIN_JWT_SECRET is identical to JWT_SECRET.');
     } else {
       console.error('\n🛑 [FATAL] STARTUP ABORTED: ADMIN_JWT_SECRET must NOT be identical to JWT_SECRET.');
@@ -206,6 +206,7 @@ app.use(helmet({
         "https://checkout.razorpay.com"
       ],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
+      mediaSrc: ["'self'", "data:", "blob:"],
       connectSrc: [
         "'self'",
         "http://localhost:5000",
@@ -674,7 +675,8 @@ app.use('/api/viva', vivaRoutes);
 
 // Browser Voice AI Support Agent (Dual-Engine Groq + Gemini)
 app.use('/api/voice', voiceRoutes);
-app.use('/uploads/calls', express.static(path.join(__dirname, 'uploads/calls')));
+const { protectAdminOrRole } = require('./middleware/adminAuthMiddleware');
+app.use('/uploads/calls', protectAdminOrRole('MODERATOR', ['admin']), express.static(path.join(__dirname, 'uploads/calls')));
 
 // Cashfree Payment Gateway & Pro Membership Subscription
 app.use('/api/payments', paymentRoutes);

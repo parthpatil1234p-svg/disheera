@@ -20,6 +20,101 @@ const { callGroq } = require('./groqService');
 const { callGemini } = require('./geminiService');
 
 const BROKEN_VIDEO_IDS = new Set(['dGcsHMXbSOA', '8JJ1Mx1Dy3A', 'ulprqHHWlng']);
+const YOUTUBE_QUOTA_CACHE_KEY = 'yt:quota:exhausted:v3';
+const YOUTUBE_EXHAUSTED_KEYS_CACHE = 'yt:quota:keys:v3';
+let youtubeQuotaExhaustedUntil = 0;
+let youtubeQuotaReason = '';
+const exhaustedApiKeyUntil = new Map();
+
+function normalizeVideoLanguage(lang) {
+  const clean = String(lang || '').trim().toLowerCase();
+  return clean === 'hi' || clean === 'hindi' || clean.startsWith('hi-') ? 'hi' : 'en';
+}
+
+function getConfiguredYoutubeApiKeys() {
+  const stripQuotes = (s) => String(s || '').trim().replace(/^["']|["']$/g, '').trim();
+  const multi = String(process.env.YOUTUBE_API_KEYS || '')
+    .split(',')
+    .map(stripQuotes)
+    .filter(Boolean);
+  const single = stripQuotes(process.env.YOUTUBE_API_KEY || '');
+  const ordered = [...multi];
+  if (single && !ordered.includes(single)) ordered.push(single);
+  return [...new Set(ordered)];
+}
+
+async function getExhaustedKeysSnapshot() {
+  const now = Date.now();
+  try {
+    const cached = await cacheManager.get(YOUTUBE_EXHAUSTED_KEYS_CACHE);
+    if (cached && typeof cached === 'object') {
+      for (const [k, until] of Object.entries(cached)) {
+        if (Number(until) > now) exhaustedApiKeyUntil.set(k, Number(until));
+      }
+    }
+  } catch (_) {}
+  for (const [k, until] of exhaustedApiKeyUntil.entries()) {
+    if (until <= now) exhaustedApiKeyUntil.delete(k);
+  }
+  return exhaustedApiKeyUntil;
+}
+
+async function markApiKeyExhausted(apiKey, ttlSeconds = 3600) {
+  if (!apiKey) return;
+  const suffix = apiKey.slice(-6);
+  const until = Date.now() + ttlSeconds * 1000;
+  exhaustedApiKeyUntil.set(suffix, until);
+  try {
+    const obj = {};
+    for (const [k, v] of exhaustedApiKeyUntil.entries()) {
+      if (v > Date.now()) obj[k] = v;
+    }
+    await cacheManager.set(YOUTUBE_EXHAUSTED_KEYS_CACHE, obj, ttlSeconds);
+  } catch (_) {}
+}
+
+async function isYoutubeQuotaExhausted() {
+  const keys = getConfiguredYoutubeApiKeys();
+  if (keys.length === 0) return true;
+  if (youtubeQuotaExhaustedUntil > Date.now()) {
+    const exMap = await getExhaustedKeysSnapshot();
+    if (keys.every((k) => exMap.has(k.slice(-6)))) return true;
+    youtubeQuotaExhaustedUntil = 0;
+  }
+  const exMap = await getExhaustedKeysSnapshot();
+  if (keys.every((k) => exMap.has(k.slice(-6)))) {
+    youtubeQuotaExhaustedUntil = Date.now() + 3600 * 1000;
+    return true;
+  }
+  return false;
+}
+
+async function markYoutubeQuotaExhausted(reason = 'quotaExceeded', ttlSeconds = 3600) {
+  const until = Date.now() + ttlSeconds * 1000;
+  youtubeQuotaExhaustedUntil = until;
+  youtubeQuotaReason = reason;
+  for (const k of getConfiguredYoutubeApiKeys()) {
+    exhaustedApiKeyUntil.set(k.slice(-6), until);
+  }
+  try {
+    await cacheManager.set(YOUTUBE_QUOTA_CACHE_KEY, { reason, until, at: new Date().toISOString() }, ttlSeconds);
+  } catch (_) {}
+}
+
+async function resetYoutubeQuotaState() {
+  youtubeQuotaExhaustedUntil = 0;
+  youtubeQuotaReason = '';
+  exhaustedApiKeyUntil.clear();
+  try {
+    if (typeof cacheManager.del === 'function') {
+      await cacheManager.del(YOUTUBE_QUOTA_CACHE_KEY);
+      await cacheManager.del(YOUTUBE_EXHAUSTED_KEYS_CACHE);
+    } else {
+      await cacheManager.set(YOUTUBE_QUOTA_CACHE_KEY, { reason: '', until: 0 }, 1);
+      await cacheManager.set(YOUTUBE_EXHAUSTED_KEYS_CACHE, {}, 1);
+    }
+  } catch (_) {}
+}
 
 function decodeHtmlEntities(str) {
   if (!str || typeof str !== 'string') return '';
@@ -40,16 +135,17 @@ function slugPart(val, maxLen = 48) {
     .slice(0, maxLen);
 }
 
-function buildTopicCacheKey({ skillName = '', topic = '', courseTitle = '', weekNumber = '', query = '' }) {
+function buildTopicCacheKey({ skillName = '', topic = '', courseTitle = '', weekNumber = '', query = '', language = 'en' }) {
+  const cleanLang = normalizeVideoLanguage(language);
   const cleanSkill = slugPart(skillName, 32);
   const cleanTopic = slugPart(topic, 56);
   const cleanCourse = slugPart(courseTitle, 32);
   const wk = weekNumber ? `w${parseInt(weekNumber, 10) || 0}` : '';
 
   if (cleanTopic || cleanCourse || wk) {
-    return ['lesson', cleanCourse || 'all', wk || 'w0', cleanSkill || 'core', cleanTopic || slugPart(query, 40) || 'topic'].join(':');
+    return ['lesson', cleanLang, cleanCourse || 'all', wk || 'w0', cleanSkill || 'core', cleanTopic || slugPart(query, 40) || 'topic'].join(':');
   }
-  return cleanSkill ? `skill:${cleanSkill}` : `q:${String(query).trim().toLowerCase()}`;
+  return cleanSkill ? `skill:${cleanLang}:${cleanSkill}` : `q:${cleanLang}:${String(query).trim().toLowerCase()}`;
 }
 
 function safeExtractJson(rawText) {
@@ -684,14 +780,20 @@ function resolveCuratedSync(skillName) {
   };
 }
 
-async function generateLessonSearchPlan({ skillName = '', topic = '', taskDescription = '', courseTitle = '', weekNumber = '' }) {
+async function generateLessonSearchPlan({ skillName = '', topic = '', taskDescription = '', courseTitle = '', weekNumber = '', language = 'en' }) {
+  const lang = normalizeVideoLanguage(language);
   const focusLabel = topic || skillName || 'Core Competency';
   const wkNum = parseInt(weekNumber, 10) || 1;
   const levelLabel = wkNum <= 1 ? 'Beginner Foundation' : wkNum === 2 ? 'Beginner to Intermediate' : 'Intermediate Applied';
-  const deterministicQuery = `${skillName && !focusLabel.toLowerCase().includes(skillName.toLowerCase()) ? skillName + ' ' : ''}${focusLabel} ${wkNum <= 1 ? 'for beginners' : 'tutorial'} explained`.trim();
+  const baseQuery = `${skillName && !focusLabel.toLowerCase().includes(skillName.toLowerCase()) ? skillName + ' ' : ''}${focusLabel}`.trim();
+  const deterministicQuery = lang === 'hi'
+    ? `${baseQuery} tutorial in hindi explained`.trim()
+    : `${baseQuery} ${wkNum <= 1 ? 'for beginners' : 'tutorial'} explained`.trim();
   const deterministicPlan = {
     searchQuery: deterministicQuery,
-    lessonOverview: `[${levelLabel}] Structured step-by-step explanation of ${focusLabel} for ${courseTitle || 'your career track'} (Week ${wkNum}). Starts from clear beginner fundamentals and builds cleanly into practical intermediate application.`,
+    lessonOverview: lang === 'hi'
+      ? `[${levelLabel} · Hindi Track] Step-by-step explanation of ${focusLabel} for ${courseTitle || 'your career track'} (Week ${wkNum}), covering beginner basics through practical implementation.`
+      : `[${levelLabel}] Structured step-by-step explanation of ${focusLabel} for ${courseTitle || 'your career track'} (Week ${wkNum}). Starts from clear beginner fundamentals and builds cleanly into practical intermediate application.`,
     partFocuses: [
       `Beginner Foundation: Core concepts & why ${focusLabel} matters`,
       `Intermediate Walkthrough: Step-by-step workflow & real examples for ${focusLabel}`,
@@ -700,15 +802,19 @@ async function generateLessonSearchPlan({ skillName = '', topic = '', taskDescri
   };
 
   const sysPrompt = 'You are an expert curriculum designer teaching students step-by-step from Beginner to Intermediate level. Output strictly valid JSON with no markdown commentary.';
+  const langInstruction = lang === 'hi'
+    ? 'concise 4 to 8 word YouTube search query specifically finding clear educational tutorials IN HINDI (include "in hindi" or "hindi", never write "shorts")'
+    : 'concise 4 to 8 word YouTube search query finding clear educational tutorials IN ENGLISH from beginner to intermediate on this exact weekly topic (never write "shorts")';
   const usrPrompt = `Course: ${courseTitle || 'Career Roadmap'}
 Week: ${wkNum} (${levelLabel})
+Target Video Language: ${lang === 'hi' ? 'Hindi' : 'English'}
 Canonical Skill: ${skillName || 'General'}
 Weekly Task Topic: ${focusLabel}
 Task Description: ${taskDescription || 'Explain from beginner basics to intermediate real-world practice.'}
 
 Return JSON strictly in this schema:
 {
-  "searchQuery": "concise 4 to 8 word YouTube search query finding clear educational tutorials from beginner to intermediate on this exact weekly topic (never write 'shorts')",
+  "searchQuery": "${langInstruction}",
   "lessonOverview": "2-3 clear sentences explaining this topic in plain language from beginner foundation to practical intermediate usage in ${courseTitle || 'real work'}",
   "partFocuses": [
     "Part 1 short focus: Beginner mental model & core concepts",
@@ -721,23 +827,38 @@ Return JSON strictly in this schema:
   if (!ai || typeof ai.searchQuery !== 'string' || ai.searchQuery.trim().length < 4) {
     return deterministicPlan;
   }
+  let sq = ai.searchQuery.trim().slice(0, 120);
+  if (lang === 'hi' && !/\bhindi\b|हिन्दी|हिंदी/i.test(sq)) {
+    sq = `${sq} in hindi`.slice(0, 120);
+  }
   return {
-    searchQuery: ai.searchQuery.trim().slice(0, 120),
+    searchQuery: sq,
     lessonOverview: typeof ai.lessonOverview === 'string' && ai.lessonOverview.trim() ? ai.lessonOverview.trim() : deterministicPlan.lessonOverview,
     partFocuses: Array.isArray(ai.partFocuses) && ai.partFocuses.length >= 2 ? ai.partFocuses.slice(0, 3) : deterministicPlan.partFocuses,
   };
 }
 
-async function assignAndAnnotateVideoParts(candidates, { skillName, topic, taskDescription, courseTitle, weekNumber, lessonPlan }) {
+async function assignAndAnnotateVideoParts(candidates, { skillName, topic, taskDescription, courseTitle, weekNumber, lessonPlan, language = 'en' }) {
+  const lang = normalizeVideoLanguage(language);
   const filtered = (candidates || []).filter((v) => {
     const t = (v.title || '').toLowerCase();
-    return v.videoId && !BROKEN_VIDEO_IDS.has(v.videoId) && !t.includes('#shorts') && !t.includes('#short');
+    return v.videoId && !BROKEN_VIDEO_IDS.has(v.videoId) && !t.includes('#shorts') && !t.includes('#short') && !/\bshorts\b/i.test(t);
   });
-  const REG_LANG_RE = /\b(in\s+hindi|in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+urdu|in\s+kannada)\b|\(hindi\)|हिंदी/i;
-  const englishFirst = filtered.filter((v) => !REG_LANG_RE.test(v.title || ''));
-  const orderedFiltered = englishFirst.length > 0
-    ? [...englishFirst, ...filtered.filter((v) => REG_LANG_RE.test(v.title || ''))]
-    : filtered;
+  const OTHER_REGIONAL_RE = /\b(in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+urdu|in\s+kannada|in\s+malayalam|telugu|tamil|kannada|malayalam)\b/i;
+  const HINDI_RE = /\b(in\s+hindi|hindi|hinglish)\b|\(hindi\)|हिंदी|हिन्दी|अध्याय/i;
+  let orderedFiltered = filtered;
+  if (lang === 'hi') {
+    const cleanNonOther = filtered.filter((v) => !OTHER_REGIONAL_RE.test(v.title || ''));
+    const hindiMatches = cleanNonOther.filter((v) => HINDI_RE.test(`${v.title || ''} ${v.snippetDescription || ''}`));
+    const remaining = cleanNonOther.filter((v) => !HINDI_RE.test(`${v.title || ''} ${v.snippetDescription || ''}`));
+    orderedFiltered = hindiMatches.length > 0 ? [...hindiMatches, ...remaining] : cleanNonOther;
+  } else {
+    const REG_LANG_RE = /\b(in\s+hindi|in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+urdu|in\s+kannada|in\s+malayalam|hindi)\b|\(hindi\)|हिंदी|हिन्दी/i;
+    const englishFirst = filtered.filter((v) => !REG_LANG_RE.test(v.title || ''));
+    orderedFiltered = englishFirst.length > 0
+      ? [...englishFirst, ...filtered.filter((v) => REG_LANG_RE.test(v.title || ''))]
+      : filtered;
+  }
   const pool = orderedFiltered.length > 0 ? orderedFiltered : (candidates || []);
   const topCandidates = pool.slice(0, 10);
   if (topCandidates.length === 0) return [];
@@ -844,6 +965,7 @@ Return JSON strictly:
  * @returns {Promise<{videos: Array, parts?: Array, alternatives?: Array, lessonOverview?: string, source: string, isCached: boolean}>}
  */
 async function searchYouTubeVideos(query, options = {}) {
+  const language = normalizeVideoLanguage(options.language);
   const skillName = options.skillName ? String(options.skillName).trim().toLowerCase() : '';
   const topic = options.topic ? String(options.topic).trim() : '';
   const courseTitle = options.courseTitle ? String(options.courseTitle).trim() : '';
@@ -851,13 +973,13 @@ async function searchYouTubeVideos(query, options = {}) {
   const taskDescription = options.taskDescription ? String(options.taskDescription).trim() : '';
   const maxResults = Math.min(Math.max(parseInt(options.maxResults, 10) || 5, 1), 10);
   const hasTopicContext = Boolean(topic || courseTitle || weekNumber);
-  const cacheKey = buildTopicCacheKey({ skillName, topic, courseTitle, weekNumber, query });
+  const cacheKey = buildTopicCacheKey({ skillName, topic, courseTitle, weekNumber, query, language });
 
-  return await cacheManager.wrap(`yt:v2:${cacheKey}:${maxResults}`, 3600, async () => {
-    // 1. Try to read from DB cache
+  return await cacheManager.wrap(`yt:v3:${cacheKey}:${maxResults}`, 3600, async () => {
+    // 1. Try to read live API results from DB cache (never return old static curated_registry records)
     try {
       const cached = await YoutubeCache.findOne({ queryKey: cacheKey });
-      if (cached && cached.videos && cached.videos.length > 0) {
+      if (cached && cached.source !== 'curated_registry' && cached.videos && cached.videos.length > 0) {
         const activeVideos = cached.videos.filter((v) => v && v.isActive !== false && v.videoId && !BROKEN_VIDEO_IDS.has(v.videoId));
         if (activeVideos.length > 0) {
           const cachedParts = activeVideos.filter((v) => v.partNumber);
@@ -868,6 +990,7 @@ async function searchYouTubeVideos(query, options = {}) {
             videos: activeVideos.slice(0, maxResults),
             parts,
             alternatives: cachedAlts,
+            language,
             lessonOverview: activeVideos[0]?.lessonOverview || '',
             source: cached.source || 'cache',
             isCached: true,
@@ -885,10 +1008,11 @@ async function searchYouTubeVideos(query, options = {}) {
           taskDescription,
           courseTitle,
           weekNumber,
+          language,
         })
       : {
-          searchQuery: `${query || skillName} tutorial explained`.trim(),
-          lessonOverview: `Focused explanation for ${query || skillName}.`,
+          searchQuery: `${query || skillName} ${language === 'hi' ? 'tutorial in hindi' : 'tutorial explained'}`.trim(),
+          lessonOverview: `Focused ${language === 'hi' ? 'Hindi' : 'English'} explanation for ${query || skillName}.`,
           partFocuses: [
             `Core fundamentals of ${query || skillName}`,
             `Practical walkthrough of ${query || skillName}`,
@@ -896,11 +1020,42 @@ async function searchYouTubeVideos(query, options = {}) {
           ],
         };
 
-    // 2. Query YouTube Data API v3 if API key is configured (Quota-smart single search maxResults=10)
-    const apiKey = process.env.YOUTUBE_API_KEY;
-    if (apiKey && apiKey.trim()) {
+    const comingSoonResponse = (reason = 'coming_soon') => ({
+      videos: [],
+      parts: [],
+      alternatives: [],
+      language,
+      comingSoon: true,
+      comingSoonReason: reason,
+      comingSoonLabel: 'Coming Soon',
+      comingSoonMessage: reason === 'quota_exceeded'
+        ? `${language === 'hi' ? 'Hindi' : 'English'} video lessons for "${topic || skillName || query || 'this weekly topic'}" are coming soon once daily YouTube sync refreshes.`
+        : `${language === 'hi' ? 'Hindi' : 'English'} video lessons for "${topic || skillName || query || 'this weekly topic'}" are coming soon.`,
+      lessonOverview: lessonPlan.lessonOverview,
+      searchQueryUsed: lessonPlan.searchQuery,
+      source: 'coming_soon',
+      isCached: false,
+    });
+
+    // 2. Query YouTube Data API v3 with automatic multi-key failover (strict Coming Soon if all keys exhausted)
+    const apiKeys = getConfiguredYoutubeApiKeys();
+    if (apiKeys.length === 0) {
+      return comingSoonResponse('api_key_missing');
+    }
+    if (await isYoutubeQuotaExhausted()) {
+      return comingSoonResponse('quota_exceeded');
+    }
+
+    const exMap = await getExhaustedKeysSnapshot();
+    const availableKeys = apiKeys.filter((k) => !exMap.has(k.slice(-6)));
+    if (availableKeys.length === 0) {
+      await markYoutubeQuotaExhausted('all_keys_exhausted');
+      return comingSoonResponse('quota_exceeded');
+    }
+
+    const fetchLimit = hasTopicContext ? 10 : maxResults;
+    for (const activeKey of availableKeys) {
       try {
-        const fetchLimit = hasTopicContext ? 10 : maxResults;
         const params = new URLSearchParams({
           part: 'snippet',
           q: lessonPlan.searchQuery,
@@ -908,10 +1063,10 @@ async function searchYouTubeVideos(query, options = {}) {
           videoEmbeddable: 'true',
           videoSyndicated: 'true',
           order: 'relevance',
-          relevanceLanguage: 'en',
+          relevanceLanguage: language,
           safeSearch: 'strict',
           maxResults: String(fetchLimit),
-          key: apiKey.trim(),
+          key: activeKey,
         });
         if (!hasTopicContext) {
           params.set('videoDuration', 'medium');
@@ -931,6 +1086,7 @@ async function searchYouTubeVideos(query, options = {}) {
                 title: decodeHtmlEntities(item.snippet.title),
                 channelTitle: decodeHtmlEntities(item.snippet.channelTitle || 'Verified Educator'),
                 channelId: item.snippet.channelId || '',
+                language,
                 snippetDescription: decodeHtmlEntities(item.snippet.description || ''),
                 thumbnailUrl:
                   item.snippet.thumbnails?.high?.url ||
@@ -951,98 +1107,60 @@ async function searchYouTubeVideos(query, options = {}) {
               courseTitle,
               weekNumber,
               lessonPlan,
+              language,
             });
-            const usedIds = new Set(parts.map((p) => p.videoId));
-            const remainingAlts = rawCandidates.filter((c) => !usedIds.has(c.videoId));
-            const combined = [...parts, ...remainingAlts];
+            if (parts.length > 0) {
+              const usedIds = new Set(parts.map((p) => p.videoId));
+              const remainingAlts = rawCandidates.filter((c) => !usedIds.has(c.videoId));
+              const combined = [...parts, ...remainingAlts];
 
-            YoutubeCache.findOneAndUpdate(
-              { queryKey: cacheKey },
-              {
-                queryKey: cacheKey,
-                skillName: skillName || slugPart(topic || query, 40),
-                videos: combined,
-                source: 'youtube_ai_multipart',
-                createdAt: new Date(),
-              },
-              { upsert: true, new: true }
-            ).catch((saveErr) => console.warn('[YouTubeService] Failed to cache API results:', saveErr.message));
+              YoutubeCache.findOneAndUpdate(
+                { queryKey: cacheKey },
+                {
+                  queryKey: cacheKey,
+                  skillName: skillName || slugPart(topic || query, 40),
+                  videos: combined,
+                  source: `youtube_ai_multipart_${language}`,
+                  createdAt: new Date(),
+                },
+                { upsert: true, new: true }
+              ).catch((saveErr) => console.warn('[YouTubeService] Failed to cache API results:', saveErr.message));
 
-            return {
-              videos: combined.slice(0, maxResults),
-              parts,
-              alternatives: remainingAlts,
-              lessonOverview: lessonPlan.lessonOverview,
-              searchQueryUsed: lessonPlan.searchQuery,
-              source: 'youtube_ai_multipart',
-              isCached: false,
-            };
+              return {
+                videos: combined.slice(0, maxResults),
+                parts,
+                alternatives: remainingAlts,
+                language,
+                lessonOverview: lessonPlan.lessonOverview,
+                searchQueryUsed: lessonPlan.searchQuery,
+                source: `youtube_ai_multipart_${language}`,
+                isCached: false,
+              };
+            }
           }
+          return comingSoonResponse('no_embeddable_match');
         } else {
           const errText = await response.text();
-          console.warn(`[YouTubeService] YouTube API responded ${response.status}: ${errText.slice(0, 150)}`);
+          console.warn(`[YouTubeService] YouTube API key ...${activeKey.slice(-4)} responded ${response.status}: ${errText.slice(0, 140)}`);
+          if (
+            response.status === 400 ||
+            response.status === 403 ||
+            response.status === 429 ||
+            /quotaExceeded|dailyLimitExceeded|rateLimitExceeded|keyInvalid|API key not valid/i.test(errText)
+          ) {
+            await markApiKeyExhausted(activeKey);
+            continue;
+          }
+          return comingSoonResponse('api_error');
         }
       } catch (apiErr) {
         console.warn('[YouTubeService] YouTube Data API request failed:', apiErr.message);
+        return comingSoonResponse('network_error');
       }
     }
 
-    // 3. Fallback to Curated Registry only when skill/query matches a real curated track;
-    // otherwise return a structured "Coming Soon" state instead of an unrelated fallback video.
-    if (!hasSpecificCuratedMatch(skillName, topic || query)) {
-      return {
-        videos: [],
-        parts: [],
-        alternatives: [],
-        comingSoon: true,
-        comingSoonLabel: 'Coming Soon',
-        comingSoonMessage: `Video lessons for "${topic || skillName || query || 'this weekly topic'}" are coming soon.`,
-        lessonOverview: lessonPlan.lessonOverview,
-        searchQueryUsed: lessonPlan.searchQuery,
-        source: 'coming_soon',
-        isCached: false,
-      };
-    }
-
-    const curated = resolveCuratedSync(skillName || query);
-    const curatedParts = await assignAndAnnotateVideoParts(curated.all, {
-      skillName,
-      topic: topic || query,
-      taskDescription,
-      courseTitle,
-      weekNumber,
-      lessonPlan,
-    });
-    const usedCuratedIds = new Set(curatedParts.map((p) => p.videoId));
-    const curatedAlts = curated.all.filter((v) => !usedCuratedIds.has(v.videoId));
-    const curatedVideos = [...curatedParts, ...curatedAlts].slice(0, Math.max(maxResults, curatedParts.length));
-
-    // Cache curated results in DB so subsequent reads are immediate
-    try {
-      await YoutubeCache.findOneAndUpdate(
-        { queryKey: cacheKey },
-        {
-          queryKey: cacheKey,
-          skillName: skillName || slugPart(topic || query, 40),
-          videos: curatedVideos,
-          source: 'curated_registry',
-          createdAt: new Date(),
-        },
-        { upsert: true, new: true }
-      );
-    } catch (saveCuratedErr) {
-      // Non-blocking
-    }
-
-    return {
-      videos: curatedVideos.slice(0, maxResults),
-      parts: curatedParts,
-      alternatives: curatedAlts,
-      lessonOverview: lessonPlan.lessonOverview,
-      searchQueryUsed: lessonPlan.searchQuery,
-      source: 'curated_registry',
-      isCached: false,
-    };
+    await markYoutubeQuotaExhausted('all_keys_exhausted');
+    return comingSoonResponse('quota_exceeded');
   });
 }
 
@@ -1055,6 +1173,7 @@ async function searchYouTubeVideos(query, options = {}) {
  * @returns {Promise<{video: object, parts: Array, alternatives: Array, lessonOverview: string, source: string, isCached: boolean}>}
  */
 async function resolveVideoForTask(skillName, topic = '', context = {}) {
+  const language = normalizeVideoLanguage(context.language);
   const query = topic ? `${skillName || ''} ${topic}`.trim() : (skillName || '');
   const result = await searchYouTubeVideos(query, {
     skillName,
@@ -1062,6 +1181,7 @@ async function resolveVideoForTask(skillName, topic = '', context = {}) {
     courseTitle: context.courseTitle || '',
     weekNumber: context.weekNumber || '',
     taskDescription: context.taskDescription || '',
+    language,
     maxResults: 8,
   });
 
@@ -1077,6 +1197,7 @@ async function resolveVideoForTask(skillName, topic = '', context = {}) {
       video: primary,
       parts,
       alternatives: alts,
+      language,
       comingSoon: false,
       lessonOverview: result.lessonOverview || primary.lessonOverview || '',
       searchQueryUsed: result.searchQueryUsed || query,
@@ -1086,30 +1207,18 @@ async function resolveVideoForTask(skillName, topic = '', context = {}) {
     return context.excludeVideoIds ? deduplicateResolvedForCourse(resObj, context.excludeVideoIds) : resObj;
   }
 
-  if (result.comingSoon || !hasSpecificCuratedMatch(skillName, topic || query)) {
-    return {
-      video: null,
-      parts: [],
-      alternatives: [],
-      comingSoon: true,
-      comingSoonLabel: 'Coming Soon',
-      comingSoonMessage: result.comingSoonMessage || `Video lessons for "${topic || skillName || 'this weekly topic'}" are coming soon.`,
-      lessonOverview: result.lessonOverview || `Focused explanation for ${topic || skillName || 'this weekly topic'}. Video walkthroughs are coming soon.`,
-      searchQueryUsed: result.searchQueryUsed || query,
-      source: 'coming_soon',
-      isCached: false,
-    };
-  }
-
-  // Fallback for matched curated skills
-  const curated = resolveCuratedSync(skillName);
   return {
-    video: curated.video,
-    parts: [curated.video],
-    alternatives: curated.alternatives,
-    comingSoon: false,
-    lessonOverview: `Focused explanation for ${topic || skillName}.`,
-    source: 'curated_registry',
+    video: null,
+    parts: [],
+    alternatives: [],
+    language,
+    comingSoon: true,
+    comingSoonReason: result.comingSoonReason || 'coming_soon',
+    comingSoonLabel: 'Coming Soon',
+    comingSoonMessage: result.comingSoonMessage || `${language === 'hi' ? 'Hindi' : 'English'} video lessons for "${topic || skillName || 'this weekly topic'}" are coming soon.`,
+    lessonOverview: result.lessonOverview || `Focused explanation for ${topic || skillName || 'this weekly topic'}. Video walkthroughs are coming soon.`,
+    searchQueryUsed: result.searchQueryUsed || query,
+    source: 'coming_soon',
     isCached: false,
   };
 }
@@ -1170,6 +1279,7 @@ function deduplicateResolvedForCourse(resolved, excludeVideoIds) {
  */
 function applyResolvedVideoToTask(task, resolved) {
   if (!task) return task;
+  const language = normalizeVideoLanguage(resolved?.language || task.resource?.videoLanguage);
   const existingResource =
     task.resource && typeof task.resource === 'object' && !Array.isArray(task.resource)
       ? { ...task.resource }
@@ -1177,12 +1287,21 @@ function applyResolvedVideoToTask(task, resolved) {
 
   if (!resolved || resolved.comingSoon || !resolved.video || !resolved.video.videoId) {
     task.isVideoTask = false;
+    delete existingResource.videoId;
+    delete existingResource.videoUrl;
+    delete existingResource.embedUrl;
+    delete existingResource.videoTitle;
+    delete existingResource.parts;
+    delete existingResource.partsCount;
+    delete existingResource.alternatives;
     task.resource = {
       ...existingResource,
+      videoLanguage: language,
       videoStatus: 'coming_soon',
+      comingSoonReason: resolved?.comingSoonReason || 'quota_exceeded',
       comingSoonMessage:
         resolved?.comingSoonMessage ||
-        `Video lessons for "${task.title || 'this weekly topic'}" are coming soon.`,
+        `${language === 'hi' ? 'Hindi' : 'English'} video lessons for "${task.title || 'this weekly topic'}" are coming soon.`,
       lessonOverview: resolved?.lessonOverview || existingResource.lessonOverview || task.description || '',
     };
     return task;
@@ -1195,6 +1314,7 @@ function applyResolvedVideoToTask(task, resolved) {
   task.isVideoTask = true;
   task.resource = {
     ...existingResource,
+    videoLanguage: language,
     videoStatus: 'ready',
     videoId: primary.videoId,
     videoUrl: primary.watchUrl || `https://www.youtube.com/watch?v=${primary.videoId}`,
@@ -1207,7 +1327,7 @@ function applyResolvedVideoToTask(task, resolved) {
     alternatives: alts,
     lessonOverview: resolved.lessonOverview || primary.lessonOverview || existingResource.lessonOverview || '',
     searchQueryUsed: resolved.searchQueryUsed || '',
-    source: resolved.source || 'youtube_ai_multipart',
+    source: resolved.source || `youtube_ai_multipart_${language}`,
   };
   return task;
 }
@@ -1215,20 +1335,22 @@ function applyResolvedVideoToTask(task, resolved) {
 /**
  * Automatically pre-assign topic-matched YouTube videos (or Coming Soon status) across roadmap tasks
  */
-async function autoAssignVideosForTasks(tasks = [], { courseTitle = '', concurrency = 3, onlyMissing = true, persistFn = null } = {}) {
+async function autoAssignVideosForTasks(tasks = [], { courseTitle = '', language = 'en', concurrency = 3, onlyMissing = true, persistFn = null } = {}) {
   if (!Array.isArray(tasks) || tasks.length === 0) return tasks;
+  const normLang = normalizeVideoLanguage(language);
 
   const queue = tasks.filter((t) => {
     if (!t) return false;
     if (!onlyMissing) return true;
     const st = t.resource?.videoStatus;
-    return st !== 'ready' && st !== 'coming_soon' && !t.resource?.videoId;
+    const langMatch = !t.resource?.videoLanguage || t.resource.videoLanguage === normLang;
+    return (!langMatch) || (st !== 'ready' && st !== 'coming_soon' && !t.resource?.videoId);
   });
 
   if (queue.length === 0) return tasks;
 
   const usedCourseVideoIds = new Set(
-    tasks.map((t) => t?.resource?.videoId).filter(Boolean)
+    tasks.filter((t) => t?.resource?.videoLanguage === normLang).map((t) => t?.resource?.videoId).filter(Boolean)
   );
 
   let cursor = 0;
@@ -1243,6 +1365,7 @@ async function autoAssignVideosForTasks(tasks = [], { courseTitle = '', concurre
           courseTitle,
           weekNumber: task.weekNumber || '',
           taskDescription: task.description || '',
+          language: normLang,
           excludeVideoIds: usedCourseVideoIds,
         });
         resolved = deduplicateResolvedForCourse(resolved, usedCourseVideoIds);
@@ -1268,6 +1391,10 @@ module.exports = {
   resolveVideoForTask,
   resolveCuratedSync,
   normalizeSkillKey,
+  normalizeVideoLanguage,
+  isYoutubeQuotaExhausted,
+  markYoutubeQuotaExhausted,
+  resetYoutubeQuotaState,
   applyResolvedVideoToTask,
   autoAssignVideosForTasks,
   deduplicateResolvedForCourse,

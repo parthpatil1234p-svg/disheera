@@ -165,7 +165,7 @@ exports.registerTpo = async (req, res) => {
     }
 
     // ── Tier 2: Cryptographic OTP Generation ──────────────────
-    const emailOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    const emailOtp = String(crypto.randomInt(100000, 1000000));
     const otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
 
     // Hash password
@@ -210,7 +210,11 @@ exports.registerTpo = async (req, res) => {
 
     const token = createTpoToken(user);
 
-    console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}). OTP: ${emailOtp}`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}). OTP: ${emailOtp}`);
+    } else {
+      console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}).`);
+    }
 
     return res.status(201).json({
       success: true,

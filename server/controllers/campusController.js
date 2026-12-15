@@ -129,6 +129,20 @@ exports.submitDemoRequest = async (req, res, next) => {
  */
 exports.voiceAiWebhook = async (req, res, next) => {
   try {
+    const crypto = require('crypto');
+    const configuredSecret = process.env.VOICE_AI_WEBHOOK_SECRET || process.env.VAPI_WEBHOOK_SECRET;
+    const providedSecret = req.headers['x-webhook-secret'] || req.headers['x-vapi-secret'] || '';
+
+    if (configuredSecret) {
+      const expectedBuf = Buffer.from(String(configuredSecret), 'utf8');
+      const providedBuf = Buffer.from(String(providedSecret).trim(), 'utf8');
+      if (!providedSecret || expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+        return res.status(401).json({ success: false, message: 'Unauthorized webhook caller.' });
+      }
+    } else if (process.env.NODE_ENV === 'production') {
+      return res.status(503).json({ success: false, message: 'Voice AI webhook secret is not configured.' });
+    }
+
     const {
       collegeName,
       contactPerson,
@@ -342,7 +356,7 @@ exports.getCohortStudents = async (req, res, next) => {
         id: u.id,
         name: u.name,
         email: u.email,
-        phone: u.phone ? u.phone.replace(/(\\d{2})\\d{6}(\\d{2})/, '$1******$2') : 'Not linked',
+        phone: u.phone ? u.phone.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2') : 'Not linked',
         college: u.education?.college || u.education?.institution || 'G.H. Raisoni College of Engineering and Management (GHRCEM)',
         track: activeRoadmap?.career?.title || activeRoadmap?.careerSnapshot?.title || 'Full-Stack Web & AI',
         progressPercent: progress,
@@ -388,14 +402,34 @@ exports.exportCohortCsv = async (req, res, next) => {
       take: 100
     });
 
+    const csvCell = (val) => {
+      let str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+      // Guard against spreadsheet formula injection (CWE-1236)
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+
     const csvHeaders = 'Candidate ID,Full Name,Email Address,Phone,Institution,Career Track,Roadmap Progress %,Status,Voice Viva Defense,Skill Passport URL\n';
     const csvRows = users.map(u => {
       const rm = u.roadmaps?.[0];
       const progress = rm ? rm.progressPercentage || 0 : 0;
       const track = (rm?.career?.title || rm?.careerSnapshot?.title || 'Full-Stack Web & AI').replace(/,/g, ' ');
       const college = (u.education?.college || u.education?.institution || 'GHRCEM Jalgaon').replace(/,/g, ' ');
-      const phone = u.phone ? u.phone.replace(/,/g, '') : 'N/A';
-      return `"${u.id}","${u.name}","${u.email}","${phone}","${college}","${track}","${progress}%","${rm?.status || 'active'}","Verified (85%)","https://disheera.site/passport.html?candidate=${u.id}"`;
+      const phone = u.phone ? u.phone.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2').replace(/,/g, '') : 'N/A';
+      return [
+        u.id,
+        u.name,
+        u.email,
+        phone,
+        college,
+        track,
+        `${progress}%`,
+        rm?.status || 'active',
+        'Verified (85%)',
+        `https://disheera.site/passport.html?candidate=${u.id}`
+      ].map(csvCell).join(',');
     }).join('\n');
 
     res.setHeader('Content-Type', 'text/csv');

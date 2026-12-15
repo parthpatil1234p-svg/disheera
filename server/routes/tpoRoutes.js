@@ -14,6 +14,7 @@
 const express = require('express');
 const router = express.Router();
 const { protect, requireTpo } = require('../middleware/authMiddleware');
+const { protectAdminOrRole } = require('../middleware/adminAuthMiddleware');
 const tpoAuthController = require('../controllers/tpoAuthController');
 const tpoDashboardController = require('../controllers/tpoDashboardController');
 
@@ -30,6 +31,6 @@ router.post('/invite-link', protect, requireTpo, tpoDashboardController.generate
 router.post('/upload-roster', protect, requireTpo, tpoDashboardController.uploadStudentRoster);
 
 // ── Admin Verification Gate ────────────────────────────────
-router.post('/admin/approve', tpoAuthController.approveTpo);
+router.post('/admin/approve', protectAdminOrRole('ADMIN', ['admin']), tpoAuthController.approveTpo);
 
 module.exports = router;

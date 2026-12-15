@@ -103,13 +103,17 @@
 
     const apiBase = getApiBaseUrl();
 
+    const token = localStorage.getItem('careerpath_token') || '';
+    const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
+
     // 3. Create order on backend (POST /api/create-order)
     let orderData;
     try {
       const response = await fetch(`${apiBase}/create-order`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...authHeaders
         },
         body: JSON.stringify({
           amount: amountInPaise,
@@ -171,7 +175,8 @@
           const verifyRes = await fetch(`${apiBase}/verify-payment`, {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              ...authHeaders
             },
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,

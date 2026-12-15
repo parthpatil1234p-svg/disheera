@@ -265,6 +265,7 @@
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 
   <body class="assessment-page">
@@ -294,8 +295,8 @@
             <li>
               <a href="quiz.html" class="notch-nav-link active" aria-current="page">
                 <i class="bi bi-patch-check-fill me-1"></i>
-                <span class="nav-text-full">Skill Reality-Check</span>
-                <span class="nav-text-short">Reality Check</span>
+                <span class="nav-text-full">Skill Check</span>
+                <span class="nav-text-short">Skill Check</span>
               </a>
             </li>
             <li>
@@ -336,14 +337,10 @@
     <main class="quiz-page-container" style="padding-top: 7.25rem !important;">
       <div class="container">
         <!-- Title Banner -->
-        <div class="text-center mb-4" id="quizHeroBanner" style="max-width: 920px; margin: 0 auto;">
-          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-surface-indigo border border-indigo-subtle text-primary fw-semibold small mb-2" style="font-family: var(--font-body);">
-            <i class="bi bi-patch-check-fill text-indigo"></i>
-            <span>Skill Reality-Check &middot; You Said vs. Quiz Says</span>
-          </div>
-          <h1 class="fw-bold text-ink mb-2" style="font-size: clamp(2rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15;">Adaptive Skill Verification</h1>
+        <div class="text-center mb-4" id="quizHeroBanner" style="max-width: 780px; margin: 0 auto;">
+          <h1 class="fw-bold text-ink mb-2" style="font-size: clamp(2rem, 3.2vw, 2.35rem); letter-spacing: -0.025em; line-height: 1.15;">Skill Check</h1>
           <p class="text-muted small mb-0">
-            Adaptive questions benchmark your proficiency. Verified skills directly increase your placement match score.
+            Verify your technical skills with quick adaptive questions or debugging challenges.
           </p>
         </div>
 
@@ -351,11 +348,10 @@
         <div class="d-flex justify-content-center mb-4 w-100">
           <div class="d-inline-flex flex-wrap justify-content-center gap-1 p-1.5 bg-surface-muted border border-line rounded-4 shadow-xs" role="group" aria-label="Verification Mode Selector" style="max-width: 100%;">
             <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold active text-nowrap" id="btnModeMcq" onclick="window.switchVerificationMode('mcq')">
-              <i class="bi bi-ui-checks me-1 text-primary"></i> Adaptive Reality-Check (MCQs)
+              <i class="bi bi-ui-checks me-1 text-primary"></i> Skill Check (MCQs)
             </button>
             <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-secondary text-nowrap d-inline-flex align-items-center" id="btnModeCodeChamber" onclick="window.switchVerificationMode('code')">
-              <span class="badge bg-warning text-dark me-1.5" style="font-size: 0.65rem;">NEW</span>
-              <i class="bi bi-code-slash me-1 text-warning"></i> Fix-the-Bug Code Chamber
+              <i class="bi bi-code-slash me-1 text-primary"></i> Debug Challenge
             </button>
           </div>
         </div>
@@ -366,26 +362,23 @@
           <div id="quizAlertContainer" class="w-100 mb-3"></div>
 
           <!-- Universal 94-Skill Search & Filter Hub -->
-          <div class="card p-3 p-md-4 mb-4 border border-line bg-surface-muted rounded-3 shadow-xs">
+          <div class="card p-3 p-md-4 mb-4 border border-line bg-surface-muted rounded-3 shadow-xs vui-glow-card vui-border-beam">
           <!-- Live Search Bar & Stats Header -->
           <div class="row g-2 align-items-center mb-3">
             <div class="col-lg-7 col-md-12">
               <div class="input-group input-group-sm">
                 <span class="input-group-text bg-white border-line"><i class="bi bi-search text-primary"></i></span>
-                <input type="text" class="form-control" id="customSkillInput" placeholder="Search skills: Docker, AWS, TypeScript, MongoDB, Figma..." />
+                <input type="text" class="form-control" id="customSkillInput" placeholder="Search skills (React, Python, SQL...)" />
                 <button class="btn btn-outline-secondary d-none" type="button" id="btnQuizClearSearch">
                   <i class="bi bi-x-lg"></i>
                 </button>
-                <button class="btn cp-btn-primary" type="button" id="btnCustomSkillGo">
+                <button class="btn cp-btn-primary vui-shine-btn" type="button" id="btnCustomSkillGo">
                   <i class="bi bi-lightning-charge-fill me-1"></i> Quiz Skill
                 </button>
               </div>
             </div>
             <div class="col-lg-5 col-md-12 text-lg-end d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
-              <span class="text-muted small" id="quizSkillCountBadge">Showing 94 skills</span>
-              <span class="badge bg-white border border-line text-dark fw-semibold small py-1 px-2.5 shadow-xs">
-                <i class="bi bi-patch-check-fill text-success me-1"></i>Skills catalog
-              </span>
+              <span class="text-muted small fw-medium" id="quizSkillCountBadge">Showing 94 skills</span>
             </div>
           </div>
 
@@ -429,21 +422,19 @@
           <div id="screenIntro" class="quiz-body">
             <div class="row align-items-stretch g-4 mb-4">
               <div class="col-lg-7 col-md-12">
-                <span class="badge badge-navy text-uppercase font-mono mb-2" id="introSkillCategory">Core Technical Competency</span>
-                <h2 class="h3 fw-bold text-ink mb-2" id="introSkillTitle">JavaScript Reality-Check</h2>
-                <p class="text-secondary mb-3" id="introSkillDesc" style="font-size: 1.02rem; line-height: 1.6;">
-                  You self-rated this skill as <strong class="text-primary" id="introSelfRatedProficiency">Intermediate</strong>. Take this 2-minute reality-check to confirm your knowledge level and earn your verified badge.
+                <span class="badge badge-navy text-uppercase font-mono mb-2" id="introSkillCategory">Technical Competency</span>
+                <h2 class="h3 fw-bold text-ink mb-2" id="introSkillTitle">JavaScript Skill Check</h2>
+                <p class="text-secondary mb-3" id="introSkillDesc" style="font-size: 0.98rem; line-height: 1.6;">
+                  You rated this skill as <strong class="text-primary" id="introSelfRatedProficiency">Intermediate</strong>. Pass this short check to verify your skill level on your Skill Passport.
                 </p>
 
-                <div class="p-3 p-md-4 rounded-3 bg-surface-muted border border-line mb-3">
-                  <div class="fw-semibold text-ink mb-2" style="font-size: 0.98rem;">
-                    <i class="bi bi-shield-check text-indigo me-1"></i> How the Reality-Check Works:
+                <div class="p-3 rounded-3 bg-surface-muted border border-line mb-3">
+                  <div class="fw-semibold text-ink small mb-1.5">
+                    <i class="bi bi-shield-check text-indigo me-1"></i> What to expect
                   </div>
-                  <ul class="text-muted ps-3 mb-0" style="font-size: 0.9rem; line-height: 1.75;">
-                    <li class="mb-1"><strong>Adaptive Difficulty:</strong> Answer right, the next question gets harder. Answer wrong, it gets easier.</li>
-                    <li class="mb-1"><strong>Instant Feedback:</strong> See right away whether you're correct plus a 1-line educational takeaway.</li>
-                    <li class="mb-1"><strong>Reality-Check Verdict:</strong> Compare what you claimed vs what the quiz proved.</li>
-                    <li><strong>Recommendation impact:</strong> Boosts profile visibility to verified recruiters by up to 3x.</li>
+                  <ul class="text-muted ps-3 mb-0 small" style="line-height: 1.65;">
+                    <li class="mb-1"><strong>Adaptive scoring:</strong> Question difficulty adjusts to your answers with instant explanations.</li>
+                    <li><strong>Profile boost:</strong> Verified skills are highlighted across your Career Passport and job applications.</li>
                   </ul>
                 </div>
               </div>
@@ -675,15 +666,12 @@
               </div>
               <div>
                 <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                  <span class="badge bg-primary text-white font-mono small fw-bold">PROOF-OF-WORK CHAMBER</span>
+                  <span class="badge bg-primary text-white font-mono small fw-bold">DEBUG CHALLENGE</span>
                   <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 font-mono small" id="chamberDifficultyBadge">Medium</span>
-                  <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small">
-                    <i class="bi bi-shield-lock-fill me-1"></i>Anti-Cheat Telemetry Guard Active
-                  </span>
                 </div>
                 <h2 class="h5 fw-bold text-ink mb-0" id="chamberTitle">Select a Debugging Challenge</h2>
                 <p class="text-muted small mb-0 mt-0.5">
-                  Target Skill: <strong class="text-primary" id="chamberTargetSkill">JavaScript</strong> &bull; Solve authentic production bugs to earn your <strong>Verified Debugging Index (VDI)</strong>.
+                  Target Skill: <strong class="text-primary" id="chamberTargetSkill">JavaScript</strong> &bull; Fix the failing test case and click Verify.
                 </p>
               </div>
             </div>
@@ -840,12 +828,12 @@
       <!-- Verification Success Modal -->
       <div class="modal fade" id="codeVerifiedSuccessModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-          <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-            <div class="modal-header border-0 bg-success text-white py-3">
-              <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-                <i class="bi bi-patch-check-fill"></i> Bug Successfully Patched!
+          <div class="modal-content border border-line shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header border-bottom border-line bg-white py-3">
+              <h5 class="modal-title fw-bold d-flex align-items-center gap-2 text-ink">
+                <i class="bi bi-patch-check-fill text-success"></i> Bug Successfully Patched!
               </h5>
-              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center p-4">
               <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
@@ -880,7 +868,7 @@
         <div class="row align-items-center g-3">
           <div class="col-md-6 text-center text-md-start">
             <div class="footer-title fw-bold text-ink">Disheera &mdash; Skill Verification</div>
-            <div class="text-muted small">Autonomous AI Career Guidance &amp; Skill Roadmap Ecosystem</div>
+            <div class="text-muted small">Verified Career Roadmaps &amp; Skill Checks</div>
           </div>
           <div class="col-md-6 text-center text-md-end">
             <span class="badge badge-teal font-monospace me-2">Enterprise Edition</span>
@@ -903,5 +891,6 @@
     <script src="js/code-chamber.js"></script>
     <script src="js/quiz.js"></script>
     <script src="js/chat.js"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>

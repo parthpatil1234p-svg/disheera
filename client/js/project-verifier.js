@@ -305,13 +305,15 @@
     document.getElementById('scoreRobust').textContent = s4 + '%';
     document.getElementById('barRobust').style.width = s4 + '%';
 
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
     // Strengths
     const strList = document.getElementById('resStrengthsList');
-    strList.innerHTML = (ev.strengths || ['Good repository hygiene']).map(s => `<li>${s}</li>`).join('');
+    strList.innerHTML = (ev.strengths || ['Good repository hygiene']).map(s => `<li>${esc(s)}</li>`).join('');
 
     // Improvements
     const impList = document.getElementById('resImprovementsList');
-    impList.innerHTML = (ev.improvements || ['Expand unit test coverage']).map(i => `<li>${i}</li>`).join('');
+    impList.innerHTML = (ev.improvements || ['Expand unit test coverage']).map(i => `<li>${esc(i)}</li>`).join('');
 
     // Trigger custom event so roadmaps update UI
     window.dispatchEvent(new CustomEvent('cp-project-verified', { detail: { evaluation: ev } }));

@@ -18,9 +18,11 @@ const fs = require('fs');
 const path = require('path');
 const User = require('../models/User');
 const Roadmap = require('../models/Roadmap');
+const RoadmapTask = require('../models/RoadmapTask');
 const Career = require('../models/Career');
 const whatsappService = require('../services/whatsappService');
 const { generateWeeklyRoadmapPdf } = require('../services/pdfStudyMaterialService');
+const { getWeekMetadataForCareer } = require('../services/roadmapService');
 const { getJobsForCareer, searchLiveJobs } = require('../services/jobBoardService');
 const { getGroqMentorReply } = require('../services/groqService');
 const { getGeminiMentorReply } = require('../services/geminiService');
@@ -755,6 +757,35 @@ const verifyWebhook = (req, res) => {
  * Evaluates student query, enriches with active roadmap context, and dispatches AI guidance.
  */
 const handleIncomingWebhook = async (req, res) => {
+  const crypto = require('crypto');
+  const appSecret = (process.env.WHATSAPP_APP_SECRET || process.env.META_APP_SECRET || '').trim();
+  const bridgeSecret = (process.env.WHATSAPP_WEBHOOK_SECRET || process.env.OPENWA_WEBHOOK_SECRET || '').trim();
+
+  // Verify Meta Cloud API X-Hub-Signature-256 when app secret or Meta header is present
+  const hubSig = req.headers['x-hub-signature-256'];
+  if (appSecret && (hubSig || req.body?.entry)) {
+    const rawBody = req.rawBody || JSON.stringify(req.body || {});
+    const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
+    const expectedBuf = Buffer.from(expected, 'utf8');
+    const providedBuf = Buffer.from(String(hubSig || '').trim(), 'utf8');
+    if (!hubSig || expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+      console.warn('⚠️ [WhatsApp Webhook] Rejected invalid Meta x-hub-signature-256');
+      return res.status(401).json({ success: false, message: 'Invalid webhook signature' });
+    }
+  } else if (bridgeSecret) {
+    const provided = String(req.headers['x-webhook-secret'] || '').trim()
+      || (String(req.headers.authorization || '').startsWith('Bearer ') ? String(req.headers.authorization).slice(7).trim() : '');
+    const expectedBuf = Buffer.from(bridgeSecret, 'utf8');
+    const providedBuf = Buffer.from(provided, 'utf8');
+    if (!provided || expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+      console.warn('⚠️ [WhatsApp Webhook] Rejected invalid OpenWA webhook secret');
+      return res.status(401).json({ success: false, message: 'Unauthorized webhook caller' });
+    }
+  } else if (process.env.NODE_ENV === 'production') {
+    console.warn('⚠️ [WhatsApp Webhook] Webhook secret not configured in production');
+    return res.status(503).json({ success: false, message: 'Webhook verification secret not configured' });
+  }
+
   // Acknowledge webhook immediately to prevent gateway timeouts
   res.status(200).json({ status: 'received' });
 
@@ -1893,6 +1924,75 @@ Aap apne roadmap ke *Week ${userContext.activeWeek}* tasks aur verified quiz web
  * Dispatches the weekly study notes and cheatsheet PDF directly to student's WhatsApp.
  * Supports download-only query param (?download=true) for instant browser preview.
  */
+function resolveUserPreferredLang(user, overrideLang = null) {
+  if (overrideLang && ['en', 'hi'].includes(String(overrideLang).toLowerCase())) {
+    return String(overrideLang).toLowerCase();
+  }
+  const ps = typeof user?.profileStatus === 'string'
+    ? (() => { try { return JSON.parse(user.profileStatus); } catch { return {}; } })()
+    : (user?.profileStatus || {});
+  return ps.preferredVideoLanguage === 'hi' ? 'hi' : 'en';
+}
+
+/**
+ * Shared helper: compile Weekly Study Notes PDF & send via WhatsApp (used both by API and auto-dispatch)
+ */
+async function dispatchWeeklyNotesToWhatsApp({
+  user,
+  roadmap,
+  weekNumber = 1,
+  tasks = null,
+  language = null,
+  targetPhoneOverride = null,
+}) {
+  const careerTitle = roadmap?.careerSnapshot?.title || 'Software Engineer';
+  const careerSlug = roadmap?.careerSnapshot?.slug || '';
+  const lang = resolveUserPreferredLang(user, language);
+  const weekTasks = Array.isArray(tasks) && tasks.length > 0
+    ? tasks
+    : (roadmap?._id ? await RoadmapTask.find({ roadmap: roadmap._id, weekNumber }).sort({ order: 1 }) : []);
+  const weekMeta = careerSlug ? getWeekMetadataForCareer(careerSlug, weekNumber) : {};
+
+  const pdfBuffer = await generateWeeklyRoadmapPdf({
+    careerTitle,
+    weekNumber,
+    studentName: user?.name || 'Student',
+    language: lang,
+    roadmapData: roadmap,
+    tasks: weekTasks,
+    weekMeta,
+  });
+
+  const filename = `Disheera_${careerTitle.replace(/\s+/g, '_')}_Week_${weekNumber}_${lang.toUpperCase()}_Notes.pdf`;
+  const targetPhone = String(targetPhoneOverride || user?.phone || '').trim();
+  if (!targetPhone) {
+    return {
+      dispatched: false,
+      requiresPhone: true,
+      filename,
+      language: lang,
+      pdfBuffer,
+      downloadUrl: `/api/roadmaps/weeks/${weekNumber}/notes-pdf?language=${lang}`,
+    };
+  }
+
+  const caption = lang === 'hi'
+    ? `📚 *Disheera — सप्ताह ${weekNumber} स्टडी नोट्स व सारांश PDF*\nकरियर: *${careerTitle}*\nछात्र: *${user?.name || 'Learner'}*\n\nबधाई हो! आपने सप्ताह ${weekNumber} के सभी वीडियो पाठ पूरे कर लिए हैं। आपके मुख्य कॉन्सेप्ट्स और सारांश की PDF ऊपर संलग्न है। 🚀`
+    : `📚 *Disheera — Week ${weekNumber} Study Notes & Cheatsheet PDF*\nTrack: *${careerTitle}*\nLearner: *${user?.name || 'Student'}*\n\nCongratulations on completing all Week ${weekNumber} video lessons! Your personalized study guide with verified summaries is attached above. 🚀`;
+
+  const dispatchResult = await whatsappService.sendDocument(targetPhone, pdfBuffer, filename, caption);
+  return {
+    dispatched: Boolean(dispatchResult?.success),
+    requiresPhone: false,
+    provider: dispatchResult?.provider || 'whatsapp',
+    phone: whatsappService.formatPhoneNumber(targetPhone),
+    filename,
+    language: lang,
+    pdfBuffer,
+    downloadUrl: `/api/roadmaps/weeks/${weekNumber}/notes-pdf?language=${lang}`,
+  };
+}
+
 const sendRoadmapPdf = async (req, res, next) => {
   try {
     const user = req.user;
@@ -1902,8 +2002,8 @@ const sendRoadmapPdf = async (req, res, next) => {
 
     const weekNumber = parseInt(req.body.weekNumber || req.query.week || '1', 10);
     const isDownloadOnly = req.query.download === 'true' || req.body.downloadOnly === true;
+    const requestedLang = resolveUserPreferredLang(user, req.body.language || req.query.language);
 
-    // 1. Fetch active roadmap & career metadata
     let careerTitle = 'Software Engineer';
     let roadmapData = null;
     let weekTasks = [];
@@ -1915,52 +2015,50 @@ const sendRoadmapPdf = async (req, res, next) => {
 
     if (activeRoadmap) {
       roadmapData = activeRoadmap;
-      if (activeRoadmap.career) {
+      if (activeRoadmap.careerSnapshot?.title) {
+        careerTitle = activeRoadmap.careerSnapshot.title;
+      } else if (activeRoadmap.career) {
         const c = await Career.findById(activeRoadmap.career);
         if (c) careerTitle = c.title;
       }
-
-      // Extract tasks for requested week
-      if (Array.isArray(activeRoadmap.weeks) && activeRoadmap.weeks[weekNumber - 1]) {
-        weekTasks = activeRoadmap.weeks[weekNumber - 1].tasks || [];
-      }
+      weekTasks = await RoadmapTask.find({ roadmap: activeRoadmap._id, weekNumber }).sort({ order: 1 });
     }
 
-    // 2. Generate PDF Buffer via PDFKit
+    const weekMeta = activeRoadmap?.careerSnapshot?.slug
+      ? getWeekMetadataForCareer(activeRoadmap.careerSnapshot.slug, weekNumber)
+      : {};
+
     const pdfBuffer = await generateWeeklyRoadmapPdf({
       careerTitle,
       weekNumber,
       studentName: user.name || 'Student',
+      language: requestedLang,
       roadmapData,
-      tasks: weekTasks
+      tasks: weekTasks,
+      weekMeta,
     });
 
-    const filename = `Disheera_${careerTitle.replace(/\s+/g, '_')}_Week_${weekNumber}_Notes.pdf`;
+    const filename = `Disheera_${careerTitle.replace(/\s+/g, '_')}_Week_${weekNumber}_${requestedLang.toUpperCase()}_Notes.pdf`;
 
-    // 3. If direct download requested, stream PDF buffer
     if (isDownloadOnly) {
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       return res.send(pdfBuffer);
     }
 
-    // 4. WhatsApp Dispatch
     const targetPhone = req.body.phone || user.phone;
     if (!targetPhone) {
       return res.status(400).json({
         success: false,
         requiresPhone: true,
-        message: 'No WhatsApp number provided. Please enter your WhatsApp number or update your profile.'
+        downloadUrl: `/api/roadmaps/weeks/${weekNumber}/notes-pdf?language=${requestedLang}`,
+        message: 'No WhatsApp number provided. Please enter your WhatsApp number or download your PDF directly.'
       });
     }
 
-    const caption = 
-`🗺️ *Disheera  -  Week ${weekNumber} Study Notes*
-Career: *${careerTitle}*
-Student: *${user.name}*
-
-Aapka weekly roadmap cheatsheet, key concepts, aur Focus Chamber video lessons PDF me attached hain. 
-All the best for your milestone quiz! 🚀`;
+    const caption = requestedLang === 'hi'
+      ? `🗺️ *Disheera — सप्ताह ${weekNumber} स्टडी नोट्स*\nकरियर: *${careerTitle}*\nछात्र: *${user.name}*\n\nआपकी साप्ताहिक रोडमैप चीटशीट और सत्यापित नोट्स PDF में संलग्न हैं। 🚀`
+      : `🗺️ *Disheera  -  Week ${weekNumber} Study Notes*\nCareer: *${careerTitle}*\nStudent: *${user.name}*\n\nYour weekly roadmap cheatsheet, key concepts, and verified summary notes are attached as PDF. 🚀`;
 
     const dispatchResult = await whatsappService.sendDocument(
       targetPhone,
@@ -1975,7 +2073,8 @@ All the best for your milestone quiz! 🚀`;
       data: {
         provider: dispatchResult.provider,
         phone: whatsappService.formatPhoneNumber(targetPhone),
-        filename
+        filename,
+        language: requestedLang,
       }
     });
 
@@ -2015,6 +2114,7 @@ module.exports = {
   verifyWebhook,
   handleIncomingWebhook,
   sendRoadmapPdf,
+  dispatchWeeklyNotesToWhatsApp,
   testWhatsAppOtp,
   supportTicketsCache,
   findTicket,

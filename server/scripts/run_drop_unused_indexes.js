@@ -18,7 +18,7 @@ async function runIndexCleanup() {
   console.log('Connecting directly to Supabase PostgreSQL...');
   const client = new Client({
     connectionString: directUrl,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: process.env.DB_SSL_STRICT !== 'false' }
   });
 
   await client.connect();

@@ -17,8 +17,17 @@ const router = express.Router();
 const youtubeService = require('../services/youtubeService');
 const RoadmapTask = require('../models/RoadmapTask');
 const Roadmap = require('../models/Roadmap');
+const User = require('../models/User');
+const { prisma } = require('../config/prisma');
 const { protect } = require('../middleware/authMiddleware');
 const SAFE_YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+
+function getPreferredLangFromUser(user) {
+  const ps = typeof user?.profileStatus === 'string'
+    ? (() => { try { return JSON.parse(user.profileStatus); } catch { return {}; } })()
+    : (user?.profileStatus || {});
+  return youtubeService.normalizeVideoLanguage(ps.preferredVideoLanguage || 'en');
+}
 
 /**
  * @route   GET /api/youtube/resolve
@@ -27,7 +36,7 @@ const SAFE_YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
  */
 router.get('/resolve', async (req, res, next) => {
   try {
-    const { skill, topic, course, courseTitle, week, weekNumber, taskTitle, taskDescription } = req.query;
+    const { skill, topic, course, courseTitle, week, weekNumber, taskTitle, taskDescription, language, lang } = req.query;
     const resolvedTopic = topic || taskTitle || '';
     if (!skill && !resolvedTopic) {
       return res.status(400).json({
@@ -36,10 +45,12 @@ router.get('/resolve', async (req, res, next) => {
       });
     }
 
+    const targetLanguage = youtubeService.normalizeVideoLanguage(language || lang || (req.user ? getPreferredLangFromUser(req.user) : 'en'));
     const resolved = await youtubeService.resolveVideoForTask(skill || resolvedTopic, resolvedTopic, {
       courseTitle: courseTitle || course || '',
       weekNumber: weekNumber || week || '',
       taskDescription: taskDescription || '',
+      language: targetLanguage,
     });
     return res.status(200).json({
       success: true,
@@ -57,17 +68,121 @@ router.get('/resolve', async (req, res, next) => {
  */
 router.get('/search', async (req, res, next) => {
   try {
-    const { q, skill, maxResults } = req.query;
+    const { q, skill, maxResults, language, lang } = req.query;
     const query = q || skill || 'computer science';
+    const targetLanguage = youtubeService.normalizeVideoLanguage(language || lang || 'en');
 
     const results = await youtubeService.searchYouTubeVideos(query, {
       skillName: skill,
+      language: targetLanguage,
       maxResults: parseInt(maxResults, 10) || 5,
     });
 
     return res.status(200).json({
       success: true,
       data: results,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * @route   PATCH /api/youtube/language
+ * @desc    Set learner preferred video & notes language ('en' or 'hi') once and refresh pending roadmap videos
+ * @access  Private (Authenticated student/admin)
+ */
+router.patch('/language', protect, async (req, res, next) => {
+  try {
+    const rawLang = String(req.body?.language || req.body?.lang || '').trim().toLowerCase();
+    if (!['en', 'hi', 'english', 'hindi'].includes(rawLang)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Supported video languages are strictly "en" (English) or "hi" (Hindi).',
+      });
+    }
+    const language = youtubeService.normalizeVideoLanguage(rawLang);
+
+    const dbUser = await prisma.user.findUnique({
+      where: { id: String(req.user._id || req.user.id) },
+      select: { id: true, profileStatus: true },
+    });
+    const prevStatus = typeof dbUser?.profileStatus === 'string'
+      ? (() => { try { return JSON.parse(dbUser.profileStatus); } catch { return {}; } })()
+      : (dbUser?.profileStatus && typeof dbUser.profileStatus === 'object' ? { ...dbUser.profileStatus } : {});
+
+    prevStatus.preferredVideoLanguage = language;
+    prevStatus.preferredVideoLanguageSetAt = new Date().toISOString();
+
+    await prisma.user.update({
+      where: { id: String(req.user._id || req.user.id) },
+      data: { profileStatus: prevStatus },
+    });
+
+    // Refresh pending (unverified) tasks across active roadmaps in the newly chosen language
+    const activeRoadmaps = await Roadmap.find({ user: req.user._id, status: 'active' });
+    let reassignedCount = 0;
+    let comingSoonCount = 0;
+
+    for (const rm of activeRoadmaps) {
+      const courseTitle = rm.careerSnapshot?.title || 'Career Roadmap';
+      const tasks = await RoadmapTask.find({ roadmap: rm._id }).sort({ weekNumber: 1, order: 1 });
+      const activeWeekObj = Array.isArray(rm.weekProgress)
+        ? rm.weekProgress.find((w) => w.status === 'in_progress' || w.status === 'awaiting_test')
+        : null;
+      const activeWeekNum = activeWeekObj ? Number(activeWeekObj.weekNumber) : 1;
+
+      const pendingTasks = tasks.filter((t) => !t.isVideoVerified && t.resource?.videoLanguage !== language);
+      const priorityTasks = pendingTasks.filter((t) => Number(t.weekNumber) === activeWeekNum || Number(t.weekNumber) === 1);
+      const deferredTasks = pendingTasks.filter((t) => !priorityTasks.includes(t));
+
+      const persistFn = async (t) => {
+        const tid = String(t._id || t.id || '');
+        if (!tid) return;
+        await prisma.roadmapTask.update({
+          where: { id: tid },
+          data: {
+            isVideoTask: Boolean(t.isVideoTask),
+            resource: t.resource || {},
+          },
+        });
+      };
+
+      await Promise.race([
+        youtubeService.autoAssignVideosForTasks(priorityTasks, {
+          courseTitle,
+          language,
+          concurrency: 2,
+          onlyMissing: false,
+          persistFn,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 4500)),
+      ]);
+
+      reassignedCount += priorityTasks.filter((t) => t.resource?.videoStatus === 'ready').length;
+      comingSoonCount += priorityTasks.filter((t) => t.resource?.videoStatus === 'coming_soon').length;
+
+      if (deferredTasks.length > 0) {
+        setImmediate(() => {
+          youtubeService.autoAssignVideosForTasks(deferredTasks, {
+            courseTitle,
+            language,
+            concurrency: 2,
+            onlyMissing: false,
+            persistFn,
+          }).catch(() => {});
+        });
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Learning language updated to ${language === 'hi' ? 'Hindi (हिंदी)' : 'English'}.`,
+      data: {
+        preferredVideoLanguage: language,
+        reassignedCount,
+        comingSoonCount,
+      },
     });
   } catch (err) {
     next(err);
@@ -120,6 +235,16 @@ router.patch('/tasks/:taskId/switch-video', protect, async (req, res, next) => {
           success: false,
           code: 'WEEK_LOCKED',
           message: `Week ${wk} is locked. Complete the previous week milestone first.`,
+        });
+      }
+
+      const weekTasks = await RoadmapTask.find({ roadmap: ownerRoadmap._id, weekNumber: wk }).sort({ order: 1 });
+      const prevIncomplete = weekTasks.find((t) => Number(t.order) < Number(task.order) && !t.completed);
+      if (prevIncomplete) {
+        return res.status(403).json({
+          success: false,
+          code: 'SEQUENTIAL_TASK_LOCKED',
+          message: `Complete "${prevIncomplete.title}" first before switching videos for this task.`,
         });
       }
     }

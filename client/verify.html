@@ -216,33 +216,34 @@
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 
   <body class="verify-page d-flex flex-column">
-    <!-- Top Navigation -->
-    <header class="verify-nav py-2 sticky-top">
-      <div class="container d-flex align-items-center justify-content-between gap-2 flex-nowrap">
-        <a href="index.html" class="d-flex align-items-center text-decoration-none text-dark gap-2 flex-shrink-0">
-          <img src="assets/logo.svg" alt="Disheera" width="32" height="32" />
-          <span class="fs-5 fw-bold font-monospace text-ink">Dishe<span class="text-primary">era</span></span>
-          <span class="badge bg-primary bg-opacity-10 text-primary font-monospace small ms-1 border border-primary border-opacity-25 d-none d-sm-inline-flex align-items-center">
-            <i class="bi bi-shield-lock-fill me-1"></i> Public Registry
-          </span>
+    <!-- Top Floating Pill Navigation (Homepage Matched) -->
+    <header class="vui-pill-header sticky-top pt-3 px-3" style="z-index: 1040;">
+      <div class="mx-auto bg-white bg-opacity-95 border border-line rounded-pill shadow-sm px-3 px-md-4 d-flex align-items-center justify-content-between gap-2 flex-nowrap" style="max-width: 1400px; min-height: 74px; backdrop-filter: blur(18px);">
+        <a href="index.html" class="d-flex align-items-center text-decoration-none text-dark gap-2.5 flex-shrink-0">
+          <img src="assets/logo.svg" alt="Disheera" width="36" height="36" style="object-fit: contain;" />
+          <div class="d-flex flex-column lh-1">
+            <span class="fs-5 fw-bold text-ink" style="font-family: 'Outfit', sans-serif; letter-spacing: -0.02em;">Disheera</span>
+            <span class="text-secondary text-uppercase fw-semibold" style="font-size: 0.62rem; letter-spacing: 0.08em;">Public Registry</span>
+          </div>
         </a>
 
         <!-- Lookup Search Form in Header (WebMCP Annotated) -->
-        <form id="verifySearchForm" class="d-flex align-items-center gap-2 m-0 flex-grow-1 flex-sm-grow-0 justify-content-end" style="max-width: 340px; min-width: 0;" data-mcp-action="verify_credential" data-mcp-description="Cryptographically verify milestone certificate by identifier" data-mcp-params='{"certificateId": "#inputCertId", "targetUrl": "/verify.html", "method": "GET"}'>
+        <form id="verifySearchForm" class="d-flex align-items-center gap-2 m-0 flex-grow-1 flex-sm-grow-0 justify-content-end" style="max-width: 360px; min-width: 0;" data-mcp-action="verify_credential" data-mcp-description="Cryptographically verify milestone certificate by identifier" data-mcp-params='{"certificateId": "#inputCertId", "targetUrl": "/verify.html", "method": "GET"}'>
           <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-line text-secondary font-mono d-none d-sm-inline-flex">ID:</span>
+            <span class="input-group-text bg-light border-line text-secondary font-mono d-none d-sm-inline-flex rounded-start-pill ps-3">ID:</span>
             <input
               type="text"
               id="inputCertId"
-              class="form-control form-control-sm bg-white text-ink border-line font-mono"
+              class="form-control form-control-sm bg-white text-ink border-line font-mono py-2"
               placeholder="Credential ID"
               required
               data-mcp-param="certificateId"
             />
-            <button class="btn cp-btn-primary btn-sm fw-semibold text-nowrap" type="submit" data-mcp-trigger="verify_credential">
+            <button class="btn cp-btn-primary btn-sm fw-semibold text-nowrap px-3 rounded-end-pill" type="submit" data-mcp-trigger="verify_credential">
               <i class="bi bi-search me-1"></i> <span class="d-none d-sm-inline">Verify</span>
             </button>
           </div>
@@ -253,12 +254,36 @@
     <!-- Main Verification Body -->
     <main class="container py-4 py-md-5 flex-grow-1">
       <section id="verifyIdleState" class="text-center py-5" role="status" aria-live="polite">
-        <div class="card p-4 mx-auto verify-lookup-card border-line">
+        <div class="card p-4 mx-auto verify-lookup-card border-line vui-border-beam vui-glow-card">
           <div class="mb-3" aria-hidden="true">
             <i class="bi bi-search text-primary display-4"></i>
           </div>
-          <h2 class="h4 fw-bold text-ink mb-2">Verify a credential</h2>
-          <p class="text-secondary small mb-0">Enter a credential ID above to see its verification status.</p>
+          <h2 class="h4 fw-bold text-ink mb-2">Verify a Credential</h2>
+          <p class="text-secondary small mb-0">Enter a certificate or passport ID in the lookup bar above to check its authenticity.</p>
+        </div>
+
+        <div class="vui-bento-grid mt-4 text-start mx-auto" style="max-width: 960px;">
+          <div class="vui-bento-card">
+            <span class="vui-bento-icon"><i class="bi bi-fingerprint"></i></span>
+            <div>
+              <h3 class="h6 fw-bold text-ink mb-1">Tamper-Proof Seal</h3>
+              <p class="text-secondary small mb-0">Unique signature tying candidate identity to issue date and role.</p>
+            </div>
+          </div>
+          <div class="vui-bento-card">
+            <span class="vui-bento-icon"><i class="bi bi-github"></i></span>
+            <div>
+              <h3 class="h6 fw-bold text-ink mb-1">Verified Projects</h3>
+              <p class="text-secondary small mb-0">GitHub commits and code structure reviewed for originality.</p>
+            </div>
+          </div>
+          <div class="vui-bento-card">
+            <span class="vui-bento-icon"><i class="bi bi-shield-check"></i></span>
+            <div>
+              <h3 class="h6 fw-bold text-ink mb-1">Proctored Assessments</h3>
+              <p class="text-secondary small mb-0">Scores backed by timed skill checks and live debugging tasks.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -305,7 +330,7 @@
                 <span class="status-pill-authentic">
                   <i class="bi bi-check-circle-fill me-1"></i> VERIFIED ACTIVE & AUTHENTIC
                 </span>
-                <span class="badge bg-secondary bg-opacity-25 text-info font-mono small" id="metaCertId">
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-mono small" id="metaCertId">
                   ID: —
                 </span>
               </div>
@@ -608,5 +633,6 @@
 
     <!-- Verification Controller -->
     <script src="js/verify.js?v=3.9"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>

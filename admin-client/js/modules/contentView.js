@@ -62,10 +62,10 @@ function renderVideosTable(videos, pagination) {
       <tr>
         <td>
           <div style="display: flex; gap: 0.75rem; align-items: center;">
-            <img src="${escapeHtml(v.thumbnailUrl)}" style="width: 64px; height: 36px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border-subtle);" alt="Thumbnail">
+            <img src="${escapeHtml(safeHttpUrl(v.thumbnailUrl, ''))}" style="width: 64px; height: 36px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border-subtle);" alt="Thumbnail">
             <div>
               <div style="font-weight: 600; color: var(--text-primary); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                <a href="${escapeHtml(v.watchUrl)}" target="_blank" style="color: var(--text-primary); text-decoration: none;" title="${escapeHtml(v.title)}">
+                <a href="${escapeHtml(safeHttpUrl(v.watchUrl))}" target="_blank" rel="noopener noreferrer" style="color: var(--text-primary); text-decoration: none;" title="${escapeHtml(v.title)}">
                   ${escapeHtml(v.title)} <i class="bi bi-box-arrow-up-right" style="font-size: 0.75rem;"></i>
                 </a>
               </div>
@@ -80,10 +80,10 @@ function renderVideosTable(videos, pagination) {
         <td style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(v.videoId)}</td>
         <td style="text-align: right;">
           <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
-            <button class="btn-action" onclick="toggleVideoActive('${escapeHtml(v.skillName)}', '${escapeHtml(v.videoId)}', ${v.isActive})" title="${v.isActive ? 'Disable Masterclass' : 'Enable Masterclass'}">
+            <button class="btn-action" onclick="toggleVideoActive(${safeJsArg(v.skillName)}, ${safeJsArg(v.videoId)}, ${Boolean(v.isActive)})" title="${v.isActive ? 'Disable Masterclass' : 'Enable Masterclass'}">
               ${v.isActive ? '<i class="bi bi-pause-fill"></i> Disable' : '<i class="bi bi-play-fill"></i> Enable'}
             </button>
-            <button class="btn-action" style="color: var(--accent-rose);" onclick="openDeleteVideoModal('${escapeHtml(v.skillName)}', '${escapeHtml(v.videoId)}', '${escapeHtml(v.title)}')" title="Delete Video">
+            <button class="btn-action" style="color: var(--accent-rose);" onclick="openDeleteVideoModal(${safeJsArg(v.skillName)}, ${safeJsArg(v.videoId)}, ${safeJsArg(v.title)})" title="Delete Video">
               <i class="bi bi-trash3-fill"></i>
             </button>
           </div>

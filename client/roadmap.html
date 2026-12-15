@@ -628,7 +628,17 @@
                     Check off tasks as you finish them to advance your progress and update your Interactive Route Map.
                   </p>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                  <div class="dropdown">
+                    <button id="roadmapLangBadgeBtn" class="btn cp-btn-outline btn-sm px-3 dropdown-toggle d-inline-flex align-items-center gap-1.5" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch video &amp; study notes language">
+                      <i class="bi bi-translate text-primary"></i>
+                      <span id="roadmapLangBadgeText">Language: EN</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                      <li><button type="button" class="dropdown-item small fw-medium btn-switch-video-lang" data-lang="en"><i class="bi bi-check2 me-2 lang-check-en"></i>English Tutorials &amp; Notes</button></li>
+                      <li><button type="button" class="dropdown-item small fw-medium btn-switch-video-lang" data-lang="hi"><i class="bi bi-check2 me-2 lang-check-hi d-none"></i>Hindi (हिंदी) Tutorials &amp; Notes</button></li>
+                    </ul>
+                  </div>
                   <button id="printRoadmapBtn" class="btn cp-btn-primary btn-sm px-3 d-inline-flex align-items-center" onclick="window.print()" title="Print or save this roadmap as a PDF">
                     <i class="bi bi-printer me-1"></i> Print / Save PDF
                   </button>
@@ -1278,6 +1288,9 @@
                       </div>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mw-100">
+                      <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill" id="vcSecurityShieldBadge" style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; font-size: 0.72rem; font-weight: 600;" title="Cryptographic heartbeat verification active (max 1.5x speed, seek-locked)">
+                        <i class="bi bi-shield-lock-fill"></i><span>Verified Play</span>
+                      </span>
                       <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" id="vcWatchTimerBadge" style="background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums;">
                         <i class="bi bi-clock text-primary"></i><span id="vcWatchTimerText">00:00</span> watched
                       </span>
@@ -1286,6 +1299,7 @@
                       </button>
                     </div>
                   </div>
+                  <div id="vcSecurityWarningBanner" class="d-none px-3 py-2 small fw-medium border-top" style="background: #FFFBEB; border-color: #FDE68A !important; color: #B45309;"></div>
                 </div>
 
                 <!-- Switch Alternative Instructors (21st.dev 2-Column Bento Cards) -->
@@ -1346,17 +1360,89 @@
 
                 <!-- Post-Video Reflection -->
                 <div class="vui-bento-card vui-border-beam bg-white p-3" style="border-radius: 16px;" id="vcReflectionCard">
-                  <h4 class="h6 fw-bold mb-1 d-flex align-items-center gap-1.5" style="font-family: 'Outfit', sans-serif; color: #0F172A;"><i class="bi bi-pencil-square text-success"></i> Topic Reflection &amp; Verify</h4>
-                  <p class="text-secondary mb-2.5" style="font-size: 0.78rem; line-height: 1.5;">
-                    Summarize 2–3 key concepts you learned from this lesson to mark the task verified.
+                  <h4 class="h6 fw-bold mb-1 d-flex align-items-center gap-1.5" style="font-family: 'Outfit', sans-serif; color: #0F172A;"><i class="bi bi-pencil-square text-success"></i> Bilingual Summary &amp; Verify</h4>
+                  <p class="text-secondary mb-2.5" style="font-size: 0.78rem; line-height: 1.5;" id="vcReflectionPromptHint">
+                    Write a short 2–3 sentence summary of what you learned (English, हिंदी, or Hinglish accepted).
                   </p>
-                  <textarea id="vcReflectionInput" class="form-control form-control-sm mb-2.5" rows="3" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; color: #0F172A; font-size: 0.8rem;" placeholder="Explain in your own words what you learned and how it applies to this week's task..."></textarea>
+                  <textarea id="vcReflectionInput" class="form-control form-control-sm mb-2.5" rows="3" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; color: #0F172A; font-size: 0.8rem;" placeholder="Explain in English, Hindi (हिंदी), or Hinglish what concepts you learned from this lesson..."></textarea>
                   <div id="vcVerifyFeedback" class="small d-none mb-2"></div>
                   <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm w-100 fw-semibold rounded-pill" id="vcBtnVerifyVideo">
-                    <i class="bi bi-shield-check me-1"></i> Verify &amp; Complete Task
+                    <i class="bi bi-shield-check me-1"></i> Verify Summary &amp; Complete
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- One-Time Preferred Video & Notes Language Modal (Light Theme Only) -->
+    <div class="modal fade" id="videoLanguageModal" tabindex="-1" aria-labelledby="videoLangModalLabel" aria-hidden="true" data-bs-backdrop="static">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white" style="border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12);">
+          <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #E2E8F0 !important;">
+            <div>
+              <div class="small fw-bold text-primary text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.06em;">Personalize Your Video Chamber</div>
+              <h3 class="h5 fw-bold mb-0 mt-0.5" id="videoLangModalLabel" style="color: #0F172A; font-family: 'Outfit', sans-serif;">Choose Your Learning Language</h3>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4" style="background: #F8FAFC;">
+            <p class="small text-secondary mb-3">Select the language for your roadmap video tutorials and weekly WhatsApp study notes PDF. You can switch this anytime later.</p>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <button type="button" class="w-100 text-start p-3 rounded-4 bg-white border border-2 border-primary-subtle shadow-sm btn-choose-initial-lang" data-lang="en">
+                  <div class="fw-bold mb-1" style="color: #0F172A; font-size: 1rem;">English</div>
+                  <div class="text-secondary" style="font-size: 0.78rem; line-height: 1.4;">Curated English tutorials, concept checks &amp; English PDF notes.</div>
+                </button>
+              </div>
+              <div class="col-sm-6">
+                <button type="button" class="w-100 text-start p-3 rounded-4 bg-white border border-2 border-primary-subtle shadow-sm btn-choose-initial-lang" data-lang="hi">
+                  <div class="fw-bold mb-1" style="color: #0F172A; font-size: 1rem;">हिंदी (Hindi)</div>
+                  <div class="text-secondary" style="font-size: 0.78rem; line-height: 1.4;">हिंदी/Hinglish वीडियो पाठ, सारांश जांच व हिंदी स्टडी नोट्स PDF।</div>
+                </button>
+              </div>
+            </div>
+            <div id="videoLangModalStatus" class="small text-primary mt-3 d-none fw-medium">
+              <span class="spinner-border spinner-border-sm me-1"></span> Assigning tutorials in your chosen language...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Video Completion & WhatsApp Study Notes Delivery Modal (Light Theme Only) -->
+    <div class="modal fade" id="weeklyNotesModal" tabindex="-1" aria-labelledby="weeklyNotesModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white" style="border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12);">
+          <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #E2E8F0 !important;">
+            <div class="d-flex align-items-center gap-2">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 34px; height: 34px; background: #ECFDF5; color: #059669;">
+                <i class="bi bi-whatsapp fs-5"></i>
+              </span>
+              <div>
+                <div class="small fw-bold text-success text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.06em;">Weekly Video Module Mastered</div>
+                <h3 class="h5 fw-bold mb-0" id="weeklyNotesModalLabel" style="color: #0F172A; font-family: 'Outfit', sans-serif;">Study Notes Ready!</h3>
+              </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4" style="background: #F8FAFC;">
+            <p class="small text-secondary mb-3" id="weeklyNotesDeliveryMsg"></p>
+            <div id="weeklyNotesPhoneBox" class="d-none p-3 bg-white rounded-3 border mb-3" style="border-color: #E2E8F0;">
+              <label for="weeklyNotesPhoneInput" class="form-label small fw-semibold mb-1" style="color: #0F172A;">Send Study Notes PDF via WhatsApp</label>
+              <div class="input-group input-group-sm">
+                <input type="tel" id="weeklyNotesPhoneInput" class="form-control" placeholder="+91 98765 43210" />
+                <button type="button" id="btnSendWeeklyNotesWhatsapp" class="btn cp-btn-primary px-3 fw-semibold">Send PDF</button>
+              </div>
+              <div id="weeklyNotesWhatsappStatus" class="small mt-2 d-none"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+              <a id="btnDownloadWeeklyNotesPdf" href="#" target="_blank" rel="noopener noreferrer" class="btn cp-btn-outline btn-sm rounded-pill px-3">
+                <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Download Notes PDF
+              </a>
+              <button type="button" class="btn cp-btn-primary btn-sm rounded-pill px-4" data-bs-dismiss="modal">Done</button>
             </div>
           </div>
         </div>

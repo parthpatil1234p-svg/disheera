@@ -164,11 +164,11 @@
 
         if (statusEl) {
           statusEl.innerHTML = `
-            <span class="text-success fw-semibold">📡 Background Live GPS Connected:</span>
-            Lat ${userLat.toFixed(2)}°N, Lng ${userLng.toFixed(2)}°E · Haversine sorting active across India.
+            <span class="text-success fw-semibold"><i class="bi bi-geo-alt-fill me-1"></i>Location Active:</span>
+            ${userLat.toFixed(2)}°N, ${userLng.toFixed(2)}°E · Sorted by distance
           `;
         }
-        if (btnGpsText) btnGpsText.textContent = 'GPS Active (Locked)';
+        if (btnGpsText) btnGpsText.textContent = 'GPS Active';
         fetchAndRenderRadarCompanies();
       },
       (err) => {
@@ -182,11 +182,11 @@
 
               if (statusEl) {
                 statusEl.innerHTML = `
-                  <span class="text-success fw-semibold">📡 Live Location Connected:</span>
-                  Lat ${userLat.toFixed(2)}°N, Lng ${userLng.toFixed(2)}°E · Haversine sorting active across India.
+                  <span class="text-success fw-semibold"><i class="bi bi-geo-alt-fill me-1"></i>Location Active:</span>
+                  ${userLat.toFixed(2)}°N, ${userLng.toFixed(2)}°E · Sorted by distance
                 `;
               }
-              if (btnGpsText) btnGpsText.textContent = 'GPS Active (Locked)';
+              if (btnGpsText) btnGpsText.textContent = 'GPS Active';
               fetchAndRenderRadarCompanies();
             },
             () => {
@@ -360,8 +360,8 @@
         distCategory = 'Regional Corridor';
       }
 
-      // Check skill matches
-      const renderedSkills = (c.requiredSkills || []).map((skill) => {
+      // Check skill matches (cap at 4 crisp badges per card)
+      const renderedSkills = (c.requiredSkills || []).slice(0, 4).map((skill) => {
         const isMatched = userSkills.some((s) => s.toLowerCase() === skill.toLowerCase() || skill.toLowerCase().includes(s.toLowerCase()));
         if (isMatched) {
           return `<span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2 font-mono" style="font-size:0.73rem;"><i class="bi bi-patch-check-fill me-1"></i>${escapeHtml(skill)}</span>`;
@@ -408,7 +408,7 @@
 
             <!-- Roles -->
             <div class="mb-2.5">
-              <div class="text-secondary small fw-bold font-mono text-uppercase mb-1" style="font-size:0.7rem;">Active Hiring Roles:</div>
+              <div class="text-secondary small fw-bold text-uppercase mb-1" style="font-size:0.68rem;">Hiring Roles</div>
               <div class="d-flex flex-wrap gap-1">
                 ${renderedRoles}
               </div>
@@ -416,7 +416,7 @@
 
             <!-- Required Skills -->
             <div class="mb-3 flex-grow-1">
-              <div class="text-secondary small fw-bold font-mono text-uppercase mb-1" style="font-size:0.7rem;">Verified Skills Required:</div>
+              <div class="text-secondary small fw-bold text-uppercase mb-1" style="font-size:0.68rem;">Key Skills</div>
               <div class="d-flex flex-wrap gap-1">
                 ${renderedSkills}
               </div>

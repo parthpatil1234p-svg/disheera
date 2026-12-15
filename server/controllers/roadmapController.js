@@ -18,7 +18,7 @@ const Career = require('../models/Career');
 const User = require('../models/User');
 const { prisma } = require('../config/prisma');
 const { generateRecommendations } = require('../services/recommendationService');
-const { generateRoadmapTasks, calculateRoadmapProgress, syncUserGraduation } = require('../services/roadmapService');
+const { generateRoadmapTasks, calculateRoadmapProgress, syncUserGraduation, getWeekMetadataForCareer } = require('../services/roadmapService');
 const {
   startWeeklyTest,
   saveWeeklyTestAnswer,
@@ -33,7 +33,27 @@ const {
   evaluateVideoReflection,
 } = require('../services/videoDedicationService');
 const { invalidateDashboardCache } = require('./dashboardController');
-const { autoAssignVideosForTasks } = require('../services/youtubeService');
+const { autoAssignVideosForTasks, normalizeVideoLanguage } = require('../services/youtubeService');
+const {
+  getSequentialTaskLockState,
+  startWatchSession,
+  processHeartbeat,
+  prepareSecuredCheckpoint,
+  verifySecuredCheckpointAnswer,
+  authorizeVideoCompletion,
+} = require('../services/videoSessionService');
+const { dispatchWeeklyNotesToWhatsApp } = require('./whatsappController');
+const { generateWeeklyRoadmapPdf } = require('../services/pdfStudyMaterialService');
+
+function getExplicitUserVideoLanguage(user) {
+  const ps = typeof user?.profileStatus === 'string'
+    ? (() => { try { return JSON.parse(user.profileStatus); } catch { return {}; } })()
+    : (user?.profileStatus || {});
+  if (ps.preferredVideoLanguage === 'hi' || ps.preferredVideoLanguage === 'en') {
+    return ps.preferredVideoLanguage;
+  }
+  return null;
+}
 
 async function persistTaskVideoAssignment(task) {
   const id = String(task?._id || task?.id || '');
@@ -51,8 +71,9 @@ async function persistTaskVideoAssignment(task) {
   }
 }
 
-async function preassignActiveWeekVideos(tasks, courseTitle, targetWeek = 1, timeoutMs = 4000) {
+async function preassignActiveWeekVideos(tasks, courseTitle, targetWeek = 1, timeoutMs = 4000, language = 'en') {
   if (!Array.isArray(tasks) || tasks.length === 0) return;
+  const normLang = normalizeVideoLanguage(language);
   const activeWeekTasks = tasks.filter((t) => Number(t.weekNumber) === Number(targetWeek));
   const otherTasks = tasks.filter((t) => Number(t.weekNumber) !== Number(targetWeek));
 
@@ -60,6 +81,7 @@ async function preassignActiveWeekVideos(tasks, courseTitle, targetWeek = 1, tim
     await Promise.race([
       autoAssignVideosForTasks(activeWeekTasks, {
         courseTitle,
+        language: normLang,
         concurrency: 3,
         onlyMissing: true,
         persistFn: (t) => (t._id || t.id ? persistTaskVideoAssignment(t) : Promise.resolve()),
@@ -69,12 +91,13 @@ async function preassignActiveWeekVideos(tasks, courseTitle, targetWeek = 1, tim
   }
 
   const unassignedOthers = otherTasks.filter(
-    (t) => t.resource?.videoStatus !== 'ready' && t.resource?.videoStatus !== 'coming_soon' && !t.resource?.videoId
+    (t) => (t.resource?.videoStatus !== 'ready' && t.resource?.videoStatus !== 'coming_soon' && !t.resource?.videoId) || (t.resource?.videoLanguage && t.resource.videoLanguage !== normLang && !t.isVideoVerified)
   );
   if (unassignedOthers.length > 0) {
     setImmediate(() => {
       autoAssignVideosForTasks(unassignedOthers, {
         courseTitle,
+        language: normLang,
         concurrency: 2,
         onlyMissing: true,
         persistFn: (t) => (t._id || t.id ? persistTaskVideoAssignment(t) : Promise.resolve()),
@@ -85,25 +108,36 @@ async function preassignActiveWeekVideos(tasks, courseTitle, targetWeek = 1, tim
 const { developerRoadmaps } = require('../data/developerRoadmapsData');
 
 // Helper to group tasks by weekNumber
-const groupTasksByWeek = (tasks, durationWeeks) => {
+const groupTasksByWeek = (tasks, durationWeeks, careerSlug = '', user = null) => {
   const weekMap = new Map();
   for (let w = 1; w <= durationWeeks; w++) {
     weekMap.set(w, []);
   }
 
   tasks.forEach((task) => {
-    if (weekMap.has(task.weekNumber)) {
-      weekMap.get(task.weekNumber).push(task);
+    const raw = typeof task?.toObject === 'function' ? task.toObject() : { ...task };
+    if (weekMap.has(raw.weekNumber)) {
+      weekMap.get(raw.weekNumber).push(raw);
     } else {
-      weekMap.set(task.weekNumber, [task]);
+      weekMap.set(raw.weekNumber, [raw]);
     }
   });
 
   const weeks = [];
   weekMap.forEach((taskList, weekNumber) => {
+    const sortedList = [...taskList].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+    sortedList.forEach((t) => {
+      const seqLock = getSequentialTaskLockState(sortedList, t, user);
+      t.sequentialLocked = Boolean(seqLock.locked);
+      t.sequentialLockReason = seqLock.message || '';
+    });
+    const meta = getWeekMetadataForCareer(careerSlug, weekNumber);
     weeks.push({
       weekNumber,
-      tasks: taskList,
+      moduleTag: meta.moduleTag,
+      weekTheme: meta.weekTheme,
+      learningObjective: meta.learningObjective,
+      tasks: sortedList,
     });
   });
 
@@ -306,10 +340,11 @@ const generateRoadmap = async (req, res, next) => {
     }
 
     // 8b. Automatically pre-assign exact-topic videos (or Coming Soon status) for Week 1 immediately
+    const userPrefLang = getExplicitUserVideoLanguage(req.user) || normalizeVideoLanguage(req.body?.preferredLanguage);
     await Promise.race([
       autoAssignVideosForTasks(
         taskDocuments.filter((t) => Number(t.weekNumber) === 1),
-        { courseTitle: newRoadmap.careerSnapshot?.title || selectedCareer.title, concurrency: 3, onlyMissing: true }
+        { courseTitle: newRoadmap.careerSnapshot?.title || selectedCareer.title, language: userPrefLang, concurrency: 3, onlyMissing: true }
       ),
       new Promise((resolve) => setTimeout(resolve, 4500)),
     ]);
@@ -323,10 +358,10 @@ const generateRoadmap = async (req, res, next) => {
     const createdTasks = await RoadmapTask.insertMany(tasksWithRoadmapId);
 
     // Pre-assign remaining weeks in background so future weeks already have videos stored
-    preassignActiveWeekVideos(createdTasks, newRoadmap.careerSnapshot?.title || selectedCareer.title, -1, 100).catch(() => {});
+    preassignActiveWeekVideos(createdTasks, newRoadmap.careerSnapshot?.title || selectedCareer.title, -1, 100, userPrefLang).catch(() => {});
 
     // 10. Group tasks by week for response
-    const weeks = groupTasksByWeek(createdTasks, weeksCount);
+    const weeks = groupTasksByWeek(createdTasks, weeksCount, selectedCareer.slug, req.user);
 
     invalidateDashboardCache(req.user._id);
 
@@ -562,9 +597,16 @@ const getCurrentRoadmap = async (req, res, next) => {
       }
     }
 
-    await preassignActiveWeekVideos(tasks, courseDisplayTitle, currentWeekNumber, 3500);
+    const explicitUserLang = getExplicitUserVideoLanguage(req.user);
+    const activeLang = explicitUserLang || 'en';
+    await preassignActiveWeekVideos(tasks, courseDisplayTitle, currentWeekNumber, 3500, activeLang);
 
-    const weeks = groupTasksByWeek(tasks, roadmap.durationWeeks);
+    const courseSlug = roadmap.careerSnapshot?.slug || roadmap.career?.slug || '';
+    const weeks = groupTasksByWeek(tasks, roadmap.durationWeeks, courseSlug, req.user);
+    const seqLockedTasks = [];
+    weeks.forEach((w) => {
+      (w.tasks || []).forEach((t) => seqLockedTasks.push(t));
+    });
     const currentWeekString = isCompleted
       ? `All ${roadmap.durationWeeks} Weeks Completed`
       : `Week ${currentWeekNumber} of ${roadmap.durationWeeks}`;
@@ -574,6 +616,8 @@ const getCurrentRoadmap = async (req, res, next) => {
       success: true,
       data: {
         hasRoadmap: true,
+        preferredVideoLanguage: explicitUserLang,
+        effectiveVideoLanguage: activeLang,
         isCompleted,
         canStartNewRoute: canEnroll,
         canEnrollNewRoute: canEnroll,
@@ -640,7 +684,7 @@ const getCurrentRoadmap = async (req, res, next) => {
           currentWeekNumber,
           currentWeekString,
         },
-        tasks,
+        tasks: seqLockedTasks,
         weeks,
       },
     });
@@ -699,6 +743,26 @@ const toggleTask = async (req, res, next) => {
         success: false,
         code: 'WEEK_LOCKED',
         message: `Week ${task.weekNumber} is locked. Complete the previous week milestone first.`,
+      });
+    }
+
+    const weekTasksForSeq = await RoadmapTask.find({ roadmap: activeRoadmap._id, weekNumber: task.weekNumber }).sort({ order: 1 });
+    const seqLock = getSequentialTaskLockState(weekTasksForSeq, task, req.user);
+    if (seqLock.locked) {
+      return res.status(403).json({
+        success: false,
+        code: seqLock.code,
+        message: seqLock.message,
+        blockingTask: seqLock.blockingTask,
+      });
+    }
+
+    const isAdmin = Boolean(req.user.role === 'admin' || req.user.isAdmin);
+    if (!isAdmin && !task.completed && !task.isVideoVerified) {
+      return res.status(403).json({
+        success: false,
+        code: 'VIDEO_VERIFICATION_REQUIRED',
+        message: 'Complete watching this lesson inside the Focus Video Chamber (plus Concept Check and summary) before marking the task complete.',
       });
     }
 
@@ -1318,100 +1382,253 @@ const completeWeekMilestoneController = async (req, res, next) => {
   }
 };
 
-// ── getVideoCheckpointController ─────────────────────────────────
+// ── Video Chamber Session, Sequential Lock & Bilingual Verification Controllers ──
+
+async function verifyTaskAccessAndSequence(req, taskId) {
+  const task = await RoadmapTask.findById(taskId);
+  if (!task) {
+    return { errorStatus: 404, body: { success: false, message: 'Roadmap task not found' } };
+  }
+
+  const isAdmin = Boolean(req.user?.role === 'admin' || req.user?.isAdmin);
+  const activeRoadmap = await Roadmap.findOne(
+    isAdmin
+      ? { _id: task.roadmap }
+      : { _id: task.roadmap, user: req.user._id, status: { $in: ['active', 'completed'] } }
+  );
+
+  if (!activeRoadmap) {
+    return {
+      errorStatus: 403,
+      body: { success: false, message: 'You are not authorized to access this roadmap task' },
+    };
+  }
+
+  if (isWeekLockedForUser(activeRoadmap, task.weekNumber, req.user)) {
+    return {
+      errorStatus: 403,
+      body: {
+        success: false,
+        code: 'WEEK_LOCKED',
+        message: `Week ${task.weekNumber} is locked. Complete the previous week milestone first.`,
+      },
+    };
+  }
+
+  const weekTasks = await RoadmapTask.find({ roadmap: activeRoadmap._id, weekNumber: task.weekNumber }).sort({ order: 1 });
+  const seqLock = getSequentialTaskLockState(weekTasks, task, req.user);
+  if (seqLock.locked) {
+    return {
+      errorStatus: 403,
+      body: {
+        success: false,
+        code: seqLock.code,
+        message: seqLock.message,
+        blockingTask: seqLock.blockingTask,
+      },
+    };
+  }
+
+  return { task, activeRoadmap, weekTasks, isAdmin };
+}
+
+/**
+ * POST /api/roadmaps/tasks/:taskId/video-session/start
+ * Enforces week + sequential task locks and issues an HMAC-signed watch session token.
+ */
+const startVideoSessionController = async (req, res, next) => {
+  try {
+    const access = await verifyTaskAccessAndSequence(req, req.params.taskId);
+    if (access.errorStatus) {
+      return res.status(access.errorStatus).json(access.body);
+    }
+
+    const lang = getExplicitUserVideoLanguage(req.user) || normalizeVideoLanguage(req.body?.language || 'en');
+    const sessionData = await startWatchSession({
+      userId: req.user._id,
+      task: access.task,
+      language: lang,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: sessionData,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/roadmaps/tasks/:taskId/video-session/heartbeat
+ * Validates active playback heartbeats, enforces 1.5x max speed & blocks seeking ahead.
+ */
+const heartbeatVideoSessionController = async (req, res, next) => {
+  try {
+    const { taskId } = req.params;
+    const {
+      sessionToken,
+      partIndex = 0,
+      playerState = 1,
+      playbackRate = 1,
+      currentTime = 0,
+      durationSeconds = 0,
+      tabVisible = true,
+    } = req.body || {};
+
+    const hb = await processHeartbeat({
+      userId: req.user._id,
+      taskId,
+      sessionToken,
+      partIndex,
+      playerState,
+      playbackRate,
+      currentTime,
+      durationSeconds,
+      tabVisible,
+    });
+
+    if (!hb.ok) {
+      return res.status(hb.status || 400).json({
+        success: false,
+        code: hb.code,
+        message: hb.message,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: hb.data,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 /**
  * GET /api/roadmaps/tasks/:taskId/video-checkpoint
- * Retrieves or dynamically generates a 1-question pulse checkpoint for mid-video pause.
+ * Retrieves a 1-question pulse checkpoint without exposing correctIndex to client DevTools.
  */
 const getVideoCheckpointController = async (req, res, next) => {
   try {
-    const { taskId } = req.params;
-    const task = await RoadmapTask.findById(taskId);
-    if (!task) {
-      return res.status(404).json({ success: false, message: 'Roadmap task not found' });
+    const access = await verifyTaskAccessAndSequence(req, req.params.taskId);
+    if (access.errorStatus) {
+      return res.status(access.errorStatus).json(access.body);
     }
 
-    const isAdmin = Boolean(req.user.role === 'admin' || req.user.isAdmin);
-    if (!isAdmin) {
-      const ownerRoadmap = await Roadmap.findOne({ _id: task.roadmap, user: req.user._id });
-      if (!ownerRoadmap) {
-        return res.status(403).json({
-          success: false,
-          message: 'You are not authorized to access checkpoints for this roadmap task',
-        });
-      }
-      if (isWeekLockedForUser(ownerRoadmap, task.weekNumber, req.user)) {
-        return res.status(403).json({
-          success: false,
-          code: 'WEEK_LOCKED',
-          message: `Week ${task.weekNumber} is locked. Complete the previous week milestone first.`,
-        });
-      }
-    }
-
+    const lang = getExplicitUserVideoLanguage(req.user) || 'en';
     const checkpointData = await getVideoConceptCheckpoint({
-      taskTitle: task.title,
-      skillName: task.skillName || task.title,
-      videoTitle: task.resource?.title || task.title,
+      taskTitle: access.task.title,
+      skillName: access.task.skillName || access.task.title,
+      videoTitle: access.task.resource?.title || access.task.title,
+      language: lang,
     });
 
-    res.status(200).json(checkpointData);
+    const securedCheckpoint = await prepareSecuredCheckpoint({
+      userId: req.user._id,
+      taskId: req.params.taskId,
+      sessionToken: req.query.sessionToken || req.headers['x-video-session-token'],
+      checkpoint: checkpointData.checkpoint,
+    });
+
+    res.status(200).json({
+      success: true,
+      source: checkpointData.source,
+      checkpoint: securedCheckpoint,
+    });
   } catch (error) {
     next(error);
   }
 };
 
-// ── verifyVideoLearningController ────────────────────────────────
+/**
+ * POST /api/roadmaps/tasks/:taskId/video-checkpoint/verify
+ * Verifies the student's Concept Check MCQ answer strictly on the server.
+ */
+const verifyVideoCheckpointController = async (req, res, next) => {
+  try {
+    const access = await verifyTaskAccessAndSequence(req, req.params.taskId);
+    if (access.errorStatus) {
+      return res.status(access.errorStatus).json(access.body);
+    }
+
+    const { sessionToken, checkpointToken, selectedIndex } = req.body || {};
+    const result = await verifySecuredCheckpointAnswer({
+      userId: req.user._id,
+      taskId: req.params.taskId,
+      sessionToken,
+      checkpointToken,
+      selectedIndex,
+    });
+
+    if (!result.ok) {
+      return res.status(result.status || 400).json({
+        success: false,
+        code: result.code,
+        message: result.message,
+      });
+    }
+
+    if (result.passed) {
+      access.task.videoMidCheckPassed = true;
+      await access.task.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      passed: Boolean(result.passed),
+      explanation: result.explanation || '',
+      message: result.message || '',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 /**
  * POST /api/roadmaps/tasks/:taskId/verify-video
- * Verifies active video watch time and evaluates post-video student reflection.
+ * Enforces sequential locks + server watch-session authorization + bilingual reflection grading,
+ * and auto-dispatches Weekly Study Notes PDF via WhatsApp upon completing the final video of a week.
  */
 const verifyVideoLearningController = async (req, res, next) => {
   try {
     const { taskId } = req.params;
     const {
-      watchTimeSeconds = 0,
-      durationSeconds = 0,
-      maxWatchedTime = 0,
-      midCheckPassed = false,
+      sessionToken = '',
       reflectionText = '',
       activeVideoTitle = '',
-    } = req.body;
+    } = req.body || {};
 
-    const task = await RoadmapTask.findById(taskId);
-    if (!task) {
-      return res.status(404).json({ success: false, message: 'Roadmap task not found' });
+    const access = await verifyTaskAccessAndSequence(req, taskId);
+    if (access.errorStatus) {
+      return res.status(access.errorStatus).json(access.body);
     }
+    const { task, activeRoadmap, isAdmin } = access;
 
-    const activeRoadmap = await Roadmap.findOne({
-      _id: task.roadmap,
-      user: req.user._id,
-      status: { $in: ['active', 'completed'] },
+    // 1. Server-authoritative watch-session & Concept Check gate
+    const authCheck = await authorizeVideoCompletion({
+      userId: req.user._id,
+      task,
+      sessionToken,
+      isAdmin,
     });
-
-    if (!activeRoadmap) {
-      return res.status(403).json({
+    if (!authCheck.allowed) {
+      return res.status(authCheck.status || 403).json({
         success: false,
-        message: 'You are not authorized to verify this roadmap task',
+        code: authCheck.code,
+        message: authCheck.message,
       });
     }
 
-    if (isWeekLockedForUser(activeRoadmap, task.weekNumber, req.user)) {
-      return res.status(403).json({
-        success: false,
-        code: 'WEEK_LOCKED',
-        message: `Week ${task.weekNumber} is locked. Complete the previous week milestone first.`,
-      });
-    }
+    const lang = getExplicitUserVideoLanguage(req.user) || normalizeVideoLanguage(task.resource?.videoLanguage || 'en');
 
-    const isAdmin = Boolean(req.user.role === 'admin' || req.user.isAdmin);
-
-    // Evaluate reflection via AI / heuristic engine
+    // 2. Evaluate bilingual reflection via AI / heuristic engine (English, Hindi Devanagari, Hinglish)
     const evalResult = await evaluateVideoReflection({
       taskTitle: task.title,
       skillName: task.skillName || task.title,
       videoTitle: activeVideoTitle || task.resource?.title || task.title,
       reflectionText,
+      language: lang,
     });
 
     if (!evalResult.passed && !isAdmin) {
@@ -1427,13 +1644,13 @@ const verifyVideoLearningController = async (req, res, next) => {
       });
     }
 
-    // Save verified state on task
+    // 3. Save verified state strictly from server-computed telemetry
     task.isVideoVerified = true;
     task.videoVerifiedAt = new Date();
-    task.videoWatchTimeSeconds = Math.max(task.videoWatchTimeSeconds || 0, Number(watchTimeSeconds) || 0);
-    task.videoDurationSeconds = Math.max(task.videoDurationSeconds || 0, Number(durationSeconds) || 0);
-    task.videoMaxWatchedTime = Math.max(task.videoMaxWatchedTime || 0, Number(maxWatchedTime) || 0);
-    task.videoMidCheckPassed = Boolean(midCheckPassed) || true;
+    task.videoWatchTimeSeconds = Math.max(task.videoWatchTimeSeconds || 0, Number(authCheck.watchTimeSeconds) || 0);
+    task.videoDurationSeconds = Math.max(task.videoDurationSeconds || 0, Number(authCheck.durationSeconds) || 0);
+    task.videoMaxWatchedTime = Math.max(task.videoMaxWatchedTime || 0, Number(authCheck.maxWatchedTime) || 0);
+    task.videoMidCheckPassed = Boolean(authCheck.midCheckPassed);
     task.videoReflectionSummary = reflectionText;
     task.videoAiScore = evalResult.score;
     task.videoAiFeedback = evalResult.feedback;
@@ -1441,23 +1658,66 @@ const verifyVideoLearningController = async (req, res, next) => {
     task.completedAt = new Date();
     await task.save();
 
-    // Recalculate roadmap progress
+    // 4. Recalculate roadmap progress & check week video completion
     const updatedRoadmap = await calculateRoadmapProgress(activeRoadmap._id);
-
-    // If all tasks for this week are completed, transition week from in_progress to awaiting_test
-    const weekTasks = await RoadmapTask.find({ roadmap: activeRoadmap._id, weekNumber: task.weekNumber });
+    const weekTasks = await RoadmapTask.find({ roadmap: activeRoadmap._id, weekNumber: task.weekNumber }).sort({ order: 1 });
     const allWeekTasksDone = weekTasks.length > 0 && weekTasks.every((t) => t.completed);
+
+    let notesDispatch = null;
     if (updatedRoadmap.weekProgress) {
       const wp = updatedRoadmap.weekProgress.find((w) => w.weekNumber === task.weekNumber);
       if (wp && wp.status !== 'passed') {
         if (allWeekTasksDone && wp.status === 'in_progress') {
           wp.status = 'awaiting_test';
-          await updatedRoadmap.save();
         } else if (!allWeekTasksDone && wp.status === 'awaiting_test') {
           wp.status = 'in_progress';
-          await updatedRoadmap.save();
         }
       }
+
+      if (allWeekTasksDone) {
+        if (wp && !wp.notesDispatchedAt) {
+          try {
+            const dispatchRes = await dispatchWeeklyNotesToWhatsApp({
+              user: req.user,
+              roadmap: updatedRoadmap,
+              weekNumber: task.weekNumber,
+              tasks: weekTasks,
+              language: lang,
+            });
+            notesDispatch = {
+              dispatched: dispatchRes.dispatched,
+              requiresPhone: dispatchRes.requiresPhone,
+              provider: dispatchRes.provider || null,
+              phone: dispatchRes.phone || null,
+              filename: dispatchRes.filename,
+              language: dispatchRes.language,
+              downloadUrl: dispatchRes.downloadUrl,
+              weekNumber: task.weekNumber,
+            };
+            if (dispatchRes.dispatched) {
+              wp.notesDispatchedAt = new Date().toISOString();
+            }
+          } catch (notesErr) {
+            console.warn('[RoadmapController] Auto WhatsApp notes dispatch warning:', notesErr.message);
+            notesDispatch = {
+              dispatched: false,
+              requiresPhone: !req.user?.phone,
+              downloadUrl: `/api/roadmaps/weeks/${task.weekNumber}/notes-pdf?language=${lang}`,
+              weekNumber: task.weekNumber,
+            };
+          }
+        } else {
+          notesDispatch = {
+            dispatched: true,
+            alreadySent: true,
+            requiresPhone: false,
+            language: lang,
+            downloadUrl: `/api/roadmaps/weeks/${task.weekNumber}/notes-pdf?language=${lang}`,
+            weekNumber: task.weekNumber,
+          };
+        }
+      }
+      await updatedRoadmap.save();
     }
 
     res.status(200).json({
@@ -1475,6 +1735,8 @@ const verifyVideoLearningController = async (req, res, next) => {
           videoAiFeedback: task.videoAiFeedback,
         },
         evaluation: evalResult,
+        allWeekTasksDone,
+        notesDispatch,
         roadmap: {
           id: updatedRoadmap._id,
           _id: updatedRoadmap._id,
@@ -1488,6 +1750,45 @@ const verifyVideoLearningController = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+/**
+ * GET /api/roadmaps/weeks/:weekNumber/notes-pdf
+ * Streams bilingual Hindi/English Weekly Study Notes & Learner Summary PDF directly.
+ */
+const downloadWeekNotesPdfController = async (req, res, next) => {
+  try {
+    const weekNumber = Math.max(1, Math.min(12, parseInt(req.params.weekNumber, 10) || 1));
+    const lang = normalizeVideoLanguage(req.query.language || getExplicitUserVideoLanguage(req.user) || 'en');
+    const activeRoadmap = await Roadmap.findOne({
+      user: req.user._id,
+      status: { $in: ['active', 'completed'] },
+    }).sort({ createdAt: -1 });
+
+    const careerTitle = activeRoadmap?.careerSnapshot?.title || 'Career Roadmap';
+    const careerSlug = activeRoadmap?.careerSnapshot?.slug || '';
+    const weekTasks = activeRoadmap?._id
+      ? await RoadmapTask.find({ roadmap: activeRoadmap._id, weekNumber }).sort({ order: 1 })
+      : [];
+    const weekMeta = careerSlug ? getWeekMetadataForCareer(careerSlug, weekNumber) : {};
+
+    const pdfBuffer = await generateWeeklyRoadmapPdf({
+      careerTitle,
+      weekNumber,
+      studentName: req.user?.name || 'Student',
+      language: lang,
+      roadmapData: activeRoadmap,
+      tasks: weekTasks,
+      weekMeta,
+    });
+
+    const filename = `Disheera_${careerTitle.replace(/\s+/g, '_')}_Week_${weekNumber}_${lang.toUpperCase()}_Notes.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(pdfBuffer);
+  } catch (err) {
+    next(err);
   }
 };
 
@@ -1653,8 +1954,12 @@ module.exports = {
   recordWeeklyTestViolationController,
   disqualifyWeeklyTestController,
   completeWeekMilestoneController,
+  startVideoSessionController,
+  heartbeatVideoSessionController,
   getVideoCheckpointController,
+  verifyVideoCheckpointController,
   verifyVideoLearningController,
+  downloadWeekNotesPdfController,
   triggerStreakNudgeTestController,
   getDeveloperRoadmapTracks,
   getDeveloperRoadmapBySlug,

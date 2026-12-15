@@ -9,12 +9,10 @@ const path = require('path');
 const filePath = path.join(__dirname, '../client/recruiter-dashboard.html');
 const content = fs.readFileSync(filePath, 'utf8');
 
-// Expected existing DOM IDs from client/recruiter-dashboard.html
+// Expected existing DOM IDs from client/recruiter-dashboard.html (Corporate Recruiter scope only)
 const requiredIds = [
   "applicantRadarModal",
   "applicantRadarModalLabel",
-  "btnModeCorporate",
-  "btnModeTpo",
   "btnRecruiterLogout",
   "btnRefreshJobs",
   "btnSubmitJob",
@@ -46,10 +44,6 @@ const requiredIds = [
   "modalRecruiterPlanDetails",
   "modalRecruiterPlanDetailsLabel",
   "modalUnlocksProgressText",
-  "naacEmployabilityScore",
-  "naacPowQuotient",
-  "naacProjectedPlacement",
-  "naacVdiAvg",
   "navCompanyName",
   "postJobModal",
   "postJobModalLabel",
@@ -66,14 +60,6 @@ const requiredIds = [
   "salaryMinInput",
   "skillPresetChips",
   "skillsInput",
-  "tpoBatchFilterSelect",
-  "tpoBatchYearDisplay",
-  "tpoCockpitView",
-  "tpoCollegeNameDisplay",
-  "tpoHeatmapBody",
-  "tpoInterventionTriggersList",
-  "tpoMarketRadarChart",
-  "tpoStudentsMonitoredCount",
   "workplaceSelect"
 ];
 
@@ -91,6 +77,15 @@ if (missing.length > 0) {
 } else {
   console.log(`SUCCESS: All ${requiredIds.length} expected recruiter DOM IDs verified!`);
 }
+
+// Verify Campus TPO Cockpit is strictly excluded from Corporate Recruiter Dashboard (lives at tpo-dashboard.html)
+for (const forbidden of ['tpoCockpitView', 'btnModeTpo', 'tpo-cockpit.js']) {
+  if (content.includes(forbidden)) {
+    console.error(`FAIL: Obsolete Campus TPO fragment '${forbidden}' still present on recruiter-dashboard.html`);
+    process.exit(1);
+  }
+}
+console.log('SUCCESS: Campus TPO cleanly separated from Corporate Recruiter Dashboard!');
 
 // Check Stitch enhancements
 const stitchChecks = [

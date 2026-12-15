@@ -55,6 +55,57 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let currentRoadmap = null;
   let currentTasks = [];
+  let currentWeeks = [];
+  let preferredVideoLanguage = null;
+  let effectiveVideoLanguage = 'en';
+
+  function syncLanguageUi() {
+    const langText = document.getElementById('roadmapLangBadgeText');
+    const enCheck = document.querySelector('.lang-check-en');
+    const hiCheck = document.querySelector('.lang-check-hi');
+    if (langText) {
+      langText.textContent = effectiveVideoLanguage === 'hi' ? 'Language: हिंदी (HI)' : 'Language: EN';
+    }
+    if (enCheck) enCheck.classList.toggle('d-none', effectiveVideoLanguage === 'hi');
+    if (hiCheck) hiCheck.classList.toggle('d-none', effectiveVideoLanguage !== 'hi');
+  }
+
+  async function switchLearningLanguage(lang, statusEl = null) {
+    if (!['en', 'hi'].includes(lang)) return;
+    if (statusEl) statusEl.classList.remove('d-none');
+    try {
+      const res = await window.API.patch('/youtube/language', { language: lang }, { auth: true });
+      if (res?.success) {
+        preferredVideoLanguage = res.data?.preferredVideoLanguage || lang;
+        effectiveVideoLanguage = preferredVideoLanguage;
+        syncLanguageUi();
+        showAlert(`Video tutorials & weekly PDF notes switched to ${lang === 'hi' ? 'Hindi (हिंदी)' : 'English'}.`, 'success');
+        await loadRoadmap();
+      }
+    } catch (err) {
+      showAlert(err.message || 'Unable to update language preference.', 'warning');
+    } finally {
+      if (statusEl) statusEl.classList.add('d-none');
+    }
+  }
+
+  document.querySelectorAll('.btn-switch-video-lang').forEach((btn) => {
+    btn.addEventListener('click', () => switchLearningLanguage(btn.getAttribute('data-lang')));
+  });
+
+  document.querySelectorAll('.btn-choose-initial-lang').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const lang = btn.getAttribute('data-lang');
+      const statusEl = document.getElementById('videoLangModalStatus');
+      document.querySelectorAll('.btn-choose-initial-lang').forEach((b) => { b.disabled = true; });
+      await switchLearningLanguage(lang, statusEl);
+      document.querySelectorAll('.btn-choose-initial-lang').forEach((b) => { b.disabled = false; });
+      const modalEl = document.getElementById('videoLanguageModal');
+      if (modalEl && window.bootstrap?.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
+    });
+  });
 
   const showAlert = (message, type = 'danger') => {
     if (!alertContainer) return;
@@ -184,10 +235,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (res.success && res.data?.roadmap) {
         currentRoadmap = res.data.roadmap;
         currentTasks = res.data.tasks || [];
+        currentWeeks = res.data.weeks || [];
         allActiveRoadmaps = res.data.activeRoadmaps || [];
         allCompletedRoadmaps = res.data.completedRoadmaps || [];
+        preferredVideoLanguage = res.data.preferredVideoLanguage || null;
+        effectiveVideoLanguage = res.data.effectiveVideoLanguage || preferredVideoLanguage || 'en';
+        syncLanguageUi();
         renderTrackSwitcher();
         renderRoadmap();
+
+        if (!window.Auth?.isAdmin() && !preferredVideoLanguage && !sessionStorage.getItem('disheeraLangPromptShown')) {
+          sessionStorage.setItem('disheeraLangPromptShown', '1');
+          const langModalEl = document.getElementById('videoLanguageModal');
+          if (langModalEl && window.bootstrap?.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(langModalEl).show();
+          }
+        }
       } else {
         emptyState.classList.remove('d-none');
       }
@@ -327,7 +390,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         firstIncompleteFound = true;
       }
 
-      const weekTitle = tasks[0]?.title ? tasks[0].title.split(':')[0] : `Week ${weekNumber}`;
+      const weekMeta = (currentWeeks || []).find((w) => Number(w.weekNumber) === weekNumber) || null;
+      const weekTitle = weekMeta?.weekTheme || (tasks[0]?.title ? tasks[0].title.split(':')[0] : `Week ${weekNumber}`);
       const skillName = tasks[0]?.skill?.displayName || tasks[0]?.skill?.name || '';
 
       // Clean status determination:
@@ -530,6 +594,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       weekCard.className = `week-card card p-4 mb-4 ${statusCardClass}`;
       weekCard.id = `week-card-${weekNumber}`;
 
+      const weekMetaCard = (currentWeeks || []).find((w) => Number(w.weekNumber) === weekNumber) || null;
+      const moduleBadgeHtml = weekMetaCard?.moduleTag
+        ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold" style="font-size: 0.72rem;">${escapeHtml(weekMetaCard.moduleTag)}</span>`
+        : '';
+      const weekThemeLine = weekMetaCard?.weekTheme
+        ? `<div class="fw-semibold text-ink small mt-1">${escapeHtml(weekMetaCard.weekTheme)}</div>`
+        : '';
+      const weekObjectiveLine = weekMetaCard?.learningObjective
+        ? `<p class="text-secondary small mb-1">${escapeHtml(weekMetaCard.learningObjective)}</p>`
+        : '';
+
       weekCard.innerHTML = `
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 pb-3 border-bottom gap-2">
           <div class="d-flex align-items-center gap-3">
@@ -539,10 +614,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h3 class="h5 fw-bold text-ink mb-0">Week ${weekNumber}</h3>
+                ${moduleBadgeHtml}
                 ${statusBadgeHtml}
               </div>
+              ${weekThemeLine}
+              ${weekObjectiveLine}
               <p class="text-muted small mb-0 d-inline-flex align-items-center gap-1">
-                ${tasks[0]?.skill ? `Mastering skill: ${window.TechLogos?.getLogoImg(tasks[0].skill.name || tasks[0].skill.displayName, { size: 15, className: 'me-1' }) || ''}<strong class="text-teal">${escapeHtml(tasks[0].skill.displayName || tasks[0].skill.name)}</strong>` : 'Core Career Competencies'}
+                ${tasks[0]?.skill ? `Focus Competency: ${window.TechLogos?.getLogoImg(tasks[0].skill.name || tasks[0].skill.displayName, { size: 15, className: 'me-1' }) || ''}<strong class="text-teal">${escapeHtml(tasks[0].skill.displayName || tasks[0].skill.name)}</strong>` : 'Core Career Competencies'}
               </p>
             </div>
           </div>
@@ -554,7 +632,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         <!-- Tasks List -->
         <div class="tasks-list d-flex flex-column gap-3" id="week-tasks-${weekNumber}">
           ${tasks
-            .map((task) => {
+            .map((task, tIdx) => {
+              const isAdminUser = Boolean(window.Auth?.isAdmin());
+              const priorIncompleteTask = tasks.slice(0, tIdx).find((pt) => !pt.completed);
+              const isSequentialLocked = !isAdminUser && !isGraduated && !isLocked && Boolean(task.sequentialLocked || priorIncompleteTask);
+              const isEffectiveLocked = isLocked || isSequentialLocked;
+              const lockHint = isLocked
+                ? 'Complete previous week milestone to unlock'
+                : (task.sequentialLockReason || (priorIncompleteTask ? `Complete "${priorIncompleteTask.title}" first to unlock` : 'Complete previous lesson first'));
               let isYouTubeUrl = false;
               if (task.resource?.url && typeof task.resource.url === 'string') {
                 try {
@@ -600,10 +685,15 @@ document.addEventListener('DOMContentLoaded', async () => {
               }
 
               const isTaskDone = task.completed || isGraduated;
-              const isCheckboxDisabled = isLocked || isGraduated;
+              const isCheckboxDisabled = isEffectiveLocked || isGraduated || (!isAdminUser && !task.isVideoVerified && !isTaskDone);
+              const videoBtnHtml = isEffectiveLocked
+                ? `<button type="button" class="btn btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" disabled style="font-size: 0.72rem; height: 26px; line-height: 24px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #64748B;" title="${escapeHtml(lockHint)}"><i class="bi bi-lock-fill"></i><span>Locked</span></button>`
+                : ((task.videoComingSoon || task.videoStatus === 'coming_soon' || task.resource?.videoStatus === 'coming_soon' || task.hasVideo === false || vcComingSoonTaskIds.has(String(task._id)))
+                  ? `<button type="button" class="btn btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" style="font-size: 0.72rem; height: 26px; line-height: 24px; background: #FFFBEB; border: 1px solid #FCD34D; color: #B45309;" title="Video lesson coming soon — click to view weekly study brief"><i class="bi bi-hourglass-split"></i><span>Coming Soon</span></button>`
+                  : `<button type="button" class="btn ${task.isVideoVerified ? 'btn-outline-success' : 'btn-outline-primary'} btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" style="font-size: 0.72rem; height: 26px; line-height: 24px;" title="${escapeHtml(task.resource?.videoTitle ? `Watch assigned video: ${task.resource.videoTitle}` : 'Open Multi-Part Focus Video Chamber for this weekly topic')}"><i class="bi ${task.isVideoVerified ? 'bi-patch-check-fill' : 'bi-play-circle-fill'}"></i><span>${task.isVideoVerified ? 'Video Verified (Rewatch)' : (task.resource?.partsCount > 1 ? `Focus Video (${task.resource.partsCount} Parts)` : 'Focus Video Chamber')}</span></button>`);
               return `
-                <div class="task-item d-flex align-items-start gap-3 ${isTaskDone ? 'is-completed' : ''}" data-task-id="${task._id}">
-                  <div class="task-checkbox-wrap pt-1">
+                <div class="task-item d-flex align-items-start gap-3 ${isTaskDone ? 'is-completed' : ''} ${isEffectiveLocked ? 'opacity-75' : ''}" data-task-id="${task._id}">
+                  <div class="task-checkbox-wrap pt-1" title="${!isTaskDone && !isAdminUser ? 'Complete via Focus Video Chamber to verify' : ''}">
                     <input
                       type="checkbox"
                       class="form-check-input task-checkbox-input"
@@ -627,7 +717,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <span class="text-secondary small font-mono" style="font-size: 0.72rem;">
                           <i class="bi bi-clock me-1"></i>${task.estimatedHours || 2}h
                         </span>
-                        ${(task.videoComingSoon || task.videoStatus === 'coming_soon' || task.resource?.videoStatus === 'coming_soon' || task.hasVideo === false || vcComingSoonTaskIds.has(String(task._id))) ? `<button type="button" class="btn btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" ${isLocked ? 'disabled' : ''} style="font-size: 0.72rem; height: 26px; line-height: 24px; background: #FFFBEB; border: 1px solid #FCD34D; color: #B45309;" title="Video lesson coming soon — click to view weekly study brief"><i class="bi bi-hourglass-split"></i><span>Coming Soon</span></button>` : `<button type="button" class="btn ${task.isVideoVerified ? 'btn-outline-success' : 'btn-outline-primary'} btn-sm py-0 px-2 btn-open-video-chamber d-inline-flex align-items-center gap-1" data-task-id="${task._id}" ${isLocked ? 'disabled' : ''} style="font-size: 0.72rem; height: 26px; line-height: 24px;" title="${escapeHtml(task.resource?.videoTitle ? `Watch assigned video: ${task.resource.videoTitle}` : 'Open Multi-Part Focus Video Chamber for this weekly topic')}"><i class="bi ${task.isVideoVerified ? 'bi-patch-check-fill' : 'bi-play-circle-fill'}"></i><span>${task.isVideoVerified ? 'Video Verified (Rewatch)' : (task.resource?.partsCount > 1 ? `Focus Video (${task.resource.partsCount} Parts)` : 'Focus Video Chamber')}</span></button>`} ${resourceBadge}
+                        ${videoBtnHtml} ${resourceBadge}
                         ${projectLinkHtml}
                       </div>
                     </div>
@@ -2133,7 +2223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     switchRoadmapView('explorer');
   }
 
-  // ── Focus Video Chamber Controller (Multi-Part Exact-Topic Player) ──
+  // ── Focus Video Chamber Controller (Hardened Bilingual Multi-Part Player) ──
   const vcComingSoonTaskIds = new Set();
   const vcState = {
     task: null,
@@ -2148,9 +2238,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     durationSeconds: 0,
     midCheckPassed: false,
     checkpointData: null,
+    checkpointToken: null,
+    sessionToken: null,
+    activeNotesDispatch: null,
     ytPlayer: null,
     timerInterval: null,
+    heartbeatInterval: null,
+    lastWarningAt: 0,
   };
+
+  function showVcSecurityWarning(msg) {
+    const banner = document.getElementById('vcSecurityWarningBanner');
+    if (!banner) return;
+    if (!msg) {
+      banner.classList.add('d-none');
+      banner.textContent = '';
+      return;
+    }
+    banner.textContent = msg;
+    banner.classList.remove('d-none');
+    vcState.lastWarningAt = Date.now();
+    setTimeout(() => {
+      if (Date.now() - vcState.lastWarningAt >= 4500) {
+        banner.classList.add('d-none');
+      }
+    }, 4800);
+  }
 
   function formatSec(sec) {
     const s = Math.max(0, Math.floor(sec || 0));
@@ -2164,12 +2277,82 @@ document.addEventListener('DOMContentLoaded', async () => {
       clearInterval(vcState.timerInterval);
       vcState.timerInterval = null;
     }
+    if (vcState.heartbeatInterval) {
+      clearInterval(vcState.heartbeatInterval);
+      vcState.heartbeatInterval = null;
+    }
     try {
       if (vcState.ytPlayer && typeof vcState.ytPlayer.destroy === 'function') {
         vcState.ytPlayer.destroy();
       }
     } catch (_) {}
     vcState.ytPlayer = null;
+    showVcSecurityWarning('');
+  }
+
+  async function sendVcHeartbeat(overridePlayerState = null) {
+    const taskId = vcState.task?._id || vcState.task?.id;
+    if (!taskId || !vcState.sessionToken) return null;
+    let playerState = overridePlayerState !== null ? overridePlayerState : 1;
+    let playbackRate = 1;
+    let currentTime = vcState.partWatchSeconds;
+    let durationSeconds = vcState.durationSeconds || 0;
+
+    if (vcState.ytPlayer && typeof vcState.ytPlayer.getPlayerState === 'function') {
+      if (overridePlayerState === null) {
+        playerState = Number(vcState.ytPlayer.getPlayerState());
+      }
+      playbackRate = Number(vcState.ytPlayer.getPlaybackRate?.() || 1);
+      currentTime = Number(vcState.ytPlayer.getCurrentTime?.() || 0);
+      durationSeconds = Number(vcState.ytPlayer.getDuration?.() || durationSeconds);
+    }
+
+    try {
+      const hb = await window.API.post(
+        `/roadmaps/tasks/${taskId}/video-session/heartbeat`,
+        {
+          sessionToken: vcState.sessionToken,
+          partIndex: vcState.activePartIndex,
+          playerState,
+          playbackRate,
+          currentTime,
+          durationSeconds,
+          tabVisible: !document.hidden,
+        },
+        { auth: true }
+      );
+      if (hb?.success && hb.data) {
+        if (Array.isArray(hb.data.completedParts)) {
+          vcState.watchedPartIndices = new Set(hb.data.completedParts.map(Number));
+        }
+        if (typeof hb.data.unlockedPartIndex === 'number') {
+          vcState.unlockedPartIndex = Math.max(vcState.unlockedPartIndex, hb.data.unlockedPartIndex);
+        }
+        if (typeof hb.data.totalVerifiedSeconds === 'number') {
+          vcState.watchSeconds = hb.data.totalVerifiedSeconds;
+          const timerText = document.getElementById('vcWatchTimerText');
+          if (timerText) timerText.textContent = formatSec(vcState.watchSeconds);
+        }
+        if (hb.data.seekResetTo !== null && hb.data.seekResetTo !== undefined && vcState.ytPlayer?.seekTo) {
+          try { vcState.ytPlayer.seekTo(hb.data.seekResetTo, true); } catch (_) {}
+        }
+        if (hb.data.warning) {
+          showVcSecurityWarning(hb.data.warning);
+        }
+        const markBtn = document.getElementById('vcBtnMarkPartDone');
+        const activeDone = vcState.watchedPartIndices.has(vcState.activePartIndex);
+        if (markBtn && vcState.activePartIndex < vcState.parts.length - 1) {
+          markBtn.disabled = !activeDone;
+          markBtn.innerHTML = activeDone
+            ? '<i class="bi bi-check2-circle me-1"></i> Proceed to Next Part'
+            : `<i class="bi bi-hourglass-split me-1"></i> Watch (${Math.min(hb.data.partWatchedSeconds || 0, hb.data.partRequiredSeconds || 45)}/${hb.data.partRequiredSeconds || 45}s)`;
+        }
+        renderVcPartsList();
+      }
+      return hb;
+    } catch (_) {
+      return null;
+    }
   }
 
   function renderVcPartsList() {
@@ -2257,31 +2440,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     const markBtn = document.getElementById('vcBtnMarkPartDone');
     if (markBtn) {
       markBtn.classList.toggle('d-none', vcState.activePartIndex >= vcState.parts.length - 1);
-      markBtn.disabled = false;
-      markBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Complete Part &amp; Next';
+      const alreadyDone = vcState.watchedPartIndices.has(vcState.activePartIndex);
+      markBtn.disabled = !alreadyDone;
+      markBtn.innerHTML = alreadyDone
+        ? '<i class="bi bi-check2-circle me-1"></i> Proceed to Next Part'
+        : '<i class="bi bi-hourglass-split me-1"></i> Watch to Unlock Next';
     }
 
     const startWatchPoll = (isYtPlayer = false) => {
       vcState.timerInterval = setInterval(() => {
         if (document.hidden) return;
-        let playing = true;
+        let playing = false;
         if (isYtPlayer && vcState.ytPlayer && typeof vcState.ytPlayer.getPlayerState === 'function') {
           const st = vcState.ytPlayer.getPlayerState();
           playing = st === 1;
+          const rate = Number(vcState.ytPlayer.getPlaybackRate?.() || 1);
+          if (rate > 1.5) {
+            try { vcState.ytPlayer.setPlaybackRate(1.5); } catch (_) {}
+            showVcSecurityWarning('Playback speed capped at 1.5x for verified learning.');
+          }
           const dur = Number(vcState.ytPlayer.getDuration?.() || 0);
           if (dur > 0) vcState.durationSeconds = Math.max(vcState.durationSeconds, dur);
           const cur = Number(vcState.ytPlayer.getCurrentTime?.() || 0);
-          if (playing && cur > vcState.partWatchSeconds + 25) {
-            try { vcState.ytPlayer.seekTo(vcState.partWatchSeconds + 2, true); } catch (_) {}
+          if (playing && cur > vcState.maxWatchedTime + 15) {
+            try { vcState.ytPlayer.seekTo(vcState.maxWatchedTime + 2, true); } catch (_) {}
+            showVcSecurityWarning('Fast-forwarding ahead is disabled during verification.');
           } else if (cur > vcState.maxWatchedTime) {
             vcState.maxWatchedTime = Math.floor(cur);
-          }
-          if (dur > 0 && cur >= dur * 0.7) {
-            vcState.watchedPartIndices.add(vcState.activePartIndex);
-            if (vcState.activePartIndex + 1 < vcState.parts.length && vcState.unlockedPartIndex < vcState.activePartIndex + 1) {
-              vcState.unlockedPartIndex = vcState.activePartIndex + 1;
-              renderVcPartsList();
-            }
           }
         }
         if (playing) {
@@ -2291,37 +2476,75 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (timerText) timerText.textContent = formatSec(vcState.watchSeconds);
         }
       }, 1000);
+
+      if (vcState.heartbeatInterval) clearInterval(vcState.heartbeatInterval);
+      vcState.heartbeatInterval = setInterval(() => {
+        if (!document.hidden) {
+          sendVcHeartbeat(null);
+        }
+      }, 5000);
     };
 
-    if (window.YT && typeof window.YT.Player === 'function') { setTimeout(() => { const el = document.getElementById('vcYtPlayerTarget'); if (el && el.tagName !== 'IFRAME' && hostEl) { hostEl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(part.videoId)}?rel=0" title="${escapeHtml(part.title || 'Lesson Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-100 h-100 border-0"></iframe>`; if (!vcState.timerInterval) startWatchPoll(false); } }, 150);
-      try {
-        vcState.ytPlayer = new window.YT.Player('vcYtPlayerTarget', {
-          videoId: part.videoId,
-          playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
-          events: {
-            onReady: () => startWatchPoll(true),
-            onStateChange: (ev) => {
-              if (ev.data === 0) {
-                unlockNextVcPart(true);
-              }
-            },
-            onError: () => {
-              if (hostEl) hostEl.classList.add('d-none');
-              if (fallbackEl) {
-                fallbackEl.classList.remove('d-none');
-                fallbackEl.classList.add('d-flex');
-              }
-            },
-          },
-        });
-        return;
-      } catch (_) {}
-    }
+    const waitForYtApi = () => new Promise((resolve) => {
+      if (window.YT && typeof window.YT.Player === 'function') return resolve(true);
+      let waited = 0;
+      const chk = setInterval(() => {
+        waited += 150;
+        if (window.YT && typeof window.YT.Player === 'function') {
+          clearInterval(chk);
+          resolve(true);
+        } else if (waited >= 3500) {
+          clearInterval(chk);
+          resolve(false);
+        }
+      }, 150);
+    });
 
-    if (hostEl) {
-      hostEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(part.videoId)}?rel=0" title="${escapeHtml(part.title || 'Lesson Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-100 h-100 border-0"></iframe>`;
-    }
-    startWatchPoll(false);
+    waitForYtApi().then((hasApi) => {
+      if (!vcState.task) return;
+      if (hasApi && window.YT && typeof window.YT.Player === 'function') {
+        try {
+          vcState.ytPlayer = new window.YT.Player('vcYtPlayerTarget', {
+            videoId: safeYtId,
+            playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+            events: {
+              onReady: () => startWatchPoll(true),
+              onPlaybackRateChange: (ev) => {
+                if (Number(ev.data) > 1.5 && vcState.ytPlayer?.setPlaybackRate) {
+                  try { vcState.ytPlayer.setPlaybackRate(1.5); } catch (_) {}
+                  showVcSecurityWarning('Playback speed above 1.5x is blocked for verified credit.');
+                }
+              },
+              onStateChange: async (ev) => {
+                if (ev.data === 0) {
+                  await sendVcHeartbeat(0);
+                  if (vcState.watchedPartIndices.has(vcState.activePartIndex)) {
+                    unlockNextVcPart(false);
+                  }
+                } else if (ev.data === 1) {
+                  sendVcHeartbeat(1);
+                }
+              },
+              onError: () => {
+                if (hostEl) hostEl.classList.add('d-none');
+                if (fallbackEl) {
+                  fallbackEl.classList.remove('d-none');
+                  fallbackEl.classList.add('d-flex');
+                }
+              },
+            },
+          });
+          return;
+        } catch (_) {}
+      }
+
+      if (hostEl) hostEl.classList.add('d-none');
+      if (fallbackEl) {
+        fallbackEl.classList.remove('d-none');
+        fallbackEl.classList.add('d-flex');
+      }
+      showVcSecurityWarning('YouTube embedded player telemetry unavailable. Refresh or allow YouTube script to verify playback.');
+    });
   }
 
   function loadVcPart(index) {
@@ -2405,13 +2628,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('vcPartExplanation').textContent = data.lessonOverview || task?.description || 'Focused explanation for this weekly task.';
     const takeEl = document.getElementById('vcPartTakeaways');
     if (takeEl) {
-      takeEl.innerHTML = '<li class="mb-1">Video walkthroughs for this module are marked <strong>Coming Soon</strong>.</li><li class="mb-1">You can complete the Concept Check and Topic Reflection after studying this week\'s brief.</li>';
+      takeEl.innerHTML = '<li class="mb-1">Video walkthroughs for this module are marked <strong>Coming Soon</strong>.</li><li class="mb-1">Study the brief carefully for ~10s, pass the Concept Check, and submit your brief summary (English, हिंदी, or Hinglish) to verify.</li>';
     }
+    if (vcState.heartbeatInterval) clearInterval(vcState.heartbeatInterval);
+    vcState.heartbeatInterval = setInterval(() => {
+      if (!document.hidden && vcState.sessionToken) {
+        sendVcHeartbeat(1);
+      }
+    }, 4000);
   }
 
   async function openFocusVideoChamber(taskId) {
     const task = currentTasks.find((t) => String(t._id || t.id) === String(taskId)); if (!task) return; const isAdminUser = Boolean(window.Auth?.isAdmin()); const isGrad = currentRoadmap?.status === 'completed' || Number(currentRoadmap?.progressPercentage || 0) >= 100; const wkProg = (currentRoadmap?.weekProgress || []).find((p) => Number(p.weekNumber) === Number(task.weekNumber)); const wkLocked = !isAdminUser && !isGrad && (wkProg ? wkProg.status === 'locked' : Number(task.weekNumber) > 1); if (wkLocked) { showAlert(`Week ${task.weekNumber} is locked. Complete and pass the previous week's milestone to unlock it.`, 'warning'); return; }
-    if (!task) return;
+    if (!isAdminUser && !isGrad && task.sequentialLocked) { showAlert(task.sequentialLockReason || 'Complete the previous lesson first before unlocking this video.', 'warning'); return; }
 
     const modalEl = document.getElementById('focusVideoChamberModal');
     if (!modalEl || !window.bootstrap?.Modal) return;
@@ -2428,6 +2657,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     vcState.durationSeconds = Number(task.videoDurationSeconds || 600);
     vcState.midCheckPassed = Boolean(task.videoMidCheckPassed);
     vcState.checkpointData = null;
+    vcState.checkpointToken = null;
+    vcState.sessionToken = null;
 
     const courseTitle = currentRoadmap?.careerTitle || currentRoadmap?.career?.title || 'Career Roadmap';
     document.getElementById('vcModalCourseBadge').textContent = courseTitle;
@@ -2453,11 +2684,32 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     modal.show();
-    modalEl.addEventListener('hidden.bs.modal', stopVideoChamberTimers, { once: true }); if (task.videoComingSoon || task.videoStatus === 'coming_soon' || task.resource?.videoStatus === 'coming_soon' || task.hasVideo === false) { document.getElementById('vcLessonOverview').textContent = task.description || ''; document.getElementById('vcSearchQueryTag').textContent = ''; renderComingSoonChamber(task, { lessonOverview: task.description, comingSoonMessage: task.resource?.comingSoonMessage }); return; }
+    modalEl.addEventListener('hidden.bs.modal', stopVideoChamberTimers, { once: true });
+
+    try {
+      const sessRes = await window.API.post(
+        `/roadmaps/tasks/${task._id || task.id}/video-session/start`,
+        { language: effectiveVideoLanguage },
+        { auth: true }
+      );
+      if (sessRes?.success && sessRes.data) {
+        vcState.sessionToken = sessRes.data.sessionToken;
+        vcState.unlockedPartIndex = Number(sessRes.data.unlockedPartIndex || 0);
+        if (Array.isArray(sessRes.data.completedParts)) {
+          vcState.watchedPartIndices = new Set(sessRes.data.completedParts.map(Number));
+        }
+      }
+    } catch (sessErr) {
+      modal.hide();
+      showAlert(sessErr.message || 'Unable to start verified video session.', 'warning');
+      return;
+    }
+
+    if (task.videoComingSoon || task.videoStatus === 'coming_soon' || task.resource?.videoStatus === 'coming_soon' || task.hasVideo === false) { document.getElementById('vcLessonOverview').textContent = task.description || ''; document.getElementById('vcSearchQueryTag').textContent = ''; renderComingSoonChamber(task, { lessonOverview: task.description, comingSoonMessage: task.resource?.comingSoonMessage }); return; }
 
     try {
       const skillParam = task.skillName || task.skill?.name || task.title;
-      const hasPreassigned = task.resource?.videoStatus === 'ready' && Array.isArray(task.resource?.parts) && task.resource.parts.length > 0;
+      const hasPreassigned = task.resource?.videoStatus === 'ready' && Array.isArray(task.resource?.parts) && task.resource.parts.length > 0 && (!task.resource?.videoLanguage || task.resource.videoLanguage === effectiveVideoLanguage);
       const res = hasPreassigned ? { data: task.resource } : await window.API.get('/youtube/resolve', {
         auth: true,
         query: {
@@ -2466,6 +2718,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           courseTitle,
           weekNumber: task.weekNumber || 1,
           taskDescription: task.description || '',
+          language: effectiveVideoLanguage,
           multiPart: '1',
         },
       });
@@ -2479,7 +2732,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       document.getElementById('vcModalSourceBadge').textContent =
         data.source === 'youtube_ai_multipart' ? 'YouTube AI Match' : (data.isCached ? 'Cached Topic Lesson' : 'Curated Masterclass');
-      document.getElementById('vcSearchQueryTag').textContent = data.searchQueryUsed ? `Query: ${data.searchQueryUsed}` : '';
+      const qTag = document.getElementById('vcSearchQueryTag'); if (qTag) qTag.textContent = '';
       document.getElementById('vcLessonOverview').textContent = data.lessonOverview || task.description || ''; if (data.comingSoon || parts.length === 0) { renderComingSoonChamber(task, data); return; }
 
       const altCard = document.getElementById('vcAlternativesCard');
@@ -2487,8 +2740,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (altCard && altList && vcState.alternatives.length > 0) {
         altCard.classList.remove('d-none');
         altList.innerHTML = vcState.alternatives.slice(0, 4).map((alt, i) => `
-          <button type="button" class="vc-alt-btn" data-vc-alt-idx="${i}" title="${escapeHtml(alt.title)}">
-            <i class="bi bi-arrow-repeat text-primary flex-shrink-0"></i><span class="vc-alt-label">${escapeHtml(alt.channelTitle || 'Alternative')}: ${escapeHtml(alt.title)}</span>
+          <button type="button" class="vc-alt-card" data-vc-alt-idx="${i}" title="${escapeHtml(alt.title)}">
+            <span class="vc-alt-icon"><i class="bi bi-play-fill"></i></span>
+            <span class="vc-alt-meta">
+              <span class="vc-alt-channel">${escapeHtml(alt.channelTitle || 'Alternative')}</span>
+              <span class="vc-alt-title">${escapeHtml(alt.title)}</span>
+            </span>
           </button>
         `).join('');
         altList.querySelectorAll('[data-vc-alt-idx]').forEach((btn) => {
@@ -2536,7 +2793,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.openFocusVideoChamber = openFocusVideoChamber;
 
   document.getElementById('vcBtnMarkPartDone')?.addEventListener('click', () => {
-    unlockNextVcPart(true);
+    if (!vcState.watchedPartIndices.has(vcState.activePartIndex)) {
+      showVcSecurityWarning('Complete watching this part first to unlock the next part.');
+      return;
+    }
+    unlockNextVcPart(false);
   });
 
   document.getElementById('vcBtnLoadOrSubmitCheckpoint')?.addEventListener('click', async () => {
@@ -2551,10 +2812,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       btn.disabled = true;
       btn.textContent = 'Generating Checkpoint...';
       try {
-        const res = await window.API.get(`/roadmaps/tasks/${task._id || task.id}/video-checkpoint`, { auth: true });
+        const res = await window.API.get(`/roadmaps/tasks/${task._id || task.id}/video-checkpoint`, {
+          auth: true,
+          query: { sessionToken: vcState.sessionToken || '' },
+        });
         const cp = res?.checkpoint || res?.data?.checkpoint;
         if (cp && Array.isArray(cp.options)) {
           vcState.checkpointData = cp;
+          vcState.checkpointToken = cp.checkpointToken || null;
           qEl.textContent = cp.question;
           optsEl.innerHTML = cp.options.map((opt, idx) => `
             <label class="d-flex align-items-start gap-2 p-2 rounded-2 border border-line bg-light small cursor-pointer">
@@ -2582,20 +2847,136 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     const val = Number(selected.value);
-    if (val === vcState.checkpointData.correctIndex) {
-      vcState.midCheckPassed = true;
-      fbEl.classList.remove('d-none');
-      fbEl.className = 'small text-success mb-2 fw-semibold';
-      fbEl.textContent = vcState.checkpointData.explanation || 'Correct concept check.';
-      const cpStatus = document.getElementById('vcCheckpointStatusBadge');
-      if (cpStatus) {
-        cpStatus.className = 'font-mono small fw-semibold text-success';
-        cpStatus.textContent = 'Passed';
+    btn.disabled = true;
+    try {
+      const verifyCp = await window.API.post(
+        `/roadmaps/tasks/${task._id || task.id}/video-checkpoint/verify`,
+        {
+          sessionToken: vcState.sessionToken || '',
+          checkpointToken: vcState.checkpointToken || '',
+          selectedIndex: val,
+        },
+        { auth: true }
+      );
+      if (verifyCp?.passed) {
+        vcState.midCheckPassed = true;
+        fbEl.classList.remove('d-none');
+        fbEl.className = 'small text-success mb-2 fw-semibold';
+        fbEl.textContent = verifyCp.explanation || 'Correct concept check verified.';
+        const cpStatus = document.getElementById('vcCheckpointStatusBadge');
+        if (cpStatus) {
+          cpStatus.className = 'font-mono small fw-semibold text-success';
+          cpStatus.textContent = 'Passed';
+        }
+      } else {
+        fbEl.classList.remove('d-none');
+        fbEl.className = 'small text-danger mb-2';
+        fbEl.textContent = verifyCp?.message || 'Not quite - review the Topic Explanation Brief and try again.';
       }
-    } else {
+    } catch (cpErr) {
       fbEl.classList.remove('d-none');
       fbEl.className = 'small text-danger mb-2';
-      fbEl.textContent = 'Not quite - review the Topic Explanation Brief and try again.';
+      fbEl.textContent = cpErr.message || 'Unable to verify concept check answer.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function showWeeklyNotesModal(notesDispatch) {
+    vcState.activeNotesDispatch = notesDispatch;
+    const modalEl = document.getElementById('weeklyNotesModal');
+    const msgEl = document.getElementById('weeklyNotesDeliveryMsg');
+    const phoneBox = document.getElementById('weeklyNotesPhoneBox');
+    const dlBtn = document.getElementById('btnDownloadWeeklyNotesPdf');
+    const titleEl = document.getElementById('weeklyNotesModalLabel');
+    const statusEl = document.getElementById('weeklyNotesWhatsappStatus');
+    if (!modalEl || !window.bootstrap?.Modal) return;
+
+    if (statusEl) statusEl.classList.add('d-none');
+    const wk = Number(notesDispatch.weekNumber || 1);
+    if (titleEl) titleEl.textContent = `Week ${wk} Study Notes Ready!`;
+
+    if (notesDispatch.dispatched) {
+      if (msgEl) {
+        msgEl.textContent = `Congratulations! You finished all Week ${wk} videos and summaries. Your structured Study Notes PDF has been sent to WhatsApp (${notesDispatch.phone || 'registered number'}).`;
+      }
+      if (phoneBox) phoneBox.classList.add('d-none');
+    } else {
+      if (msgEl) {
+        msgEl.textContent = `Congratulations! You completed all Week ${wk} video lessons. Download your Study Notes PDF below or enter your WhatsApp number to receive it on WhatsApp right now.`;
+      }
+      if (phoneBox) phoneBox.classList.remove('d-none');
+    }
+
+    if (dlBtn) {
+      dlBtn.setAttribute('data-week', String(wk));
+      dlBtn.setAttribute('data-lang', String(notesDispatch.language || effectiveVideoLanguage || 'en'));
+    }
+
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+
+  document.getElementById('btnDownloadWeeklyNotesPdf')?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const btn = e.currentTarget;
+    const wk = btn.getAttribute('data-week') || String(vcState.activeNotesDispatch?.weekNumber || 1);
+    const lang = btn.getAttribute('data-lang') || effectiveVideoLanguage || 'en';
+    const baseUrl = window.API?.baseUrl || 'http://localhost:5000/api';
+    const token = window.Auth?.getToken?.() || localStorage.getItem('token') || '';
+    try {
+      const resp = await fetch(`${baseUrl}/roadmaps/weeks/${wk}/notes-pdf?language=${encodeURIComponent(lang)}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!resp.ok) throw new Error('Unable to download PDF.');
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Disheera_Week_${wk}_${lang.toUpperCase()}_Notes.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (err) {
+      showAlert(err.message || 'Unable to download study notes PDF.', 'warning');
+    }
+  });
+
+  document.getElementById('btnSendWeeklyNotesWhatsapp')?.addEventListener('click', async () => {
+    const phoneInput = document.getElementById('weeklyNotesPhoneInput');
+    const statusEl = document.getElementById('weeklyNotesWhatsappStatus');
+    const btn = document.getElementById('btnSendWeeklyNotesWhatsapp');
+    const phone = (phoneInput?.value || '').trim();
+    const wk = Number(vcState.activeNotesDispatch?.weekNumber || 1);
+    const lang = vcState.activeNotesDispatch?.language || effectiveVideoLanguage || 'en';
+    if (!phone || phone.length < 8) {
+      if (statusEl) {
+        statusEl.classList.remove('d-none');
+        statusEl.className = 'small mt-2 text-danger';
+        statusEl.textContent = 'Please enter a valid WhatsApp phone number.';
+      }
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const res = await window.API.post(
+        '/whatsapp/send-roadmap-pdf',
+        { weekNumber: wk, phone, language: lang },
+        { auth: true }
+      );
+      if (statusEl) {
+        statusEl.classList.remove('d-none');
+        statusEl.className = 'small mt-2 text-success fw-semibold';
+        statusEl.textContent = res?.message || 'Study Notes PDF sent to your WhatsApp!';
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.classList.remove('d-none');
+        statusEl.className = 'small mt-2 text-danger';
+        statusEl.textContent = err.message || 'Failed to send PDF via WhatsApp.';
+      }
+    } finally {
+      btn.disabled = false;
     }
   });
 
@@ -2606,10 +2987,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btn = document.getElementById('vcBtnVerifyVideo');
     const reflectionText = (document.getElementById('vcReflectionInput')?.value || '').trim();
 
-    if (reflectionText.split(/\s+/).filter(Boolean).length < 10) {
+    if (reflectionText.length < 30) {
       fbEl.classList.remove('d-none');
       fbEl.className = 'small text-warning mb-2';
-      fbEl.textContent = 'Please write at least 10 words explaining what you learned from this lesson.';
+      fbEl.textContent = effectiveVideoLanguage === 'hi'
+        ? 'कृपया कम से कम 2-3 वाक्य में बताएं कि आपने इस वीडियो से क्या सीखा (हिंदी, Hinglish या English में)।'
+        : 'Please write a short 2-3 sentence summary explaining what you learned (English, हिंदी, or Hinglish accepted).';
       return;
     }
 
@@ -2618,14 +3001,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Verifying with AI...';
 
     try {
+      await sendVcHeartbeat(null);
       const activePart = vcState.parts[vcState.activePartIndex] || {};
       const res = await window.API.post(
         `/roadmaps/tasks/${task._id || task.id}/verify-video`,
         {
-          watchTimeSeconds: Math.max(vcState.watchSeconds, 30),
-          durationSeconds: Math.max(vcState.durationSeconds, 60),
-          maxWatchedTime: Math.max(vcState.maxWatchedTime, vcState.watchSeconds),
-          midCheckPassed: vcState.midCheckPassed,
+          sessionToken: vcState.sessionToken || '',
           reflectionText,
           activeVideoTitle: activePart.title || task.title,
         },
@@ -2643,12 +3024,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         fbEl.classList.remove('d-none');
         fbEl.className = 'small text-success mb-2 fw-semibold';
         fbEl.textContent = res.data.evaluation?.feedback || 'Video lesson verified and task completed.';
-        renderRoadmap();
+        await loadRoadmap();
         showAlert('Video learning session verified and task marked complete.', 'success');
+
+        if (res.data.allWeekTasksDone && res.data.notesDispatch) {
+          const modalEl = document.getElementById('focusVideoChamberModal');
+          if (modalEl && window.bootstrap?.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+          }
+          showWeeklyNotesModal(res.data.notesDispatch);
+        }
       } else {
         fbEl.classList.remove('d-none');
         fbEl.className = 'small text-danger mb-2';
-        fbEl.textContent = res.message || 'Verification failed. Expand your reflection notes and retry.';
+        fbEl.textContent = res.message || 'Verification failed. Expand your summary notes and retry.';
       }
     } catch (err) {
       fbEl.classList.remove('d-none');

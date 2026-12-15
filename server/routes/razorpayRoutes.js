@@ -16,13 +16,14 @@
 
 const express = require('express');
 const router = express.Router();
+const { protect } = require('../middleware/authMiddleware');
 const razorpayController = require('../controllers/razorpayController');
 
-// 1. Create Order
-router.post('/create-order', razorpayController.createOrder);
+// 1. Create Order (Authenticated Users Only)
+router.post('/create-order', protect, razorpayController.createOrder);
 
-// 2. Verify Payment Signature
-router.post('/verify-payment', razorpayController.verifyPayment);
+// 2. Verify Payment Signature (Authenticated Users Only)
+router.post('/verify-payment', protect, razorpayController.verifyPayment);
 
 // 3. Public Config (Key ID only)
 router.get('/config', razorpayController.getConfig);

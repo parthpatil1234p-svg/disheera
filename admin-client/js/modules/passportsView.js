@@ -78,16 +78,16 @@ function renderPassportsTable(passports, pagination) {
 
     const actionButtons = `
       <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-        <button class="btn-action" onclick="viewPassportDossier('${escapeHtml(p.studentId)}')" title="View Cryptographic Dossier">
+        <button class="btn-action" onclick="viewPassportDossier(${safeJsArg(p.studentId)})" title="View Cryptographic Dossier">
           <i class="bi bi-person-badge"></i> Dossier
         </button>
         ${isRevoked
           ? (role === 'SUPER_ADMIN'
-              ? `<button class="btn-action" style="color: var(--accent-emerald);" onclick="openReinstatePassportModal('${escapeHtml(p.studentId)}', '${escapeHtml(p.name)}')" title="Reinstate Credential">
+              ? `<button class="btn-action" style="color: var(--accent-emerald);" onclick="openReinstatePassportModal(${safeJsArg(p.studentId)}, ${safeJsArg(p.name)})" title="Reinstate Credential">
                   <i class="bi bi-shield-check"></i> Reinstate
                 </button>`
               : '')
-          : `<button class="btn-action" style="color: var(--accent-rose);" onclick="openRevokePassportModal('${escapeHtml(p.studentId)}', '${escapeHtml(p.name)}')" title="Revoke Credential">
+          : `<button class="btn-action" style="color: var(--accent-rose);" onclick="openRevokePassportModal(${safeJsArg(p.studentId)}, ${safeJsArg(p.name)})" title="Revoke Credential">
               <i class="bi bi-shield-x"></i> Revoke
             </button>`
         }
@@ -196,7 +196,7 @@ async function viewPassportDossier(studentId) {
         <div style="margin-bottom: 1.25rem;">
           <label class="form-label" style="margin-bottom: 0.5rem;">Public QR Verification URL</label>
           <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted);">
-            <a href="${escapeHtml(p.verificationUrl)}" target="_blank" style="color: var(--accent-cyan); text-decoration: underline;">
+            <a href="${escapeHtml(safeHttpUrl(p.verificationUrl))}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan); text-decoration: underline;">
               ${escapeHtml(p.verificationUrl)} <i class="bi bi-box-arrow-up-right" style="font-size: 0.72rem;"></i>
             </a>
           </div>

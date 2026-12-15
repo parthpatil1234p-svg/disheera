@@ -83,20 +83,20 @@ async function generateInterviewQuestions(targetRole = 'Full-Stack Developer', u
   // Attempt dynamic AI personalization with fast timeout fallback
   try {
     const skillsList = userSkills.map(s => s.name || s.displayName).join(', ');
-    const prompt = `You are a Principal Engineer conducting a live technical job interview for the position of "${targetRole}".
+    const prompt = `You are a Principal Engineer and empathetic technical interviewer conducting a realistic 1-on-1 interview for "${targetRole}".
 Candidate proven skills: ${skillsList || 'JavaScript, React, Node.js, SQL, Git'}.
 
-Generate exactly 3 interview questions:
+Generate exactly 3 clear, conversational interview questions tailored for voice delivery:
 1. Technical deep dive on one of their core skills.
-2. Architecture / System Design question relevant to ${targetRole}.
-3. Behavioral STAR engineering challenge question.
+2. System Architecture & practical trade-offs relevant to ${targetRole}.
+3. Behavioral STAR engineering scenario focused on ownership, collaboration, and outcome.
 
 Return ONLY a valid JSON array of 3 objects with schema:
 [
   {
-    "question": "<The interview question>",
+    "question": "<Conversational, clear interview question suitable for voice delivery>",
     "questionType": "technical" | "architecture" | "behavioral",
-    "rubric": "<Brief key concepts a great candidate must touch on>"
+    "rubric": "<Brief key concepts a strong candidate should cover>"
   }
 ]
 No markdown formatting, return pure JSON.`;
@@ -132,25 +132,95 @@ No markdown formatting, return pure JSON.`;
   return defaultBank;
 }
 
+function normalizeEvalTokens(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+}
+
+function detectNonAnswerOrEcho(question, answer) {
+  const rawAns = String(answer || '').trim();
+  const normQ = String(question || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const normA = rawAns.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+  if (!normA || rawAns.length < 15) {
+    return {
+      isInvalid: true,
+      reason: 'too_brief',
+      feedback: 'Response is too brief to evaluate. Explain your architecture, debugging steps, or STAR example in at least a few sentences.',
+      modelAnswer: 'Provide your own explanation first to unlock a tailored benchmark answer.'
+    };
+  }
+
+  const qTokens = normalizeEvalTokens(question);
+  const aTokens = normalizeEvalTokens(rawAns);
+  const uniqueATokens = new Set(aTokens);
+
+  if (aTokens.length < 4 || uniqueATokens.size < 3) {
+    return {
+      isInvalid: true,
+      reason: 'gibberish_or_filler',
+      feedback: 'No substantive answer detected. Please share a meaningful technical or behavioral response rather than repeated filler words.',
+      modelAnswer: 'Provide your own explanation first to unlock a tailored benchmark answer.'
+    };
+  }
+
+  if (normQ && (normA === normQ || (normQ.includes(normA) && normA.length >= 25) || (normA.includes(normQ) && normA.length - normQ.length < 30))) {
+    return {
+      isInvalid: true,
+      reason: 'question_echo',
+      feedback: 'You pasted or repeated the interview question instead of answering it. Write or speak your own explanation to earn a score.',
+      modelAnswer: 'Submit your own response first to unlock the Strong Answer Example.'
+    };
+  }
+
+  if (qTokens.length >= 6) {
+    const qSet = new Set(qTokens);
+    let overlapCount = 0;
+    let novelCount = 0;
+    for (const t of aTokens) {
+      if (qSet.has(t)) overlapCount++;
+      else novelCount++;
+    }
+    const overlapRatio = overlapCount / Math.max(1, aTokens.length);
+    if (overlapRatio >= 0.72 && novelCount < 8) {
+      return {
+        isInvalid: true,
+        reason: 'question_echo',
+        feedback: 'Your response mostly mirrors words from the question without adding your own reasoning or solution.',
+        modelAnswer: 'Submit your own response first to unlock the Strong Answer Example.'
+      };
+    }
+  }
+
+  return { isInvalid: false };
+}
+
 /**
  * Evaluates student's answer using AI rubric.
  */
 async function evaluateInterviewAnswer(question, answer, questionType = 'technical', targetRole = 'Software Engineer') {
   const ans = String(answer || '').trim();
-  if (!ans || ans.length < 15) {
+  const guard = detectNonAnswerOrEcho(question, ans);
+  if (guard.isInvalid) {
     return {
-      technicalScore: 40,
-      communicationScore: 45,
-      practicalScore: 40,
-      overallScore: 42,
-      feedback: "Answer is too brief to demonstrate competency. Provide concrete technical details, trade-offs, and examples.",
-      modelAnswer: "In a production environment, I would structure this by first defining the system constraints, selecting appropriate patterns, and verifying performance metrics."
+      technicalScore: 0,
+      communicationScore: 0,
+      practicalScore: 0,
+      overallScore: 0,
+      rejectedAsEcho: guard.reason === 'question_echo',
+      feedback: guard.feedback,
+      modelAnswer: guard.modelAnswer
     };
   }
 
   // Attempt AI grading
   try {
-    const prompt = `You are evaluating a candidate's answer in a technical job interview for "${targetRole}".
+    const prompt = `You are an encouraging, calibration-focused hiring interviewer evaluating a spoken/written response for "${targetRole}".
+Account for natural speech transcription artifacts (minor punctuation gaps or conversational phrasing) when judging substance.
+STRICT INTEGRITY RULE: If the candidate repeated/copied the question, gave off-topic filler, or provided zero actual solution, you MUST score 0-10 across all metrics and NOT reward copied question keywords.
 
 Question:
 "${question}"
@@ -158,14 +228,14 @@ Question:
 Candidate's Answer:
 "${ans.slice(0, 2000)}"
 
-Evaluate the answer and return ONLY a valid JSON object:
+Evaluate constructively and return ONLY a valid JSON object:
 {
-  "technicalScore": <integer 40-98>,
-  "communicationScore": <integer 40-98>,
-  "practicalScore": <integer 40-98>,
-  "overallScore": <integer 40-98>,
-  "feedback": "<2-3 constructive sentences highlighting what was good and specific missing concepts>",
-  "modelAnswer": "<A concise 2-3 sentence ideal answer demonstrating staff-level engineering insight>"
+  "technicalScore": <integer 0-98>,
+  "communicationScore": <integer 0-98>,
+  "practicalScore": <integer 0-98>,
+  "overallScore": <integer 0-98>,
+  "feedback": "<2-3 supportive, specific sentences: start with what worked well (or clearly state if non-substantive), then note 1-2 concrete improvements in technical depth or STAR clarity>",
+  "modelAnswer": "<A crisp, natural 2-3 sentence example response showing how a strong candidate would phrase it out loud>"
 }
 No markdown backticks, return pure JSON.`;
 
@@ -183,13 +253,17 @@ No markdown backticks, return pure JSON.`;
       const cleaned = aiRes.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
       const parsed = JSON.parse(cleaned);
       if (parsed && typeof parsed.overallScore === 'number') {
+        const overall = Math.min(100, Math.max(0, Math.round(parsed.overallScore)));
+        const tech = parsed.technicalScore !== undefined ? Math.min(100, Math.max(0, Math.round(parsed.technicalScore))) : overall;
+        const comm = parsed.communicationScore !== undefined ? Math.min(100, Math.max(0, Math.round(parsed.communicationScore))) : overall;
+        const prac = parsed.practicalScore !== undefined ? Math.min(100, Math.max(0, Math.round(parsed.practicalScore))) : overall;
         return {
-          technicalScore: Math.min(100, Math.max(30, Math.round(parsed.technicalScore || parsed.overallScore))),
-          communicationScore: Math.min(100, Math.max(30, Math.round(parsed.communicationScore || parsed.overallScore))),
-          practicalScore: Math.min(100, Math.max(30, Math.round(parsed.practicalScore || parsed.overallScore))),
-          overallScore: Math.min(100, Math.max(30, Math.round(parsed.overallScore))),
+          technicalScore: tech,
+          communicationScore: comm,
+          practicalScore: prac,
+          overallScore: overall,
           feedback: parsed.feedback || "Solid response demonstrating core principles.",
-          modelAnswer: parsed.modelAnswer || "A complete answer incorporates performance trade-offs, edge case handling, and user impact."
+          modelAnswer: overall < 15 ? "Provide a concrete technical or STAR attempt to unlock the Strong Answer Example." : (parsed.modelAnswer || "A complete answer incorporates performance trade-offs, edge case handling, and user impact.")
         };
       }
     }
@@ -197,18 +271,31 @@ No markdown backticks, return pure JSON.`;
     console.warn('[mockInterviewService] AI grading fallback:', err.message);
   }
 
-  // Heuristic grading fallback
-  const wordCount = ans.split(/\s+/).length;
-  const hasTechnicalTerms = /api|database|async|component|state|render|performance|scalab|test|cache/i.test(ans);
-  const score = Math.min(88, Math.max(50, (wordCount > 35 ? 70 : 55) + (hasTechnicalTerms ? 15 : 0)));
+  // Heuristic grading fallback (counting only novel answer words not copied from the question)
+  const qSet = new Set(normalizeEvalTokens(question));
+  const novelTokens = normalizeEvalTokens(ans).filter((t) => !qSet.has(t));
+  const novelCount = novelTokens.length;
+  if (novelCount < 6) {
+    return {
+      technicalScore: 0,
+      communicationScore: 0,
+      practicalScore: 0,
+      overallScore: 0,
+      rejectedAsEcho: true,
+      feedback: 'Too few original explanation details beyond the question text. Add your own reasoning, trade-offs, and solution steps.',
+      modelAnswer: 'Submit your own explanation first to unlock the Strong Answer Example.'
+    };
+  }
+  const hasTechnicalTerms = /api|database|async|component|state|render|performance|scalab|test|cache|thread|worker|queue|index|latency|memo|virtual/i.test(novelTokens.join(' '));
+  const score = Math.min(88, Math.max(35, (novelCount > 30 ? 68 : 48) + (hasTechnicalTerms ? 15 : 0)));
 
   return {
     technicalScore: score,
-    communicationScore: score + 2,
-    practicalScore: score - 2,
+    communicationScore: Math.min(100, score + 2),
+    practicalScore: Math.max(0, score - 2),
     overallScore: score,
-    feedback: `Good verbal articulation (${wordCount} words). Elaborate further on production trade-offs and quantifiable system outcomes.`,
-    modelAnswer: "Focus on articulating the 'Why' behind technology choices, citing metrics, reliability guarantees, and failure modes."
+    feedback: `Clear start (${novelCount} original content words). To push this to a strong hire signal, walk through one specific bottleneck or trade-off and share the measurable outcome.`,
+    modelAnswer: "Start with a 1-sentence diagnosis, explain two concrete options you weighed (and why), and close with the measurable impact on latency, reliability, or user experience."
   };
 }
 

@@ -613,7 +613,9 @@ window.GitHubAuth = (function () {
             confirmBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> <span>Scan & Link Repositories</span>';
             const alertBox = modalEl.querySelector('#ghModalAlertContainer');
             if (alertBox) {
-              alertBox.innerHTML = `<div class="alert alert-${type} py-1 px-2 small mt-2">${msg}</div>`;
+              const safeType = ['success','danger','warning','info','primary','secondary'].includes(type) ? type : 'info';
+              const escMsg = String(msg ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+              alertBox.innerHTML = `<div class="alert alert-${safeType} py-1 px-2 small mt-2">${escMsg}</div>`;
             }
           } else {
             bsModal.hide();
@@ -728,7 +730,11 @@ window.GitHubAuth = (function () {
         window.showAlert(msg, type);
       } else {
         const alertEl = document.getElementById('alertContainer');
-        if (alertEl) alertEl.innerHTML = `<div class="alert alert-${type} py-2 px-3 small">${msg}</div>`;
+        if (alertEl) {
+          const safeType = ['success','danger','warning','info','primary','secondary'].includes(type) ? type : 'info';
+          const escMsg = String(msg ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+          alertEl.innerHTML = `<div class="alert alert-${safeType} py-2 px-3 small">${escMsg}</div>`;
+        }
       }
     };
 

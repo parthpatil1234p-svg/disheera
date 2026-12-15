@@ -18,8 +18,10 @@
  */
 
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const { protect } = require('../middleware/authMiddleware');
+const { protectAdminOrRole } = require('../middleware/adminAuthMiddleware');
 const {
   verifyWebhook,
   handleIncomingWebhook,
@@ -27,12 +29,20 @@ const {
   testWhatsAppOtp
 } = require('../controllers/whatsappController');
 
+const testOtpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many OTP test requests.' }
+});
+
 // ── Webhook Endpoints (Public — verified via token/signatures) ──
 router.get('/webhook', verifyWebhook);
 router.post('/webhook', handleIncomingWebhook);
 
 // ── Authenticated User Actions ──
 router.post('/send-roadmap-pdf', protect, sendRoadmapPdf);
-router.post('/test-otp', testWhatsAppOtp);
+router.post('/test-otp', protectAdminOrRole('ADMIN', ['admin']), testOtpLimiter, testWhatsAppOtp);
 
 module.exports = router;

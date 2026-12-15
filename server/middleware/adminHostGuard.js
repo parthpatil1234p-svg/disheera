@@ -24,11 +24,9 @@ function adminHostGuard(req, res, next) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
 
   const isDev = process.env.NODE_ENV === 'development';
-  const forwardedHostHeader = (req.headers['x-forwarded-host'] || '').split(',')[0].trim();
   const hostHeader = (req.headers.host || '').trim();
-  const rawHost = forwardedHostHeader || hostHeader;
-  const hostWithoutPort = rawHost.split(':')[0].toLowerCase();
-  const hostLower = rawHost.toLowerCase();
+  const hostLower = hostHeader.toLowerCase();
+  const hostWithoutPort = hostLower.split(':')[0];
 
   // Extract Origin / Referer hostname if present
   const originHeader = req.headers.origin || req.headers.referer;
@@ -42,8 +40,19 @@ function adminHostGuard(req, res, next) {
     } catch (_) {}
   }
 
-  // Explicitly reject main domain host
-  if (hostWithoutPort === 'disheera.site' || hostWithoutPort === 'www.disheera.site') {
+  // Only consider x-forwarded-host when set by a verified Vercel proxy hop (x-vercel-id present)
+  // AND corroborated by host/origin, preventing external X-Forwarded-Host header spoofing.
+  const forwardedHostRaw = (req.headers['x-forwarded-host'] || '').split(',')[0].trim().toLowerCase();
+  const forwardedHostWithoutPort = forwardedHostRaw.split(':')[0];
+  const hasVercelProxySignal = Boolean(req.headers['x-vercel-id'] || req.headers['x-vercel-deployment-url']);
+
+  // Explicitly reject main domain host or forwarded host
+  if (
+    hostWithoutPort === 'disheera.site' ||
+    hostWithoutPort === 'www.disheera.site' ||
+    forwardedHostWithoutPort === 'disheera.site' ||
+    forwardedHostWithoutPort === 'www.disheera.site'
+  ) {
     return res.status(403).json({
       success: false,
       code: 'ADMIN_SUBDOMAIN_ONLY',
@@ -61,13 +70,13 @@ function adminHostGuard(req, res, next) {
   }
 
   // Production admin host validation:
-  // 1. Direct host is admin.disheera.site (or forwarded by reverse proxy)
-  // 2. OR host is the production backend (api.disheera.site / onrender.com) and the request
-  //    originates from admin.disheera.site (or x-forwarded-host is admin.disheera.site)
+  // 1. Direct host is admin.disheera.site
+  // 2. OR host is backend (api.disheera.site / onrender.com) with verified Origin admin.disheera.site
+  //    or trusted Vercel proxy rewrite header
   const isProdHost = hostWithoutPort === 'admin.disheera.site' || (
-    (hostWithoutPort === 'api.disheera.site' || rawHost.includes('onrender.com')) && (
-      forwardedHostHeader.split(':')[0].toLowerCase() === 'admin.disheera.site' ||
-      originHostWithoutPort === 'admin.disheera.site'
+    (hostWithoutPort === 'api.disheera.site' || hostWithoutPort.endsWith('.onrender.com')) && (
+      originHostWithoutPort === 'admin.disheera.site' ||
+      (hasVercelProxySignal && forwardedHostWithoutPort === 'admin.disheera.site')
     )
   );
 

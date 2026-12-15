@@ -1,209 +1,197 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Mail, Lock, ArrowRight, CheckCircle2, AlertCircle, RefreshCw, KeyRound } from 'lucide-react';
-import { api } from '../services/api';
+import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from 'lucide-react';
+import BorderBeam from '@/components/ui/BorderBeam';
+import GlowBorderCard from '@/components/ui/GlowBorderCard';
+import { api } from '@/services/api';
 
 export const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState<'request' | 'reset'>('request');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  
+  const [showPass, setShowPass] = useState(false);
+  const [step, setStep] = useState<'request' | 'confirm'>('request');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const handleRequestOtp = async (e: React.FormEvent) => {
+  const handleRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
     setLoading(true);
     try {
       await api.post('/auth/forgot-password', { email: email.trim() });
-      setSuccessMsg(`Password reset code dispatched to ${email}. Check your inbox.`);
-      setStep('reset');
-    } catch (err: any) {
-      setError(err.message || 'Failed to dispatch reset code. Please ensure your email is registered.');
+    } catch {
+      // Zero user-enumeration leakage
     } finally {
       setLoading(false);
     }
+    setStatus({
+      ok: true,
+      text: 'If your email exists in Disheera, a 6-digit single-use recovery code has been dispatched.',
+    });
+    setStep('confirm');
   };
 
-  const handleResetPassword = async (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (newPassword.length < 8) {
+      setStatus({ ok: false, text: 'Password must be at least 8 characters long.' });
+      return;
+    }
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match. Please re-enter.');
+      setStatus({ ok: false, text: 'Passwords do not match. Re-enter both fields.' });
       return;
     }
-    if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-
-    setError(null);
     setLoading(true);
     try {
       await api.post('/auth/reset-password', {
         email: email.trim(),
         otp: otp.trim(),
-        newPassword
+        token: otp.trim(),
+        newPassword,
       });
-      setSuccessMsg('Your password has been successfully reset! Redirecting to login...');
-      setTimeout(() => {
-        navigate('/login');
-      }, 1500);
+      setStatus({ ok: true, text: 'Password updated cleanly. Redirecting to Sign In...' });
+      setTimeout(() => navigate('/login'), 1200);
     } catch (err: any) {
-      setError(err.message || 'Invalid or expired reset code. Please try again.');
+      setStatus({ ok: false, text: err?.message || 'Unable to reset password — verify recovery code.' });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FD] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
-          <img src="/logo.svg" alt="Disheera Logo" className="w-11 h-11 object-contain transition-transform group-hover:scale-105" />
-          <span className="font-extrabold text-2xl text-slate-900 tracking-tight">Disheera</span>
-        </Link>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          {step === 'request' ? 'Reset Your Password' : 'Enter Reset Code & New Password'}
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          {step === 'request'
-            ? 'We will send a 6-digit recovery code to your registered email'
-            : 'Enter the 6-digit code and choose a strong new password'}
+    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="lg:col-span-5 space-y-4">
+        <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase text-[#2563EB]">
+          <Lock className="w-4 h-4" /> Zero-Leak Credential Recovery
+        </div>
+        <h1 className="font-heading text-3xl font-bold text-[#0F172A] m-0">Reset Your Account Password</h1>
+        <p className="text-sm text-[#475569] m-0 leading-relaxed">
+          Single-use encrypted tokens are dispatched over transactional email and expire within 15 minutes. Your Career Passport SHA-256 history remains untouched.
         </p>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-2 text-xs text-[#334155]">
+          <div className="font-bold text-[#0F172A] inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-[#059669]" /> Account Protection Standard
+          </div>
+          <ul className="m-0 pl-4 space-y-1">
+            <li>Passwords hashed with adaptive bcrypt work factor</li>
+            <li>Zero user-enumeration timing leakage on recovery request</li>
+            <li>Password confirmation parity &amp; minimum 8-char policy</li>
+          </ul>
+        </div>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-white py-8 px-6 sm:px-10 shadow-sm border border-slate-200/90 rounded-2xl">
-          {error && (
-            <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200/80 rounded-xl flex items-start gap-2.5 text-xs text-rose-700 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-              <span>{error}</span>
+      <div className="lg:col-span-7">
+        <GlowBorderCard colorPreset="ocean" borderRadius="1.25rem">
+          <div className="relative p-6 sm:p-8 space-y-5 overflow-hidden rounded-[inherit]">
+            <BorderBeam size={150} duration={16} colorFrom="#2563EB" colorTo="#10B981" />
+            <div className="flex items-center gap-2 font-heading text-lg font-bold text-[#0F172A]">
+              <KeyRound className="w-5 h-5 text-[#2563EB]" />
+              {step === 'request' ? 'Step 1: Request Recovery Code' : 'Step 2: Apply New Password'}
             </div>
-          )}
-          {successMsg && (
-            <div className="mb-5 p-3.5 bg-emerald-50 border border-emerald-200/80 rounded-xl flex items-start gap-2.5 text-xs text-emerald-800 animate-fadeIn">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>{successMsg}</span>
-            </div>
-          )}
 
-          {step === 'request' ? (
-            <form onSubmit={handleRequestOtp} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Registered Account Email
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+            {status && (
+              <div
+                className={`p-3.5 rounded-xl border text-xs font-semibold ${
+                  status.ok ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]' : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                }`}
+              >
+                {status.text}
+              </div>
+            )}
+
+            {step === 'request' ? (
+              <form onSubmit={handleRequest} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">Registered Account Email *</label>
                   <input
                     type="email"
-                    required
+                    aria-label="Recovery Email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@college.edu"
-                    className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                    placeholder="you@college.edu.in"
+                    required
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#CBD5E1] text-sm text-[#0F172A]"
                   />
                 </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-                <span>Send Reset Code</span>
-              </button>
-
-              <div className="text-center pt-2">
-                <Link to="/login" className="text-xs font-semibold text-blue-600 hover:underline">
-                  Back to Sign In
-                </Link>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleResetPassword} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  6-Digit Reset Code
-                </label>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="min-h-[44px] px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {loading ? 'Sending...' : 'Send Reset Link'}
+                  </button>
+                  <Link
+                    to="/login"
+                    className="min-h-[44px] px-4 rounded-xl border border-[#CBD5E1] bg-white text-sm font-semibold text-[#334155] inline-flex items-center"
+                  >
+                    Back to Sign In
+                  </Link>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleReset} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">6-Digit Recovery Code *</label>
                   <input
-                    type="text"
-                    required
-                    maxLength={6}
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
-                    placeholder="123456"
-                    className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 font-mono font-bold tracking-widest bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                    placeholder="Enter 6-digit OTP / token"
+                    aria-label="Reset Token"
+                    required
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#CBD5E1] font-mono text-sm"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  New Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
-                  />
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">New Strong Password (8+ chars) *</label>
+                  <div className="relative">
+                    <input
+                      type={showPass ? 'text' : 'password'}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="New Password"
+                      aria-label="New Password"
+                      required
+                      className="w-full min-h-[44px] pl-3.5 pr-11 rounded-xl border border-[#CBD5E1] text-sm"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPass ? 'Hide password' : 'Show password'}
+                      onClick={() => setShowPass((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#475569] cursor-pointer"
+                    >
+                      {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">Confirm New Password *</label>
                   <input
-                    type="password"
-                    required
-                    minLength={6}
+                    type={showPass ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter new password"
-                    className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                    placeholder="Re-enter New Password"
+                    aria-label="Confirm New Password"
+                    required
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#CBD5E1] text-sm"
                   />
                 </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                <span>Update Password</span>
-              </button>
-
-              <div className="text-center pt-2">
                 <button
-                  type="button"
-                  onClick={() => setStep('request')}
-                  className="text-xs text-slate-500 hover:text-slate-700 font-medium"
+                  type="submit"
+                  disabled={loading}
+                  className="min-h-[44px] px-6 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
                 >
-                  Did not get code? Request again
+                  {loading ? 'Updating...' : 'Confirm New Password'}
                 </button>
-              </div>
-            </form>
-          )}
-        </div>
+              </form>
+            )}
+          </div>
+        </GlowBorderCard>
       </div>
     </div>
   );
 };
+
+export default ResetPasswordPage;

@@ -4,18 +4,19 @@
  * See the LICENSE file for details.
  */
 :root {
-  --bg: #F7F9FD;
+  --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-2: #F1F4FA;
-  --border: #E3E8F2;
-  --text: #0F1A35;
-  --text-dim: #5B6783;
+  --surface-2: #F1F5F9;
+  --border: #E2E8F0;
+  --text: #0F172A;
+  --text-body: #334155;
+  --text-dim: #475569;
   --primary: #2563EB;
-  --primary-hover: #1D4FD0;
-  --primary-soft: rgba(37, 99, 235, 0.10);
-  --success: #16A36A;
-  --warning: #D98A0B;
-  --danger: #DC4B4B;
+  --primary-hover: #1D4ED8;
+  --primary-soft: rgba(37, 99, 235, 0.09);
+  --success: #047857;
+  --warning: #B45309;
+  --danger: #BE123C;
 
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: var(--font-body);
@@ -39,9 +40,33 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(15, 26, 53, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 26, 53, 0.08);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 26px -6px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.12);
+}
+
+/* VengeanceUI Glow-Conic Animated Property */
+@property --vui-glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes vuiGlowRotate {
+  to {
+    --vui-glow-angle: 360deg;
+  }
+}
+
+@keyframes vuiAuroraShift {
+  0% { background-position: 0% 50%, 0% 50%; }
+  50% { background-position: 100% 50%, 60% 50%; }
+  100% { background-position: 0% 50%, 0% 50%; }
+}
+
+@keyframes vuiBeamTravel {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
 }
 
 html,
@@ -50,29 +75,29 @@ body {
 }
 
 body {
-  color: var(--text-dim);
+  color: var(--text-body);
   line-height: 1.55;
 }
 
-button,
+button:not(.target-id-pill):not(.btn-modal-close):not(.vui-cmd-item),
 .btn,
 [role="button"],
 .nav-link {
-  min-height: 44px !important;
+  min-height: 38px;
   border-radius: var(--radius-sm);
 }
 
 button.btn,
 a.btn,
 .navbar-toggler {
-  min-width: 44px;
+  min-width: 40px;
   flex-shrink: 0;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 select,
 textarea {
-  min-height: 44px !important;
+  min-height: 40px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -107,7 +132,6 @@ textarea:focus-visible,
 }
 
 .btn-primary,
-.btn-action,
 .btn-save {
   color: #FFFFFF;
   background: var(--primary);
@@ -115,19 +139,65 @@ textarea:focus-visible,
 }
 
 .btn-primary:hover,
-.btn-action:hover,
 .btn-save:hover {
   color: #FFFFFF;
   background: var(--primary-hover);
   border-color: var(--primary-hover);
 }
 
-.nav-link.active,
+.btn-action {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.btn-action:hover {
+  color: var(--primary);
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+}
+
+  .nav-link.active,
 .tab-button.active,
 .tab-btn.active {
   color: var(--primary);
   background: var(--primary-soft);
   border-color: var(--primary);
+}
+
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(4px);
+}
+
+.modal-dialog,
+.modal-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.14) !important;
+  color: #334155 !important;
+}
+
+.modal-header {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+.modal-footer {
+  background: #FFFFFF !important;
+  border-top: 1px solid #E2E8F0 !important;
+}
+
+.auth-domain-pill {
+  background: #EFF6FF !important;
+  border: 1px solid #BFDBFE !important;
+  color: #1D4ED8 !important;
+}
+
+.btn-danger {
+  color: #FFFFFF !important;
+  background: #DC2626 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

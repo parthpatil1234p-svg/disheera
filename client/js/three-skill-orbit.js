@@ -337,12 +337,14 @@
           hoveredMesh.scale.set(1.35, 1.35, 1.35);
 
           const s = hit.userData;
+          const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+          const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(String(s.colorHex || '')) ? s.colorHex : '#2563EB';
           tooltip.innerHTML = `
-            <div class="tooltip-header" style="border-left: 3px solid ${s.colorHex};">
-              <span class="tooltip-code" style="color: ${s.colorHex};">${s.label}</span>
-              <h4 class="tooltip-title">${s.skill || s.name}</h4>
+            <div class="tooltip-header" style="border-left: 3px solid ${safeColor};">
+              <span class="tooltip-code" style="color: ${safeColor};">${esc(s.label)}</span>
+              <h4 class="tooltip-title">${esc(s.skill || s.name)}</h4>
             </div>
-            <p class="tooltip-body">Required: ${s.requiredProficiency || 'Intermediate'} · Weight: ${s.weight || 'Core'}</p>
+            <p class="tooltip-body">Required: ${esc(s.requiredProficiency || 'Intermediate')} · Weight: ${esc(s.weight || 'Core')}</p>
           `;
           tooltip.classList.add('visible');
           updateTooltipPosition(lastClientX, lastClientY);

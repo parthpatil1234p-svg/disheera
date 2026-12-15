@@ -11,7 +11,7 @@ async function main() {
   const directUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
   const client = new Client({
     connectionString: directUrl,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: process.env.DB_SSL_STRICT !== 'false' }
   });
   await client.connect();
 

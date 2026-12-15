@@ -1,646 +1,455 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  ArrowRight, 
-  Terminal, 
-  Cpu, 
-  Cloud, 
-  Lock, 
-  ChevronRight, 
-  CheckCircle2, 
-  Sparkles, 
-  Radar, 
-  Building2, 
-  Award,
-  FileCheck2,
-  Route,
-  Zap,
-  ChevronDown
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Code2,
+  Cpu,
+  GraduationCap,
+  ShieldCheck,
+  Terminal,
+  UserCheck,
 } from 'lucide-react';
+import AnimatedButton from '@/components/ui/AnimatedButton';
+import AnimatedRays from '@/components/ui/AnimatedRays';
+import CreepyButton from '@/components/ui/CreepyButton';
+import ExpandableBentoGrid, { type BentoItem } from '@/components/ui/ExpandableBentoGrid';
+import FaqAccordion from '@/components/ui/FaqAccordion';
+import FlipFadeText from '@/components/ui/FlipFadeText';
+import GlowBorderCard from '@/components/ui/GlowBorderCard';
+import HighlightGrid from '@/components/ui/HighlightGrid';
+import RadialGlowButton from '@/components/ui/RadialGlowButton';
+import StatsCounter from '@/components/ui/StatsCounter';
+import TestimonialsCard, { type TestimonialItem } from '@/components/ui/TestimonialsCard';
+import { useDisheera } from '@/state/DisheeraStore';
 
 export const LandingPage: React.FC = () => {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const navigate = useNavigate();
+  const { state, computed } = useDisheera();
+  const [heroPanelTab, setHeroPanelTab] = useState<'workflow' | 'readiness'>('workflow');
+
+  const bentoItems: BentoItem[] = [
+    {
+      id: 'fullstack',
+      title: 'Full Stack Web Engineering',
+      subtitle: 'Build scalable web apps with modern APIs, relational data layers, and production testing.',
+      description: '8-week verified sprint track covering React, TypeScript, Node.js, PostgreSQL, and GitHub AST code reviews.',
+      tag: 'Track · 8 Weeks',
+      icon: <Code2 className="w-5 h-5" />,
+      route: '/roadmap?track=fullstack',
+      span: 'wide',
+      content: (
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-2">
+            {['React + Vite', 'TypeScript', 'Node / Express', 'PostgreSQL'].map((s) => (
+              <span key={s} className="px-2 py-0.5 rounded bg-white border border-[#E2E8F0] font-mono text-[11px] font-semibold">
+                {s}
+              </span>
+            ))}
+          </div>
+          <p className="text-xs text-[#475569] m-0">Includes 90s Reality Check Quizzes, Focus Video Chamber, WhatsApp PDF Notes &amp; Capstone Viva.</p>
+        </div>
+      ),
+    },
+    {
+      id: 'aidata',
+      title: 'AI & Data Engineering',
+      subtitle: 'Model pipelines, LLM evaluation workflows, and reliable production SQL/Vector stores.',
+      description: 'Highlighted industry track pairing Python/FastAPI, RAG pipelines, SQL modeling, and live repo verification.',
+      tag: 'Career Track · Featured',
+      icon: <Cpu className="w-5 h-5" />,
+      route: '/roadmap?track=ai_data',
+      span: 'standard',
+      content: (
+        <div className="font-mono text-xs text-[#0F172A]">
+          Demand: High · Verified Capstone: RAG Support Pipeline + FastAPI Benchmarks.
+        </div>
+      ),
+    },
+    {
+      id: 'devops',
+      title: 'Cloud DevOps & SRE',
+      subtitle: 'Automate CI/CD, Linux container runtimes, Kubernetes clusters, and cloud observability.',
+      description: 'Hands-on Docker, GitHub Actions, Linux shell, and Terraform infrastructure sprints mapped to recruiter Radar tags.',
+      tag: 'Track · 8 Weeks',
+      icon: <Terminal className="w-5 h-5" />,
+      route: '/roadmap?track=devops',
+      span: 'standard',
+      content: (
+        <div className="text-xs text-[#334155]">Includes Docker + Nginx multi-stage lab &amp; TPO Readiness Metric calibration.</div>
+      ),
+    },
+    {
+      id: 'secops',
+      title: 'Cybersecurity & SecOps',
+      subtitle: 'OWASP verification, API threat modeling, zero-trust auth hygiene, and incident auditing.',
+      description: 'Learn practical offensive/defensive triage, JWT/session auditing, and generate SHA-256 verifiable credentials.',
+      tag: 'Track · 8 Weeks',
+      icon: <ShieldCheck className="w-5 h-5" />,
+      route: '/roadmap?track=cybersecurity',
+      span: 'wide',
+      content: (
+        <div className="text-xs text-[#334155]">Covers OWASP API Top 10, cryptographic signing verification, and security triage projects.</div>
+      ),
+    },
+  ];
+
+  const skillMatrixRows = [
+    [
+      { label: 'React', sublabel: 'UI Architecture', logoSrc: '/assets/tech-logos/frameworks/react.svg', color: '#2563EB', onClick: () => navigate('/roadmap?track=fullstack') },
+      { label: 'TypeScript', sublabel: 'Type Safety', logoSrc: '/assets/tech-logos/languages/typescript.svg', color: '#1D4ED8', onClick: () => navigate('/assessment') },
+      { label: 'Node.js', sublabel: 'REST & Auth', logoSrc: '/assets/tech-logos/frameworks/nodejs.svg', color: '#059669', onClick: () => navigate('/roadmap') },
+      { label: 'PostgreSQL', sublabel: 'Relational SQL', logoSrc: '/assets/tech-logos/databases/postgresql.svg', color: '#0284C7', onClick: () => navigate('/passport') },
+    ],
+    [
+      { label: 'Python', sublabel: 'AI & Pipelines', logoSrc: '/assets/tech-logos/languages/python.svg', color: '#4F46E5', onClick: () => navigate('/roadmap?track=ai_data') },
+      { label: 'Docker', sublabel: 'Containers', logoSrc: '/assets/tech-logos/cloud/docker.svg', color: '#0EA5E9', onClick: () => navigate('/roadmap?track=devops') },
+      { label: 'Next.js', sublabel: 'SSR Apps', logoSrc: '/assets/tech-logos/custom/nextjs.svg', color: '#334155', onClick: () => navigate('/dashboard') },
+      { label: 'GitHub AST', sublabel: 'Repo Audit', logoSrc: '/assets/tech-logos/cloud/github.svg', color: '#2563EB', onClick: () => navigate('/verify') },
+    ],
+  ];
+
+  const testimonials: TestimonialItem[] = [
+    {
+      id: 't1',
+      title: 'Aarav Kulkarni',
+      role: 'Final-Year B.Tech CSE · GHRCEM',
+      institution: 'AISHE C-41234 · Placed 11.5 LPA',
+      description: 'Instead of guessing my readiness, the 90-second Reality Checks and GitHub AST scan showed recruiters real proof of my TypeScript and PostgreSQL projects.',
+      metricBadge: 'CMS 885/1000 · Tier 3 Viva',
+      avatarInitials: 'AK',
+      accentBg: 'bg-[#2563EB]',
+      logoSrc: '/assets/tech-logos/frameworks/react.svg',
+    },
+    {
+      id: 't2',
+      title: 'Dr. S. Deshmukh',
+      role: 'Training & Placement Officer',
+      institution: 'G.H. Raisoni College · NAAC A+',
+      description: 'Module 1 Deficit Heatmaps caught a -43% Docker gap across our CSE cohort six weeks before placement drives, letting us calibrate roadmaps with 1-click IQAC export.',
+      metricBadge: '74.2% NAAC 5.2.1 Verified',
+      avatarInitials: 'SD',
+      accentBg: 'bg-[#059669]',
+      logoSrc: '/assets/tech-logos/cloud/docker.svg',
+    },
+    {
+      id: 't3',
+      title: 'Meera Nair',
+      role: 'Engineering Hiring Lead',
+      institution: 'Razorpay / SaaS Partner Radar',
+      description: 'Recruiter Radar cut technical phone-screen waste dramatically because every shortlisted student carries signed quiz scores, code authenticity, and AI Viva transcripts.',
+      metricBadge: '3.2x Faster Shortlisting',
+      avatarInitials: 'MN',
+      accentBg: 'bg-[#4F46E5]',
+      logoSrc: '/assets/tech-logos/languages/typescript.svg',
+    },
+  ];
 
   const faqs = [
     {
-      q: 'What is Disheera?',
-      a: 'Disheera is an autonomous career GPS and verified talent operating system. It provides students with personalized milestone roadmaps, diagnostic assessments, and cryptographic SHA-256 verified credentials for recruiters.'
+      question: 'How does Disheera verify skills without trusting self-ratings?',
+      answer:
+        'Proficiency starts locked until a learner clears a 90-second anti-cheat Reality Check Quiz, links verified GitHub repositories scanned via AST, or completes an AI Voice Viva.',
     },
     {
-      q: 'How does skill verification work on Disheera?',
-      a: 'Verification on Disheera combines hands-on GitHub project auditing with 30-minute proctored milestone assessments and oral AI viva defenses, issuing tamper-proof credentials that employers can validate instantly.'
+      question: 'How do Campus TPOs use Disheera for NAAC / NIRF Criterion 5?',
+      answer:
+        'Verified institutions track real-time cohort Skill Deficit Heatmaps, manage privacy-masked student tables with campus invite codes, and export pre-formatted IQAC NAAC Metric 5.2.1 & 5.1.4 reports.',
     },
     {
-      q: 'What is the Plan 46 Collegiate Assignment System?',
-      a: 'Plan 46 is an evidence-backed collegiate curriculum with 4-pillar rubrics: Code Quality, Architectural Rigor, Oral AI Viva Defense, and Practical Problem Solving. Turnaround is measured in milliseconds, not weeks.'
+      question: 'Are Career Passports verifiable by hiring teams?',
+      answer:
+        'Yes. Every graduate credential carries a cryptographic SHA-256 verification URL and scannable QR code on /verify with 180-day skill freshness tracking.',
     },
-    {
-      q: 'Can recruiters verify candidate credentials without contacting Disheera?',
-      a: 'Yes, all certificates and student career passports carry a cryptographic SHA-256 ledger hash and live QR code verifiable on https://disheera.site/verify with zero friction.'
-    }
   ];
+
   return (
-    <div className="w-full pt-24 md:pt-28 pb-20">
-      
-      {/* ============================================================
-           1. ASYMMETRIC HERO SECTION (7:5 SPLIT)
-           ============================================================ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* Left Column: 7 cols */}
-          <div className="lg:col-span-7 flex flex-col gap-5">
-            
-            {/* Institutional Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/60 w-fit">
-              <ShieldCheck className="w-4 h-4 text-blue-600" />
-              <span className="text-xs font-bold text-blue-700">
-                Disheera Official &bull; Career Planning Platform
-              </span>
+    <div className="space-y-12">
+      {/* Section 1: VengeanceUI AnimatedRays Light-Theme Hero */}
+      <AnimatedRays className="rounded-3xl border border-[#E2E8F0] p-6 sm:p-10 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.06)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#DBEAFE] bg-white/90 px-3.5 py-1.5 text-xs font-medium text-[#1D4ED8]">
+              <img src="/assets/logo.svg" alt="Disheera" className="w-4 h-4 object-contain" />
+              <span className="font-mono font-semibold uppercase tracking-wider">Career Infrastructure</span>
+              <span className="text-[#94A3B8]">|</span>
+              <span className="text-[#475569]">For students · For colleges · For recruiters</span>
             </div>
 
-            {/* Headline */}
-            <div className="flex flex-col gap-3">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.1] text-balance">
-                Build skills. <span className="text-blue-600">Plan your next</span> career move.
+            <div className="space-y-2">
+              <h1 className="font-heading text-4xl sm:text-5xl font-extrabold text-[#0F172A] leading-[1.1] tracking-tight">
+                Build skills. Plan your next career move.
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-                Choose a target role, follow a personalized roadmap, and practice with guided projects. Keep your verified skills together in a shareable career passport.
-              </p>
+              <div className="flex flex-wrap items-center gap-2 text-lg sm:text-2xl font-bold text-[#334155]">
+                <span>Powered by</span>
+                <FlipFadeText textClassName="text-lg sm:text-2xl font-extrabold text-[#2563EB]" />
+              </div>
             </div>
 
-            {/* Action Row */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to="/assessment"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-lg transition-all active:scale-[0.98]"
-              >
-                <span>Start Free Skill Assessment</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/verify"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white border border-slate-200 text-slate-800 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all shadow-2xs active:scale-[0.98]"
-              >
-                <FileCheck2 className="w-4 h-4 text-slate-500" />
-                <span>Explore Verifiable Credentials</span>
-              </Link>
+            <p className="text-base sm:text-lg text-[#334155] max-w-2xl leading-relaxed">
+              Disheera connects verified skill assessments, step-by-step 8-week learning roadmaps, GitHub code validation, and verifiable Career Passports into one cohesive platform.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <RadialGlowButton onClick={() => navigate('/assessment')}>
+                Start Free Skill Assessment <ArrowRight className="w-4 h-4" />
+              </RadialGlowButton>
+              <CreepyButton onClick={() => navigate('/verify')}>
+                Explore Verifiable Credentials
+              </CreepyButton>
+              <AnimatedButton variant="outline" onClick={() => navigate('/tpo-dashboard')}>
+                Campus TPO Portal
+              </AnimatedButton>
             </div>
 
-            {/* Audience Strip */}
-            <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-                For Students &amp; Graduates
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                For Colleges &amp; Placement Cells
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
-                For Verified Tech Recruiters
-              </span>
+            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#E2E8F0] max-w-xl">
+              <div>
+                <div className="text-2xl font-bold text-[#0F172A]">
+                  <StatsCounter value={1840} />
+                </div>
+                <div className="text-xs text-[#475569]">Verified Learners</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-[#2563EB]">
+                  <StatsCounter value={98.6} decimals={1} suffix="%" />
+                </div>
+                <div className="text-xs text-[#475569]">Audit Score Integrity</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-[#059669]">
+                  <StatsCounter value={4} suffix="D" />
+                </div>
+                <div className="text-xs text-[#475569]">Collegiate Rubric</div>
+              </div>
             </div>
-
           </div>
 
-          {/* Right Column: 5 cols (Interactive Career Workflow Preview) */}
-          <div className="lg:col-span-5 relative">
-            <div className="w-full bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.12)] flex flex-col gap-4">
-              <div className="pb-3 border-b border-slate-100">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-blue-600">
-                  Your Career Workflow
-                </span>
-                <h2 className="mt-1 text-lg font-bold text-slate-900">
-                  A clear path from learning to showing verified proof
-                </h2>
-              </div>
-
-              <ol className="flex flex-col gap-3 m-0 p-0 list-none">
-                <li className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 hover:border-blue-300 transition-colors">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/60 flex items-center justify-center text-blue-600 shrink-0">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
+          <div className="lg:col-span-5">
+            <GlowBorderCard colorPreset="ocean" animationDuration={7} borderRadius="1.5rem">
+              <div className="p-6 space-y-5">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Assess your skills</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Anti-cheat scrambled diagnostic reveals your empirical baseline.
-                    </p>
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#059669]">
+                      Live Snapshot
+                    </div>
+                    <h2 className="font-heading text-lg font-bold text-[#0F172A] m-0">
+                      {heroPanelTab === 'workflow' ? 'Your career workflow' : '4-Criteria Job Readiness'}
+                    </h2>
                   </div>
-                </li>
+                  <div className="flex rounded-lg bg-[#F1F5F9] p-1 border border-[#E2E8F0] text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setHeroPanelTab('workflow')}
+                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                        heroPanelTab === 'workflow' ? 'bg-[#2563EB] text-white' : 'text-[#475569]'
+                      }`}
+                    >
+                      Workflow
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroPanelTab('readiness')}
+                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                        heroPanelTab === 'readiness' ? 'bg-[#2563EB] text-white' : 'text-[#475569]'
+                      }`}
+                    >
+                      Readiness
+                    </button>
+                  </div>
+                </div>
 
-                <li className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 hover:border-blue-300 transition-colors">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600 shrink-0">
-                    <Route className="w-5 h-5" />
+                {heroPanelTab === 'workflow' ? (
+                  <div className="space-y-3">
+                    {[
+                      ['01', 'Verify Your Baseline Skills', 'Connect GitHub AST code analysis & clear a 90s Reality Check quiz.', 'Verified'],
+                      ['02', 'Follow Structured Weekly Sprints', 'Watch curated Focus Video Chamber lessons & unlock Week 1–8 tests.', 'Week 3/8'],
+                      ['03', 'Match Roles with Career Passport', 'Generate ATS LaTeX resumes & SHA-256 credentials recruiters trust.', `${computed.readinessScore}% Ready`],
+                    ].map(([step, title, sub, badge]) => (
+                      <div key={step} className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <span className="font-mono text-xs font-bold px-2 py-1 rounded-md bg-[#EFF6FF] text-[#2563EB] border border-[#DBEAFE]">
+                            {step}
+                          </span>
+                          <div>
+                            <div className="text-sm font-semibold text-[#0F172A]">{title}</div>
+                            <div className="text-xs text-[#475569] leading-snug mt-0.5">{sub}</div>
+                          </div>
+                        </div>
+                        <span className="font-mono text-[11px] font-bold text-[#059669] whitespace-nowrap">{badge}</span>
+                      </div>
+                    ))}
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">Follow a visual roadmap</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Subway-station highway with weekly Plan 46 assignments.
-                    </p>
+                ) : (
+                  <div className="space-y-3">
+                    {[
+                      ['1. Technical Skill Calibration', `${computed.verifiedSkillCount} / ${state.skills.length} Verified`, `${Math.round((computed.verifiedSkillCount / Math.max(1, state.skills.length)) * 100)}%`],
+                      ['2. 8-Week Sprint Progress', `${computed.completedWeeksCount} / ${computed.totalWeeksCount} Weeks Done`, `${Math.round((computed.completedWeeksCount / Math.max(1, computed.totalWeeksCount)) * 100)}%`],
+                      ['3. GitHub Code Authenticity', state.user.ghConnected ? `${state.user.githubHandle} Synced` : 'Not Connected', state.user.ghConnected ? '96%' : '0%'],
+                      ['4. AI Viva & ATS Resume', `CMS ${computed.cmsScore}/1000 · ATS ${computed.atsScore}%`, `${computed.readinessScore}%`],
+                    ].map(([title, sub, val]) => (
+                      <div key={title} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-sm font-semibold text-[#0F172A]">{title}</div>
+                          <div className="text-xs text-[#475569]">{sub}</div>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-[#059669]">{val}</span>
+                      </div>
+                    ))}
                   </div>
-                </li>
+                )}
 
-                <li className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 hover:border-blue-300 transition-colors">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/60 flex items-center justify-center text-indigo-600 shrink-0">
-                    <Award className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">Share your progress</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      SHA-256 Career Passport with oral AI viva defense evidence.
-                    </p>
-                  </div>
-                </li>
-              </ol>
-
-              <div className="pt-2 text-center">
-                <Link
-                  to="/roadmap"
-                  className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="min-h-[44px] w-full rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-sm font-semibold hover:bg-[#DBEAFE] transition-colors cursor-pointer"
                 >
-                  <span>Explore Interactive Highway Stations</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
+                  Open Student Readiness Cockpit &rarr;
+                </button>
               </div>
-            </div>
+            </GlowBorderCard>
           </div>
-
         </div>
-      </section>
+      </AnimatedRays>
 
-      {/* ============================================================
-           2. ASYMMETRIC BENTO GRID: CAREER TRACKS (#career-tracks)
-           ============================================================ */}
-      <section id="career-tracks" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-200/80">
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      {/* Section 2: Interactive Tech Logo Skill Highlight Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-blue-600 text-xs font-bold uppercase tracking-wider mb-1">
-              <Radar className="w-4 h-4" />
-              <span>Career Learning Pathways</span>
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Disheera Tech Stack
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Explore Targeted Tech Tracks
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] m-0">
+              Interactive Verified Skill Matrix
             </h2>
-            <p className="text-sm text-slate-600 mt-1 max-w-xl">
-              Curated engineering paths with verifiable milestone checkpoints and oral defense preparation.
-            </p>
           </div>
-          <Link
-            to="/recommendations"
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 self-start md:self-end"
+          <span className="text-xs text-[#475569]">Hover any technology to preview highlight &amp; click to launch track</span>
+        </div>
+        <HighlightGrid rows={skillMatrixRows} />
+      </section>
+
+      {/* Section 3: Asymmetric Bento Grid of 4 Core Career Tracks */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Structured Career Tracks
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] m-0">
+              Focused paths engineered for industry placement
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/recommendations')}
+            className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
           >
-            <span>View All 15+ Career Tracks</span>
-            <ChevronRight className="w-4 h-4" />
-          </Link>
+            Explore All Career Tracks &rarr;
+          </button>
         </div>
-
-        {/* Asymmetric Bento Grid: 7:5 and 6:6 Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* Bento 1: Full Stack Web Engineering (7 Cols) */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-blue-400 transition-all group">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200/60 flex items-center justify-center text-blue-600">
-                    <Terminal className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                      Full Stack Web Engineering
-                    </h3>
-                    <span className="text-xs text-slate-500">Frontend, backend, APIs, and databases</span>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  94% Match
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['React.js', 'Node.js', 'TypeScript', 'PostgreSQL', 'Docker', 'System Design'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex flex-col gap-1">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
-                  Roadmap Sprints
-                </span>
-                <span className="text-xs font-medium text-slate-700">
-                  8-to-12 weeks structured Plan 46 assignments leading to verified job readiness.
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500">Est. Compensation: ₹8.5L – ₹18.0L</span>
-              <Link
-                to="/roadmap?track=fullstack"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <span>Launch Roadmap</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Bento 2: AI & Data Engineering (5 Cols) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl border-2 border-blue-500/30 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0">
-              <span className="inline-block px-3 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-bl-xl uppercase tracking-wider">
-                High Demand
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-4 pt-1">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-purple-50 border border-purple-200/60 flex items-center justify-center text-purple-600">
-                  <Cpu className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    AI &amp; Data Engineering
-                  </h3>
-                  <span className="text-xs text-slate-500">LLMs, RAG, PyTorch, and vector DBs</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {['Python', 'PyTorch', 'LangChain', 'Vector DBs', 'FastAPI'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex flex-col gap-1">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-blue-600">
-                  Autonomous AI Readiness
-                </span>
-                <p className="text-xs text-slate-700">
-                  Build production RAG pipelines, model evaluations, and agent swarms with zero hallucination.
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500">Est. Compensation: ₹12.0L – ₹24.0L</span>
-              <Link
-                to="/roadmap?track=ai_data"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <span>Launch Roadmap</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Bento 3: Cloud DevOps & SRE (6 Cols) */}
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-blue-400 transition-all group">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-cyan-50 border border-cyan-200/60 flex items-center justify-center text-cyan-600">
-                  <Cloud className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    Cloud DevOps &amp; SRE
-                  </h3>
-                  <span className="text-xs text-slate-500">Kubernetes, Terraform, AWS, and CI/CD</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {['Kubernetes', 'Terraform', 'AWS Architecture', 'Docker', 'Prometheus'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Master automated zero-downtime deployments, distributed telemetry, and high-availability cloud infrastructure.
-              </p>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500">Est. Compensation: ₹9.0L – ₹20.0L</span>
-              <Link
-                to="/roadmap?track=devops"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <span>Launch Roadmap</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Bento 4: Cybersecurity & SecOps (6 Cols) */}
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-blue-400 transition-all group">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200/60 flex items-center justify-center text-rose-600">
-                  <Lock className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    Cybersecurity &amp; SecOps
-                  </h3>
-                  <span className="text-xs text-slate-500">Network security, OWASP, and SOC defense</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {['OWASP Top 10', 'Penetration Testing', 'Cryptography', 'SIEM', 'Cloud Security'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Defend enterprise attack surfaces, identify zero-day vulnerabilities, and conduct verifiable red-team audits.
-              </p>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 mt-6 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500">Est. Compensation: ₹10.0L – ₹22.0L</span>
-              <Link
-                to="/roadmap?track=cybersecurity"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <span>Launch Roadmap</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-        </div>
+        <ExpandableBentoGrid items={bentoItems} onNavigate={(r) => navigate(r)} />
       </section>
 
-      {/* ============================================================
-           3. INSTITUTIONAL RECRUITER & TPO CTA
-           ============================================================ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="max-w-xl z-10">
-            <span className="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              Institutional Talent Scouting
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black mt-3 mb-2 tracking-tight">
-              Hiring Engineering Talent? Skip Resume Screening.
-            </h2>
-            <p className="text-blue-100 text-xs sm:text-sm leading-relaxed">
-              Access pre-screened students with verified Plan 46 code submissions, tamper-proof SHA-256 credentials, and recorded oral AI viva defenses.
-            </p>
+      {/* Section 4: Bilateral Trust Infrastructure */}
+      <section className="space-y-5">
+        <div className="text-center max-w-2xl mx-auto">
+          <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            One platform for different goals
           </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 z-10">
-            <Link
-              to="/recruiter-dashboard"
-              className="px-6 py-3.5 bg-white text-blue-700 font-bold text-xs rounded-xl hover:bg-blue-50 transition-all text-center shadow-md"
-            >
-              Open Recruiter Cockpit
-            </Link>
-            <Link
-              to="/verify"
-              className="px-6 py-3.5 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-xs rounded-xl transition-all text-center"
-            >
-              Verify Candidate Token
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-           4. BILATERAL TRUST INFRASTRUCTURE (DUAL GATEWAY)
-           ============================================================ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-200/80">
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-            One Platform · Dual Strategic Portals
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Learn, Verify, and Connect
+          <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1">
+            Learn, verify, and connect
           </h2>
-          <p className="text-sm text-slate-600">
-            Students build verifiable code artifacts. Colleges and top tech recruiters utilize the same tamper-proof cryptographic ledger to make fast, evidence-based hiring decisions.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          
-          {/* Portal Card 1: For Students */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-xs flex flex-col justify-between hover:border-blue-400 transition-all">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider">
-                  Student Workspace
-                </span>
-                <Route className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">For Students &amp; Career Switchers</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Master a targeted tech track with structured weekly assignments and verifiable skill proof.
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Route className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Personalized Roadmaps</h4>
-                    <p className="text-[11px] text-slate-500">Horizontal subway milestone rail with live task progression.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Terminal className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Fix-the-Bug Chamber</h4>
-                    <p className="text-[11px] text-slate-500">Solve real production bugs in-browser to prove proof-of-work.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Award className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Cryptographic Career Passport</h4>
-                    <p className="text-[11px] text-slate-500">SHA-256 verifiable credential with oral AI viva defense records.</p>
-                  </div>
-                </div>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold">
+              <GraduationCap className="w-4 h-4" />
+              For Students &amp; Career Switchers
             </div>
-
-            <div className="pt-6 border-t border-slate-100 mt-6">
-              <Link
-                to="/register"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all"
-              >
-                <span>Create Student Account Free</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Portal Card 2: For Recruiters & Colleges */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-xs flex flex-col justify-between hover:border-emerald-400 transition-all">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider">
-                  Recruiter &amp; College Tools
-                </span>
-                <Building2 className="w-6 h-6 text-emerald-600" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">For Recruiters &amp; University TPOs</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Evaluate candidates using empirical code quality, architectural depth, and viva defense metrics.
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Empirical Candidate Dossiers</h4>
-                    <p className="text-[11px] text-slate-500">View 4D rubric scores, GitHub PRs, and recorded defense clips.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Tamper-Proof Verification</h4>
-                    <p className="text-[11px] text-slate-500">Scan QR or query SHA-256 hash to audit credentials with 0 fake claims.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Radar className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Talent Scouting Radar</h4>
-                    <p className="text-[11px] text-slate-500">Filter candidates by merit standing, viva status, and location proximity.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 mt-6">
-              <Link
-                to="/recruiter-dashboard"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-all"
-              >
-                <span>Open Recruiter Cockpit</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ============================================================
-           5. CODE CHAMBER & REALITY-CHECK FEATURE BANNER
-           ============================================================ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="p-8 sm:p-10 rounded-3xl bg-slate-900 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
-          <div className="space-y-3 z-10 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-mono font-bold border border-blue-500/30">
-              <Terminal className="w-3.5 h-3.5" />
-              <span>Fix-the-Bug Proof-of-Work Chamber</span>
-            </div>
-            <h3 className="text-2xl font-black tracking-tight text-white">
-              Debug Production Incidents In-Browser. Prove Real Engineering Ability.
+            <h3 className="font-heading text-xl font-bold text-[#0F172A] m-0">
+              Go from uncertain tutorials to recruiter-verified proof
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Skip multiple-choice trivia. Solve live production crash dumps with automated test runners, keystroke cadence tracking, and instant verification.
-            </p>
+            <ul className="space-y-2 text-sm text-[#334155] list-none p-0 m-0">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                4-Criteria Job Readiness Index &amp; What-If career simulation
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                Focus Video Chamber + 90s anti-cheat quizzes + AI Viva practice
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                ATS LaTeX Resume Studio &amp; direct Market Radar applications
+              </li>
+            </ul>
+            <AnimatedButton variant="outline" onClick={() => navigate('/dashboard')}>
+              Open Student Cockpit &rarr;
+            </AnimatedButton>
           </div>
 
-          <div className="z-10 shrink-0">
-            <Link
-              to="/quiz"
-              className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-blue-500/30 active:scale-95"
-            >
-              <Terminal className="w-4 h-4" />
-              <span>Launch Code Chamber</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-           6. FREQUENTLY ASKED QUESTIONS (FAQ)
-           ============================================================ */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-200/80">
-        <div className="text-center mb-10 space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-            Clarity &amp; Governance
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Everything you need to know about Disheera’s verifiable talent operating system.
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          {faqs.map((faq, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs transition-all"
-            >
-              <button
-                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full flex items-center justify-between text-left font-bold text-sm text-slate-900"
-              >
-                <span>{faq.q}</span>
-                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openFaq === idx ? 'rotate-180 text-blue-600' : ''}`} />
-              </button>
-              {openFaq === idx && (
-                <p className="mt-3 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                  {faq.a}
-                </p>
-              )}
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-semibold">
+              <UserCheck className="w-4 h-4" />
+              For Recruiters &amp; University TPOs
             </div>
-          ))}
+            <h3 className="font-heading text-xl font-bold text-[#0F172A] m-0">
+              Hire or audit cohorts using cryptographic skill telemetry
+            </h3>
+            <ul className="space-y-2 text-sm text-[#334155] list-none p-0 m-0">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                GHRCEM / NAAC 5.2.1 &amp; 5.1.4 1-Click IQAC Audit Exports
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                Batch Skill Deficit Heatmap (Docker, FastAPI, System Design)
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+                Candidate Dossier drawer with GitHub AST &amp; AI Viva recordings
+              </li>
+            </ul>
+            <div className="flex flex-wrap gap-2">
+              <AnimatedButton variant="outline" onClick={() => navigate('/tpo-dashboard')}>
+                Open Campus TPO Cockpit
+              </AnimatedButton>
+              <AnimatedButton variant="outline" onClick={() => navigate('/recruiter-dashboard')}>
+                Recruiter Portal
+              </AnimatedButton>
+            </div>
+          </div>
         </div>
       </section>
 
+      {/* Section 5: Testimonials */}
+      <section className="rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Institutional Proof
+            </div>
+            <h2 className="font-heading text-2xl font-bold text-[#0F172A] m-0">
+              Trusted by Students, Campus TPOs &amp; Engineering Teams
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/verify')}
+            className="min-h-[40px] px-4 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+          >
+            How skill verification works &rarr;
+          </button>
+        </div>
+        <TestimonialsCard items={testimonials} />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-heading text-2xl font-bold text-[#0F172A]">Frequently Asked Questions</h2>
+        <FaqAccordion items={faqs} />
+      </section>
     </div>
   );
 };
+
+export default LandingPage;

@@ -37,8 +37,12 @@ const {
   recordWeeklyTestViolationController,
   disqualifyWeeklyTestController,
   completeWeekMilestoneController,
+  startVideoSessionController,
+  heartbeatVideoSessionController,
   getVideoCheckpointController,
+  verifyVideoCheckpointController,
   verifyVideoLearningController,
+  downloadWeekNotesPdfController,
   triggerStreakNudgeTestController,
   getDeveloperRoadmapTracks,
   getDeveloperRoadmapBySlug,
@@ -57,8 +61,12 @@ router.get('/current', requireSkillVerification, getCurrentRoadmap);
 router.post('/nudge/test', protect, triggerStreakNudgeTestController);
 router.patch('/tasks/:taskId/toggle', protect, validateTaskId, toggleTask);
 router.post('/tasks/:taskId/link-repo', protect, validateTaskId, linkProjectRepo);
+router.post('/tasks/:taskId/video-session/start', protect, validateTaskId, startVideoSessionController);
+router.post('/tasks/:taskId/video-session/heartbeat', protect, validateTaskId, heartbeatVideoSessionController);
 router.get('/tasks/:taskId/video-checkpoint', protect, validateTaskId, getVideoCheckpointController);
+router.post('/tasks/:taskId/video-checkpoint/verify', protect, validateTaskId, verifyVideoCheckpointController);
 router.post('/tasks/:taskId/verify-video', protect, validateTaskId, verifyVideoLearningController);
+router.get('/weeks/:weekNumber/notes-pdf', protect, downloadWeekNotesPdfController);
 router.post('/current/abandon', protect, abandonRoadmap);
 router.post('/:id/resume', protect, resumeRoadmap);
 router.delete('/current', protect, archiveRoadmap);

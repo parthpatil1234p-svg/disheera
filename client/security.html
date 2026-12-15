@@ -108,8 +108,10 @@
       .disclosure-card {
         background: #FFFFFF;
         color: #0F172A;
+        border: 1px solid #E2E8F0;
         border-radius: var(--radius-md);
         padding: 2rem;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
       }
       .code-snippet-box {
         background: #F1F5F9;
@@ -122,6 +124,7 @@
       }
     </style>
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 
   <body>
@@ -202,18 +205,6 @@
             <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Security Architecture</li>
           </ol>
         </nav>
-
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span class="atlas-kicker">
-            <span class="pulse-dot"></span> ZERO-TRUST TECHNICAL SPECIFICATION
-          </span>
-          <span class="badge badge-leaf font-mono">
-            <i class="bi bi-lock-fill me-1"></i> End-to-End Encrypted
-          </span>
-          <span class="badge bg-light text-muted border font-mono">
-            Production Grade &bull; October 2026 Audit
-          </span>
-        </div>
 
         <h1 class="hero-title mb-2">
           Security Architecture &amp; AI Governance
@@ -515,13 +506,13 @@
               Disheera welcomes ethical security researchers, software engineers, and students who identify potential vulnerabilities in our systems. We are committed to collaborating transparently with researchers acting in good faith.
             </p>
 
-            <div class="disclosure-card">
+            <div class="disclosure-card vui-border-beam">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
-                  <h3 class="h5 fw-bold text-white mb-0">Security Vulnerability Response Desk</h3>
-                  <div class="text-info small font-mono">Managed by Parth Patil &bull; Lead Engineer &amp; Security Officer</div>
+                  <h3 class="h5 fw-bold text-ink mb-0">Security Vulnerability Response Desk</h3>
+                  <div class="text-primary small font-mono fw-semibold">Managed by Parth Patil &bull; Lead Engineer &amp; Security Officer</div>
                 </div>
-                <span class="badge bg-danger px-3 py-2 font-mono">
+                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 font-mono">
                   <i class="bi bi-shield-shaded me-1"></i> Safe Harbor Active
                 </span>
               </div>
@@ -529,38 +520,38 @@
               <div class="row g-3 text-secondary small">
                 <div class="col-sm-6">
                   <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Primary Security Contact</div>
-                  <a href="mailto:support@disheera.site" class="text-info text-decoration-none fw-medium">support@disheera.site</a>
+                  <a href="mailto:support@disheera.site" class="text-primary text-decoration-none fw-semibold">support@disheera.site</a>
                 </div>
                 <div class="col-sm-6">
                   <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Security WhatsApp Hotline</div>
                   <div>
-                    <a href="https://wa.me/917499085045" target="_blank" class="text-success text-decoration-none fw-medium">
+                    <a href="https://wa.me/917499085045" target="_blank" class="text-success text-decoration-none fw-semibold">
                       <i class="bi bi-whatsapp me-1"></i>+91 74990 85045
                     </a>
-                    <span class="badge bg-success bg-opacity-25 text-white ms-1 font-mono" style="font-size: 0.7rem;">WhatsApp Only</span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 ms-1 font-mono" style="font-size: 0.7rem;">WhatsApp Only</span>
                   </div>
                 </div>
                 <div class="col-sm-6">
                   <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Academic Affiliation</div>
-                  <div class="text-white fw-medium">GHRCEM, Jalgaon, Maharashtra, India</div>
+                  <div class="text-ink fw-semibold">GHRCEM, Jalgaon, Maharashtra, India</div>
                 </div>
                 <div class="col-sm-6">
                   <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Official Inquiries Email</div>
-                  <a href="mailto:support@disheera.site" class="text-white-50 text-decoration-none fw-medium">support@disheera.site</a>
+                  <a href="mailto:support@disheera.site" class="text-primary text-decoration-none fw-semibold">support@disheera.site</a>
                 </div>
                 <div class="col-sm-6">
                   <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Initial Response SLA</div>
-                  <div class="text-white fw-medium">24 Hours (Acknowledgment &amp; Severity Assessment)</div>
+                  <div class="text-ink fw-semibold">24 Hours (Acknowledgment &amp; Severity Assessment)</div>
                 </div>
                 <div class="col-sm-6">
                   <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Remediation Target SLA</div>
-                  <div class="text-white fw-medium">Critical: 48 Hours | High/Medium: 7 Business Days</div>
+                  <div class="text-ink fw-semibold">Critical: 48 Hours | High/Medium: 7 Business Days</div>
                 </div>
               </div>
 
-              <hr class="border-secondary opacity-25 my-3" />
+              <hr class="border-line my-3" />
 
-              <h6 class="text-white fw-bold mb-2 small text-uppercase font-mono">In-Scope Research Vectors:</h6>
+              <h6 class="text-ink fw-bold mb-2 small text-uppercase font-mono">In-Scope Research Vectors:</h6>
               <ul class="text-secondary small ps-3 mb-3">
                 <li>Authentication bypasses, JWT signature forgery, or privilege escalation (e.g. Student accessing Recruiter endpoints).</li>
                 <li>SQL / NoSQL injection, remote code execution, or server-side request forgery (SSRF).</li>
@@ -568,9 +559,9 @@
                 <li>Circumvention of the 4-tier recruiter verification gate or recruiter talent radar access controls.</li>
               </ul>
 
-              <div class="p-3 rounded-2 bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-3 small text-white-50">
-                <div class="fw-semibold text-white mb-1"><i class="bi bi-shield-check text-warning me-1"></i> DPDP Act 2023 Statutory Safeguards &amp; Breach Protocol (Sec 8(5) &amp; 8(6)):</div>
-                Under Section 8(5) of <strong><a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf" target="_blank" rel="noopener noreferrer" class="text-warning text-decoration-underline">The Digital Personal Data Protection Act, 2023 (Act No. 22 of 2023)</a></strong>, Disheera implements reasonable security safeguards (TLS 1.3, Supabase AES-256 storage encryption, bcrypt salted hashing) to protect digital personal data. In the event of an identified personal data breach, our incident response protocol mandates prompt intimation to the <strong>Data Protection Board of India (DPBI)</strong> and each affected Data Principal in compliance with Section 8(6) without undue delay.
+              <div class="p-3 rounded-2 bg-light border border-line mb-3 small text-secondary">
+                <div class="fw-semibold text-ink mb-1"><i class="bi bi-shield-check text-primary me-1"></i> DPDP Act 2023 Statutory Safeguards &amp; Breach Protocol (Sec 8(5) &amp; 8(6)):</div>
+                Under Section 8(5) of <strong><a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-underline">The Digital Personal Data Protection Act, 2023 (Act No. 22 of 2023)</a></strong>, Disheera implements reasonable security safeguards (TLS 1.3, Supabase AES-256 storage encryption, bcrypt salted hashing) to protect digital personal data. In the event of an identified personal data breach, our incident response protocol mandates prompt intimation to the <strong>Data Protection Board of India (DPBI)</strong> and each affected Data Principal in compliance with Section 8(6) without undue delay.
               </div>
 
               <div class="small text-muted mb-0">
@@ -670,5 +661,6 @@
     <!-- Authentication & Smart Logo State -->
     <script src="js/config.js"></script>
     <script src="js/auth.js?v=3.0"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>

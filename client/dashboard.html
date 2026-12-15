@@ -2476,14 +2476,30 @@
                   <div class="d-flex align-items-center voice-select-pill">
                     <i class="bi bi-soundwave text-primary" style="font-size: 0.92rem;" aria-hidden="true"></i>
                     <label for="interviewVoiceSelector" class="visually-hidden">Interviewer Voice Persona</label>
-                    <select class="chamber-voice-select" id="interviewVoiceSelector" title="Select interviewer voice">
-                      <option value="Joanna" selected>Joanna (US Recruiter)</option>
-                      <option value="Matthew">Matthew (Tech Lead)</option>
-                      <option value="Amy">Amy (British Lead)</option>
-                      <option value="Brian">Brian (Principal Architect)</option>
+                    <select class="chamber-voice-select" id="interviewVoiceSelector" title="Select HD interviewer voice persona">
+                      <option value="Neerja">Neerja (India Recruiter HD)</option>
+                      <option value="Prabhat">Prabhat (India Architect HD)</option>
+                      <option value="Joanna" selected>Ava (US Recruiter HD)</option>
+                      <option value="Matthew">Andrew (Tech Lead HD)</option>
+                      <option value="Amy">Amy (British Lead HD)</option>
+                      <option value="Brian">Brian (Principal Architect HD)</option>
                       <option value="browser_natural">Browser Neural Voice</option>
                     </select>
                   </div>
+
+                  <div class="d-flex align-items-center voice-select-pill" title="Voice playback speed">
+                    <label for="interviewSpeedSelector" class="visually-hidden">Playback Speed</label>
+                    <select class="chamber-voice-select" id="interviewSpeedSelector" style="min-width: 58px;">
+                      <option value="0.9">0.9x</option>
+                      <option value="1.0" selected>1.0x</option>
+                      <option value="1.15">1.15x</option>
+                    </select>
+                  </div>
+
+                  <button type="button" class="btn cp-btn-outline btn-sm px-2.5 d-inline-flex align-items-center gap-1" id="btnToggleAutoRead" aria-pressed="true" title="Automatically read new interview questions aloud">
+                    <i class="bi bi-broadcast text-primary" id="autoReadIcon"></i>
+                    <span id="autoReadText">Auto-Read: On</span>
+                  </button>
 
                   <button type="button" class="btn cp-btn-outline btn-sm px-3 d-inline-flex align-items-center gap-1.5" id="btnSpeakQuestion" title="Listen to the interviewer ask this question">
                     <span class="audio-wave-anim d-none" id="audioWaveBars" aria-hidden="true">
@@ -2532,7 +2548,22 @@
                     <span class="chamber-beacon-dot"></span>
                     <span>Listening</span>
                     <span id="voiceRecordingTimer">00:00</span>
+                    <span class="d-inline-block rounded-pill overflow-hidden ms-1" style="width: 44px; height: 6px; background: #E2E8F0; vertical-align: middle;" aria-hidden="true">
+                      <span id="micAudioLevelBar" style="display: block; height: 100%; width: 10%; background: #2563EB; transition: width 0.08s linear;"></span>
+                    </span>
                   </span>
+
+                  <span class="small font-mono text-primary d-none" id="whisperRefineBadge">
+                    <span class="spinner-border spinner-border-sm me-1"></span>Refining Whisper HD...
+                  </span>
+
+                  <div class="d-flex align-items-center voice-select-pill" title="Accent &amp; speech recognition tuning">
+                    <label for="interviewMicAccent" class="visually-hidden">Microphone Accent</label>
+                    <select class="chamber-voice-select" id="interviewMicAccent">
+                      <option value="en-IN" selected>Accent: India / Bilingual</option>
+                      <option value="en-US">Accent: Global English</option>
+                    </select>
+                  </div>
 
                   <button type="button" class="btn cp-btn-outline btn-sm px-2.5 py-1 d-none" id="btnClearAnswer" title="Clear response draft">
                     <i class="bi bi-eraser me-1"></i>Clear
@@ -2543,6 +2574,11 @@
                     <span id="micStatusText">Start Voice Answer</span>
                   </button>
                 </div>
+              </div>
+
+              <div id="interviewInlineAlert" class="vui-interview-alert d-none mb-2" role="alert">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <span id="interviewInlineAlertText"></span>
               </div>
 
               <textarea id="interviewAnswerInput" class="form-control" rows="3" placeholder="Click Start Voice Answer to speak naturally, or type your response here..."></textarea>
@@ -2567,7 +2603,13 @@
                   <i class="bi bi-patch-check-fill text-primary"></i>
                   <span>Interviewer Feedback</span>
                 </div>
-                <div class="badge font-mono" id="evalScoreBadge">Score: 85/100</div>
+                <div class="d-flex align-items-center gap-2">
+                  <button type="button" class="btn cp-btn-outline btn-sm py-0.5 px-2.5 d-inline-flex align-items-center gap-1" id="btnSpeakFeedback" style="font-size: 0.76rem;" title="Listen to spoken AI interviewer feedback">
+                    <i class="bi bi-volume-up text-primary"></i>
+                    <span>Listen</span>
+                  </button>
+                  <div class="badge font-mono" id="evalScoreBadge">Score: 85/100</div>
+                </div>
               </div>
 
               <div class="small text-secondary mb-3" id="evalFeedbackText" style="line-height: 1.6;">Great explanation of the architecture.</div>

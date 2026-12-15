@@ -269,10 +269,10 @@ function renderReviewModalContent(dossier) {
             </div>
           </div>
           <div style="display: flex; gap: 0.5rem;">
-            <a href="${dossier.pdfUrl}" target="_blank" class="btn-action" title="Open student PDF in separate tab">
+            <a href="${escapeHtml(safeHttpUrl(dossier.pdfUrl))}" target="_blank" rel="noopener noreferrer" class="btn-action" title="Open student PDF in separate tab">
               <i class="bi bi-box-arrow-up-right"></i> Open PDF
             </a>
-            <a href="${dossier.evalSheetUrl}" target="_blank" class="btn-action" title="View official Part C stamped sheet">
+            <a href="${escapeHtml(safeHttpUrl(dossier.evalSheetUrl))}" target="_blank" rel="noopener noreferrer" class="btn-action" title="View official Part C stamped sheet">
               <i class="bi bi-award-fill"></i> Part C Sheet
             </a>
           </div>
@@ -280,7 +280,7 @@ function renderReviewModalContent(dossier) {
 
         <!-- Embedded PDF iframe -->
         <div style="flex: 1; background: #1e293b; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow: hidden; position: relative;">
-          <iframe src="${dossier.pdfUrl}#toolbar=1" style="width: 100%; height: 100%; border: none;"></iframe>
+          <iframe src="${escapeHtml(safeHttpUrl(dossier.pdfUrl))}#toolbar=1" style="width: 100%; height: 100%; border: none;"></iframe>
         </div>
       </div>
 

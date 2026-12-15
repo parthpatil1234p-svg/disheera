@@ -43,18 +43,29 @@ exports.createOrder = async (req, res) => {
     }
 
     const numericAmount = Number(amount);
-    if (isNaN(numericAmount) || numericAmount < 100) {
+    if (!Number.isFinite(numericAmount) || !Number.isInteger(numericAmount) || numericAmount < 100 || numericAmount > 100000000) {
       return res.status(400).json({
         success: false,
-        message: 'Amount must be at least 100 paise (₹1.00)'
+        message: 'Amount must be an integer between 100 paise (₹1.00) and 100000000 paise.'
+      });
+    }
+
+    const normalizedCurrency = String(currency || 'INR').trim().toUpperCase();
+    if (!['INR', 'USD'].includes(normalizedCurrency)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Unsupported currency code.'
       });
     }
 
     const orderData = await razorpayService.createOrder({
       amount: numericAmount,
-      currency,
+      currency: normalizedCurrency,
       receipt,
-      notes
+      notes: {
+        ...(notes && typeof notes === 'object' ? notes : {}),
+        userId: String(req.user?._id || req.user?.id || '')
+      }
     });
 
     return res.status(200).json({

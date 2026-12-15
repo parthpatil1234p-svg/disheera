@@ -87,35 +87,34 @@
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 
   <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg fixed-top atlas-navbar py-2" id="mainNavbar">
+    <!-- VENGEANCE UI NOTCH NAVBAR -->
+    <nav class="cp-navbar-notch" id="mainNavbar">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="index.html">
-          <div class="brand-compass p-1">
-            <img src="assets/logo.svg" alt="Disheera Logo" width="24" height="24" style="border-radius: 5px; display: block;" />
-          </div>
-          <div class="d-flex align-items-baseline gap-2">
-            <span class="brand-title">Dishe<span class="brand-accent">era</span></span>
-            <span class="brand-tagline d-none d-sm-inline">Career Portal</span>
-          </div>
-        </a>
-
-        <div class="ms-auto d-flex align-items-center gap-2">
-          <a href="index.html" class="btn btn-outline-navy btn-sm px-3">
-            <i class="bi bi-house-door me-1"></i> Home
+        <div class="notch-nav-island">
+          <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="index.html">
+            <div class="brand-icon">
+              <img src="assets/logo.svg" alt="Disheera Logo" class="brand-logo-img" width="36" height="36" />
+            </div>
+            <span class="brand-name">Dishe<span class="brand-accent">era</span></span>
           </a>
+          <div class="ms-auto d-flex align-items-center gap-2">
+            <a href="index.html" class="btn cp-btn-outline btn-sm px-3">
+              <i class="bi bi-house-door me-1"></i> Home
+            </a>
+          </div>
         </div>
       </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="container error-page-container pt-5 mt-5 pb-5">
-      <div class="error-card p-5 text-center" style="max-width: 540px;">
+    <main class="container error-page-container pt-5 mt-5 pb-5 vui-rays-bg">
+      <div class="error-card p-5 text-center vui-border-beam vui-glow-card" style="max-width: 540px;">
         <div class="error-code mb-2">404</div>
-        <div class="badge badge-coral font-monospace px-3 py-1 mb-3">
+        <div class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 font-monospace px-3 py-1 mb-3">
           <i class="bi bi-geo-alt-fill me-1"></i> Coordinate Off Chart
         </div>
         <h1 class="h3 fw-bold text-ink mb-3">
@@ -126,10 +125,10 @@
         </p>
 
         <div class="d-flex flex-wrap justify-content-center gap-3">
-          <a href="index.html" class="btn btn-navy px-4 py-2 fw-semibold">
+          <a href="index.html" class="btn cp-btn-primary px-4 py-2 fw-semibold">
             <i class="bi bi-house-door me-1"></i> Return to Homepage
           </a>
-          <a href="dashboard.html" class="btn btn-outline-navy px-4 py-2 fw-semibold">
+          <a href="dashboard.html" class="btn cp-btn-outline px-4 py-2 fw-semibold">
             <i class="bi bi-speedometer2 me-1"></i> Student Dashboard
           </a>
         </div>
@@ -143,5 +142,6 @@
 
     <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>

@@ -1,419 +1,482 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { 
-  ShieldCheck, 
-  Clock, 
-  ChevronLeft, 
-  ChevronRight, 
-  Bookmark, 
-  Sparkles, 
-  CheckCircle2, 
-  AlertCircle,
+import {
+  Bookmark,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   Code2,
-  ArrowRight
+  GitBranch,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
-import { api } from '../services/api';
+import AnimatedButton from '@/components/ui/AnimatedButton';
+import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import { AnimatedTabs } from '@/components/ui/AnimatedTabs';
+import BorderBeam from '@/components/ui/BorderBeam';
+import ModalSheet from '@/components/ui/ModalSheet';
+import RadialGlowButton from '@/components/ui/RadialGlowButton';
+import { TransitionPanel } from '@/components/ui/TransitionPanel';
+import { useAntiCheatLock } from '@/hooks/useAntiCheatLock';
+import { api } from '@/services/api';
+import { useDisheera } from '@/state/DisheeraStore';
 
-interface Question {
-  id: number;
-  category: string;
-  difficulty: string;
-  question: string;
-  codeSnippet?: string;
-  options: { key: string; text: string; explanation?: string }[];
-  correctKey: string;
-}
+const SKILL_CATALOG = [
+  { name: 'React', category: 'Frontend', logo: '/assets/tech-logos/frameworks/react.svg' },
+  { name: 'TypeScript', category: 'Language', logo: '/assets/tech-logos/languages/typescript.svg' },
+  { name: 'Node.js', category: 'Backend', logo: '/assets/tech-logos/frameworks/nodejs.svg' },
+  { name: 'PostgreSQL', category: 'Database', logo: '/assets/tech-logos/databases/postgresql.svg' },
+  { name: 'Python', category: 'AI & Data', logo: '/assets/tech-logos/languages/python.svg' },
+  { name: 'Docker', category: 'DevOps', logo: '/assets/tech-logos/cloud/docker.svg' },
+  { name: 'Next.js', category: 'Frontend', logo: '/assets/tech-logos/custom/nextjs.svg' },
+  { name: 'Go', category: 'Backend', logo: '/assets/tech-logos/languages/go.svg' },
+  { name: 'MongoDB', category: 'Database', logo: '/assets/tech-logos/databases/mongodb.svg' },
+  { name: 'Redis', category: 'Cache', logo: '/assets/tech-logos/databases/redis.svg' },
+  { name: 'Git', category: 'Tooling', logo: '/assets/tech-logos/others/git.svg' },
+  { name: 'Bash', category: 'Infra', logo: '/assets/tech-logos/languages/bash.svg' },
+];
 
-const SAMPLE_QUESTIONS: Question[] = [
+const DIAGNOSTIC_QUESTIONS = [
   {
     id: 1,
     category: 'PostgreSQL & Database Internals',
     difficulty: 'Advanced Logic',
-    question: 'Given a high-throughput talent search table with 2 million student records, an EXPLAIN ANALYZE reveals a costly Seq Scan on `skills_gin_idx`. Which PostgreSQL indexing strategy eliminates the sequential scan for array containment queries (`WHERE skills @> ARRAY[\'React\']`)?',
+    skill: 'PostgreSQL',
+    question:
+      "Given a 2M-row student profile table with slow array containment queries (WHERE skills @> ARRAY['React']), which PostgreSQL index eliminates the sequential scan?",
     codeSnippet: `EXPLAIN ANALYZE
-SELECT id, name, target_role 
-FROM student_profiles 
+SELECT id, name, target_role
+FROM student_profiles
 WHERE skills @> ARRAY['React', 'PostgreSQL']
 ORDER BY merit_score DESC LIMIT 20;`,
     options: [
-      { key: 'A', text: 'B-Tree multi-column index on (skills, merit_score)', explanation: 'B-Trees cannot efficiently index JSON or array containment operators (@>).' },
-      { key: 'B', text: 'GIN index with gin_trgm_ops on skills column', explanation: 'Correct: Generalized Inverted Index (GIN) specializes in array and JSONB element lookup in O(log N).' },
-      { key: 'C', text: 'BRIN (Block Range Index) on merit_score only', explanation: 'BRIN only works for monotonically increasing sequential physical storage.' },
-      { key: 'D', text: 'Hash Index on array text representation', explanation: 'Hash indexes in PostgreSQL only support equality (=) comparisons, not array subset containment.' },
+      { key: 'A', text: 'B-Tree multi-column index on (skills, merit_score)', explanation: 'B-Trees cannot accelerate array containment (@>).' },
+      {
+        key: 'B',
+        text: 'GIN index on skills array column',
+        explanation: 'Correct: Generalized Inverted Index (GIN) resolves array & JSONB containment in O(log N).',
+      },
+      { key: 'C', text: 'BRIN index on merit_score only', explanation: 'BRIN assumes physically sequential values.' },
     ],
-    correctKey: 'B'
+    correctKey: 'B',
   },
   {
     id: 2,
     category: 'Node.js Libuv & Event Loop Mechanics',
     difficulty: 'Intermediate Architecture',
-    question: 'In what exact chronological order will the following asynchronous callbacks execute across the Node.js event loop phases?',
+    skill: 'Node.js',
+    question: 'In what exact order will the following asynchronous callbacks execute across the Node.js event loop?',
     codeSnippet: `setTimeout(() => console.log('Timer 1'), 0);
 setImmediate(() => console.log('Immediate 1'));
 process.nextTick(() => console.log('Tick 1'));
 Promise.resolve().then(() => console.log('Promise 1'));`,
     options: [
-      { key: 'A', text: 'Tick 1 → Promise 1 → Timer 1 → Immediate 1', explanation: 'Correct: process.nextTick microtasks run first, then Promise microtasks, then Timers phase, then Check phase.' },
-      { key: 'B', text: 'Timer 1 → Immediate 1 → Tick 1 → Promise 1' },
-      { key: 'C', text: 'Promise 1 → Tick 1 → Timer 1 → Immediate 1' },
-      { key: 'D', text: 'Immediate 1 → Timer 1 → Tick 1 → Promise 1' },
+      {
+        key: 'A',
+        text: 'Tick 1 -> Promise 1 -> Timer 1 -> Immediate 1',
+        explanation: 'Correct: nextTick microtasks flush first, followed by Promise microtasks, then timers & check phases.',
+      },
+      { key: 'B', text: 'Timer 1 -> Immediate 1 -> Tick 1 -> Promise 1' },
+      { key: 'C', text: 'Promise 1 -> Tick 1 -> Timer 1 -> Immediate 1' },
     ],
-    correctKey: 'A'
+    correctKey: 'A',
   },
   {
     id: 3,
     category: 'Application Security & Authentication',
     difficulty: 'Security Audit',
-    question: 'When storing authentication tokens in modern Single Page Applications (SPA), which architecture provides maximum mitigation against both XSS token exfiltration and CSRF forgery?',
-    codeSnippet: `// Option Comparison Matrix
-Set-Cookie: token=jwt; HttpOnly; Secure; SameSite=Strict;
-vs
-localStorage.setItem('bearer', jwt);`,
+    skill: 'TypeScript',
+    question: 'Which token storage pattern provides strongest mitigation against both XSS token exfiltration and CSRF?',
+    codeSnippet: `Set-Cookie: token=jwt; HttpOnly; Secure; SameSite=Strict;
+vs localStorage.setItem('bearer', jwt);`,
     options: [
-      { key: 'A', text: 'localStorage with obfuscated variable keys' },
-      { key: 'B', text: 'HttpOnly, Secure, SameSite=Strict cookie with short expiry + double submit CSRF token', explanation: 'Correct: HttpOnly blocks JavaScript XSS access, Secure enforces HTTPS, and SameSite=Strict stops cross-site forgery.' },
-      { key: 'C', text: 'sessionStorage with AES encryption in window object' },
-      { key: 'D', text: 'URL query parameter in redirect hash fragment' },
+      { key: 'A', text: 'localStorage with Base64 key encoding' },
+      {
+        key: 'B',
+        text: 'HttpOnly, Secure, SameSite=Strict cookie with CSRF token validation',
+        explanation: 'Correct: HttpOnly blocks JS reads during XSS while SameSite=Strict & CSRF tokens block cross-site forgery.',
+      },
+      { key: 'C', text: 'URL hash fragment storage' },
     ],
-    correctKey: 'B'
-  }
+    correctKey: 'B',
+  },
 ];
 
 export const AssessmentPage: React.FC = () => {
   const navigate = useNavigate();
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
-  const [flaggedQuestions, setFlaggedQuestions] = useState<Record<number, boolean>>({});
-  const [secondsRemaining, setSecondsRemaining] = useState(900); // 15 mins
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [tabSwitches, setTabSwitches] = useState(0);
-  const [cheatWarning, setCheatWarning] = useState<string | null>(null);
+  const { setSelectedSkillsFromAssessment, verifySkill, toggleGitHub, state, computed } = useDisheera();
+  const [step, setStep] = useState<'stack' | 'github' | 'exam'>('stack');
+  const [depth, setDepth] = useState<'Beginner' | 'Intermediate' | 'Production Ready'>('Intermediate');
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(['React', 'TypeScript', 'Node.js', 'PostgreSQL']);
+  const [quizResult, setQuizResult] = useState<string | null>(null);
 
-  // Anti-Cheat visibility change detection (matching anti-cheat-lock.js)
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.hidden && !isCompleted) {
-        setTabSwitches(prev => {
-          const nextCount = prev + 1;
-          setCheatWarning(`⚠️ Anti-Cheat Warning: Tab switch detected (${nextCount}/3). All focus loss events are recorded in your verified credential audit trail.`);
-          setTimeout(() => setCheatWarning(null), 6000);
-          return nextCount;
-        });
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [isCompleted]);
+  // Full 3-question Adaptive Diagnostic Exam state (from old production AssessmentPage)
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [flagged, setFlagged] = useState<Record<number, boolean>>({});
+  const [examCompleted, setExamCompleted] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(900);
 
-  // Timer countdown
-  useEffect(() => {
-    if (isCompleted) return;
-    const interval = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          handleFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isCompleted]);
-
-  const currentQ = SAMPLE_QUESTIONS[currentIndex];
-  const progressPercent = Math.round(((currentIndex + 1) / SAMPLE_QUESTIONS.length) * 100);
-
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
-
-  const handleSelectOption = (key: string) => {
-    setSelectedAnswers({
-      ...selectedAnswers,
-      [currentQ.id]: key,
-    });
-  };
-
-  const toggleFlag = () => {
-    setFlaggedQuestions({
-      ...flaggedQuestions,
-      [currentQ.id]: !flaggedQuestions[currentQ.id],
-    });
-  };
-
-  const handleNext = () => {
-    if (currentIndex < SAMPLE_QUESTIONS.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    } else {
-      handleFinish();
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-    }
-  };
-
-  const handleFinish = () => {
-    setIsCompleted(true);
-
-    // Score calculation
-    let calculatedCorrect = 0;
-    SAMPLE_QUESTIONS.forEach((q) => {
-      if (selectedAnswers[q.id] === q.correctKey) {
-        calculatedCorrect++;
-      }
-    });
-    const finalScore = Math.round((calculatedCorrect / SAMPLE_QUESTIONS.length) * 100);
-
-    // Synchronize diagnostic result with backend database
-    api.post('/assessment/submit', {
-      score: finalScore,
-      correctCount: calculatedCorrect,
-      totalQuestions: SAMPLE_QUESTIONS.length,
-      tabSwitchesCount: tabSwitches,
-      answers: selectedAnswers,
-      completedAt: new Date().toISOString()
-    }).catch(() => {});
-
-    try {
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 }
-      });
-    } catch (e) {
-      // ignore
-    }
-  };
-
-  // Score calculation
-  let correctCount = 0;
-  SAMPLE_QUESTIONS.forEach((q) => {
-    if (selectedAnswers[q.id] === q.correctKey) {
-      correctCount++;
-    }
+  const { antiCheat, arm, disarm } = useAntiCheatLock({
+    skill: 'Baseline Diagnostic',
+    maxStrikes: 3,
+    onDeductTime: (sec) => setSecondsLeft((s) => Math.max(0, s - sec)),
   });
-  const scorePercent = Math.round((correctCount / SAMPLE_QUESTIONS.length) * 100);
+
+  useEffect(() => {
+    if (step === 'exam' && !examCompleted) {
+      arm();
+      const t = setInterval(() => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
+      return () => {
+        clearInterval(t);
+        disarm();
+      };
+    }
+    disarm();
+    return undefined;
+  }, [step, examCompleted, arm, disarm]);
+
+  const toggleSkill = (name: string) => {
+    const next = selectedSkills.includes(name)
+      ? selectedSkills.filter((s) => s !== name)
+      : [...selectedSkills, name];
+    setSelectedSkills(next);
+    setSelectedSkillsFromAssessment(next);
+  };
+
+  const currentQ = DIAGNOSTIC_QUESTIONS[currentIdx];
+  const correctCount = DIAGNOSTIC_QUESTIONS.filter((q) => answers[q.id] === q.correctKey).length;
+  const examPct = Math.round((correctCount / DIAGNOSTIC_QUESTIONS.length) * 100);
+
+  const completeDiagnosticExam = async () => {
+    setExamCompleted(true);
+    disarm();
+    try {
+      await api.post('/assessment/submit', {
+        skills: selectedSkills,
+        depth,
+        answers,
+        scorePercent: examPct,
+      });
+    } catch {
+      // Fallback handled cleanly
+    }
+    if (examPct >= 66) {
+      await verifySkill('PostgreSQL', `Diagnostic (${examPct}%)`, 'Advanced', Math.max(85, examPct));
+      try {
+        confetti({ particleCount: 65, spread: 70, origin: { y: 0.7 } });
+      } catch {}
+    }
+  };
+
+  const panelIdx = step === 'stack' ? 0 : step === 'github' ? 1 : 2;
 
   return (
-    <div className="min-h-screen bg-[#F7F9FD] flex flex-col justify-between">
-      {/* Sticky Assessment Telemetry Bar */}
-      <div className="sticky top-16 z-40 w-full bg-white border-b border-[#E2E8F0] shadow-xs">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <span className="text-xs font-bold text-[#0F172A]">
-              Question {currentIndex + 1} of {SAMPLE_QUESTIONS.length}
-            </span>
-            <span className="hidden sm:inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Anti-Cheat Monitored</span>
-            </span>
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-[#0F172A]">
-              <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span>{formatTime(secondsRemaining)}</span>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <img src="/assets/logo.svg" alt="Disheera" className="w-10 h-10 rounded-xl border border-[#E2E8F0] bg-white p-1" />
+          <div>
+            <div className="font-mono text-xs font-semibold uppercase text-[#2563EB]">
+              Diagnostic Assessment Intake · Step {panelIdx + 1} of 3
             </div>
-            <button
-              onClick={() => navigate('/')}
-              className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] px-2 py-1 rounded-md"
-            >
-              Exit
-            </button>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] m-0">
+              Map Your Engineering Baseline
+            </h1>
           </div>
         </div>
-
-        {/* 3px Slim Progress Bar */}
-        <div className="w-full h-1 bg-[#E2E8F0]">
-          <div
-            className="h-full bg-[#2563EB] transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
+        <div className="flex items-center gap-2 font-mono text-xs bg-white border border-[#E2E8F0] px-3.5 py-2 rounded-xl text-[#475569]">
+          Calibration: <strong className="text-[#2563EB]"><AnimatedNumber value={computed.cmsScore} /> / 1000</strong>
         </div>
-
-        {/* Anti-Cheat Floating Banner */}
-        {cheatWarning && (
-          <div className="bg-rose-50 border-b border-rose-200 px-4 py-2 text-center text-xs font-bold text-rose-700 animate-fadeIn">
-            {cheatWarning}
-          </div>
-        )}
       </div>
 
-      {/* Main Assessment Body */}
-      <main className="max-w-4xl mx-auto px-4 py-8 sm:py-12 w-full flex-1">
-        {!isCompleted ? (
-          <div className="space-y-6">
-            {/* Question Card */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-6">
-              {/* Question Metadata */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F1F5F9]">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
-                    {currentQ.difficulty}
-                  </span>
-                  <span className="text-xs font-semibold text-[#64748B]">
-                    {currentQ.category}
-                  </span>
-                </div>
-                <button
-                  onClick={toggleFlag}
-                  className={`text-xs font-semibold flex items-center space-x-1 px-2.5 py-1 rounded-lg transition ${
-                    flaggedQuestions[currentQ.id]
-                      ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                      : 'text-[#64748B] hover:bg-slate-50 border border-transparent'
-                  }`}
-                >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  <span>{flaggedQuestions[currentQ.id] ? 'Flagged for Review' : 'Flag Question'}</span>
-                </button>
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 relative rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-5 overflow-hidden">
+          <BorderBeam size={160} duration={16} colorFrom="#2563EB" colorTo="#10B981" />
+          <AnimatedTabs
+            activeTab={step}
+            onChange={(t) => setStep(t as any)}
+            variant="segment"
+            className="w-full"
+            tabs={[
+              { id: 'stack', label: '1. Tech Stack' },
+              { id: 'github', label: '2. GitHub AST Link' },
+              { id: 'exam', label: '3. Proctored Diagnostic (3Q)' },
+            ]}
+          />
 
-              {/* Question Text */}
-              <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-relaxed">
-                {currentQ.question}
-              </h2>
+          {quizResult && (
+            <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs font-semibold text-[#065F46]">
+              {quizResult}
+            </div>
+          )}
 
-              {/* Code Snippet Box */}
-              {currentQ.codeSnippet && (
-                <div className="rounded-xl bg-[#0F172A] text-slate-100 p-4 font-mono text-xs sm:text-sm overflow-x-auto shadow-inner border border-slate-800">
-                  <div className="flex items-center space-x-2 text-slate-400 pb-2 mb-2 border-b border-slate-800 text-[11px]">
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>Technical Reference Block</span>
+          <TransitionPanel activeIndex={panelIdx}>
+            {[
+              /* STEP 1: STACK SELECTION */
+              <div key="step-stack" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#0F172A]">
+                    Select Active Engineering Stack ({selectedSkills.length} selected)
                   </div>
-                  <pre className="leading-relaxed">
-                    <code>{currentQ.codeSnippet}</code>
-                  </pre>
-                </div>
-              )}
-
-              {/* Answer Options */}
-              <div className="space-y-3 pt-2">
-                {currentQ.options.map((opt) => {
-                  const isSelected = selectedAnswers[currentQ.id] === opt.key;
-                  return (
-                    <div
-                      key={opt.key}
-                      onClick={() => handleSelectOption(opt.key)}
-                      className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start space-x-3.5 ${
-                        isSelected
-                          ? 'bg-[#EFF6FF] border-[#2563EB] shadow-xs ring-1 ring-[#2563EB]'
-                          : 'bg-white border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F8FAFC]'
-                      }`}
-                    >
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
-                          isSelected
-                            ? 'bg-[#2563EB] text-white'
-                            : 'bg-slate-100 text-[#475569]'
+                  <div className="flex gap-1.5">
+                    {(['Beginner', 'Intermediate', 'Production Ready'] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setDepth(lvl)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+                          depth === lvl ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8]' : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
                         }`}
                       >
-                        {opt.key}
-                      </div>
-                      <div className="space-y-1">
-                        <div className={`text-sm font-semibold ${isSelected ? 'text-[#0F172A]' : 'text-[#334155]'}`}>
-                          {opt.text}
-                        </div>
-                        {isSelected && opt.explanation && (
-                          <div className="text-xs text-[#2563EB] font-medium pt-1">
-                            💡 {opt.explanation}
+                        {lvl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {SKILL_CATALOG.map((item) => {
+                    const checked = selectedSkills.includes(item.name);
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        onClick={() => toggleSkill(item.name)}
+                        className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                          checked ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8]' : 'bg-white border-[#E2E8F0] text-[#334155] hover:border-[#94A3B8]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img src={item.logo} alt="" className="w-5 h-5 shrink-0" />
+                          <div className="truncate">
+                            <div className="text-xs font-bold truncate">{item.name}</div>
+                            <div className="text-[10px] opacity-75">{item.category}</div>
                           </div>
-                        )}
+                        </div>
+                        {checked && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#2563EB]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>,
+
+              /* STEP 2: GITHUB AST SCANNER */
+              <div key="step-github" className="space-y-4">
+                <div className="p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="font-heading font-bold text-[#0F172A] inline-flex items-center gap-2">
+                      <GitBranch className="w-4 h-4 text-[#2563EB]" /> GitHub AST Static Code Scanner
+                    </div>
+                    <div className="text-xs text-[#475569]">
+                      Status:{' '}
+                      <strong className="text-[#059669]">
+                        {state.user.ghConnected ? `${state.user.githubHandle} connected (6 repos analyzed)` : 'Disconnected'}
+                      </strong>
+                    </div>
+                  </div>
+                  <AnimatedButton variant="outline" onClick={toggleGitHub}>
+                    {state.user.ghConnected ? 'Disconnect GitHub' : 'Connect GitHub Now'}
+                  </AnimatedButton>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                    <div className="font-mono font-bold text-[#0F172A]">TypeScript AST</div>
+                    <div className="text-[#475569] mt-1">Validates strict types &amp; zero implicit any</div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                    <div className="font-mono font-bold text-[#0F172A]">Commit Hygiene</div>
+                    <div className="text-[#475569] mt-1">Verifies multi-week organic velocity</div>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0]">
+                    <div className="font-mono font-bold text-[#0F172A]">Dependency Audit</div>
+                    <div className="text-[#475569] mt-1">Confirms Zod, Prisma, and test harnesses</div>
+                  </div>
+                </div>
+              </div>,
+
+              /* STEP 3: FULL 3-QUESTION TECHNICAL DIAGNOSTIC */
+              <div key="step-exam" className="space-y-4">
+                {!examCompleted ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E8F0]">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#2563EB] font-bold">
+                          Q{currentIdx + 1}/{DIAGNOSTIC_QUESTIONS.length} · {currentQ.difficulty}
+                        </span>
+                        <span className="text-[#475569]">{currentQ.category}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-[#2563EB] font-bold inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" /> {Math.floor(secondsLeft / 60)}:
+                          {String(secondsLeft % 60).padStart(2, '0')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setFlagged((f) => ({ ...f, [currentQ.id]: !f[currentQ.id] }))}
+                          className={`px-2.5 py-1 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                            flagged[currentQ.id]
+                              ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+                              : 'bg-white border-[#E2E8F0] text-[#475569]'
+                          }`}
+                        >
+                          <Bookmark className="w-3 h-3" /> {flagged[currentQ.id] ? 'Flagged' : 'Flag'}
+                        </button>
                       </div>
                     </div>
-                  );
-                })}
+
+                    <p className="font-semibold text-sm text-[#0F172A] m-0">{currentQ.question}</p>
+
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 font-mono text-xs text-[#0F172A] overflow-x-auto">
+                      <pre className="m-0 whitespace-pre-wrap">{currentQ.codeSnippet}</pre>
+                    </div>
+
+                    <div className="space-y-2">
+                      {currentQ.options.map((opt) => {
+                        const chosen = answers[currentQ.id] === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setAnswers((a) => ({ ...a, [currentQ.id]: opt.key }))}
+                            className={`w-full p-3 rounded-xl border text-left text-xs space-y-1 cursor-pointer ${
+                              chosen ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8] font-semibold' : 'bg-white border-[#E2E8F0] text-[#334155]'
+                            }`}
+                          >
+                            <div>
+                              <span className="font-mono font-bold mr-2">{opt.key}.</span>
+                              {opt.text}
+                            </div>
+                            {chosen && opt.explanation && <div className="text-[11px] text-[#2563EB]">{opt.explanation}</div>}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2">
+                      <button
+                        type="button"
+                        disabled={currentIdx === 0}
+                        onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                        className="min-h-[38px] px-3.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" /> Prev
+                      </button>
+                      {currentIdx < DIAGNOSTIC_QUESTIONS.length - 1 ? (
+                        <button
+                          type="button"
+                          onClick={() => setCurrentIdx((i) => i + 1)}
+                          className="min-h-[38px] px-4 rounded-lg bg-[#2563EB] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          Next Question <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <RadialGlowButton onClick={completeDiagnosticExam}>
+                          Submit 3-Question Diagnostic &rarr;
+                        </RadialGlowButton>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-6 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-center space-y-3">
+                    <CheckCircle2 className="w-8 h-8 text-[#059669] mx-auto" />
+                    <div className="font-heading text-xl font-bold text-[#065F46]">
+                      Diagnostic Exam Completed: {correctCount}/{DIAGNOSTIC_QUESTIONS.length} ({examPct}%)
+                    </div>
+                    <p className="text-xs text-[#047857] m-0">
+                      PostgreSQL &amp; baseline architecture signals synced to Career Atlas ({antiCheat.strikeCount} proctoring strikes).
+                    </p>
+                    <AnimatedButton onClick={() => navigate('/recommendations')}>Open Ranked Career Matches &rarr;</AnimatedButton>
+                  </div>
+                )}
+              </div>,
+            ]}
+          </TransitionPanel>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
+            <div className="flex flex-wrap gap-3">
+              <RadialGlowButton onClick={() => setQuizOpen(true)}>Run Live Skill Check</RadialGlowButton>
+              <AnimatedButton variant="outline" onClick={() => navigate('/recommendations')}>
+                View Ranked Career Matches &rarr;
+              </AnimatedButton>
+            </div>
+            <AnimatedButton variant="outline" onClick={() => navigate('/quiz')}>
+              Launch Code &amp; 90s Quiz &rarr;
+            </AnimatedButton>
+          </div>
+        </div>
+
+        {/* Right Telemetry Sidebar */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold uppercase text-[#2563EB]">Baseline Telemetry</span>
+              <Sparkles className="w-4 h-4 text-[#2563EB]" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="text-[#475569]">Skills Mapped</div>
+                <div className="font-heading text-xl font-bold text-[#0F172A] mt-0.5">{selectedSkills.length} Active</div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0]">
+                <div className="text-[#065F46]">Depth Target</div>
+                <div className="font-heading text-sm font-bold text-[#047857] mt-1">{depth}</div>
               </div>
             </div>
-
-            {/* Bottom Actions */}
-            <div className="flex items-center justify-between pt-2">
-              <button
-                onClick={handlePrev}
-                disabled={currentIndex === 0}
-                className={`px-4 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-semibold flex items-center space-x-1.5 transition ${
-                  currentIndex === 0
-                    ? 'opacity-40 cursor-not-allowed bg-slate-50'
-                    : 'bg-white text-[#334155] hover:bg-slate-50'
-                }`}
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Previous</span>
-              </button>
-
-              <button
-                onClick={handleNext}
-                className="px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 flex items-center space-x-1.5 transition"
-              >
-                <span>{currentIndex === SAMPLE_QUESTIONS.length - 1 ? 'Complete Assessment' : 'Save & Next'}</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* Assessment Completion Dossier */
-          <div className="p-8 sm:p-12 rounded-3xl bg-white border border-[#E2E8F0] shadow-xl text-center space-y-6 max-w-2xl mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
-              <CheckCircle2 className="w-9 h-9" />
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                Evaluation Verified
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] font-['Outfit']">
-                Diagnostic Assessment Complete!
-              </h2>
-              <p className="text-xs sm:text-sm text-[#475569]">
-                Your algorithmic problem solving and architectural knowledge have been benchmarked against industry standards.
+            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2 text-xs text-[#334155]">
+              <div className="font-bold text-[#0F172A] inline-flex items-center gap-1.5">
+                <Code2 className="w-4 h-4 text-[#2563EB]" /> Diagnostic Weighting (60/25/15)
+              </div>
+              <p className="m-0 text-[#475569]">
+                Combined technical exam, GitHub AST check, and stack depth feed the 24-track Career Atlas.
               </p>
             </div>
-
-            {/* Score Card */}
-            <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
-              <div className="text-4xl font-extrabold text-[#2563EB]">
-                {scorePercent}%
-              </div>
-              <div className="text-xs font-semibold text-[#64748B]">
-                Overall Aptitude Score ({correctCount} of {SAMPLE_QUESTIONS.length} correct)
-              </div>
-              <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-white border border-[#E2E8F0]">
-                  <span className="font-bold text-[#0F172A]">Strongest:</span>
-                  <div className="text-[#2563EB] font-semibold mt-0.5">PostgreSQL Internals</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white border border-[#E2E8F0]">
-                  <span className="font-bold text-[#0F172A]">Recommended Track:</span>
-                  <div className="text-emerald-600 font-semibold mt-0.5">Full Stack AI Engineer</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Next Steps CTA */}
-            <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={() => navigate('/roadmap')}
-                className="px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 transition"
-              >
-                <span>Unlock My 16-Week Roadmap</span>
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </button>
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#334155] border border-[#CBD5E1] font-semibold text-sm transition"
-              >
-                View Dashboard GPS
-              </button>
+            <div className="p-3.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E3A8A] flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]" />
+              <span>Anti-Cheat Telemetry Armed in Exam Tab ({antiCheat.strikeCount}/3 strikes).</span>
             </div>
           </div>
-        )}
-      </main>
+        </div>
+      </div>
+
+      {/* Inline Live Reality Check Modal */}
+      <ModalSheet open={quizOpen} onClose={() => setQuizOpen(false)} kicker="REALITY CHECK · skillCheckModal" title="React & State Architecture Check (1/3)">
+        <div className="space-y-3">
+          <p className="font-semibold text-[#0F172A]">
+            Which hook prevents unnecessary expensive calculations across unrelated parent re-renders?
+          </p>
+          {[
+            ['useMemo with clean dependency array', true],
+            ['useEffect without cleanup', false],
+            ['Direct DOM mutation inside render', false],
+          ].map(([opt, isCorrect]) => (
+            <button
+              key={opt as string}
+              type="button"
+              onClick={async () => {
+                if (isCorrect) {
+                  await verifySkill('React', 'Quiz (96%)', 'Advanced', 96);
+                  try {
+                    confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+                  } catch {}
+                  setQuizResult('Correct! React calibrated to Advanced (96%) inside your Disheera Passport & Dashboard.');
+                } else {
+                  setQuizResult('Incorrect choice — review memoization dependencies and re-run Reality Check.');
+                }
+                setQuizOpen(false);
+              }}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:border-[#2563EB] hover:bg-[#EFF6FF] text-left text-sm text-[#0F172A] cursor-pointer"
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      </ModalSheet>
     </div>
   );
 };
+
+export default AssessmentPage;

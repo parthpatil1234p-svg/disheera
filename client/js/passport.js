@@ -71,6 +71,12 @@
 
     document.getElementById('passportLoading').classList.add('d-none');
     document.getElementById('passportContent').classList.remove('d-none');
+    const ledgerStrip = document.getElementById('passportLedgerStrip');
+    if (ledgerStrip) {
+      ledgerStrip.classList.remove('d-none');
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.classList.remove('pt-28');
+    }
 
     // Status banners (Revocation & Pending)
     const existingRevokeBanner = document.getElementById('passportRevocationAlert');
@@ -114,8 +120,20 @@
     }
 
     // 1. Header identity
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const safeHttpUrl = (raw) => {
+      if (!raw || typeof raw !== 'string') return '#';
+      const trimmed = raw.trim();
+      if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+      try {
+        const parsed = new URL(trimmed, 'https://disheera.site');
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? trimmed : '#';
+      } catch (_) {
+        return '#';
+      }
+    };
     const safeName = p.name || 'Disheera Student';
-    const initials = safeName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'DS';
+    const initials = esc(safeName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'DS');
     const fallbackAvatar = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#2563EB"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Inter,sans-serif" font-size="34" font-weight="700">${initials}</text></svg>`)}`;
     document.getElementById('pName').textContent = safeName;
     const avatarEl = document.getElementById('pAvatar');
@@ -124,7 +142,8 @@
         this.onerror = null;
         this.src = fallbackAvatar;
       };
-      avatarEl.src = (p.avatarUrl && typeof p.avatarUrl === 'string') ? p.avatarUrl : fallbackAvatar;
+      const safeAvatar = safeHttpUrl(p.avatarUrl);
+      avatarEl.src = safeAvatar !== '#' ? safeAvatar : fallbackAvatar;
     }
     document.getElementById('pDegreeBranch').textContent = p.degreeBranch || p.headline || 'Verified Candidate';
     document.getElementById('pCollege').textContent = p.college || 'Academic Institution';
@@ -178,10 +197,10 @@
       chip.style.minWidth = '220px';
       chip.innerHTML = `
         <div>
-          <div class="fw-bold text-ink small">${s.displayName || s.name}</div>
-          <div class="text-muted font-mono" style="font-size: 0.7rem;"><i class="bi bi-shield-check text-primary me-1"></i>${s.verifiedSource || 'Verified by Protocol'}</div>
+          <div class="fw-bold text-ink small">${esc(s.displayName || s.name)}</div>
+          <div class="text-muted font-mono" style="font-size: 0.7rem;"><i class="bi bi-shield-check text-primary me-1"></i>${esc(s.verifiedSource || 'Verified by Protocol')}</div>
         </div>
-        <span class="${badgeClass} font-mono small fw-semibold text-nowrap">${s.badge || s.tier}</span>
+        <span class="${badgeClass} font-mono small fw-semibold text-nowrap">${esc(s.badge || s.tier)}</span>
       `;
       skillsContainer.appendChild(chip);
     });
@@ -245,19 +264,19 @@
                   </div>
                 </div>
                 <div class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill bg-success-subtle text-success border border-success-subtle font-mono fw-bold shadow-xs" style="font-size: 0.76rem;">
-                  <i class="bi bi-patch-check-fill text-success"></i> Score: ${proj.score}/100
+                  <i class="bi bi-patch-check-fill text-success"></i> Score: ${esc(proj.score)}/100
                 </div>
               </div>
 
               <!-- Project Title -->
-              <h6 class="text-ink fw-bold mb-1.5 fs-6" style="letter-spacing: -0.01em; line-height: 1.35;">${proj.projectTitle}</h6>
+              <h6 class="text-ink fw-bold mb-1.5 fs-6" style="letter-spacing: -0.01em; line-height: 1.35;">${esc(proj.projectTitle)}</h6>
 
               <!-- Description -->
-              <p class="text-secondary small mb-2.5" style="font-size: 0.81rem; line-height: 1.55;">${proj.description || ''}</p>
+              <p class="text-secondary small mb-2.5" style="font-size: 0.81rem; line-height: 1.55;">${esc(proj.description || '')}</p>
 
               <!-- Tech Stack Badges -->
               <div class="d-flex flex-wrap gap-1.5 mb-3">
-                ${tags.map(t => `<span class="badge bg-white text-secondary border font-mono" style="font-size: 0.68rem; font-weight: 500;">${t}</span>`).join('')}
+                ${tags.map(t => `<span class="badge bg-white text-secondary border font-mono" style="font-size: 0.68rem; font-weight: 500;">${esc(t)}</span>`).join('')}
               </div>
 
               <!-- 4D Rubric Visual Progress Bar -->
@@ -268,18 +287,18 @@
                   <span><i class="bi bi-check2-circle text-info me-1"></i>Reliability: <strong class="text-ink">${rubricRel}%</strong></span>
                 </div>
                 <div class="progress" style="height: 5px; background: #E2E8F0; border-radius: 999px;">
-                  <div class="progress-bar bg-success rounded-pill" style="width: ${proj.score}%;"></div>
+                  <div class="progress-bar bg-success rounded-pill" style="width: ${Math.min(100, Math.max(0, Number(proj.score) || 0))}%;"></div>
                 </div>
               </div>
             </div>
 
             <!-- Action Dock Buttons -->
             <div class="d-flex align-items-center justify-content-between pt-2.5 border-top border-line font-mono small">
-              <a href="${proj.githubUrl}" target="_blank" rel="noopener noreferrer" class="project-btn-github">
+              <a href="${esc(safeHttpUrl(proj.githubUrl))}" target="_blank" rel="noopener noreferrer" class="project-btn-github">
                 <i class="bi bi-github"></i> <span>Repository</span>
               </a>
-              ${proj.liveUrl ? `
-                <a href="${proj.liveUrl}" target="_blank" rel="noopener noreferrer" class="project-btn-live">
+              ${safeHttpUrl(proj.liveUrl) !== '#' ? `
+                <a href="${esc(safeHttpUrl(proj.liveUrl))}" target="_blank" rel="noopener noreferrer" class="project-btn-live">
                   <i class="bi bi-box-arrow-up-right"></i> <span>Live Deployment</span>
                 </a>
               ` : ''}

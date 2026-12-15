@@ -627,7 +627,7 @@
         // Outcomes
         const outcomesList = document.getElementById('wamOutcomesList');
         if (a.learningOutcomes && Array.isArray(a.learningOutcomes)) {
-          outcomesList.innerHTML = a.learningOutcomes.map(o => `<span class="badge bg-white text-secondary border" style="font-weight: 500; padding: 6px 12px; border-color: #E2E8F0 !important;"><i class="bi bi-check2 text-success me-1"></i>${o}</span>`).join('');
+          outcomesList.innerHTML = a.learningOutcomes.map(o => `<span class="badge bg-white text-secondary border" style="font-weight: 500; padding: 6px 12px; border-color: #E2E8F0 !important;"><i class="bi bi-check2 text-success me-1"></i>${escapeHtml(o)}</span>`).join('');
         }
 
         // Questions

@@ -17,6 +17,7 @@
  */
 
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const {
   createTicket,
@@ -24,7 +25,15 @@ const {
   getTicketStatus
 } = require('../controllers/supportController');
 
-router.post('/ticket', createTicket);
+const supportTicketLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many support ticket submissions. Please try again shortly.' }
+});
+
+router.post('/ticket', supportTicketLimiter, createTicket);
 router.get('/officer', getGrievanceDetails);
 router.get('/ticket/:ticketId', getTicketStatus);
 

@@ -15,6 +15,7 @@
  * - Audio recording storage & telemetry persistence for Admin Cockpit
  */
 
+const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -22,13 +23,22 @@ const { prisma } = require('../config/prisma');
 const whatsappService = require('./whatsappService');
 const { callGemini } = require('./geminiService');
 
-// File paths
-const CALLS_UPLOAD_DIR = path.join(__dirname, '../uploads/calls');
-const CALL_LOGS_FILE = path.join(__dirname, '../data/call_logs.json');
+// File paths (use writable /tmp on read-only serverless runtimes like AWS Lambda / Vercel)
+const isServerlessRuntime = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const CALLS_UPLOAD_DIR = isServerlessRuntime
+  ? path.join(os.tmpdir(), 'disheera-calls')
+  : path.join(__dirname, '../uploads/calls');
+const CALL_LOGS_FILE = isServerlessRuntime
+  ? path.join(os.tmpdir(), 'disheera-call_logs.json')
+  : path.join(__dirname, '../data/call_logs.json');
 
-// Ensure directories and files exist
-if (!fs.existsSync(CALLS_UPLOAD_DIR)) {
-  fs.mkdirSync(CALLS_UPLOAD_DIR, { recursive: true });
+// Ensure directories exist (guarded against read-only environments)
+try {
+  if (!fs.existsSync(CALLS_UPLOAD_DIR)) {
+    fs.mkdirSync(CALLS_UPLOAD_DIR, { recursive: true });
+  }
+} catch (fsErr) {
+  console.warn('⚠️ [BrowserVoiceSupport] Unable to initialize calls upload dir:', fsErr.message);
 }
 
 // In-Memory active call sessions

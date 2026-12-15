@@ -16,9 +16,8 @@
  */
 
 const { EdgeTTS } = require('node-edge-tts');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const crypto = require('crypto');
+const { cacheManager } = require('../utils/cacheManager');
 
 const DEFAULT_VOICE = process.env.WHATSAPP_TTS_VOICE || 'hi-IN-MadhurNeural';
 const DEFAULT_RATE = process.env.WHATSAPP_TTS_RATE || '+22%'; // Crisp, energetic, fast pacing
@@ -132,7 +131,139 @@ async function generateNeuralVoiceNote(text, options = {}) {
   }
 }
 
+const INTERVIEW_VOICE_MAP = {
+  Joanna: { voice: 'en-US-AvaMultilingualNeural', lang: 'en-US', gLang: 'en-US', rate: '+2%', pitch: '+0Hz' },
+  Ava: { voice: 'en-US-AvaMultilingualNeural', lang: 'en-US', gLang: 'en-US', rate: '+2%', pitch: '+0Hz' },
+  Neerja: { voice: 'en-IN-NeerjaExpressiveNeural', lang: 'en-IN', gLang: 'en-IN', rate: '+2%', pitch: '+0Hz' },
+  Prabhat: { voice: 'en-IN-PrabhatNeural', lang: 'en-IN', gLang: 'en-IN', rate: '+1%', pitch: '+0Hz' },
+  Matthew: { voice: 'en-US-AndrewMultilingualNeural', lang: 'en-US', gLang: 'en-US', rate: '+1%', pitch: '+0Hz' },
+  Andrew: { voice: 'en-US-AndrewMultilingualNeural', lang: 'en-US', gLang: 'en-US', rate: '+1%', pitch: '+0Hz' },
+  Amy: { voice: 'en-GB-SoniaNeural', lang: 'en-GB', gLang: 'en-GB', rate: '+2%', pitch: '+0Hz' },
+  Brian: { voice: 'en-GB-RyanNeural', lang: 'en-GB', gLang: 'en-GB', rate: '+1%', pitch: '+0Hz' }
+};
+
+function formatTechnicalProsody(text) {
+  if (!text || typeof text !== 'string') return '';
+  return cleanTextForSpeech(text, 1000)
+    .replace(/\bRESTful\b/gi, 'Rest-full')
+    .replace(/\bREST\b/gi, 'Rest')
+    .replace(/\bAPIs?\b/gi, (m) => (m.toLowerCase().endsWith('s') ? 'A.P.I.s' : 'A.P.I.'))
+    .replace(/\bJSON\b/gi, 'Jason')
+    .replace(/\bSQL\b/gi, 'Sequel')
+    .replace(/\bNoSQL\b/gi, 'No-Sequel')
+    .replace(/\bPostgreSQL\b/gi, 'Post-gres Q.L.')
+    .replace(/\bCI\/CD\b/gi, 'C.I., C.D.')
+    .replace(/\bUI\/UX\b/gi, 'U.I. and U.X.')
+    .replace(/\bOAuth\b/gi, 'O-Auth')
+    .replace(/\bJWT\b/gi, 'J-W-T')
+    .replace(/\bgRPC\b/gi, 'G-R-P-C')
+    .replace(/\bAWS\b/gi, 'A.W.S.')
+    .replace(/\bHTML5?\b/gi, 'H.T.M.L.')
+    .replace(/\bCSS\b/gi, 'C.S.S.')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function splitSpeechChunks(text, maxLen = 175) {
+  const words = String(text || '').trim().split(/\s+/);
+  const chunks = [];
+  let current = '';
+  for (const w of words) {
+    if (!current) {
+      current = w;
+    } else if ((current + ' ' + w).length <= maxLen) {
+      current += ' ' + w;
+    } else {
+      chunks.push(current);
+      current = w;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+async function synthesizeEdgeMp3Buffer(spokenText, profile) {
+  const tts = new EdgeTTS({
+    voice: profile.voice,
+    lang: profile.lang,
+    rate: profile.rate,
+    pitch: profile.pitch,
+    outputFormat: 'audio-24khz-96kbitrate-mono-mp3',
+    timeout: 6500
+  });
+  const chunks = [];
+  for await (const chunk of tts.streamAudio(spokenText)) {
+    if (Buffer.isBuffer(chunk)) chunks.push(chunk);
+  }
+  if (chunks.length === 0) throw new Error('EdgeTTS yielded 0 chunks');
+  return Buffer.concat(chunks);
+}
+
+/**
+ * Synthesizes HD 96kbps natural neural audio for AI Mock Interview questions & feedback.
+ * Includes Redis/L2 MP3 caching + 429 backoff retry to eliminate fallbacks to robotic voice.
+ */
+async function synthesizeInterviewSpeech(text, persona = 'Joanna') {
+  const spokenText = formatTechnicalProsody(text);
+  if (!spokenText) {
+    throw new Error('Empty text provided for interview speech synthesis');
+  }
+
+  const profile = INTERVIEW_VOICE_MAP[persona] || INTERVIEW_VOICE_MAP.Joanna;
+  const hash = crypto.createHash('sha1').update(`${profile.voice}:${spokenText}`).digest('hex');
+
+  const cachedAudioUrl = await cacheManager.wrap(`tts:iv2:${hash}`, 86400, async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const buffer = await synthesizeEdgeMp3Buffer(spokenText, profile);
+        return {
+          audioUrl: `data:audio/mpeg;base64,${buffer.toString('base64')}`,
+          byteLength: buffer.length,
+          voice: profile.voice,
+          provider: 'edge_neural_96k',
+        };
+      } catch (edgeErr) {
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 350));
+          continue;
+        }
+        console.warn('[Interview TTS] EdgeTTS fallback triggered:', edgeErr.message);
+      }
+    }
+
+    const textChunks = splitSpeechChunks(spokenText, 175);
+    const audioBuffers = [];
+    for (const piece of textChunks) {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(piece)}&tl=${encodeURIComponent(profile.gLang)}&client=tw-ob`;
+      const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (!resp.ok) throw new Error(`Google TTS fallback HTTP ${resp.status}`);
+      const arr = await resp.arrayBuffer();
+      if (arr.byteLength > 0) audioBuffers.push(Buffer.from(arr));
+    }
+
+    if (audioBuffers.length === 0) throw new Error('No audio bytes generated');
+    const buffer = Buffer.concat(audioBuffers);
+    return {
+      audioUrl: `data:audio/mpeg;base64,${buffer.toString('base64')}`,
+      byteLength: buffer.length,
+      voice: profile.gLang,
+      provider: 'google_en_mp3_tts',
+    };
+  });
+
+  return {
+    audioUrl: cachedAudioUrl.audioUrl,
+    buffer: cachedAudioUrl.audioUrl ? Buffer.from(cachedAudioUrl.audioUrl.split(',')[1] || '', 'base64') : null,
+    spokenText,
+    voice: cachedAudioUrl.voice || profile.voice,
+    persona,
+    provider: cachedAudioUrl.provider || 'edge_neural_96k',
+  };
+}
+
 module.exports = {
   cleanTextForSpeech,
-  generateNeuralVoiceNote
+  formatTechnicalProsody,
+  generateNeuralVoiceNote,
+  synthesizeInterviewSpeech
 };

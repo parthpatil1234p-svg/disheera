@@ -18,7 +18,7 @@ async function runMigration() {
   console.log('Connecting directly to PostgreSQL via node-postgres (autocommit mode)...');
   const client = new Client({
     connectionString: directUrl,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: process.env.DB_SSL_STRICT !== 'false' }
   });
 
   await client.connect();

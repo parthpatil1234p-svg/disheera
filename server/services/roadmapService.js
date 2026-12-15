@@ -102,9 +102,9 @@ const generateRoadmapTasks = (user, career, durationWeeks = 4) => {
             isVideoTask: false,
             videoDurationSeconds: 0,
             resource: {
-              title: `${sName} Beginner-to-Intermediate Guide`,
-              url: `https://www.google.com/search?q=${encodeURIComponent(`${sName} ${career.title} beginner to intermediate guide`)}`,
-              provider: 'Disheera Learning Guide',
+              title: `${sName} Authoritative Reference & Syllabus`,
+              url: `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(sName)}`,
+              provider: 'Disheera Academic Reference',
               mediaType: 'doc',
             },
           });
@@ -112,8 +112,8 @@ const generateRoadmapTasks = (user, career, durationWeeks = 4) => {
           tasks.push({
             order: i * 2 + 2,
             title: w === 1
-              ? `Starter Exercise: Apply ${sName} Step by Step`
-              : `Hands-On Lab: Build & Critique ${sName} Project Task`,
+              ? `Starter Lab: Apply ${sName} Step by Step`
+              : `Guided Lab: Build & Verify ${sName} Deliverable`,
             description: `[${stage.tag}] Translate concepts into practice by completing a scoped ${sName} mini-deliverable for ${career.title}, verifying outputs step-by-step and documenting intermediate improvements.`,
             type: 'practice',
             skillName: sKey,
@@ -121,7 +121,7 @@ const generateRoadmapTasks = (user, career, durationWeeks = 4) => {
             estimatedHours: 4,
             resource: {
               title: `${sName} Applied Practice Lab`,
-              url: `https://www.google.com/search?q=${encodeURIComponent(`${sName} practical exercise tutorial`)}`,
+              url: 'https://github.com/topics/tutorial',
               provider: 'Interactive Practice Resource',
             },
           });
@@ -401,8 +401,30 @@ const calculateRoadmapProgress = async (roadmapId) => {
   return updatedRoadmap;
 };
 
+const getWeekMetadataForCareer = (careerSlug = '', weekNumber = 1) => {
+  const cleanSlug = String(careerSlug || '').toLowerCase().trim();
+  const wkNum = Number(weekNumber) || 1;
+  const tpl = roadmapTemplates[cleanSlug];
+  if (tpl && Array.isArray(tpl.weeks)) {
+    const found = tpl.weeks.find((w) => Number(w.weekNumber) === wkNum);
+    if (found) {
+      return {
+        moduleTag: found.moduleTag || `Module ${wkNum <= 4 ? 'I' : wkNum <= 8 ? 'II' : wkNum <= 10 ? 'III' : 'IV'}`,
+        weekTheme: found.weekTheme || `Week ${wkNum} Technical Syllabus`,
+        learningObjective: found.learningObjective || '',
+      };
+    }
+  }
+  return {
+    moduleTag: `Module ${wkNum <= 4 ? 'I' : wkNum <= 8 ? 'II' : wkNum <= 10 ? 'III' : 'IV'}`,
+    weekTheme: `Week ${wkNum} Core Curriculum`,
+    learningObjective: '',
+  };
+};
+
 module.exports = {
   generateRoadmapTasks,
   calculateRoadmapProgress,
   syncUserGraduation,
+  getWeekMetadataForCareer,
 };

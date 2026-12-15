@@ -705,12 +705,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         badgeHtml = `<span class="badge-pill-verified"><i class="bi bi-patch-check-fill text-success"></i> Verified</span>`;
       } else if (isCooldown) {
         badgeHtml = `<span class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.65rem;"><i class="bi bi-clock-history"></i> Cooldown</span>`;
-      } else if (isBanked) {
-        badgeHtml = `<span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;"><i class="bi bi-lightning-charge-fill text-warning"></i> Curated</span>`;
       } else if (item.isUserSkill || uSkill) {
-        badgeHtml = `<span class="badge badge-gold" style="font-size: 0.65rem;">My Profile</span>`;
-      } else {
-        badgeHtml = `<span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.65rem;">Adaptive AI</span>`;
+        badgeHtml = `<span class="badge badge-gold" style="font-size: 0.65rem;">My Skill</span>`;
       }
 
       const icon = getSkillIcon(item.key, item.category);
@@ -756,9 +752,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (introSkillCategory) {
       const catLabel = (activeSkillInfo.category || 'TECHNICAL').toUpperCase();
-      introSkillCategory.textContent = `${catLabel} ${isBanked ? '· CURATED QUESTION BANK' : '· ADAPTIVE AI PROCTORING'}`;
+      introSkillCategory.textContent = `${catLabel} SKILL CHECK`;
     }
-    if (introSkillTitle) introSkillTitle.textContent = `${activeSkillInfo.displayName || activeSkillInfo.label || capitalize(canonical)} Reality-Check`;
+    if (introSkillTitle) introSkillTitle.textContent = `${activeSkillInfo.displayName || activeSkillInfo.label || capitalize(canonical)} Skill Check`;
     if (introSelfRatedProficiency) introSelfRatedProficiency.textContent = capitalize(selfRated);
 
     if (introSkillDesc) {

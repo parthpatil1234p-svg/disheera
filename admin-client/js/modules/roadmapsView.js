@@ -85,10 +85,10 @@ function renderRoadmapsTable(roadmaps, pagination) {
         <td style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">${escapeHtml(new Date(r.createdAt).toLocaleDateString())}</td>
         <td style="text-align: right;">
           <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
-            <button class="btn-action" onclick="viewRoadmapDetail('${escapeHtml(r.id)}')" title="View Tasks & Milestones">
+            <button class="btn-action" onclick="viewRoadmapDetail(${safeJsArg(r.id)})" title="View Tasks & Milestones">
               <i class="bi bi-list-check"></i> Tasks
             </button>
-            <button class="btn-action" onclick="openUpdateRoadmapStatusModal('${escapeHtml(r.id)}', '${escapeHtml(r.status)}')" title="Change Status">
+            <button class="btn-action" onclick="openUpdateRoadmapStatusModal(${safeJsArg(r.id)}, ${safeJsArg(r.status)})" title="Change Status">
               <i class="bi bi-gear-fill"></i>
             </button>
           </div>

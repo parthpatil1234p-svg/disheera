@@ -16,7 +16,9 @@ const {
   startInterview,
   evaluateAnswer,
   finalizeInterview,
-  getInterviewStatus
+  getInterviewStatus,
+  synthesizeQuestionAudio,
+  transcribeCandidateAudio
 } = require('../controllers/interviewController');
 
 router.use(protect, requireStudent);
@@ -24,6 +26,8 @@ router.use(protect, requireStudent);
 router.post('/start', startInterview);
 router.post('/evaluate', evaluateAnswer);
 router.post('/finalize', finalizeInterview);
+router.post('/tts', synthesizeQuestionAudio);
+router.post('/transcribe', transcribeCandidateAudio);
 router.get('/status', getInterviewStatus);
 
 module.exports = router;

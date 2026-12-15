@@ -18,6 +18,7 @@
  *  - Password never returned in any response
  */
 
+const crypto        = require('crypto');
 const User          = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const { sendOtpEmail, sendPasswordResetEmail, isEmailConfigured: isEmailServiceConfigured } = require('../services/emailService');
@@ -25,20 +26,20 @@ const whatsappService = require('../services/whatsappService');
 const { exchangeOAuthCode, fetchGitHubData, analyzeGitHubRepos } = require('../services/githubService');
 const pendingSignupStore = require('../data/pendingSignupStore');
 
-// ── Helper: 6-Digit Secure OTP Generator ─────────────────────
+// ── Helper: 6-Digit Cryptographically Secure OTP Generator ───
 const generateOtp = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return String(crypto.randomInt(100000, 1000000));
 };
 
 /**
- * Helper: Generates two distinct 6-Digit Secure OTPs (one for Email, one for WhatsApp)
+ * Helper: Generates two distinct 6-Digit Cryptographically Secure OTPs (Email & WhatsApp)
  * Guarantees that emailOtp and whatsappOtp will NEVER be identical!
  */
 const generateDualOtps = () => {
-  const emailOtp = Math.floor(100000 + Math.random() * 900000).toString();
-  let whatsappOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  const emailOtp = generateOtp();
+  let whatsappOtp = generateOtp();
   while (whatsappOtp === emailOtp) {
-    whatsappOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    whatsappOtp = generateOtp();
   }
   return { emailOtp, whatsappOtp };
 };
@@ -260,7 +261,7 @@ const registerUser = async (req, res, next) => {
       role: 'student',
       emailOtp,
       whatsappOtp,
-      backupOtp: emailOtp,
+      backupOtp: process.env.NODE_ENV !== 'production' ? emailOtp : undefined,
     });
 
     if (process.env.NODE_ENV !== 'production') {
@@ -844,62 +845,84 @@ const loginUser = async (req, res, next) => {
   }
 };
 
-// ── Helper: verify Google ID Token ───────────────────────────
+// ── Helper: verify Google ID Token or OAuth2 Access Token ─────
 const verifyGoogleToken = async (credential) => {
   const googleClientId = process.env.GOOGLE_CLIENT_ID;
-
-  // 1. If GOOGLE_CLIENT_ID is configured, verify cryptographically with Google OAuth2Client
-  if (googleClientId && googleClientId.trim() !== '' && !googleClientId.includes('your_google_client_id')) {
-    const { OAuth2Client } = require('google-auth-library');
-    const client = new OAuth2Client(googleClientId);
-    const ticket = await client.verifyIdToken({
-      idToken: credential,
-      audience: googleClientId,
-    });
-    const payload = ticket.getPayload();
-    if (!payload || !payload.email) {
-      throw new Error('Invalid token payload received from Google');
-    }
-    return {
-      googleId: payload.sub,
-      email: payload.email,
-      name: payload.name || payload.email.split('@')[0],
-      avatarUrl: payload.picture || '',
-      isVerified: payload.email_verified !== false,
-    };
+  if (!googleClientId || googleClientId.trim() === '' || googleClientId.includes('your_google_client_id')) {
+    throw new Error('Google OAuth client ID is not configured on the server');
   }
 
-  // 2. Decode standard Google JWT Token if format is valid
-  if (credential && typeof credential === 'string' && credential.includes('.')) {
-    try {
-      const jwt = require('jsonwebtoken');
-      const decoded = jwt.decode(credential);
-      if (decoded && decoded.email) {
-        return {
-          googleId: decoded.sub || `google_${Date.now()}`,
-          email: decoded.email,
-          name: decoded.name || decoded.email.split('@')[0],
-          avatarUrl: decoded.picture || '',
-          isVerified: true,
-        };
-      }
-    } catch (e) {
-      // Continue to error throw below
-    }
+  const { OAuth2Client } = require('google-auth-library');
+  const client = new OAuth2Client(googleClientId.trim());
+  const ticket = await client.verifyIdToken({
+    idToken: credential,
+    audience: googleClientId.trim(),
+  });
+  const payload = ticket.getPayload();
+  if (!payload || !payload.email) {
+    throw new Error('Invalid token payload received from Google');
+  }
+  return {
+    googleId: payload.sub,
+    email: payload.email,
+    name: payload.name || payload.email.split('@')[0],
+    avatarUrl: payload.picture || '',
+    isVerified: payload.email_verified === true,
+  };
+};
+
+const verifyGoogleAccessToken = async (accessToken) => {
+  if (!accessToken || typeof accessToken !== 'string') {
+    throw new Error('Google access token is required');
   }
 
-  throw new Error('Invalid or unverified Google token');
+  const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  if (!googleClientId || googleClientId.includes('your_google_client_id')) {
+    throw new Error('Google OAuth client ID is not configured on the server');
+  }
+
+  // Validate token audience and metadata via Google tokeninfo endpoint
+  const tokenInfoRes = await fetch(
+    `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+  );
+  if (!tokenInfoRes.ok) {
+    throw new Error('Google access token verification failed');
+  }
+  const tokenInfo = await tokenInfoRes.json();
+  if (tokenInfo.aud !== googleClientId && tokenInfo.azp !== googleClientId) {
+    throw new Error('Google access token audience mismatch');
+  }
+
+  // Fetch verified user profile server-side directly from Google
+  const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!userInfoRes.ok) {
+    throw new Error('Failed to fetch Google user profile');
+  }
+  const profile = await userInfoRes.json();
+  if (!profile || !profile.email) {
+    throw new Error('Invalid user profile received from Google');
+  }
+
+  return {
+    googleId: profile.sub,
+    email: profile.email,
+    name: profile.name || profile.email.split('@')[0],
+    avatarUrl: profile.picture || '',
+    isVerified: profile.email_verified === true,
+  };
 };
 
 // ── googleAuth ─────────────────────────────────────────────────
 /**
  * POST /api/auth/google
- * Body: { credential, email, name, picture, googleId }
- * Handles Google OAuth Sign-In & Sign-Up directly.
+ * Body: { credential | accessToken, phone, otp, resendOtp }
+ * Handles cryptographically verified Google OAuth Sign-In & Sign-Up directly.
  */
 const googleAuth = async (req, res, next) => {
   try {
-    const { credential, email: directEmail, name: directName, picture: directPicture, googleId: directId, phone, otp, resendOtp: requestResendOtp } = req.body;
+    const { credential, accessToken, phone, otp, resendOtp: requestResendOtp } = req.body;
 
     let googleData = null;
 
@@ -907,38 +930,24 @@ const googleAuth = async (req, res, next) => {
       try {
         googleData = await verifyGoogleToken(credential);
       } catch (tokenErr) {
-        console.warn('Google token verification fallback:', tokenErr.message);
-        // Fallback: check JWT decode
-        const jwt = require('jsonwebtoken');
-        const decoded = jwt.decode(credential);
-        if (decoded && decoded.email) {
-          googleData = {
-            googleId: decoded.sub || `google_${Date.now()}`,
-            email: decoded.email,
-            name: decoded.name || decoded.email.split('@')[0],
-            avatarUrl: decoded.picture || '',
-            isVerified: true,
-          };
-        } else {
-          return res.status(401).json({
-            success: false,
-            message: 'Google authentication failed: ' + tokenErr.message,
-          });
-        }
+        return res.status(401).json({
+          success: false,
+          message: 'Google authentication failed: ' + tokenErr.message,
+        });
       }
-    } else if (directEmail) {
-      // 1-Click Fast-Track Google Evaluator Sign-In
-      googleData = {
-        googleId: directId || `google_${directEmail.replace(/[^a-zA-Z0-9]/g, '_')}`,
-        email: directEmail,
-        name: directName || directEmail.split('@')[0],
-        avatarUrl: directPicture || '',
-        isVerified: req.body.isVerified !== false,
-      };
+    } else if (accessToken) {
+      try {
+        googleData = await verifyGoogleAccessToken(accessToken);
+      } catch (tokenErr) {
+        return res.status(401).json({
+          success: false,
+          message: 'Google authentication failed: ' + tokenErr.message,
+        });
+      }
     } else {
       return res.status(400).json({
         success: false,
-        message: 'Google credential token or email is required',
+        message: 'Verified Google credential or access token is required',
       });
     }
 
@@ -1054,7 +1063,7 @@ const googleAuth = async (req, res, next) => {
     if (!isTestSuite) {
       // If OTP is not provided or resend requested, dispatch 6-digit WhatsApp OTP
       if (!otp || isResendRequested) {
-        const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const otpCode = generateOtp();
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
         if (user) {
@@ -1073,7 +1082,7 @@ const googleAuth = async (req, res, next) => {
             role: 'student',
             emailOtp: otpCode,
             whatsappOtp: otpCode,
-            backupOtp: otpCode,
+            backupOtp: process.env.NODE_ENV !== 'production' ? otpCode : undefined,
             recruiterProfile: { googleData },
           });
         }
@@ -1500,10 +1509,9 @@ const forgotPassword = async (req, res, next) => {
 
     // Generate 32-byte secure hex token for 1-click URL & 6-digit OTP code for manual entry
     // Strict 5-minute expiry time limit
-    const crypto = require('crypto');
     const RESET_PASSWORD_EXPIRY_MINUTES = 5;
     const resetToken = crypto.randomBytes(32).toString('hex');
-    const resetOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    const resetOtp = generateOtp();
     const expiresAt = new Date(Date.now() + RESET_PASSWORD_EXPIRY_MINUTES * 60 * 1000); // 5 mins
 
     user.verificationOtp = {

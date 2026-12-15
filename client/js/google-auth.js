@@ -343,7 +343,7 @@ window.GoogleAuth = (function () {
       }
 
       if (backupOtpCode) {
-        if (devOtpText) devOtpText.innerHTML = `Test/Dev Code: <strong>${backupOtpCode}</strong>`;
+        if (devOtpText) devOtpText.textContent = `Test/Dev Code: ${String(backupOtpCode)}`;
         if (devOtpBanner) devOtpBanner.classList.remove('d-none');
       } else {
         if (devOtpBanner) devOtpBanner.classList.add('d-none');
@@ -410,7 +410,7 @@ window.GoogleAuth = (function () {
           btnResendOtp.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Resend WhatsApp Code';
 
           if (res.backupOtp && devOtpText) {
-            devOtpText.innerHTML = `Test/Dev Code: <strong>${res.backupOtp}</strong>`;
+            devOtpText.textContent = `Test/Dev Code: ${String(res.backupOtp)}`;
             if (devOtpBanner) devOtpBanner.classList.remove('d-none');
           }
 
@@ -691,25 +691,12 @@ window.GoogleAuth = (function () {
                 if (tokenResponse.access_token) {
                   try {
                     if (setLoadingState) setLoadingState(true);
-                    const userinfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                      headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-                    });
-                    const profile = await userinfoRes.json();
-                    if (profile && profile.email) {
-                      await sendGoogleAuthPayload(
-                        {
-                          email: profile.email,
-                          name: profile.name || profile.email.split('@')[0],
-                          picture: profile.picture || '',
-                          googleId: profile.sub,
-                        },
-                        { showAlert, setLoadingState, onSuccess }
-                      );
-                    } else {
-                      throw new Error('Could not retrieve Google profile');
-                    }
+                    await sendGoogleAuthPayload(
+                      { accessToken: tokenResponse.access_token },
+                      { showAlert, setLoadingState, onSuccess }
+                    );
                   } catch (fetchErr) {
-                    console.error('Error fetching Google user profile:', fetchErr);
+                    console.error('Error authenticating Google access token:', fetchErr);
                     if (setLoadingState) setLoadingState(false);
                     showFastTrackGoogleModal({ showAlert, setLoadingState, onSuccess });
                   }

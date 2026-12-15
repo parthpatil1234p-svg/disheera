@@ -188,9 +188,39 @@ const getTicketStatus = (req, res) => {
     });
   }
 
+  // Redact student PII (email, phone, full description) from public ticket lookups
+  // unless caller supplies the matching registered email query parameter.
+  const suppliedEmail = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+  const emailMatches = Boolean(suppliedEmail && ticket.email && suppliedEmail === ticket.email.toLowerCase());
+
+  if (!emailMatches) {
+    return res.status(200).json({
+      success: true,
+      data: {
+        ticketId: ticket.ticketId,
+        category: ticket.category,
+        categoryLabel: ticket.categoryLabel,
+        subject: ticket.subject,
+        status: ticket.status,
+        officer: ticket.officer,
+        createdAt: ticket.createdAt,
+        piiRedacted: true
+      }
+    });
+  }
+
   return res.status(200).json({
     success: true,
-    data: ticket
+    data: {
+      ticketId: ticket.ticketId,
+      name: ticket.name,
+      category: ticket.category,
+      categoryLabel: ticket.categoryLabel,
+      subject: ticket.subject,
+      status: ticket.status,
+      officer: ticket.officer,
+      createdAt: ticket.createdAt
+    }
   });
 };
 

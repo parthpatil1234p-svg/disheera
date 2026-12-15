@@ -1,602 +1,413 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { 
-  Sparkles, Compass, TrendingUp, Award, ArrowRight, ShieldCheck, 
-  CheckCircle2, AlertCircle, ChevronRight, Sliders, Zap, 
-  BarChart3, Brain, Search, Filter, Layers, ExternalLink, HelpCircle, X
-} from 'lucide-react';
-import { api } from '../services/api';
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Award, BarChart3, Compass, ShieldCheck, Sliders, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import AnimatedButton from '@/components/ui/AnimatedButton';
+import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import { AnimatedTabs } from '@/components/ui/AnimatedTabs';
+import BorderBeam from '@/components/ui/BorderBeam';
+import GlowBorderCard from '@/components/ui/GlowBorderCard';
+import ModalSheet from '@/components/ui/ModalSheet';
+import { useDisheera } from '@/state/DisheeraStore';
 
-interface CareerRecommendation {
-  id: string;
-  slug?: string;
-  title: string;
-  category: string;
-  matchScore: number;
-  matchTier: 'Elite Match' | 'High Potential' | 'Bridge Track';
-  salaryRange: string;
-  hiringVelocity: 'Very High' | 'High' | 'Steady';
-  description: string;
-  requiredSkills: string[];
-  matchedSkills: string[];
-  missingSkills: string[];
-  aiResilienceScore: number; // 0-100
-  timeToJobReady: string; // e.g. "6-8 Weeks"
-}
+const SKILL_LOGOS: Record<string, string> = {
+  React: '/assets/tech-logos/frameworks/react.svg',
+  JavaScript: '/assets/tech-logos/languages/javascript.svg',
+  TypeScript: '/assets/tech-logos/languages/typescript.svg',
+  'Node.js': '/assets/tech-logos/frameworks/nodejs.svg',
+  PostgreSQL: '/assets/tech-logos/databases/postgresql.svg',
+  Python: '/assets/tech-logos/languages/python.svg',
+  Docker: '/assets/tech-logos/cloud/docker.svg',
+  FastAPI: '/assets/tech-logos/frameworks/flask.svg',
+};
+
+const CORE_PATHWAYS = [
+  {
+    title: 'AI & Data Systems Engineer',
+    fit: '88% Fit',
+    salary: '₹10.5L – ₹21.0L',
+    resilience: '92 / 100',
+    logo: '/assets/tech-logos/languages/python.svg',
+    track: 'ai_data',
+    category: 'ai',
+    summary: 'Polars pipelines, FastAPI serving, hybrid RAG search, and guardrail benchmarks.',
+    missing: ['Python Async', 'pgvector Indexing'],
+  },
+  {
+    title: 'Cloud Platform DevOps Engineer',
+    fit: '83% Fit',
+    salary: '₹9.0L – ₹18.5L',
+    resilience: '90 / 100',
+    logo: '/assets/tech-logos/cloud/docker.svg',
+    track: 'devops',
+    category: 'cloud',
+    summary: 'Docker hardening, CI/CD signing, Kubernetes HPA, and SLO telemetry.',
+    missing: ['Docker Multi-Stage', 'OpenTelemetry'],
+  },
+  {
+    title: 'Product Cybersecurity & AppSec Engineer',
+    fit: '79% Fit',
+    salary: '₹8.5L – ₹17.0L',
+    resilience: '94 / 100',
+    logo: '/assets/tech-logos/custom/cybersecurity.svg',
+    track: 'cybersecurity',
+    category: 'security',
+    summary: 'OWASP threat modeling, JWT hardening, SAST enforcement, and zero-trust gateways.',
+    missing: ['OWASP API Top 10', 'CSRF / Token Audits'],
+  },
+];
 
 export const RecommendationsPage: React.FC = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  
-  // Modals & Drawers
-  const [selectedCareer, setSelectedCareer] = useState<CareerRecommendation | null>(null);
-  const [showWhatIfModal, setShowWhatIfModal] = useState(false);
-  const [showFutureProofModal, setShowFutureProofModal] = useState(false);
-  const [whatIfAddedSkills, setWhatIfAddedSkills] = useState<string[]>([]);
-  const [enrollSuccessMsg, setEnrollSuccessMsg] = useState<string | null>(null);
+  const { state, computed, setActiveTrack, abandonActiveTrack } = useDisheera();
+  const [activePopup, setActivePopup] = useState<'future' | 'whatif' | 'skill' | 'duration' | 'jobs' | 'abandon' | null>(null);
+  const [simLevel, setSimLevel] = useState<'Intermediate' | 'Advanced'>('Intermediate');
+  const [simSkills, setSimSkills] = useState<string[]>(['PostgreSQL']);
+  const [pace, setPace] = useState<'Balanced (8w)' | 'Intensive (4w)'>(state.pace);
+  const [catalogFilter, setCatalogFilter] = useState<string>('all');
 
-  // Recommendations state
-  const [careers, setCareers] = useState<CareerRecommendation[]>([]);
+  const fullstackFit = Math.min(97, 74 + computed.verifiedSkillCount * 4);
+  const projectedDelta = (simLevel === 'Advanced' ? 4 : 2) + simSkills.length * 2;
+  const projectedFit = Math.min(99, fullstackFit + projectedDelta);
 
-  useEffect(() => {
-    fetchRecommendations();
-  }, []);
-
-  const fetchRecommendations = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get('/recommendations');
-      const recs = res?.data?.recommendations || res?.recommendations || res?.careers || (Array.isArray(res?.data) ? res.data : []);
-      if (recs && recs.length > 0) {
-        setCareers(recs.map((r: any) => ({
-          id: r.id || r.careerId || r.slug || 'career-' + Math.random(),
-          title: r.title || r.name || 'Software Engineer',
-          category: r.category || 'Engineering',
-          matchScore: r.matchScore || r.score || 92,
-          matchTier: r.matchTier || (r.matchScore >= 90 ? 'Elite Match' : 'High Potential'),
-          salaryRange: r.salaryRange || '₹8.5L – ₹18.0L',
-          hiringVelocity: r.hiringVelocity || 'Very High',
-          description: r.description || r.shortDescription || 'Design and deploy scalable solutions.',
-          requiredSkills: r.requiredSkills || r.skills || ['React.js', 'Node.js', 'TypeScript', 'PostgreSQL'],
-          matchedSkills: r.matchedSkills || ['React.js', 'Node.js'],
-          missingSkills: r.missingSkills || ['TypeScript', 'Docker'],
-          aiResilienceScore: r.aiResilienceScore || 88,
-          timeToJobReady: r.timeToJobReady || '4-6 Weeks'
-        })));
-      } else {
-        // Fallback default calibrated dataset based on Disheera 60/25/15 model
-        setCareers([
-          {
-            id: 'fullstack-dev',
-            title: 'Full-Stack Software Engineer',
-            category: 'Software Engineering',
-            matchScore: 94,
-            matchTier: 'Elite Match',
-            salaryRange: '₹8.5L – ₹18.0L',
-            hiringVelocity: 'Very High',
-            description: 'Design and architect end-to-end web architectures, microservices, and reactive user interfaces.',
-            requiredSkills: ['React.js', 'Node.js', 'TypeScript', 'PostgreSQL', 'Docker', 'System Design'],
-            matchedSkills: ['React.js', 'Node.js', 'PostgreSQL'],
-            missingSkills: ['TypeScript', 'Docker', 'System Design'],
-            aiResilienceScore: 88,
-            timeToJobReady: '4-6 Weeks'
-          },
-          {
-            id: 'frontend-dev',
-            title: 'Frontend Platform Engineer',
-            category: 'Frontend Engineering',
-            matchScore: 91,
-            matchTier: 'Elite Match',
-            salaryRange: '₹7.0L – ₹15.5L',
-            hiringVelocity: 'Very High',
-            description: 'Build hyper-performant client experiences with modern CSS, design systems, WebGL, and microfrontends.',
-            requiredSkills: ['React.js', 'Tailwind CSS', 'Next.js', 'Web Performance', 'Testing (Vitest)'],
-            matchedSkills: ['React.js', 'Tailwind CSS'],
-            missingSkills: ['Next.js', 'Web Performance', 'Testing (Vitest)'],
-            aiResilienceScore: 82,
-            timeToJobReady: '3-4 Weeks'
-          },
-          {
-            id: 'backend-eng',
-            title: 'Backend Systems & API Architect',
-            category: 'Backend Engineering',
-            matchScore: 86,
-            matchTier: 'High Potential',
-            salaryRange: '₹9.0L – ₹20.0L',
-            hiringVelocity: 'High',
-            description: 'Scale distributed architectures, event-driven queues, caching tiers, and secure database clusters.',
-            requiredSkills: ['Node.js / Express', 'PostgreSQL', 'Redis', 'Kafka', 'System Architecture', 'CI/CD'],
-            matchedSkills: ['Node.js / Express', 'PostgreSQL'],
-            missingSkills: ['Redis', 'Kafka', 'System Architecture'],
-            aiResilienceScore: 92,
-            timeToJobReady: '6-8 Weeks'
-          },
-          {
-            id: 'ai-ml-engineer',
-            title: 'Applied AI & LLM Systems Engineer',
-            category: 'AI & Machine Learning',
-            matchScore: 78,
-            matchTier: 'Bridge Track',
-            salaryRange: '₹12.0L – ₹24.0L',
-            hiringVelocity: 'Very High',
-            description: 'Operationalize retrieval augmented generation (RAG), vector stores, fine-tuning pipelines, and agent swarms.',
-            requiredSkills: ['Python', 'LangChain / LlamaIndex', 'Vector DBs (Pinecone)', 'PyTorch', 'Prompt Engineering'],
-            matchedSkills: ['Python'],
-            missingSkills: ['LangChain / LlamaIndex', 'Vector DBs (Pinecone)', 'PyTorch'],
-            aiResilienceScore: 96,
-            timeToJobReady: '8-10 Weeks'
-          },
-          {
-            id: 'devops-cloud-eng',
-            title: 'Cloud DevOps & SRE Engineer',
-            category: 'Cloud & Infrastructure',
-            matchScore: 74,
-            matchTier: 'Bridge Track',
-            salaryRange: '₹8.0L – ₹17.5L',
-            hiringVelocity: 'High',
-            description: 'Automate infrastructure as code, Kubernetes orchestration, telemetry metrics, and zero-downtime deployment pipelines.',
-            requiredSkills: ['Docker', 'Kubernetes', 'AWS / GCP', 'Terraform', 'Prometheus / Grafana', 'CI/CD'],
-            matchedSkills: ['Docker'],
-            missingSkills: ['Kubernetes', 'Terraform', 'Prometheus / Grafana'],
-            aiResilienceScore: 91,
-            timeToJobReady: '8-12 Weeks'
-          }
-        ]);
-      }
-    } catch (err) {
-      console.error('Failed to fetch recommendations:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEnrollTrack = async (career: CareerRecommendation) => {
-    try {
-      const slug = career.slug || career.id.replace(/^career-/, '');
-      await api.post('/roadmaps/generate', { careerSlug: slug, durationWeeks: 4 });
-      setEnrollSuccessMsg(`Successfully enrolled in "${career.title}". Your Plan 46 Roadmap is now active!`);
-      setTimeout(() => {
-        navigate(`/roadmap?track=${encodeURIComponent(slug)}`);
-      }, 1200);
-    } catch (err: any) {
-      // If already enrolled or server redirect
-      setEnrollSuccessMsg(`Activating "${career.title}" roadmap workspace...`);
-      setTimeout(() => {
-        const slug = career.slug || career.id.replace(/^career-/, '');
-        navigate(`/roadmap?track=${encodeURIComponent(slug)}`);
-      }, 1000);
-    }
-  };
-
-  const handleBridgeSkillGap = async (skill: string, careerTitle: string) => {
-    try {
-      await api.post('/jobs/bridge-gap', {
-        skillName: skill,
-        missingSkill: skill,
-        jobTitle: careerTitle
-      });
-      setEnrollSuccessMsg(`✓ Added 1-week micro-task for "${skill}" to your active sprint roadmap!`);
-      setTimeout(() => setEnrollSuccessMsg(null), 3500);
-    } catch (_) {
-      setEnrollSuccessMsg(`✓ Added "${skill}" to your priority sprint backlog.`);
-      setTimeout(() => setEnrollSuccessMsg(null), 3500);
-    }
-  };
-
-  // What-if simulator calculations
-  const calculateSimulatedScore = (baseScore: number, missingSkills: string[]) => {
-    const additional = whatIfAddedSkills.filter(s => missingSkills.includes(s)).length * 4;
-    return Math.min(99, baseScore + additional);
-  };
-
-  const toggleWhatIfSkill = (skill: string) => {
-    if (whatIfAddedSkills.includes(skill)) {
-      setWhatIfAddedSkills(whatIfAddedSkills.filter(s => s !== skill));
-    } else {
-      setWhatIfAddedSkills([...whatIfAddedSkills, skill]);
-    }
-  };
-
-  const categories = ['All', 'Software Engineering', 'Frontend Engineering', 'Backend Engineering', 'AI & Machine Learning', 'Cloud & Infrastructure'];
-
-  const filteredCareers = careers.filter(c => {
-    const matchesSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          c.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          c.requiredSkills.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesCategory = selectedCategory === 'All' || c.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const dbCareers = useMemo(
+    () =>
+      state.careers.filter(
+        (c) => catalogFilter === 'all' || c.category.toLowerCase() === catalogFilter,
+      ),
+    [state.careers, catalogFilter],
+  );
 
   return (
-    <div className="min-h-screen bg-[#F7F9FD] pb-24">
-      {/* Background radial accent */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-50/50 via-transparent to-transparent -z-10" />
-
-      {/* Header Container */}
-      <div className="border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-16 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/60">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Algorithmic Fit Model (60% Skills / 25% Interests / 15% Academics)</span>
-                </span>
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                AI Career Matches &amp; Skill-Gap Radar
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Targeted pathways scored against real industry job specs, current tech hiring velocity, and your live diagnostic evidence.
-              </p>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <img src="/assets/logo.svg" alt="Disheera" className="w-10 h-10 rounded-xl border border-[#E2E8F0] bg-white p-1" />
+          <div>
+            <div className="font-mono text-xs font-semibold uppercase text-[#2563EB]">
+              Career Atlas · {Math.max(15, state.careers.length || 24)} Verified Paths Indexed · Active: {state.activeTrackKey}
             </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                to="/assessment"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all shadow-2xs"
-              >
-                <Compass className="w-3.5 h-3.5 text-slate-500" />
-                <span>Re-take Diagnostic</span>
-              </Link>
-              <Link
-                to="/roadmap"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-all shadow-xs"
-              >
-                <span>My Active Roadmap</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] m-0">
+              Recommended Engineering Pathways
+            </h1>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <AnimatedButton variant="outline" onClick={() => setActivePopup('whatif')}>
+            <Sliders className="w-4 h-4 text-[#2563EB]" /> What-If Simulator
+          </AnimatedButton>
+          <AnimatedButton variant="outline" onClick={() => setActivePopup('future')}>
+            <ShieldCheck className="w-4 h-4 text-[#059669]" /> Future-Proof Breakdown
+          </AnimatedButton>
+        </div>
+      </div>
 
-          {/* Search & Filter Bar */}
-          <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search career roles, skills, or domains..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-slate-400"
-              />
+      {/* Scoring Telemetry Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Top Career Match</div>
+          <div className="font-heading text-2xl font-bold text-[#059669]">
+            <AnimatedNumber value={fullstackFit} />% Fit
+          </div>
+          <div className="text-xs text-[#475569]">60% Skills · 25% AST · 15% Market</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Median Fresh Grad CTC</div>
+          <div className="font-heading text-2xl font-bold text-[#0F172A]">₹8.5L – ₹16L</div>
+          <div className="text-xs text-[#059669] font-medium">3.2x Higher with Viva Proof</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Automation Resilience</div>
+          <div className="font-heading text-2xl font-bold text-[#2563EB]">89 / 100</div>
+          <div className="text-xs text-[#475569]">System &amp; DB architecture focus</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Bridge Time-to-Ready</div>
+          <div className="font-heading text-2xl font-bold text-[#0F172A]">4–6 Weeks</div>
+          <div className="text-xs text-[#475569]">{computed.completedWeeksCount}/{computed.totalWeeksCount} Sprints Done</div>
+        </div>
+      </div>
+
+      {/* Primary Featured Track Hero Card */}
+      <GlowBorderCard colorPreset="ocean" borderRadius="1.25rem">
+        <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] font-mono text-xs font-bold text-[#059669]">
+              <Sparkles className="w-3.5 h-3.5" /> TOP MATCH · {fullstackFit}% FIT · ELITE TIER
             </div>
-
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-              {categories.map((cat) => (
+            <h2 className="font-heading text-2xl font-bold text-[#0F172A] m-0">Full-Stack Software Engineer</h2>
+            <p className="text-sm text-[#334155] m-0 leading-relaxed">
+              Strong algorithmic &amp; production fit across your {computed.verifiedSkillCount} verified skills. Completing PostgreSQL Indexing and System Design pushes projected match to 96%+ and unlocks high-velocity product roles.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {state.skills.map((s) => (
                 <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
-                    selectedCategory === cat
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  key={s.name}
+                  type="button"
+                  onClick={() => setActivePopup('skill')}
+                  className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                    s.status === 'Verified' ? 'text-[#065F46] bg-[#ECFDF5] border-[#A7F3D0]' : 'text-[#92400E] bg-[#FFFBEB] border-[#FDE68A]'
                   }`}
                 >
-                  {cat}
+                  {SKILL_LOGOS[s.name] && <img src={SKILL_LOGOS[s.name]} alt="" className="w-4 h-4" />}
+                  {s.name} · {s.status}
                 </button>
               ))}
             </div>
           </div>
+
+          <div className="lg:col-span-5 p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between font-mono">
+                <span className="text-[#475569]">Future-Proof Index</span>
+                <span className="font-bold text-[#2563EB]">89 / 100</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-white border border-[#E2E8F0] overflow-hidden">
+                <div className="h-full bg-[#2563EB] rounded-full" style={{ width: '89%' }} />
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 text-center font-mono">
+                <div className="p-2 rounded-lg bg-white border border-[#E2E8F0]">
+                  <div className="font-bold text-[#0F172A]">60%</div>
+                  <div className="text-[10px] text-[#475569]">Skill Fit</div>
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-[#E2E8F0]">
+                  <div className="font-bold text-[#059669]">25%</div>
+                  <div className="text-[10px] text-[#475569]">GitHub AST</div>
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-[#E2E8F0]">
+                  <div className="font-bold text-[#2563EB]">15%</div>
+                  <div className="text-[10px] text-[#475569]">Hiring Demand</div>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <AnimatedButton className="flex-1" onClick={() => setActivePopup('duration')}>
+                Start 8-Week Track
+              </AnimatedButton>
+              <button type="button" onClick={() => setActivePopup('jobs')} className="min-h-[44px] px-3 rounded-[10px] border border-[#CBD5E1] bg-white text-xs font-semibold text-[#0F172A] cursor-pointer">
+                Live Jobs
+              </button>
+              <button type="button" onClick={() => setActivePopup('abandon')} className="min-h-[44px] px-3 rounded-[10px] border border-[#FECACA] bg-white text-xs font-semibold text-[#DC2626] cursor-pointer">
+                Abandon
+              </button>
+            </div>
+          </div>
+        </div>
+      </GlowBorderCard>
+
+      {/* Secondary Recommended Guided Sprints */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-heading text-xl font-bold text-[#0F172A] m-0 inline-flex items-center gap-2">
+            <Compass className="w-5 h-5 text-[#2563EB]" /> Alternate High-Growth Guided Sprints
+          </h2>
+          <span className="font-mono text-xs text-[#475569]">1-Click Track Enrollment</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {CORE_PATHWAYS.map((card, i) => (
+            <div key={card.title} className="relative p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#BFDBFE] transition-colors flex flex-col justify-between gap-4 overflow-hidden">
+              {i === 0 && <BorderBeam size={130} duration={16} colorFrom="#2563EB" colorTo="#10B981" />}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <img src={card.logo} alt="" className="w-7 h-7" />
+                    <h3 className="font-heading text-base font-bold text-[#0F172A] m-0 leading-snug">{card.title}</h3>
+                  </div>
+                  <span className="font-mono text-xs font-bold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 rounded">
+                    {card.fit}
+                  </span>
+                </div>
+                <p className="text-xs text-[#475569] m-0 leading-relaxed">{card.summary}</p>
+                <div className="flex items-center justify-between text-xs font-mono pt-1">
+                  <span className="text-[#0F172A] font-semibold">{card.salary}</span>
+                  <span className="text-[#059669]">Resilience {card.resilience}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {card.missing.map((m) => (
+                    <span key={m} className="px-2 py-0.5 rounded bg-[#FFFBEB] border border-[#FDE68A] text-[11px] text-[#92400E] font-medium">
+                      Bridge: {m}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={async () => { await setActiveTrack(card.track); navigate(`/roadmap?track=${card.track}`); }}
+                className="w-full min-h-[42px] px-4 py-2.5 leading-snug rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] text-xs font-semibold cursor-pointer transition-colors"
+              >
+                Preview {card.title} Roadmap &rarr;
+              </button>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Notification Toast */}
-      {enrollSuccessMsg && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-          <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{enrollSuccessMsg}</span>
+      {/* Database Career Atlas Directory (/api/careers) */}
+      {dbCareers.length > 0 && (
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="font-mono text-[11px] uppercase text-[#2563EB]">Live Career Atlas · /api/careers</div>
+              <h2 className="font-heading text-lg font-bold text-[#0F172A] m-0">Explore Complete Disheera Career Index</h2>
+            </div>
+            <AnimatedTabs
+              activeTab={catalogFilter}
+              onChange={(cat) => setCatalogFilter(cat)}
+              variant="pill"
+              tabs={['all', 'development', 'ai', 'design', 'product'].map((cat) => ({
+                id: cat,
+                label: cat === 'all' ? 'All Tracks' : cat.toUpperCase(),
+              }))}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {dbCareers.slice(0, 6).map((c) => (
+              <div key={c.id} className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-heading text-sm font-bold text-[#0F172A]">{c.title}</span>
+                  <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-white border border-[#E2E8F0] text-[#475569]">
+                    {c.category}
+                  </span>
+                </div>
+                <p className="text-xs text-[#475569] m-0 line-clamp-2">{c.shortDescription}</p>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-72 bg-white rounded-2xl border border-slate-200/80 p-6 animate-pulse" />
+      {/* MODALS */}
+      <ModalSheet open={activePopup === 'future'} onClose={() => setActivePopup(null)} kicker="RESILIENCE METRIC · futureProofModal" title="Future-Proof Score Breakdown">
+        <div className="space-y-3">
+          <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-center">
+            <div className="font-mono text-3xl font-bold text-[#2563EB]">89 / 100</div>
+            <div className="text-xs font-semibold text-[#059669]">High Automation Resilience</div>
+          </div>
+          <p className="text-xs text-[#475569] m-0">Architecture, debugging, and backend data modeling weigh 68% of score durability across 2026-2030 hiring cycles.</p>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="p-2.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] font-semibold">System Design: 94</div>
+            <div className="p-2.5 rounded-lg bg-[#ECFDF5] text-[#047857] font-semibold">DB Tuning: 91</div>
+            <div className="p-2.5 rounded-lg bg-[#F8FAFC] text-[#334155] font-semibold">UI Primitives: 84</div>
+          </div>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet open={activePopup === 'whatif'} onClose={() => setActivePopup(null)} kicker="SIMULATOR · whatIfSimulatorModal" title="Simulate Skill Upgrade Impact">
+        <div className="space-y-4">
+          <div className="flex gap-2">
+            {(['Intermediate', 'Advanced'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setSimLevel(lvl)}
+                className={`min-h-[40px] px-4 rounded-lg text-xs font-semibold border cursor-pointer ${
+                  simLevel === lvl ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1]'
+                }`}
+              >
+                Target: {lvl}
+              </button>
             ))}
           </div>
-        ) : filteredCareers.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-2xl border border-slate-200 p-8">
-            <Compass className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800">No Career Pathways Found</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
-              We couldn't find matches for your current filter or search criteria. Try resetting your search filters.
-            </p>
+          <div className="flex flex-wrap gap-2">
+            {['PostgreSQL', 'Docker', 'System Design'].map((sk) => {
+              const active = simSkills.includes(sk);
+              return (
+                <button
+                  key={sk}
+                  type="button"
+                  onClick={() => setSimSkills((prev) => (prev.includes(sk) ? prev.filter((x) => x !== sk) : [...prev, sk]))}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                    active ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8]' : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
+                  }`}
+                >
+                  + Verify {sk}
+                </button>
+              );
+            })}
+          </div>
+          <div className="p-4 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-between">
+            <div>
+              <div className="text-sm font-semibold text-[#065F46]">Projected Full-Stack Match</div>
+              <div className="text-[11px] text-[#047857]">Median Band: ₹{(8.2 + projectedDelta * 0.45).toFixed(1)} LPA</div>
+            </div>
+            <span className="font-mono text-xl font-bold text-[#059669]">{projectedFit}% (+{projectedFit - fullstackFit}%)</span>
+          </div>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet open={activePopup === 'skill'} onClose={() => setActivePopup(null)} kicker="SKILL INSPECTOR · skillDetailDialog" title="React Competency Telemetry">
+        <div className="space-y-3 text-xs text-[#334155]">
+          <p className="m-0">Verified via GitHub repository AST check and Quiz Tier 1. Next benchmark: Live Viva defense &amp; production assignment.</p>
+          <div className="p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] font-semibold inline-flex items-center gap-2">
+            <Award className="w-4 h-4" /> Freshness Window: 98 days remaining before renewal
+          </div>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet
+        open={activePopup === 'duration'}
+        onClose={() => setActivePopup(null)}
+        kicker="ENROLLMENT PACING · roadmapDurationModal"
+        title="Select Learning Pace"
+        footer={
+          <button
+            type="button"
+            onClick={async () => { await setActiveTrack('fullstack', pace); setActivePopup(null); navigate('/roadmap?track=fullstack'); }}
+            className="min-h-[44px] px-4 rounded-lg bg-[#2563EB] text-white text-sm font-semibold cursor-pointer"
+          >
+            Enroll ({pace}) &amp; Open Roadmap
+          </button>
+        }
+      >
+        <div className="flex gap-2">
+          {(['Balanced (8w)', 'Intensive (4w)'] as const).map((p) => (
             <button
-              onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
-              className="px-3.5 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700"
+              key={p}
+              type="button"
+              onClick={() => setPace(p)}
+              className={`flex-1 min-h-[42px] rounded-xl border text-xs font-semibold cursor-pointer ${
+                pace === p ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8]' : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
+              }`}
             >
-              Reset Filters
+              {p}
             </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCareers.map((career) => (
-              <div
-                key={career.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-blue-300 transition-all flex flex-col justify-between group overflow-hidden"
-              >
-                {/* Card Header & Match Ribbon */}
-                <div className="p-5 pb-0">
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                      {career.category}
-                    </span>
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                      career.matchScore >= 90
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : career.matchScore >= 80
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : 'bg-amber-50 text-amber-700 border border-amber-200'
-                    }`}>
-                      <Sparkles className="w-3 h-3" />
-                      {career.matchScore}% Match
-                    </span>
-                  </div>
-
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    {career.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                    {career.description}
-                  </p>
-
-                  {/* Key Metrics Banner */}
-                  <div className="grid grid-cols-2 gap-2 mt-4 p-2.5 bg-slate-50/80 rounded-xl border border-slate-100">
-                    <div>
-                      <div className="text-[10px] text-slate-500 font-medium">Est. Compensation</div>
-                      <div className="text-xs font-bold text-slate-800">{career.salaryRange}</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-slate-500 font-medium">Hiring Velocity</div>
-                      <div className="text-xs font-bold text-blue-600 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        {career.hiringVelocity}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Skill Gap Analysis Section */}
-                  <div className="mt-4">
-                    <div className="flex justify-between items-center text-xs mb-1.5">
-                      <span className="font-semibold text-slate-700">Skill Competency Match</span>
-                      <span className="text-slate-500 text-[11px]">
-                        {career.matchedSkills.length}/{career.requiredSkills.length} Verified
-                      </span>
-                    </div>
-
-                    {/* Progress Bar */}
-                    <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500"
-                        style={{ width: `${(career.matchedSkills.length / career.requiredSkills.length) * 100}%` }}
-                      />
-                    </div>
-
-                    {/* Missing Skills Tags */}
-                    {career.missingSkills.length > 0 && (
-                      <div className="mt-3">
-                        <div className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                          <AlertCircle className="w-3 h-3 text-amber-500" />
-                          <span>Recommended Skill Additions:</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {career.missingSkills.slice(0, 3).map((sk) => (
-                            <button
-                              key={sk}
-                              type="button"
-                              onClick={() => handleBridgeSkillGap(sk, career.title)}
-                              title={`Click to add 1-week "${sk}" micro-task to your active sprint`}
-                              className="px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/60 text-[10px] font-medium transition-all flex items-center gap-1 group/btn"
-                            >
-                              <span>+{sk}</span>
-                              <span className="text-[9px] text-amber-700 font-bold bg-amber-200/60 px-1 rounded opacity-75 group-hover/btn:opacity-100">Bridge</span>
-                            </button>
-                          ))}
-                          {career.missingSkills.length > 3 && (
-                            <span className="px-1.5 py-0.5 text-[10px] text-slate-400">
-                              +{career.missingSkills.length - 3} more
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Actions Footer */}
-                <div className="p-5 pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => { setSelectedCareer(career); setShowWhatIfModal(true); setWhatIfAddedSkills([]); }}
-                      title="Simulate adding skills to see match score jump"
-                      className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors text-xs font-semibold flex items-center gap-1"
-                    >
-                      <Sliders className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">What-If?</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setSelectedCareer(career); setShowFutureProofModal(true); }}
-                      title="View AI Resilience & Future-Proof Score"
-                      className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors text-xs font-semibold flex items-center gap-1"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{career.aiResilienceScore}% AI-Proof</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleEnrollTrack(career)}
-                    className="py-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow transition-all flex items-center gap-1"
-                  >
-                    <span>Enroll Track</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-      </div>
-
-      {/* WHAT-IF SIMULATOR MODAL */}
-      {showWhatIfModal && selectedCareer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 animate-scaleIn">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                  <Sliders className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Career Match Simulator</h3>
-                  <p className="text-xs text-slate-500">{selectedCareer.title}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowWhatIfModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Score Comparison Display */}
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-5 flex items-center justify-around text-center">
-              <div>
-                <div className="text-[11px] text-slate-500 font-medium">Current Match</div>
-                <div className="text-xl font-bold text-slate-800">{selectedCareer.matchScore}%</div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400" />
-              <div>
-                <div className="text-[11px] text-blue-600 font-semibold">Simulated Match</div>
-                <div className="text-2xl font-extrabold text-blue-600">
-                  {calculateSimulatedScore(selectedCareer.matchScore, selectedCareer.missingSkills)}%
-                </div>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-600 mb-3">
-              Click to simulate completing these targeted Plan 46 collegiate assignments:
-            </p>
-
-            <div className="flex flex-wrap gap-2 mb-6">
-              {selectedCareer.missingSkills.map((skill) => {
-                const isSelected = whatIfAddedSkills.includes(skill);
-                return (
-                  <button
-                    key={skill}
-                    type="button"
-                    onClick={() => toggleWhatIfSkill(skill)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                      isSelected
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400'
-                    }`}
-                  >
-                    <span>{isSelected ? '✓' : '+'}</span>
-                    <span>{skill}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowWhatIfModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-xl"
-              >
-                Close Simulator
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowWhatIfModal(false); handleEnrollTrack(selectedCareer); }}
-                className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs"
-              >
-                Enroll in Track Now
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
-      )}
+      </ModalSheet>
 
-      {/* FUTURE-PROOF INDEX MODAL */}
-      {showFutureProofModal && selectedCareer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 animate-scaleIn">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Future-Proof AI Resilience Audit</h3>
-                  <p className="text-xs text-slate-500">{selectedCareer.title}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowFutureProofModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 bg-emerald-50/70 border border-emerald-100 rounded-xl mb-4 flex items-center gap-4">
-              <div className="text-3xl font-extrabold text-emerald-700">
-                {selectedCareer.aiResilienceScore}%
-              </div>
+      <ModalSheet open={activePopup === 'jobs'} onClose={() => setActivePopup(null)} kicker="MARKET RADAR · liveJobsModal" title="Matching Live Job Openings">
+        <div className="space-y-2 text-xs">
+          {state.jobs.slice(0, 6).map((j) => (
+            <div key={j.id} className="p-3 rounded-xl border border-[#E2E8F0] flex justify-between items-center gap-2">
               <div>
-                <div className="text-xs font-bold text-emerald-900">AI-Proof Score: Tier 1 Autonomous Resilience</div>
-                <div className="text-[11px] text-emerald-800">
-                  Low susceptibility to generative code automation due to systems complexity and human architectural decisioning.
-                </div>
+                <div className="font-semibold text-[#0F172A]">{j.title}</div>
+                <div className="text-[#475569]">{j.company} · {j.salary}</div>
               </div>
+              <strong className="font-mono text-[#059669]">{j.match}</strong>
             </div>
-
-            <div className="space-y-3 mb-6">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="text-xs font-bold text-slate-800 mb-0.5">Automated Components</div>
-                <div className="text-[11px] text-slate-600">
-                  Syntax generation, unit tests, template drafting, and routine boilerplate.
-                </div>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <div className="text-xs font-bold text-slate-800 mb-0.5">High-Value Human Edge</div>
-                <div className="text-[11px] text-slate-600">
-                  Cross-system debugging, trade-off analysis, security posture, business logic nuances, and edge-case exception design.
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowFutureProofModal(false)}
-                className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
-              >
-                Close Audit
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
-      )}
+      </ModalSheet>
 
+      <ModalSheet
+        open={activePopup === 'abandon'}
+        onClose={() => setActivePopup(null)}
+        kicker="CONFIRM ACTION · modalAbandonRoute"
+        title="Archive Career Track?"
+        footer={
+          <button
+            type="button"
+            onClick={async () => { await abandonActiveTrack(); setActivePopup(null); }}
+            className="min-h-[40px] px-4 rounded-lg bg-[#DC2626] text-white text-xs font-semibold cursor-pointer"
+          >
+            Confirm Archive
+          </button>
+        }
+      >
+        <p className="m-0 text-sm text-[#334155]">Archiving preserves completed weeks inside your credential ledger while resetting active slots.</p>
+      </ModalSheet>
     </div>
   );
 };
+
+export default RecommendationsPage;

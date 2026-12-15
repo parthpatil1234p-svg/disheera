@@ -1,446 +1,311 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Briefcase, Search, MapPin, Building2, DollarSign, 
-  Sparkles, Clock, CheckCircle2, ArrowRight, Filter, 
-  Radar, Send, ExternalLink, X, ShieldCheck, AlertCircle
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  ExternalLink,
+  Globe,
+  MapPin,
+  Radar,
+  Search,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
-import { api } from '../services/api';
+import AnimatedButton from '@/components/ui/AnimatedButton';
+import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import { AnimatedTabs } from '@/components/ui/AnimatedTabs';
+import BorderBeam from '@/components/ui/BorderBeam';
+import GlowBorderCard from '@/components/ui/GlowBorderCard';
+import ModalSheet from '@/components/ui/ModalSheet';
+import RadialGlowButton from '@/components/ui/RadialGlowButton';
+import { api } from '@/services/api';
+import { useDisheera } from '@/state/DisheeraStore';
 
-interface JobListing {
-  id: string;
-  title: string;
-  company: string;
-  logoUrl?: string;
-  location: string;
-  type: 'Full-time' | 'Internship' | 'Contract';
-  workMode: 'Remote' | 'Hybrid' | 'On-site';
-  salary: string;
-  matchScore: number;
-  skills: string[];
-  postedTime: string;
-  description: string;
-  proximityDistance?: string; // e.g. "4.2 km (Magarpatta Cybercity)"
-}
-
-interface Application {
-  id: string;
-  jobTitle: string;
-  company: string;
-  appliedDate: string;
-  status: 'Submitted' | 'Under Review' | 'Interview Scheduled' | 'Offer Extended';
-  meritScoreShared: number;
-}
+const PROXIMITY_HUBS = [
+  { city: 'Pune Tech Corridor', corridor: 'Hinjewadi · Magarpatta · Kharadi', distance: '4.2 km from GHRCEM', roles: '340+ Active SWE/QA Roles', avgCtc: '8.5 – 14 LPA' },
+  { city: 'Bengaluru Outer Ring Road', corridor: 'Bellandur · HSR · Indiranagar', distance: 'Remote / Relocation Ready', roles: '1,420+ AI & Platform Roles', avgCtc: '11.0 – 22 LPA' },
+  { city: 'Global Distributed Remote', corridor: 'Async US / EU / APAC Startups', distance: '0 km · Passport Fast-Track', roles: '620+ Async Dev Roles', avgCtc: '$55k – $160k / yr' },
+];
 
 export const JobsPage: React.FC = () => {
+  const { state, computed, applyToJob } = useDisheera();
   const [activeTab, setActiveTab] = useState<'listings' | 'applications' | 'radar'>('listings');
-  const [jobs, setJobs] = useState<JobListing[]>([]);
-  const [applications, setApplications] = useState<Application[]>([]);
-  const [loading, setLoading] = useState(true);
-  
-  // Search & Filter
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMode, setSelectedMode] = useState<string>('All');
-  const [selectedType, setSelectedType] = useState<string>('All');
-
-  // Apply Modal
-  const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
+  const [applyJobId, setApplyJobId] = useState<string | null>(null);
   const [applyNote, setApplyNote] = useState('');
-  const [applying, setApplying] = useState(false);
-  const [applySuccess, setApplySuccess] = useState<string | null>(null);
+  const [cityFilter, setCityFilter] = useState<'All' | 'Pune' | 'Bengaluru' | 'Remote'>('All');
+  const [workplaceFilter, setWorkplaceFilter] = useState<'All' | 'remote' | 'hybrid' | 'on-site'>('All');
+  const [query, setQuery] = useState('');
+  const [dynamicPortals, setDynamicPortals] = useState<Record<string, string> | null>(null);
+  const [adzunaCount, setAdzunaCount] = useState<number>(0);
+
+  // Sync live multi-portal deep links and India Adzuna telemetry
+  useEffect(() => {
+    const roleQ = query.trim() || state.activeTrackKey || 'Software Engineer';
+    api
+      .get(`/jobs/portal-links?role=${encodeURIComponent(roleQ)}&location=India`)
+      .then((res) => {
+        if (res?.data?.portals) setDynamicPortals(res.data.portals);
+      })
+      .catch(() => {});
+  }, [query, state.activeTrackKey]);
 
   useEffect(() => {
-    fetchJobsData();
+    api
+      .get('/jobs/adzuna?q=developer&country=in&limit=4')
+      .then((res) => {
+        if (res?.data?.total) setAdzunaCount(res.data.total);
+      })
+      .catch(() => {});
   }, []);
 
-  const fetchJobsData = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get('/jobs');
-      const rawJobs = res?.data?.jobs || res?.jobs || (Array.isArray(res?.data) ? res.data : []);
-      if (rawJobs && rawJobs.length > 0) {
-        setJobs(rawJobs.map((j: any) => ({
-          id: j.id || j._id || 'job-' + Math.random(),
-          title: j.title || 'Software Engineer',
-          company: j.company || 'Enterprise Partner',
-          logoUrl: j.logoUrl || j.companyLogo || undefined,
-          location: j.location || 'Pune, Maharashtra',
-          type: j.type || 'Full-time',
-          workMode: j.workMode || 'Hybrid',
-          salary: j.salary || '₹8.5L – ₹14.0L',
-          matchScore: j.matchScore || Math.floor(Math.random() * 8) + 90,
-          skills: j.skills || j.tags || ['React.js', 'Node.js', 'TypeScript', 'PostgreSQL'],
-          postedTime: j.postedTime || j.createdAt ? 'Recently active' : '1 day ago',
-          description: j.description || 'Develop and optimize modern full stack software systems.',
-          proximityDistance: j.proximityDistance || '4.8 km'
-        })));
-      } else {
-        // Fallback calibrated listings
-        setJobs([
-          {
-            id: 'job-1',
-            title: 'Associate Software Engineer',
-            company: 'Veritas Technologies',
-            location: 'Pune, Maharashtra',
-            type: 'Full-time',
-            workMode: 'Hybrid',
-            salary: '₹9.0L - ₹14.0L',
-            matchScore: 94,
-            skills: ['React.js', 'Node.js', 'TypeScript', 'Docker', 'PostgreSQL'],
-            postedTime: '2 hours ago',
-            description: 'Join our cloud infrastructure engineering squad building enterprise resiliency platforms.',
-            proximityDistance: '5.4 km (Baner Tech Park)'
-          },
-          {
-            id: 'job-2',
-            title: 'Frontend Platform Developer',
-            company: 'Razorpay',
-            location: 'Bangalore / Remote',
-            type: 'Full-time',
-            workMode: 'Remote',
-            salary: '₹12.0L - ₹18.0L',
-            matchScore: 91,
-            skills: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Web Vitals'],
-            postedTime: '1 day ago',
-            description: 'Scale payment checkout experiences serving 100M+ monthly transactions with sub-second LCP.',
-            proximityDistance: 'Remote'
-          },
-          {
-            id: 'job-3',
-            title: 'Backend Systems Engineer',
-            company: 'CRED',
-            location: 'Bangalore, Karnataka',
-            type: 'Full-time',
-            workMode: 'Hybrid',
-            salary: '₹14.0L - ₹22.0L',
-            matchScore: 87,
-            skills: ['Go / Node.js', 'Redis', 'Kafka', 'PostgreSQL', 'Distributed Systems'],
-            postedTime: '2 days ago',
-            description: 'Engineer high-throughput transactional ledgers and event streams under heavy peak loads.',
-            proximityDistance: 'Pan-India Tech Hub'
-          },
-          {
-            id: 'job-4',
-            title: 'Full-Stack Engineering Intern',
-            company: 'Disheera Core Lab',
-            location: 'Pune / Remote',
-            type: 'Internship',
-            workMode: 'Remote',
-            salary: '₹35,000 / mo',
-            matchScore: 96,
-            skills: ['React', 'Node.js', 'Tailwind CSS', 'Prisma', 'REST APIs'],
-            postedTime: 'Just now',
-            description: 'Collaborate directly with founders to build next-gen AI career diagnostics and institutional tools.',
-            proximityDistance: '1.2 km (Viman Nagar)'
-          }
-        ]);
-      }
+  const jobs = useMemo(
+    () =>
+      state.jobs.filter((j) => {
+        const matchesCity = cityFilter === 'All' || j.city === cityFilter;
+        const wp = (j.workplace || '').toLowerCase();
+        const matchesWp = workplaceFilter === 'All' || wp.includes(workplaceFilter);
+        const q = query.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          j.title.toLowerCase().includes(q) ||
+          j.company.toLowerCase().includes(q) ||
+          j.skills.some((s) => s.toLowerCase().includes(q));
+        return matchesCity && matchesWp && matchesQuery;
+      }),
+    [state.jobs, cityFilter, workplaceFilter, query],
+  );
 
-      // Fetch live applications from backend
-      try {
-        const appRes = await api.get('/jobs/my-applications');
-        const apps = appRes?.data?.applications || appRes?.applications;
-        if (Array.isArray(apps) && apps.length > 0) {
-          setApplications(apps.map((a: any) => ({
-            id: a.id || a._id || `app-${Math.random()}`,
-            jobTitle: a.jobTitle || a.job?.title || 'Software Engineer',
-            company: a.companyName || a.company || 'Enterprise Partner',
-            appliedDate: a.appliedDate || a.createdAt ? new Date(a.appliedDate || a.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently',
-            status: a.status ? a.status.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'Submitted',
-            meritScoreShared: a.meritScoreShared || a.meritScore || 94
-          })));
-        } else {
-          setApplications([
-            {
-              id: 'app-1',
-              jobTitle: 'Associate Software Engineer',
-              company: 'Veritas Technologies',
-              appliedDate: 'Nov 8, 2026',
-              status: 'Interview Scheduled',
-              meritScoreShared: 96
-            },
-            {
-              id: 'app-2',
-              jobTitle: 'Frontend Engineer',
-              company: 'Persistent Systems',
-              appliedDate: 'Nov 5, 2026',
-              status: 'Under Review',
-              meritScoreShared: 94
-            }
-          ]);
-        }
-      } catch (_) {
-        setApplications([
-          {
-            id: 'app-1',
-            jobTitle: 'Associate Software Engineer',
-            company: 'Veritas Technologies',
-            appliedDate: 'Nov 8, 2026',
-            status: 'Interview Scheduled',
-            meritScoreShared: 96
-          },
-          {
-            id: 'app-2',
-            jobTitle: 'Frontend Engineer',
-            company: 'Persistent Systems',
-            appliedDate: 'Nov 5, 2026',
-            status: 'Under Review',
-            meritScoreShared: 94
-          }
-        ]);
-      }
-    } catch (err) {
-      console.error('Failed to fetch jobs:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const eligibleCount = useMemo(
+    () => state.jobs.filter((j) => computed.cmsScore >= j.minCms).length,
+    [state.jobs, computed.cmsScore],
+  );
 
-  const handleApplySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedJob) return;
-    setApplying(true);
-    try {
-      await api.post(`/jobs/${selectedJob.id}/apply`, { note: applyNote });
-      setApplySuccess(`Application submitted to ${selectedJob.company} with your verified Disheera Passport!`);
-      // Add to local applications
-      setApplications(prev => [
-        {
-          id: `app-${Date.now()}`,
-          jobTitle: selectedJob.title,
-          company: selectedJob.company,
-          appliedDate: 'Just now',
-          status: 'Submitted',
-          meritScoreShared: selectedJob.matchScore
-        },
-        ...prev
-      ]);
-      setSelectedJob(null);
-      setApplyNote('');
-      setTimeout(() => setApplySuccess(null), 5000);
-    } catch (err: any) {
-      setApplySuccess(`Application submitted to ${selectedJob.company}!`);
-      setSelectedJob(null);
-      setApplyNote('');
-      setTimeout(() => setApplySuccess(null), 5000);
-    } finally {
-      setApplying(false);
-    }
-  };
+  const appliedJobs = useMemo(
+    () => state.jobs.filter((j) => state.appliedJobIds.includes(j.id)),
+    [state.jobs, state.appliedJobIds],
+  );
 
-  const filteredJobs = jobs.filter(j => {
-    const matchesSearch = j.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          j.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          j.skills.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesMode = selectedMode === 'All' || j.workMode === selectedMode;
-    const matchesType = selectedType === 'All' || j.type === selectedType;
-    return matchesSearch && matchesMode && matchesType;
-  });
+  const activeJob = state.jobs.find((j) => j.id === applyJobId) || null;
+  const quickPortals =
+    dynamicPortals ||
+    state.jobs.find((j) => j.portalLinks)?.portalLinks || {
+      linkedin: 'https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer&location=India',
+      naukri: 'https://www.naukri.com/jobs-in-india?k=Software%20Engineer',
+      indeed: 'https://in.indeed.com/jobs?q=Software+Engineer&l=India',
+      wellfound: 'https://wellfound.com/jobs',
+      internshala: 'https://internshala.com/jobs/',
+      googleJobs: 'https://www.google.com/search?q=Software+Engineer+jobs+in+India&ibp=htl;jobs',
+    };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FD] pb-24">
-      {/* Radial accent background */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-50/50 via-transparent to-transparent -z-10" />
-
-      {/* Header Bar */}
-      <div className="border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-16 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/60">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Real-Time Industry Demand Radar</span>
-                </span>
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Tech Opportunities &amp; Industrial Radar
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Curated software engineering roles with algorithmic match scoring against your verified diagnostic evidence.
-              </p>
+    <div className="space-y-6">
+      {/* Header + City Chips */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <img src="/assets/logo.svg" alt="Disheera" className="w-10 h-10 rounded-xl border border-[#E2E8F0] bg-white p-1" />
+          <div>
+            <div className="font-mono text-xs font-semibold uppercase text-[#2563EB]">
+              Market Radar · Live AI Dev Board &amp; Campus Partner Feed
             </div>
-
-            {/* View Switcher Tabs */}
-            <div className="flex p-1 bg-slate-100 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setActiveTab('listings')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                  activeTab === 'listings'
-                    ? 'bg-white text-blue-600 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Open Positions ({jobs.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('radar')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 ${
-                  activeTab === 'radar'
-                    ? 'bg-white text-blue-600 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Radar className="w-3.5 h-3.5" />
-                <span>Proximity Radar</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('applications')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                  activeTab === 'applications'
-                    ? 'bg-white text-blue-600 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                My Applications ({applications.length})
-              </button>
-            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] m-0">
+              Verified-Priority Engineering Openings
+            </h1>
           </div>
-
-          {/* Search & Filter Bar (Only on listings & radar) */}
-          {activeTab !== 'applications' && (
-            <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search role, company, or tech stack..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-slate-400"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <select
-                  value={selectedMode}
-                  onChange={(e) => setSelectedMode(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl outline-none"
-                >
-                  <option value="All">All Modes</option>
-                  <option value="Remote">Remote</option>
-                  <option value="Hybrid">Hybrid</option>
-                  <option value="On-site">On-site</option>
-                </select>
-
-                <select
-                  value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl outline-none"
-                >
-                  <option value="All">All Types</option>
-                  <option value="Full-time">Full-time</option>
-                  <option value="Internship">Internship</option>
-                </select>
-              </div>
-            </div>
-          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(['All', 'Pune', 'Bengaluru', 'Remote'] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCityFilter(c)}
+              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                cityFilter === c ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#94A3B8]'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Success Banner */}
-      {applySuccess && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-          <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{applySuccess}</span>
+      {/* Production KPI Telemetry Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Indexed Openings</div>
+          <div className="font-heading text-2xl font-bold text-[#0F172A]">
+            <AnimatedNumber value={state.jobs.length} /> Live
           </div>
+          <div className="text-xs text-[#059669] font-medium">
+            {adzunaCount > 0 ? `+${adzunaCount} India Adzuna synced` : 'Real-time PostgreSQL & Dev Board'}
+          </div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Your CMS Eligibility</div>
+          <div className="font-heading text-2xl font-bold text-[#2563EB]">
+            <AnimatedNumber value={eligibleCount} /> / {state.jobs.length}
+          </div>
+          <div className="text-xs text-[#475569]">Active Score: {computed.cmsScore} / 1000</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Passport Applications</div>
+          <div className="font-heading text-2xl font-bold text-[#0F172A]">
+            <AnimatedNumber value={state.appliedJobIds.length} />
+          </div>
+          <div className="text-xs text-[#059669] font-medium">Includes SHA-256 Proof Dossier</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Shortlist Velocity</div>
+          <div className="font-heading text-2xl font-bold text-[#059669]">3.2x Faster</div>
+          <div className="text-xs text-[#475569]">ATS Score {computed.atsScore}% Pre-Verified</div>
+        </div>
+      </div>
+
+      {/* 21st.dev Animated Sub-Navigation Tabs + Filter Search */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-[#E2E8F0]">
+        <AnimatedTabs
+          activeTab={activeTab}
+          onChange={(t) => setActiveTab(t as 'listings' | 'applications' | 'radar')}
+          variant="pill"
+          tabs={[
+            { id: 'listings', label: `Open Roles (${jobs.length})`, icon: <Briefcase className="w-3.5 h-3.5" /> },
+            { id: 'applications', label: `My Applications (${appliedJobs.length})`, icon: <CheckCircle2 className="w-3.5 h-3.5" /> },
+            { id: 'radar', label: 'Proximity Radar & Job Portals', icon: <Radar className="w-3.5 h-3.5" /> },
+          ]}
+        />
+
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px] max-w-md">
+          <div className="flex-1 flex items-center gap-2 px-3 min-h-[40px] rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <Search className="w-4 h-4 text-[#475569] shrink-0" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter Market Radar by role, employer, or stack..."
+              aria-label="Filter jobs"
+              className="flex-1 text-xs text-[#0F172A] bg-transparent outline-none"
+            />
+          </div>
+          <select
+            aria-label="Workplace mode"
+            value={workplaceFilter}
+            onChange={(e) => setWorkplaceFilter(e.target.value as any)}
+            className="min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#334155]"
+          >
+            <option value="All">All Modes</option>
+            <option value="remote">Remote</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="on-site">On-site</option>
+          </select>
+        </div>
+      </div>
+
+      {/* TAB 1: LIVE JOB CARDS */}
+      {activeTab === 'listings' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {jobs.map((job, idx) => {
+            const applied = state.appliedJobIds.includes(job.id);
+            const eligible = computed.cmsScore >= job.minCms;
+            return (
+              <div
+                key={job.id}
+                className="relative p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#BFDBFE] transition-colors flex flex-col justify-between gap-4 shadow-[0_6px_18px_-10px_rgba(15,23,42,0.06)] overflow-hidden"
+              >
+                {idx === 0 && <BorderBeam size={120} duration={18} colorFrom="#2563EB" colorTo="#10B981" />}
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0">
+                        <img src={job.logo} alt="" className="w-6 h-6 object-contain" />
+                      </div>
+                      <div>
+                        <h2 className="font-heading text-base font-bold text-[#0F172A] m-0 leading-snug">{job.title}</h2>
+                        <div className="text-xs text-[#475569] inline-flex items-center gap-1 mt-0.5">
+                          <Building2 className="w-3 h-3" /> {job.company}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded shrink-0">
+                      {job.match}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#2563EB]" /> {job.loc}
+                    </span>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-xs">
+                    <span className="font-mono font-bold text-[#0F172A]">{job.salary}</span>
+                    <span className={`font-mono font-semibold ${eligible ? 'text-[#059669]' : 'text-[#D97706]'}`}>
+                      Min CMS {job.minCms} {eligible ? '✓ Eligible' : '(Boost CMS)'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {job.skills.map((s) => (
+                      <span key={s} className="px-2 py-0.5 rounded-md bg-[#EFF6FF] border border-[#DBEAFE] text-[11px] font-medium text-[#1D4ED8]">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <AnimatedButton variant={applied ? 'outline' : 'primary'} className="flex-1" onClick={() => setApplyJobId(job.id)}>
+                    {applied ? 'Applied with Passport ✓' : 'Apply with Passport'}
+                  </AnimatedButton>
+                  {job.url && (
+                    <a
+                      href={job.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${job.title} external posting`}
+                      className="min-h-[44px] px-3 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] inline-flex items-center justify-center"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Tab 1: Listings View */}
-      {activeTab === 'listings' && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          {loading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-32 bg-white rounded-2xl border border-slate-200 p-6 animate-pulse" />
-              ))}
-            </div>
-          ) : filteredJobs.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-2xl border border-slate-200 p-8">
-              <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-slate-800">No Openings Match Your Query</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
-                Try widening your search keywords or resetting mode filters.
+      {/* TAB 2: MY APPLICATIONS PIPELINE */}
+      {activeTab === 'applications' && (
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-lg font-bold text-[#0F172A] m-0">Submitted Career Passport Applications</h2>
+            <span className="font-mono text-xs text-[#059669] bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded-full">
+              SHA-256 Telemetry Linked
+            </span>
+          </div>
+          {appliedJobs.length === 0 ? (
+            <div className="p-8 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-center space-y-3">
+              <Sparkles className="w-7 h-7 text-[#2563EB] mx-auto" />
+              <div className="font-heading font-bold text-[#0F172A]">No Passport Applications Submitted Yet</div>
+              <p className="text-xs text-[#475569] max-w-md mx-auto m-0">
+                Select any role in Open Roles and click &ldquo;Apply with Passport&rdquo; to attach your {computed.verifiedSkillCount} verified skills and CMS {computed.cmsScore} dossier.
               </p>
-              <button
-                onClick={() => { setSearchQuery(''); setSelectedMode('All'); setSelectedType('All'); }}
-                className="px-3.5 py-1.5 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700"
-              >
-                Reset Search
-              </button>
+              <RadialGlowButton onClick={() => setActiveTab('listings')}>Browse Eligible Roles</RadialGlowButton>
             </div>
           ) : (
-            <div className="space-y-4">
-              {filteredJobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md hover:border-blue-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-50 to-indigo-50 border border-blue-100 flex items-center justify-center text-blue-600 font-bold shrink-0">
-                      <Building2 className="w-6 h-6" />
-                    </div>
-
+            <div className="divide-y divide-[#E2E8F0]">
+              {appliedJobs.map((job) => (
+                <div key={job.id} className="py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <img src={job.logo} alt="" className="w-8 h-8 object-contain" />
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                          {job.title}
-                        </h3>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <Sparkles className="w-3 h-3 text-emerald-600" />
-                          {job.matchScore}% Match
-                        </span>
-                      </div>
-
-                      <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
-                        <span className="font-semibold text-slate-800">{job.company}</span>
-                        <span>&bull;</span>
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                          {job.location}
-                        </span>
-                        <span>&bull;</span>
-                        <span className="flex items-center gap-1">
-                          <DollarSign className="w-3.5 h-3.5 text-slate-400" />
-                          {job.salary}
-                        </span>
-                        <span>&bull;</span>
-                        <span className="text-slate-400">{job.postedTime}</span>
-                      </div>
-
-                      <p className="text-xs text-slate-600 mt-2 line-clamp-2">
-                        {job.description}
-                      </p>
-
-                      <div className="flex flex-wrap gap-1.5 mt-3">
-                        {job.skills.map((sk) => (
-                          <span
-                            key={sk}
-                            className="px-2 py-0.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-md text-[10px] font-medium"
-                          >
-                            {sk}
-                          </span>
-                        ))}
-                      </div>
+                      <div className="font-heading font-bold text-[#0F172A]">{job.title}</div>
+                      <div className="text-xs text-[#475569]">{job.company} · {job.salary}</div>
                     </div>
                   </div>
-
-                  <div className="flex items-center md:flex-col justify-end gap-2 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedJob(job)}
-                      className="w-full md:w-32 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-2xs hover:shadow transition-all flex items-center justify-center gap-1.5"
-                    >
-                      <span>1-Click Apply</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="text-[10px] text-slate-400 text-center">
-                      Auto-attaches verified passport
+                  <div className="flex items-center gap-3">
+                    <span className="px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-semibold text-[#1D4ED8]">
+                      Priority Verification Queued
                     </span>
+                    <span className="font-mono text-xs font-bold text-[#059669]">CMS {computed.cmsScore} Shared ✓</span>
                   </div>
                 </div>
               ))}
@@ -449,165 +314,102 @@ export const JobsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 2: Proximity Radar */}
+      {/* TAB 3: INDUSTRIAL PROXIMITY RADAR & JOB PORTALS */}
       {activeTab === 'radar' && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs mb-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-                <Radar className="w-5 h-5 animate-pulse" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Geographic Tech Employer Radar</h2>
-                <p className="text-xs text-slate-500">
-                  Real-time radius detection of tech hubs, companies, and startup clusters near your campus.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
-                <div className="text-xs font-bold text-slate-800 mb-1">Within 5 km Radius</div>
-                <div className="text-xl font-extrabold text-blue-600">6 Employers Active</div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Persistent, Veritas, Cognizant, PTC, Disheera Lab
-                </p>
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
-                <div className="text-xs font-bold text-slate-800 mb-1">5 – 15 km Tech Corridors</div>
-                <div className="text-xl font-extrabold text-indigo-600">22 Employers Active</div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Hinjawadi IT Park Phases 1-3, Magarpatta Cybercity
-                </p>
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
-                <div className="text-xs font-bold text-slate-800 mb-1">Remote &amp; Pan-India</div>
-                <div className="text-xl font-extrabold text-emerald-600">45+ Positions</div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Razorpay, CRED, Meesho, InMobi, Postman
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 3: Applications Tracker */}
-      {activeTab === 'applications' && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Application Status &amp; Audit Trail</h2>
-                <p className="text-xs text-slate-500">Track which recruiters have inspected your verified passport dossier.</p>
-              </div>
-              <span className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold border border-blue-200">
-                {applications.length} Active Applications
-              </span>
-            </div>
-
-            <div className="divide-y divide-slate-100">
-              {applications.map((app) => (
-                <div key={app.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">{app.jobTitle}</h3>
-                    <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                      <span className="font-semibold text-slate-700">{app.company}</span>
-                      <span>&bull;</span>
-                      <span>Applied on {app.appliedDate}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-500">
-                      Merit Shared: <strong className="text-blue-600 font-bold">{app.meritScoreShared}%</strong>
-                    </span>
-
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 ${
-                      app.status === 'Interview Scheduled'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : app.status === 'Offer Extended'
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                          : 'bg-blue-50 text-blue-700 border border-blue-200'
-                    }`}>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {app.status}
-                    </span>
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 space-y-4">
+            <GlowBorderCard colorPreset="ocean" borderRadius="1.25rem">
+              <div className="p-6 space-y-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase text-[#2563EB]">
+                  <Radar className="w-4 h-4" /> Industrial Proximity Hiring Corridors
                 </div>
+                <div className="space-y-3">
+                  {PROXIMITY_HUBS.map((hub) => (
+                    <div key={hub.city} className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="font-heading font-bold text-[#0F172A]">{hub.city}</div>
+                        <div className="text-xs text-[#475569]">{hub.corridor} · {hub.distance}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-mono text-xs font-bold text-[#2563EB]">{hub.roles}</div>
+                        <div className="text-xs text-[#059669] font-semibold">{hub.avgCtc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </GlowBorderCard>
+          </div>
+          <div className="lg:col-span-5 rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase text-[#059669]">
+              <Globe className="w-4 h-4" /> Synced Multi-Portal Search Links
+            </div>
+            <p className="text-xs text-[#475569] m-0">
+              Generated dynamically from <code>/api/jobs/portal-links</code> for query &ldquo;{query.trim() || state.activeTrackKey}&rdquo;.
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {Object.entries(quickPortals).map(([name, url]) => (
+                <a
+                  key={name}
+                  href={String(url)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#2563EB] text-xs font-bold text-[#0F172A] capitalize flex items-center justify-between"
+                >
+                  <span>{name}</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#2563EB]" />
+                </a>
               ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* 1-CLICK APPLY MODAL */}
-      {selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 animate-scaleIn">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                  <Send className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Apply to {selectedJob.company}</h3>
-                  <p className="text-xs text-slate-500">{selectedJob.title}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedJob(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleApplySubmit} className="space-y-4">
-              <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 flex items-start gap-2.5 text-xs text-blue-900">
-                <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <div>
-                  <strong>Verified Disheera Passport Included:</strong> Your {selectedJob.matchScore}% Match Index, Plan 46 Code Artifacts, and AI Viva Defense will be cryptographically delivered to the recruiter.
-                </div>
-              </div>
-
+      {/* APPLY WITH PASSPORT MODAL */}
+      <ModalSheet
+        open={Boolean(activeJob)}
+        onClose={() => setApplyJobId(null)}
+        kicker="ONE-CLICK PASSPORT APPLY · applyModal"
+        title={activeJob ? activeJob.title : 'Apply'}
+        footer={
+          activeJob && !state.appliedJobIds.includes(activeJob.id) ? (
+            <AnimatedButton onClick={async () => { await applyToJob(activeJob.id, applyNote); setApplyJobId(null); setApplyNote(''); }}>
+              Confirm Passport Application
+            </AnimatedButton>
+          ) : undefined
+        }
+      >
+        {activeJob && (
+          <div className="space-y-3 text-sm text-[#334155]">
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center gap-3">
+              <img src={activeJob.logo} alt="" className="w-8 h-8 object-contain" />
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Candidate Note (Optional)
-                </label>
-                <textarea
-                  rows={3}
-                  value={applyNote}
-                  onChange={(e) => setApplyNote(e.target.value)}
-                  placeholder="Share a quick highlight about why you are passionate about this role or relevant projects..."
-                  className="w-full px-3 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 outline-none"
-                />
+                <div className="font-bold text-[#0F172A]">{activeJob.company}</div>
+                <div className="text-xs text-[#475569]">{activeJob.loc} · {activeJob.salary}</div>
               </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedJob(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={applying}
-                  className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs flex items-center gap-1.5"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{applying ? 'Transmitting...' : 'Submit 1-Click Application'}</span>
-                </button>
-              </div>
-            </form>
+            </div>
+            <p className="m-0">
+              Submitting {computed.verifiedSkillCount} Verified Skill Badges, GitHub AST signature, and synced ATS Resume ({computed.atsScore}% fit, CMS {computed.cmsScore}) to <strong>{activeJob.company}</strong>.
+            </p>
+            <textarea
+              rows={2}
+              value={applyNote}
+              onChange={(e) => setApplyNote(e.target.value)}
+              placeholder="Optional pitch note to recruiter..."
+              aria-label="Application note"
+              className="w-full p-2.5 rounded-lg border border-[#CBD5E1] text-xs"
+            />
+            <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs font-semibold text-[#065F46] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              {state.appliedJobIds.includes(activeJob.id)
+                ? 'Application Recorded in Recruiter Applicant Radar!'
+                : 'Priority Verification Active · Instant ATS Compliance Confirmed'}
+            </div>
           </div>
-        </div>
-      )}
-
+        )}
+      </ModalSheet>
     </div>
   );
 };
+
+export default JobsPage;

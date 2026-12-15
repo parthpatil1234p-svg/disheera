@@ -4,139 +4,138 @@
  * See the LICENSE file for details.
  */
 /**
- * three-progress.js — Journey Marker Progress Gauge (Clean 2D Vector)
+ * three-progress.js — 21st.dev Precision Radial Tick-Gauge + VengeanceUI Animated Number
  *
- * Implements a clean, modern, non-3D semi-circular progress gauge:
- * - 0%   = Left start milestone
- * - 50%  = Top apex milestone
- * - 100% = Right target goal
- *
- * Exclusively displays percentage (%) scores: 0%, 50%, 100% and current % progress.
+ * Upgraded Light-Theme segmented 36-tick radial arc gauge:
+ * - 0%   = Open 260-degree radial arc with crisp #E2E8F0 slate ticks
+ * - >0%  = Staggered gradient tick activation (#2563EB -> #0EA5E9 -> #10B981)
+ * - Keeps 100% API & DOM compatibility with window.initProgressOrb and #bearingDegreeReadout
  */
 
 (function () {
-  const ARC_RADIUS = 72;
-  const ARC_LENGTH = Math.PI * ARC_RADIUS; // ~226.195
+  const TOTAL_TICKS = 36;
+  const START_ANGLE = -220; // degrees (left-bottom)
+  const SWEEP_ANGLE = 260;  // degrees (open architectural arc)
+
+  const STEP_COLORS = [
+    '#2563EB', '#2563EB', '#2563EB', '#1D4ED8', '#2563EB', '#3B82F6',
+    '#3B82F6', '#0284C7', '#0284C7', '#0EA5E9', '#0EA5E9', '#06B6D4',
+    '#06B6D4', '#0D9488', '#0D9488', '#10B981', '#10B981', '#059669'
+  ];
+
+  function tickColorForIndex(i) {
+    const ratio = i / Math.max(1, TOTAL_TICKS - 1);
+    const idx = Math.min(STEP_COLORS.length - 1, Math.floor(ratio * STEP_COLORS.length));
+    return STEP_COLORS[idx];
+  }
+
+  function animateValue(el, targetPct) {
+    if (!el) return;
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prev = parseInt((el.dataset.vuiCurrentPct || el.textContent || '0').replace(/\D/g, ''), 10) || 0;
+    el.dataset.vuiCurrentPct = String(targetPct);
+    if (reduced || prev === targetPct) {
+      el.textContent = `${targetPct}%`;
+      return;
+    }
+    const start = performance.now();
+    const dur = 650;
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(prev + (targetPct - prev) * eased);
+      el.textContent = `${val}%`;
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = `${targetPct}%`;
+    }
+    requestAnimationFrame(step);
+  }
 
   function initProgressOrb(containerId, percentage = 0) {
-    const container = typeof containerId === 'string' ? document.getElementById(containerId) : containerId;
+    const container =
+      typeof containerId === 'string' ? document.getElementById(containerId) : containerId;
     if (!container) return;
 
-    const clampedPct = Math.max(0, Math.min(100, Math.round(percentage)));
+    const clampedPct = Math.max(0, Math.min(100, Math.round(Number(percentage) || 0)));
+    const filledTicks = Math.round((clampedPct / 100) * TOTAL_TICKS);
 
-    // Needle geometric rotation along semi-circle:
-    // 0%   -> -90deg (pointing left to 0%)
-    // 50%  -> 0deg   (pointing straight up to 50%)
-    // 100% -> +90deg (pointing right to 100%)
-    const needleRotation = -90 + (clampedPct / 100) * 180;
-
-    // Stroke dashoffset for semi-circle:
-    // When 0%   -> dashoffset = ARC_LENGTH (empty)
-    // When 50%  -> dashoffset = ARC_LENGTH * 0.5 (halfway, at 50%)
-    // When 100% -> dashoffset = 0 (fully filled)
-    const dashOffset = ARC_LENGTH * (1 - clampedPct / 100);
-
-    // Color states and status label
-    let badgeClass = 'text-primary';
-    let statusLabel = 'ROADMAP PROGRESS';
+    let statusColor = '#64748B';
+    let statusLabel = 'NOT STARTED';
     if (clampedPct >= 100) {
-      badgeClass = 'text-success';
+      statusColor = '#059669';
       statusLabel = 'GOAL COMPLETED';
     } else if (clampedPct > 0) {
-      badgeClass = 'text-info';
+      statusColor = '#2563EB';
       statusLabel = 'IN PROGRESS';
-    } else {
-      statusLabel = 'NOT STARTED';
     }
 
-    // Update external HTML pill if present in DOM
+    // Preserve external HTML pill update if present in DOM
     const externalPill = document.getElementById('bearingDegreeReadout');
     if (externalPill) {
       externalPill.textContent = `${clampedPct}% Completed`;
       externalPill.className = `badge font-monospace px-2 py-1 shadow-sm ${
-        clampedPct >= 100 ? 'bg-success text-white' : clampedPct > 0 ? 'badge-teal text-teal' : 'badge-navy text-secondary'
+        clampedPct >= 100
+          ? 'bg-success text-white'
+          : clampedPct > 0
+            ? 'bg-primary text-white'
+            : 'bg-light text-secondary border'
       }`;
     }
 
-    // Check if SVG is already mounted in the container
-    const existingArc = container.querySelector('#gaugeProgressArc');
-    const existingNeedle = container.querySelector('#gaugeNeedleGroup');
-    const existingVal = container.querySelector('#gaugeValueText');
-    const existingStatus = container.querySelector('#gaugeStatusText');
+    // Sync optional linear progress strip below gauge
+    const cardRoot = container.closest('.journey-canvas-card') || container.parentElement;
+    const linearFill = cardRoot ? cardRoot.querySelector('[data-vui-gauge-bar]') : null;
+    if (linearFill) {
+      linearFill.style.width = `${clampedPct}%`;
+    }
 
-    if (existingArc && existingNeedle && existingVal && existingStatus) {
-      existingArc.style.strokeDashoffset = `${dashOffset}`;
-      existingNeedle.style.transform = `rotate(${needleRotation}deg)`;
-      existingVal.textContent = `${clampedPct}%`;
-      existingStatus.textContent = statusLabel;
-      existingStatus.setAttribute('class', `gauge-status-text ${badgeClass}`);
+    // Update existing mounted SVG in place to prevent flicker
+    const existingSvg = container.querySelector('.vui-radial-gauge-svg');
+    if (existingSvg) {
+      const bars = existingSvg.querySelectorAll('.vui-tick-bar');
+      bars.forEach((bar, idx) => {
+        const isOn = idx < filledTicks;
+        bar.setAttribute('fill', isOn ? tickColorForIndex(idx) : '#E2E8F0');
+        bar.setAttribute('opacity', isOn ? '1' : '0.85');
+      });
+      animateValue(existingSvg.querySelector('#gaugeValueText'), clampedPct);
+      const statusEl = existingSvg.querySelector('#gaugeStatusText');
+      if (statusEl) {
+        statusEl.textContent = statusLabel;
+        statusEl.setAttribute('fill', statusColor);
+      }
       return;
     }
 
-    // Render full 2D SVG Semi-Circular Gauge (Pure % scores only)
+    // Build 36 radial precision tick bars inside clean 220x185 SVG
+    const cx = 110;
+    const cy = 98;
+    const innerR = 64;
+    const outerR = 78;
+    let ticksSvg = '';
+
+    for (let i = 0; i < TOTAL_TICKS; i++) {
+      const deg = START_ANGLE + (i / (TOTAL_TICKS - 1)) * SWEEP_ANGLE;
+      const isMajor = i === 0 || i === Math.floor(TOTAL_TICKS / 2) || i === TOTAL_TICKS - 1;
+      const r1 = isMajor ? innerR - 3 : innerR;
+      const r2 = isMajor ? outerR + 3 : outerR;
+      const isOn = i < filledTicks;
+      const fill = isOn ? tickColorForIndex(i) : '#E2E8F0';
+      const delay = (i * 14).toFixed(0);
+      ticksSvg += `<rect class="vui-tick-bar" data-idx="${i}" x="${(cx + r1).toFixed(2)}" y="${(cy - 1.8).toFixed(2)}" width="${(r2 - r1).toFixed(2)}" height="3.6" rx="1.8" transform="rotate(${deg.toFixed(1)} ${cx} ${cy})" fill="${fill}" opacity="${isOn ? '1' : '0.85'}" style="transition: fill 260ms ease ${delay}ms, opacity 260ms ease ${delay}ms;" />`;
+    }
+
+    // Clean inner subtle ring + center stats (Light Theme 21st.dev Radial Progress)
     container.innerHTML = `
-      <div class="gauge-2d-wrapper" style="width: 100%; max-width: 250px; margin: 0 auto; user-select: none;">
-        <svg viewBox="0 0 220 155" class="gauge-svg" width="100%" style="overflow: visible; display: block; height: auto;">
-          <defs>
-            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#4F46E5" />
-              <stop offset="50%" stop-color="#06B6D4" />
-              <stop offset="100%" stop-color="#10B981" />
-            </linearGradient>
-            <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#06B6D4" flood-opacity="0.25" />
-            </filter>
-          </defs>
-
-          <!-- 1. Background Arc Track (E2E8F0 light slate) -->
-          <path d="M 38 96 A 72 72 0 0 1 182 96" 
-                fill="none" 
-                stroke="#E2E8F0" 
-                stroke-width="12" 
-                stroke-linecap="round" />
-
-          <!-- 2. Milestone Scale Ticks (0%, 25%, 50%, 75%, 100%) -->
-          <!-- 0% Left Start Tick -->
-          <line x1="28" y1="96" x2="35" y2="96" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
-          <!-- 25% Tick -->
-          <line x1="54" y1="40" x2="58" y2="44" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" />
-          <!-- 50% Top Apex Tick -->
-          <line x1="110" y1="14" x2="110" y2="21" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" />
-          <!-- 75% Tick -->
-          <line x1="166" y1="40" x2="162" y2="44" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" />
-          <!-- 100% Right Target Tick -->
-          <line x1="185" y1="96" x2="192" y2="96" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
-
-          <!-- 3. Progress Arc (Animated Dashoffset) -->
-          <path id="gaugeProgressArc" 
-                d="M 38 96 A 72 72 0 0 1 182 96" 
-                fill="none" 
-                stroke="url(#gaugeGrad)" 
-                stroke-width="12" 
-                stroke-linecap="round"
-                stroke-dasharray="${ARC_LENGTH}" 
-                stroke-dashoffset="${dashOffset}"
-                filter="url(#gaugeGlow)"
-                style="transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);" />
-
-          <!-- 4. Rotating Needle (Sweeps upper half, -90° to +90°) -->
-          <g id="gaugeNeedleGroup" style="transform-origin: 110px 96px; transform: rotate(${needleRotation}deg); transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);">
-            <line x1="110" y1="96" x2="110" y2="34" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" />
-            <polygon points="107,40 110,28 113,40" fill="#06B6D4" />
-          </g>
-
-          <!-- 5. Center Pivot Cap -->
-          <circle cx="110" cy="96" r="8" fill="#0F172A" />
-          <circle cx="110" cy="96" r="3.5" fill="#06B6D4" />
-
-          <!-- 6. Scale Legend Labels (Pure % only) -->
-          <text x="38" y="112" font-size="9" font-family="'JetBrains Mono', monospace" fill="#64748B" font-weight="700" text-anchor="middle">0%</text>
-          <text x="110" y="10" font-size="9.5" font-family="'JetBrains Mono', monospace" fill="#06B6D4" font-weight="700" text-anchor="middle">50%</text>
-          <text x="182" y="112" font-size="9" font-family="'JetBrains Mono', monospace" fill="#64748B" font-weight="700" text-anchor="middle">100%</text>
-
-          <!-- 7. Center Numerical Telemetry (Pure % score only, unobstructed) -->
-          <text id="gaugeValueText" x="110" y="128" font-size="28" font-family="'Outfit', sans-serif" font-weight="800" fill="#0F172A" text-anchor="middle">${clampedPct}%</text>
-          <text id="gaugeStatusText" x="110" y="145" font-size="9.5" font-family="'JetBrains Mono', monospace" font-weight="700" fill="#06B6D4" text-anchor="middle" class="gauge-status-text ${badgeClass}">${statusLabel}</text>
+      <div class="vui-gauge-wrap">
+        <svg viewBox="0 0 220 176" class="vui-radial-gauge-svg" width="100%" style="display:block; max-width:268px; margin:0 auto; overflow:visible;">
+          <circle cx="${cx}" cy="${cy}" r="54" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+          <g aria-hidden="true">${ticksSvg}</g>
+          <text id="gaugeValueText" x="${cx}" y="${cy + 4}" font-size="34" font-family="'Outfit', sans-serif" font-weight="800" fill="#0F172A" text-anchor="middle" style="font-variant-numeric: tabular-nums; letter-spacing: -0.03em;">${clampedPct}%</text>
+          <text id="gaugeStatusText" x="${cx}" y="${cy + 24}" font-size="10" font-family="'Inter', sans-serif" font-weight="700" fill="${statusColor}" text-anchor="middle" style="letter-spacing: 0.08em;">${statusLabel}</text>
+          <text x="48" y="160" font-size="10" font-family="'Inter', sans-serif" font-weight="600" fill="#64748B" text-anchor="middle">0%</text>
+          <text x="172" y="160" font-size="10" font-family="'Inter', sans-serif" font-weight="600" fill="#64748B" text-anchor="middle">100%</text>
         </svg>
       </div>
     `;

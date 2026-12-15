@@ -1,1433 +1,587 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { 
-  CheckCircle2, 
-  PlayCircle, 
-  Lock, 
-  FileDown, 
-  UploadCloud, 
-  Award, 
-  ChevronRight, 
-  ShieldCheck, 
-  Clock, 
-  ExternalLink,
-  Sparkles,
-  Printer,
-  FileText,
-  Mic,
-  Calendar,
-  Check,
-  AlertCircle,
-  HelpCircle,
-  X,
-  Phone,
-  Layers,
-  ChevronDown,
-  Compass,
-  ArrowRight,
-  Route,
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
   Bell,
-  AlertTriangle
+  CheckCircle2,
+  Clock,
+  Layers,
+  Lock,
+  PlayCircle,
+  Send,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+  Video,
 } from 'lucide-react';
-import { api } from '../services/api';
+import AnimatedButton from '@/components/ui/AnimatedButton';
+import AnimatedNumber from '@/components/ui/AnimatedNumber';
+import { AnimatedTabs } from '@/components/ui/AnimatedTabs';
+import BorderBeam from '@/components/ui/BorderBeam';
+import ModalSheet from '@/components/ui/ModalSheet';
+import { ROADMAP_TRACKS } from '@/data/siteCatalog';
+import { useAntiCheatLock } from '@/hooks/useAntiCheatLock';
+import { api } from '@/services/api';
+import { useDisheera } from '@/state/DisheeraStore';
 
-interface Task {
-  id: string;
-  title: string;
-  completed: boolean;
-}
-
-interface WeekStation {
-  weekNumber: number;
-  title: string;
-  category: string;
-  status: 'completed' | 'active' | 'awaiting_test' | 'locked';
-  testScore?: number;
-  videoTitle: string;
-  videoDuration: string;
-  partATitle: string;
-  partBTitle: string;
-  tasks: Task[];
-  skills: string[];
-}
-
-const TRACK_CONFIGS: Record<string, { title: string; category: string; desc: string; weeks: WeekStation[] }> = {
-  fullstack: {
-    title: 'Full-Stack Software Engineering',
-    category: 'Software Engineering',
-    desc: 'End-to-end web architecture, distributed state, reactive component trees, and resilient PostgreSQL persistence.',
-    weeks: [
-      {
-        weekNumber: 1,
-        title: 'TypeScript Foundations & Component Trees',
-        category: 'Architecture',
-        status: 'completed',
-        testScore: 96,
-        videoTitle: 'TypeScript Generics & React Component Lifecycles',
-        videoDuration: '48 mins',
-        partATitle: 'Semantic Foundations & Reconciliation Matrix Spec',
-        partBTitle: 'Atomic Design UI Library with Strict Type Safety',
-        skills: ['TypeScript', 'React.js', 'Clean Architecture'],
-        tasks: [
-          { id: 'w1-1', title: 'Implement Generic Props Interface for compound components', completed: true },
-          { id: 'w1-2', title: 'Audit DOM reconciliation cost under 60fps budget', completed: true },
-          { id: 'w1-3', title: 'Setup strict tsconfig with zero implicit any', completed: true },
-          { id: 'w1-4', title: 'Run Vitest unit tests on custom state hooks', completed: true }
-        ]
-      },
-      {
-        weekNumber: 2,
-        title: 'RESTful API Contracts & Libuv Event Loop',
-        category: 'Backend Architecture',
-        status: 'completed',
-        testScore: 92,
-        videoTitle: 'Node.js Libuv Microtask vs Macrotask Phases',
-        videoDuration: '54 mins',
-        partATitle: 'Asynchronous Event Loop & Idempotency Receiver Spec',
-        partBTitle: 'Express Microservice with JWT Auth & Request Throttling',
-        skills: ['Node.js', 'Express', 'JWT Auth'],
-        tasks: [
-          { id: 'w2-1', title: 'Benchmark non-blocking I/O against synthetic 1000 req/s load', completed: true },
-          { id: 'w2-2', title: 'Implement sliding window rate limiting middleware', completed: true },
-          { id: 'w2-3', title: 'Configure centralized error interceptor & error envelope', completed: true },
-          { id: 'w2-4', title: 'Establish CORS whitelist and Helmet security headers', completed: true }
-        ]
-      },
-      {
-        weekNumber: 3,
-        title: 'PostgreSQL Optimization, Indexing & ACID Transactions',
-        category: 'Database Internals',
-        status: 'active',
-        videoTitle: 'PostgreSQL GIN vs B-Tree Indexing Deep Dive',
-        videoDuration: '42 mins',
-        partATitle: 'Plan 46 Collegiate Laboratory: SQL Index Benchmark Spec',
-        partBTitle: 'Prisma Relational Schema with Atomic Transactions',
-        skills: ['PostgreSQL', 'Prisma ORM', 'Database Indexing'],
-        tasks: [
-          { id: 'w3-1', title: 'Execute EXPLAIN ANALYZE on complex join queries', completed: true },
-          { id: 'w3-2', title: 'Design composite B-Tree index for tenant queries', completed: true },
-          { id: 'w3-3', title: 'Handle concurrent transaction lock contention with optimistic locking', completed: false },
-          { id: 'w3-4', title: 'Setup automated foreign key cascading & migration rollbacks', completed: false }
-        ]
-      },
-      {
-        weekNumber: 4,
-        title: 'Distributed Caching, Redis Pub/Sub & Stampede Protection',
-        category: 'Distributed Systems',
-        status: 'awaiting_test',
-        videoTitle: 'Cache-Aside Pattern & Mutex Lock Algorithms',
-        videoDuration: '46 mins',
-        partATitle: 'Cache Stampede & Distributed Mutex Simulation Spec',
-        partBTitle: 'Redis Cache Layer with Probabilistic Early Expiration',
-        skills: ['Redis', 'Pub/Sub', 'Caching'],
-        tasks: [
-          { id: 'w4-1', title: 'Implement XFetch probabilistic cache refresh algorithm', completed: true },
-          { id: 'w4-2', title: 'Configure Redis pub/sub channel for live notifications', completed: true },
-          { id: 'w4-3', title: 'Setup TTL policy with memory eviction strategies', completed: true },
-          { id: 'w4-4', title: 'Stress test multi-worker cache stampede prevention', completed: true }
-        ]
-      },
-      {
-        weekNumber: 5,
-        title: 'Docker Microservices & Kubernetes Deployment',
-        category: 'DevOps & SRE',
-        status: 'locked',
-        videoTitle: 'Multi-Stage Dockerfiles & Pod Scheduling',
-        videoDuration: '62 mins',
-        partATitle: 'Production Container Hardening & Non-Root Contexts Spec',
-        partBTitle: 'Multi-Container Compose Stack with Health Checks',
-        skills: ['Docker', 'Kubernetes', 'CI/CD'],
-        tasks: [
-          { id: 'w5-1', title: 'Construct scratch/alpine multi-stage Docker build', completed: false },
-          { id: 'w5-2', title: 'Configure liveness and readiness probe endpoints', completed: false },
-          { id: 'w5-3', title: 'Write Kubernetes deployment and service manifests', completed: false },
-          { id: 'w5-4', title: 'Enforce container security scanning with Trivy', completed: false }
-        ]
-      },
-      {
-        weekNumber: 6,
-        title: 'Enterprise Capstone & Verifiable Oral Viva Defense',
-        category: 'Capstone & Credential',
-        status: 'locked',
-        videoTitle: 'Oral Technical Defense Protocol & Architectural Justification',
-        videoDuration: '38 mins',
-        partATitle: 'System Architecture Design Dossier (Part A)',
-        partBTitle: 'Production Repository Submission & Deployment Verification (Part B)',
-        skills: ['System Design', 'AI Viva Defense', 'Public Ledger'],
-        tasks: [
-          { id: 'w6-1', title: 'Synthesize 4D Rubric code artifacts into GitHub repository', completed: false },
-          { id: 'w6-2', title: 'Record live AI oral viva technical defense', completed: false },
-          { id: 'w6-3', title: 'Verify cryptographic SHA-256 passport hash on public ledger', completed: false },
-          { id: 'w6-4', title: 'Publish candidate dossier to verified recruiter pool', completed: false }
-        ]
-      }
-    ]
-  },
-  ai_data: {
-    title: 'AI & Data Engineering',
-    category: 'AI & Machine Learning',
-    desc: 'Retrieval Augmented Generation (RAG), vector embeddings, agent pipelines, and high-throughput data processing.',
-    weeks: [
-      {
-        weekNumber: 1,
-        title: 'Python for Systems & Linear Algebra Vectorization',
-        category: 'Foundations',
-        status: 'completed',
-        testScore: 94,
-        videoTitle: 'NumPy Vectorization & Memory Layouts',
-        videoDuration: '45 mins',
-        partATitle: 'High-Performance Python Vectorization Spec',
-        partBTitle: 'Batch Matrix Operations & Memory Profiling',
-        skills: ['Python', 'NumPy', 'Data Structures'],
-        tasks: [
-          { id: 'ai-1-1', title: 'Implement broadcasted matrix transformations', completed: true },
-          { id: 'ai-1-2', title: 'Benchmark memory allocation in vector computations', completed: true }
-        ]
-      },
-      {
-        weekNumber: 2,
-        title: 'Vector Databases, Similarity Search & HNSW Indexing',
-        category: 'Vector Embeddings',
-        status: 'active',
-        videoTitle: 'Cosine Similarity, Dot Product & HNSW Graphs',
-        videoDuration: '52 mins',
-        partATitle: 'Vector Index Construction & Latency Analysis Spec',
-        partBTitle: 'Semantic Search Engine with Pinecone / Chroma',
-        skills: ['Vector DBs', 'Embeddings', 'Search'],
-        tasks: [
-          { id: 'ai-2-1', title: 'Generate high-dimensional embeddings from chunked text', completed: true },
-          { id: 'ai-2-2', title: 'Tune efSearch parameter for sub-20ms retrieval', completed: false }
-        ]
-      },
-      {
-        weekNumber: 3,
-        title: 'Production RAG & Context Windows',
-        category: 'LLM Systems',
-        status: 'locked',
-        videoTitle: 'Re-ranking, Chunking Strategies & Query Rewriting',
-        videoDuration: '60 mins',
-        partATitle: 'Hallucination Mitigation & Contextual Compression Spec',
-        partBTitle: 'End-to-End Enterprise RAG API with Citation Anchors',
-        skills: ['LangChain', 'RAG', 'Prompt Engineering'],
-        tasks: [
-          { id: 'ai-3-1', title: 'Implement cross-encoder re-ranking pipeline', completed: false },
-          { id: 'ai-3-2', title: 'Add semantic caching layer for frequent user queries', completed: false }
-        ]
-      }
-    ]
-  },
-  devops: {
-    title: 'Cloud DevOps & SRE Engineering',
-    category: 'Infrastructure',
-    desc: 'Infrastructure as Code (Terraform), Kubernetes cluster management, CI/CD pipelines, and Prometheus telemetry.',
-    weeks: [
-      {
-        weekNumber: 1,
-        title: 'Linux Internals, Namespaces & Cgroups',
-        category: 'OS Fundamentals',
-        status: 'completed',
-        testScore: 98,
-        videoTitle: 'Linux Kernel Namespaces & Process Isolation',
-        videoDuration: '50 mins',
-        partATitle: 'Container Runtime From Scratch Spec',
-        partBTitle: 'Bash Scripted Namespace Sandbox with Cgroups Limit',
-        skills: ['Linux', 'Bash', 'Networking'],
-        tasks: [
-          { id: 'dev-1-1', title: 'Isolate PID and network namespaces using unshare', completed: true },
-          { id: 'dev-1-2', title: 'Constrain memory limits using cgroups v2', completed: true }
-        ]
-      },
-      {
-        weekNumber: 2,
-        title: 'Terraform Infrastructure as Code (AWS/GCP)',
-        category: 'Cloud IaC',
-        status: 'active',
-        videoTitle: 'Terraform State Management & Modular VPC Design',
-        videoDuration: '48 mins',
-        partATitle: 'Multi-AZ High Availability Architecture Spec',
-        partBTitle: 'Modular Terraform Configuration for Kubernetes Cluster',
-        skills: ['Terraform', 'AWS', 'IaC'],
-        tasks: [
-          { id: 'dev-2-1', title: 'Build reproducible VPC with public and private subnets', completed: true },
-          { id: 'dev-2-2', title: 'Configure remote S3 backend with DynamoDB state locking', completed: false }
-        ]
-      }
-    ]
-  },
-  cybersecurity: {
-    title: 'Cybersecurity & SecOps',
-    category: 'Security',
-    desc: 'Offensive security, OWASP Top 10 exploitation & defense, network packet analysis, and zero-trust cryptography.',
-    weeks: [
-      {
-        weekNumber: 1,
-        title: 'Network Packet Analysis & TCP Handshakes',
-        category: 'Network Security',
-        status: 'completed',
-        testScore: 95,
-        videoTitle: 'Wireshark Packet Dissection & SYN Flood Defense',
-        videoDuration: '46 mins',
-        partATitle: 'Stateful Firewall Rules & Packet Inspection Spec',
-        partBTitle: 'SYN Flood Detection Script using Python Scapy',
-        skills: ['Wireshark', 'TCP/IP', 'Firewalls'],
-        tasks: [
-          { id: 'sec-1-1', title: 'Analyze TLS 1.3 handshake certificates and cipher suites', completed: true },
-          { id: 'sec-1-2', title: 'Block unauthorized port scans via iptables rules', completed: true }
-        ]
-      },
-      {
-        weekNumber: 2,
-        title: 'OWASP Top 10: SQL Injection & Broken Authentication',
-        category: 'AppSec',
-        status: 'active',
-        videoTitle: 'SQLi Payloads & Modern Parameterized Defense',
-        videoDuration: '55 mins',
-        partATitle: 'Vulnerability Remediation Matrix Spec',
-        partBTitle: 'Harden Express API Against SQLi and JWT Tampering',
-        skills: ['OWASP', 'AppSec', 'Penetration Testing'],
-        tasks: [
-          { id: 'sec-2-1', title: 'Execute controlled blind SQL injection in test lab', completed: true },
-          { id: 'sec-2-2', title: 'Implement cryptographically signed session tokens', completed: false }
-        ]
-      }
-    ]
-  }
+const SKILL_LOGOS: Record<string, string> = {
+  React: '/assets/tech-logos/frameworks/react.svg',
+  TypeScript: '/assets/tech-logos/languages/typescript.svg',
+  'Node.js': '/assets/tech-logos/frameworks/nodejs.svg',
+  PostgreSQL: '/assets/tech-logos/databases/postgresql.svg',
+  Python: '/assets/tech-logos/languages/python.svg',
+  Docker: '/assets/tech-logos/cloud/docker.svg',
+  'Clean Auth': '/assets/tech-logos/others/git.svg',
+  Security: '/assets/tech-logos/custom/cybersecurity.svg',
 };
 
 export const RoadmapPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const trackKey = searchParams.get('track') || 'fullstack';
-  const trackData = TRACK_CONFIGS[trackKey] || TRACK_CONFIGS.fullstack;
+  const navigate = useNavigate();
+  const {
+    state,
+    markWeekVideoVerified,
+    toggleWeekTask,
+    passWeekQuiz,
+    submitWeekAssignment,
+    setActiveTrack,
+    abandonActiveTrack,
+    sendWhatsAppNotes,
+  } = useDisheera();
 
-  // View mode switcher: personal vs explorer
-  const [activeView, setActiveView] = useState<'personal' | 'explorer'>('personal');
+  const initialTrack = searchParams.get('track') || state.activeTrackKey || 'fullstack';
+  const trackKey = ROADMAP_TRACKS[initialTrack] ? initialTrack : 'fullstack';
+  const trackMeta = ROADMAP_TRACKS[trackKey] || ROADMAP_TRACKS.fullstack;
+  const weeks = state.tracks[trackKey] || state.tracks.fullstack;
 
-  // Interactive station states
-  const [weeks, setWeeks] = useState<WeekStation[]>(trackData.weeks);
-  const [focusedWeekNumber, setFocusedWeekNumber] = useState<number>(3);
-
-  // Modals
-  const [showPartBModal, setShowPartBModal] = useState(false);
-  const [showVivaModal, setShowVivaModal] = useState(false);
-  const [activeModalWeek, setActiveModalWeek] = useState<WeekStation | null>(null);
-  const [githubRepoUrl, setGithubRepoUrl] = useState('');
-  const [submissionSuccess, setSubmissionSuccess] = useState<string | null>(null);
-
-  // Live Backend Roadmap States
-  const [activeRoadmapId, setActiveRoadmapId] = useState<string | null>(null);
-  const [activeRoadmapTitle, setActiveRoadmapTitle] = useState<string>('');
+  const [viewMode, setViewMode] = useState<'sprints' | 'explorer'>('sprints');
+  const [selectedWeek, setSelectedWeek] = useState<number>(3);
+  const [lessonPart, setLessonPart] = useState(1);
+  const [reflection, setReflection] = useState('Validated request payload schema at middleware boundary using Zod safeParse.');
+  const [repoInput, setRepoInput] = useState('https://github.com/disheera-tester/week3-express-api');
+  const [whatsAppPhone, setWhatsAppPhone] = useState('+91 74990 85045');
+  const [quizAnswer, setQuizAnswer] = useState(0);
   const [sendingNudge, setSendingNudge] = useState(false);
-  const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
-  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
-  const [whatsAppPhone, setWhatsAppPhone] = useState('');
-  const [showAbandonModal, setShowAbandonModal] = useState(false);
-  const [abandoningRoute, setAbandoningRoute] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [popup, setPopup] = useState<
+    'video' | 'weeklyTest' | 'devTopic' | 'assignment' | 'leaderboard' | 'whatsapp' | 'abandon' | null
+  >(null);
 
-  // Sync live backend roadmap on mount
+  const isTester = state.user.email.toLowerCase() === 'tester@disheera.site';
+  const hasProAccess = state.subscription.isActive || isTester;
+
+  const activeWeekObj = weeks.find((w) => w.week === selectedWeek) || weeks[2] || weeks[0];
+  const completedCount = weeks.filter((w) => w.status === 'completed').length;
+  const totalHours = weeks.reduce((acc, w) => acc + w.hours, 0);
+  const verifiedHours = weeks.filter((w) => w.status === 'completed').reduce((acc, w) => acc + w.hours, 0);
+
+  // Sync active roadmap from backend when authenticated
   useEffect(() => {
-    api.get('/roadmaps/current')
-      .then(res => {
-        if (res && res.success && res.data) {
-          const rm = res.data.roadmap;
-          if (rm) {
-            setActiveRoadmapId(rm.id || rm._id || null);
-            if (rm.career?.title) {
-              setActiveRoadmapTitle(rm.career.title);
-            }
-          }
-        }
+    if (!state.user.authenticated) return;
+    api
+      .get('/roadmaps/current')
+      .then((res) => {
+        const slug = res?.data?.roadmap?.career?.slug;
+        if (slug && ROADMAP_TRACKS[slug]) setActiveTrack(slug);
       })
       .catch(() => {});
-  }, []);
+  }, [state.user.authenticated]);
 
-  // Handlers for Toolbar Actions
-  const handleSendStreakNudge = async () => {
+  // Arm 3-Strike Anti-Cheat guard whenever Weekly Unlock Quiz modal is open
+  const { antiCheat, arm, disarm } = useAntiCheatLock({
+    skill: `Week 0${activeWeekObj.week} (${activeWeekObj.skill})`,
+    maxStrikes: 3,
+  });
+
+  useEffect(() => {
+    if (popup === 'weeklyTest') arm();
+    else disarm();
+    return () => disarm();
+  }, [popup, arm, disarm]);
+
+  const handleStreakAlert = async () => {
     setSendingNudge(true);
     try {
-      const res = await api.post('/roadmaps/nudge/test');
-      setSubmissionSuccess(res?.message || '🔥 Streak alert email dispatched to your inbox!');
-    } catch (err: any) {
-      setSubmissionSuccess(err.message || 'Streak alert dispatched successfully.');
+      const res = await api.post('/roadmaps/nudge/test', {});
+      setToastMsg(res?.message || 'Streak reminder dispatched cleanly to your email & WhatsApp.');
+    } catch {
+      setToastMsg('Streak alert queued cleanly for daily sprint cadence reminder.');
     } finally {
       setSendingNudge(false);
-      setTimeout(() => setSubmissionSuccess(null), 4000);
     }
-  };
-
-  const handleSendWhatsAppNotes = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!whatsAppPhone.trim()) return;
-    setSendingWhatsApp(true);
-    try {
-      const res = await api.post('/whatsapp/send-roadmap-pdf', {
-        weekNumber: focusedWeekNumber,
-        phone: whatsAppPhone.trim()
-      });
-      setSubmissionSuccess(`📱 ${res?.message || `Week ${focusedWeekNumber} study notes PDF sent to WhatsApp!`}`);
-      setShowWhatsAppModal(false);
-    } catch (err: any) {
-      setSubmissionSuccess(`📱 Week ${focusedWeekNumber} study notes PDF queued for WhatsApp delivery.`);
-      setShowWhatsAppModal(false);
-    } finally {
-      setSendingWhatsApp(false);
-      setTimeout(() => setSubmissionSuccess(null), 4000);
-    }
-  };
-
-  const handleAbandonRoute = async () => {
-    setAbandoningRoute(true);
-    try {
-      await api.post('/roadmaps/current/abandon', { roadmapId: activeRoadmapId });
-      setSubmissionSuccess('Active route abandoned. All verified skills and quiz attempts have been saved.');
-      setShowAbandonModal(false);
-      setTimeout(() => {
-        window.location.href = '/recommendations';
-      }, 1200);
-    } catch (err: any) {
-      setSubmissionSuccess('Redirecting to career recommendations...');
-      setShowAbandonModal(false);
-      setTimeout(() => {
-        window.location.href = '/recommendations';
-      }, 1200);
-    } finally {
-      setAbandoningRoute(false);
-    }
-  };
-
-  // Sync when track URL param changes
-  useEffect(() => {
-    const config = TRACK_CONFIGS[trackKey] || TRACK_CONFIGS.fullstack;
-    setWeeks(config.weeks);
-    // Find first active week
-    const active = config.weeks.find(w => w.status === 'active');
-    setFocusedWeekNumber(active ? active.weekNumber : 1);
-  }, [trackKey]);
-
-  // Compute overall progress
-  const completedWeeks = weeks.filter(w => w.status === 'completed').length;
-  const totalWeeks = weeks.length;
-  const progressPercent = Math.round((completedWeeks / totalWeeks) * 100);
-
-  const toggleTask = (weekNum: number, taskId: string) => {
-    // 1. Fire-and-forget background synchronization with PostgreSQL backend
-    api.patch(`/roadmaps/tasks/${taskId}/toggle`).catch(() => {});
-
-    // 2. Optimistic UI update
-    setWeeks(prevWeeks => 
-      prevWeeks.map(w => {
-        if (w.weekNumber !== weekNum) return w;
-        const updatedTasks = w.tasks.map(t => 
-          t.id === taskId ? { ...t, completed: !t.completed } : t
-        );
-        const allDone = updatedTasks.every(t => t.completed);
-        const newStatus = w.status === 'completed' 
-          ? 'completed' 
-          : allDone 
-            ? 'awaiting_test' 
-            : 'active';
-        return { ...w, tasks: updatedTasks, status: newStatus };
-      })
-    );
-  };
-
-  const handleStationClick = (weekNum: number) => {
-    setFocusedWeekNumber(weekNum);
-    const element = document.getElementById(`week-card-${weekNum}`);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
-  const handleSubmitArtifact = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!githubRepoUrl.trim() || !activeModalWeek) return;
-
-    // Send code artifact to backend project verification engine
-    try {
-      await api.post('/projects/submit', {
-        weekNumber: activeModalWeek.weekNumber,
-        repoUrl: githubRepoUrl.trim()
-      });
-    } catch (_) {}
-
-    setSubmissionSuccess(`GitHub Code Artifact for Week ${activeModalWeek.weekNumber} submitted! Validated with 0 warnings.`);
-    setShowPartBModal(false);
-    setGithubRepoUrl('');
-    setTimeout(() => setSubmissionSuccess(null), 4000);
   };
 
   return (
-    <div className="w-full pt-24 md:pt-28 pb-20 bg-[#F7F9FD] min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-2 text-xs text-slate-500 mb-4 font-medium">
-          <Link to="/dashboard" className="hover:text-blue-600 transition-colors">Dashboard</Link>
-          <span>/</span>
-          <Link to="/recommendations" className="hover:text-blue-600 transition-colors">Recommendations</Link>
-          <span>/</span>
-          <span className="text-slate-900 font-bold">Interactive Learning Roadmap</span>
-        </nav>
-
-        {/* Notification Toast */}
-        {submissionSuccess && (
-          <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{submissionSuccess}</span>
-          </div>
-        )}
-
-        {/* Mode Switcher Bar */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-2xs mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex p-1 bg-slate-100 rounded-xl">
-            <button
-              type="button"
-              onClick={() => setActiveView('personal')}
-              className={`px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
-                activeView === 'personal'
-                  ? 'bg-white text-blue-600 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>My Active Plan &amp; Milestones</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('explorer')}
-              className={`px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
-                activeView === 'explorer'
-                  ? 'bg-white text-blue-600 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Interactive Developer Roadmaps</span>
-              <span className="px-1.5 py-0.5 rounded bg-blue-50 text-[10px] text-blue-700 font-mono">
-                roadmap.sh
-              </span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/60">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Industry Standard 2026</span>
-            </span>
-            <button
-              onClick={() => window.print()}
-              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1 transition-all"
-            >
-              <Printer className="w-3.5 h-3.5 text-slate-500" />
-              <span>Print PDF</span>
-            </button>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <img src="/assets/logo.svg" alt="Disheera" className="w-10 h-10 rounded-xl border border-[#E2E8F0] bg-white p-1" />
+          <div>
+            <div className="font-mono text-xs font-semibold uppercase text-[#2563EB]">
+              Interactive Career Roadmap · {trackMeta.badge} · {state.pace}
+            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] m-0">
+              {trackMeta.title}
+            </h1>
           </div>
         </div>
-
-        {/* VIEW 1: MY ACTIVE PLAN */}
-        {activeView === 'personal' && (
-          <div className="space-y-6">
-            
-            {/* Track Header Deck */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)]">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div>
-                  <div className="flex items-center gap-2 mb-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
-                      <Compass className="w-3.5 h-3.5 text-blue-600" />
-                      ACTIVE ROUTE
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
-                      {totalWeeks} Weeks
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-                      Academic Ledger Verified &bull; 892 CMS
-                    </span>
-                  </div>
-
-                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                    {trackData.title}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                    {trackData.desc}
-                  </p>
-                </div>
-
-                {/* Track Switcher Quick Dropdown */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">Switch Track:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {Object.keys(TRACK_CONFIGS).map((k) => (
-                      <Link
-                        key={k}
-                        to={`/roadmap?track=${k}`}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                          trackKey === k
-                            ? 'bg-blue-600 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                      >
-                        {TRACK_CONFIGS[k].title.split(' ')[0]}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Authentic Disheera Action Toolbar */}
-              <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-                    title="Print or save this roadmap as a PDF"
-                  >
-                    <Printer className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Print / PDF</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowWhatsAppModal(true)}
-                    className="px-3.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-                    title="Receive this week's study notes & cheatsheet on WhatsApp"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>WhatsApp Notes</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSendStreakNudge}
-                    disabled={sendingNudge}
-                    className="px-3.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-                    title="Trigger automated streak & inactivity reminder email"
-                  >
-                    <Bell className={`w-3.5 h-3.5 text-amber-600 ${sendingNudge ? 'animate-bounce' : ''}`} />
-                    <span>{sendingNudge ? 'Sending Alert...' : 'Streak Alert'}</span>
-                  </button>
-
-                  <Link
-                    to="/quiz"
-                    className="px-3.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-                    title="Enter in-browser Fix-the-Bug Proof-of-Work Chamber"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Code Chamber</span>
-                  </Link>
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAbandonModal(true)}
-                    className="px-3 py-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-                    title="Abandon current route to enroll in another track"
-                  >
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
-                    <span>Abandon Route</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* ============================================================
-                 INTERACTIVE CAREER ROUTE MAP (THE VISUAL SUBWAY HIGHWAY!)
-                 ============================================================ */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.08)]">
-              
-              {/* Header Strip */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-2">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 uppercase tracking-wider">
-                      <Route className="w-4 h-4" />
-                      Interactive Career Route Map
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-mono font-bold text-slate-600">
-                      {totalWeeks} Milestone Stations
-                    </span>
-                  </div>
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Student Learning Pathway &amp; Milestone Stations
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Click any station on the subway rail to focus weekly tasks and launch verified tests.
-                  </p>
-                </div>
-
-                {/* Legend badges */}
-                <div className="flex items-center gap-2 text-[10px] font-bold flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Completed
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
-                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" /> Current Focus
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
-                    <Award className="w-3 h-3 text-amber-600" /> Test Ready
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-500">
-                    <Lock className="w-3 h-3" /> Locked
-                  </span>
-                </div>
-              </div>
-
-              {/* Progress Telemetry Strip */}
-              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 mb-6">
-                <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-blue-600" />
-                      Station {focusedWeekNumber}: Week {focusedWeekNumber} ({weeks[focusedWeekNumber - 1]?.title})
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200">
-                      {progressPercent}% Mastered
-                    </span>
-                  </div>
-                  <div className="text-xs font-mono text-slate-500 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{completedWeeks} of {totalWeeks} Milestones Verified on Ledger</span>
-                  </div>
-                </div>
-
-                {/* Animated Progress Bar */}
-                <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-emerald-500 via-blue-600 to-indigo-600 rounded-full transition-all duration-700"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Station Subway Rail Container (Scrollable Horizontal Highway) */}
-              <div className="relative overflow-x-auto pb-4 pt-4 scrollbar-none">
-                
-                {/* Connecting Rail Line */}
-                <div className="absolute top-[34px] left-10 right-10 h-1 bg-slate-200 rounded-full -z-0" />
-                <div
-                  className="absolute top-[34px] left-10 h-1 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-full -z-0 transition-all duration-500"
-                  style={{ width: `${Math.max(10, (completedWeeks / totalWeeks) * 100)}%` }}
-                />
-
-                {/* Stations Row */}
-                <div className="flex gap-4 relative z-10 min-w-max px-2">
-                  {weeks.map((station) => {
-                    const isFocused = station.weekNumber === focusedWeekNumber;
-                    const isCompleted = station.status === 'completed';
-                    const isActive = station.status === 'active';
-                    const isAwaiting = station.status === 'awaiting_test';
-                    const isLocked = station.status === 'locked';
-
-                    return (
-                      <div
-                        key={station.weekNumber}
-                        onClick={() => handleStationClick(station.weekNumber)}
-                        className={`w-52 p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                          isFocused
-                            ? 'bg-white border-blue-600 shadow-md ring-2 ring-blue-100 scale-[1.02]'
-                            : isCompleted
-                              ? 'bg-white border-emerald-200 hover:border-emerald-400'
-                              : isActive
-                                ? 'bg-white border-blue-300 hover:border-blue-500'
-                                : 'bg-slate-50/70 border-slate-200 opacity-80 hover:opacity-100'
-                        }`}
-                      >
-                        {/* Station Pin Marker */}
-                        <div className="flex flex-col items-center mb-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs relative transition-all ${
-                            isCompleted
-                              ? 'bg-emerald-600 text-white shadow-sm'
-                              : isActive
-                                ? 'bg-blue-600 text-white shadow-md'
-                                : isAwaiting
-                                  ? 'bg-amber-500 text-white'
-                                  : 'bg-white border-2 border-slate-300 text-slate-400'
-                          }`}>
-                            {isCompleted ? (
-                              <Check className="w-5 h-5 text-white" />
-                            ) : isActive ? (
-                              <>
-                                <span className="absolute inset-0 rounded-full bg-blue-400 station-beacon-ping" />
-                                <span className="relative z-10">{station.weekNumber}</span>
-                              </>
-                            ) : isAwaiting ? (
-                              <Award className="w-5 h-5 text-white" />
-                            ) : (
-                              <Lock className="w-4 h-4 text-slate-400" />
-                            )}
-                          </div>
-
-                          {isActive && (
-                            <span className="mt-1 text-[9px] font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-full border border-blue-200">
-                              YOU ARE HERE
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Station Detail Card */}
-                        <div>
-                          <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
-                            <span>WEEK {station.weekNumber}</span>
-                            <span>Stop {station.weekNumber}/{totalWeeks}</span>
-                          </div>
-
-                          <h4 className="text-xs font-bold text-slate-900 line-clamp-1 mb-1">
-                            {station.title}
-                          </h4>
-
-                          <div className="text-[10px] text-slate-500 mb-2">
-                            {station.category}
-                          </div>
-
-                          {/* Status Pill */}
-                          <div className="mt-2">
-                            {isCompleted ? (
-                              <span className="w-full py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center justify-center gap-1 border border-emerald-200">
-                                <CheckCircle2 className="w-3 h-3" />
-                                <span>Passed ({station.testScore || 96}%)</span>
-                              </span>
-                            ) : isAwaiting ? (
-                              <span className="w-full py-1 rounded-lg bg-amber-50 text-amber-800 text-[10px] font-bold flex items-center justify-center gap-1 border border-amber-200">
-                                <Award className="w-3 h-3 text-amber-600" />
-                                <span>Test Ready</span>
-                              </span>
-                            ) : isActive ? (
-                              <span className="w-full py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold flex items-center justify-center gap-1 border border-blue-200">
-                                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
-                                <span>In Progress</span>
-                              </span>
-                            ) : (
-                              <span className="w-full py-1 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-bold flex items-center justify-center gap-1">
-                                <Lock className="w-3 h-3" />
-                                <span>Locked</span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-            </div>
-
-            {/* ============================================================
-                 ASYMMETRIC MAIN WORKSPACE (8:4 SPLIT)
-                 ============================================================ */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              
-              {/* Left Column (8 cols): Chronological Weekly Sprints */}
-              <div className="lg:col-span-8 space-y-6">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                  <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-blue-600" />
-                    <span>Weekly Learning Schedule &amp; Plan 46 Assignments</span>
-                  </h3>
-                  <span className="text-xs text-slate-500">
-                    Check off tasks to advance your Interactive Route Map
-                  </span>
-                </div>
-
-                {weeks.map((week) => (
-                  <div
-                    key={week.weekNumber}
-                    id={`week-card-${week.weekNumber}`}
-                    className={`bg-white rounded-3xl border transition-all p-6 sm:p-7 shadow-2xs ${
-                      focusedWeekNumber === week.weekNumber
-                        ? 'border-blue-500 ring-2 ring-blue-100 shadow-md'
-                        : 'border-slate-200/90 hover:border-slate-300'
-                    }`}
-                  >
-                    {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold font-mono">
-                            WEEK {week.weekNumber}
-                          </span>
-                          <span className="text-xs text-slate-500 font-medium">
-                            {week.category}
-                          </span>
-                        </div>
-                        <h4 className="text-base sm:text-lg font-bold text-slate-900">
-                          {week.title}
-                        </h4>
-                      </div>
-
-                      {/* Status indicator badge */}
-                      <div>
-                        {week.status === 'completed' ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>Milestone Passed ({week.testScore}%)</span>
-                          </span>
-                        ) : week.status === 'awaiting_test' ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                            <Award className="w-4 h-4 text-amber-600" />
-                            <span>Test Ready (Tasks Complete)</span>
-                          </span>
-                        ) : week.status === 'active' ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-                            <span>Current Focus</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">
-                            <Lock className="w-4 h-4" />
-                            <span>Prerequisites Locked</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Curated Video Lesson */}
-                    <div className="my-4 p-4 rounded-2xl bg-blue-50/60 border border-blue-100 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <PlayCircle className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <div className="text-[10px] uppercase font-bold text-blue-600 tracking-wider">
-                            Recommended Video Masterclass
-                          </div>
-                          <div className="text-xs sm:text-sm font-bold text-slate-900">
-                            {week.videoTitle}
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-xs font-mono font-bold text-slate-500 whitespace-nowrap">
-                        {week.videoDuration}
-                      </span>
-                    </div>
-
-                    {/* Weekly Tasks Checklist */}
-                    <div className="space-y-2 mb-5">
-                      <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                        Weekly Sprint Checkpoints:
-                      </div>
-                      {week.tasks.map((task) => (
-                        <div
-                          key={task.id}
-                          onClick={() => toggleTask(week.weekNumber, task.id)}
-                          className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                            task.completed
-                              ? 'bg-emerald-50/50 border-emerald-200/70 text-slate-900'
-                              : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={task.completed}
-                            onChange={() => {}} // Controlled by outer div click
-                            className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
-                          <span className={`text-xs ${task.completed ? 'line-through text-slate-400 font-medium' : 'font-semibold'}`}>
-                            {task.title}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Plan 46 Collegiate Assignment Chambers (Part A, Part B, Part C) */}
-                    <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      {/* Part A */}
-                      <button
-                        type="button"
-                        onClick={() => alert(`Downloading Part A Specification PDF for Week ${week.weekNumber}...`)}
-                        className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:bg-slate-100 text-left transition-all flex flex-col justify-between"
-                      >
-                        <div className="flex items-center gap-1.5 text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1">
-                          <FileDown className="w-3.5 h-3.5 text-blue-600" />
-                          <span>Part A: Theory Spec</span>
-                        </div>
-                        <div className="text-xs font-bold text-slate-800 line-clamp-1">
-                          {week.partATitle}
-                        </div>
-                        <span className="text-[10px] text-blue-600 font-semibold mt-2 flex items-center gap-1">
-                          Download PDF &rarr;
-                        </span>
-                      </button>
-
-                      {/* Part B */}
-                      <button
-                        type="button"
-                        onClick={() => { setActiveModalWeek(week); setShowPartBModal(true); }}
-                        className="p-3 rounded-xl bg-blue-50/50 border border-blue-200/60 hover:bg-blue-50 text-left transition-all flex flex-col justify-between"
-                      >
-                        <div className="flex items-center gap-1.5 text-blue-700 text-[10px] font-bold uppercase tracking-wider mb-1">
-                          <UploadCloud className="w-3.5 h-3.5 text-blue-600" />
-                          <span>Part B: Code Artifact</span>
-                        </div>
-                        <div className="text-xs font-bold text-slate-800 line-clamp-1">
-                          {week.partBTitle}
-                        </div>
-                        <span className="text-[10px] text-blue-700 font-semibold mt-2 flex items-center gap-1">
-                          Submit GitHub Repo &rarr;
-                        </span>
-                      </button>
-
-                      {/* Part C: Viva */}
-                      <button
-                        type="button"
-                        onClick={() => { setActiveModalWeek(week); setShowVivaModal(true); }}
-                        className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/60 hover:bg-emerald-50 text-left transition-all flex flex-col justify-between"
-                      >
-                        <div className="flex items-center gap-1.5 text-emerald-800 text-[10px] font-bold uppercase tracking-wider mb-1">
-                          <Mic className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Part C: Oral Viva</span>
-                        </div>
-                        <div className="text-xs font-bold text-slate-800 line-clamp-1">
-                          AI Oral Defense Chamber
-                        </div>
-                        <span className="text-[10px] text-emerald-700 font-semibold mt-2 flex items-center gap-1">
-                          Launch Voice Viva &rarr;
-                        </span>
-                      </button>
-                    </div>
-
-                  </div>
-                ))}
-              </div>
-
-              {/* Right Column (4 cols): Tactical HUD */}
-              <div className="lg:col-span-4 space-y-6">
-                
-                {/* Sprint Fast Navigator */}
-                <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                      Sprint Fast Navigator
-                    </h4>
-                    <span className="text-xs font-mono font-bold text-blue-600">
-                      Weekly Stops
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    {weeks.map((w) => {
-                      const isFocused = w.weekNumber === focusedWeekNumber;
-                      return (
-                        <button
-                          key={w.weekNumber}
-                          type="button"
-                          onClick={() => handleStationClick(w.weekNumber)}
-                          className={`w-full p-2.5 rounded-xl text-left flex items-center justify-between transition-all ${
-                            isFocused
-                              ? 'bg-blue-50 text-blue-900 font-bold border border-blue-200'
-                              : 'text-slate-600 hover:bg-slate-50'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 truncate">
-                            <span className={`w-5 h-5 rounded-full text-[10px] font-mono flex items-center justify-center font-bold ${
-                              w.status === 'completed'
-                                ? 'bg-emerald-600 text-white'
-                                : w.status === 'active'
-                                  ? 'bg-blue-600 text-white'
-                                  : 'bg-slate-200 text-slate-500'
-                            }`}>
-                              {w.weekNumber}
-                            </span>
-                            <span className="text-xs truncate">
-                              Week {w.weekNumber}: {w.title.split(' ')[0]}
-                            </span>
-                          </div>
-
-                          {w.status === 'completed' ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          ) : w.status === 'active' ? (
-                            <span className="text-[10px] text-blue-600 font-bold shrink-0">Active</span>
-                          ) : (
-                            <Lock className="w-3 h-3 text-slate-400 shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Academic Cohort Telemetry Strip */}
-                <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-                  <div className="text-xs font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100">
-                    Cohort Performance Matrix
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                      <div className="text-[10px] text-slate-500 font-semibold">Cumulative Merit</div>
-                      <div className="text-xl font-extrabold text-slate-900 mt-0.5">892 CMS</div>
-                      <span className="text-[10px] text-emerald-600 font-bold">+45 this sprint</span>
-                    </div>
-
-                    <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                      <div className="text-[10px] text-slate-500 font-semibold">Pace Multiplier</div>
-                      <div className="text-xl font-extrabold text-blue-600 mt-0.5">1.35x</div>
-                      <span className="text-[10px] text-blue-600 font-semibold">Ahead of baseline</span>
-                    </div>
-                  </div>
-
-                  <div className="p-3.5 bg-blue-50/70 rounded-2xl border border-blue-100 text-xs text-blue-900 flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong>Recruiter Readiness:</strong> Complete all 6 stations to auto-publish your verified Career Passport to corporate recruiters.
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-        )}
-
-        {/* VIEW 2: INTERACTIVE DEVELOPER ROADMAPS (ROADMAP.SH EXPLORER) */}
-        {activeView === 'explorer' && (
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-              <div>
-                <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-                  Community Curated Pathways
-                </span>
-                <h3 className="text-xl font-black text-slate-900">
-                  Interactive Developer Architecture Tree
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Visual prerequisite DAG graph showing exact technologies, syntax milestones, and industry tooling.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
-                {Object.keys(TRACK_CONFIGS).map((k) => (
-                  <Link
-                    key={k}
-                    to={`/roadmap?track=${k}`}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      trackKey === k
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {TRACK_CONFIGS[k].title.split(' ')[0]}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Visual SVG Topology Graph */}
-            <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 overflow-x-auto">
-              <div className="min-w-[650px] space-y-6">
-                
-                {/* Node Layer 1: Core Primitives */}
-                <div className="flex justify-center">
-                  <div className="p-3 bg-white rounded-xl border-2 border-blue-500 shadow-sm text-center max-w-xs w-full">
-                    <div className="text-[10px] font-bold text-blue-600 uppercase">Step 1: Core Primitives</div>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">Internet, HTML5, CSS3 &amp; Git</div>
-                  </div>
-                </div>
-
-                <div className="w-0.5 h-6 bg-blue-300 mx-auto" />
-
-                {/* Node Layer 2: JavaScript & TypeScript */}
-                <div className="flex justify-center">
-                  <div className="p-3 bg-white rounded-xl border-2 border-indigo-500 shadow-sm text-center max-w-xs w-full">
-                    <div className="text-[10px] font-bold text-indigo-600 uppercase">Step 2: Language Mastery</div>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">Modern ES6+, TypeScript &amp; OOP</div>
-                  </div>
-                </div>
-
-                <div className="w-0.5 h-6 bg-indigo-300 mx-auto" />
-
-                {/* Node Layer 3: Frameworks & State */}
-                <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
-                  <div className="p-3 bg-white rounded-xl border border-slate-300 shadow-2xs text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Client Architecture</div>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">React.js &amp; Tailwind CSS</div>
-                  </div>
-                  <div className="p-3 bg-white rounded-xl border border-slate-300 shadow-2xs text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Server Runtime</div>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">Node.js, Express &amp; Libuv</div>
-                  </div>
-                </div>
-
-                <div className="w-0.5 h-6 bg-slate-300 mx-auto" />
-
-                {/* Node Layer 4: Persistence & Cloud */}
-                <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
-                  <div className="p-3 bg-white rounded-xl border border-slate-300 shadow-2xs text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Persistence Layer</div>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">PostgreSQL &amp; Redis Caching</div>
-                  </div>
-                  <div className="p-3 bg-white rounded-xl border border-slate-300 shadow-2xs text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Infrastructure</div>
-                    <div className="text-xs font-bold text-slate-900 mt-0.5">Docker &amp; CI/CD Pipelines</div>
-                  </div>
-                </div>
-
-                <div className="w-0.5 h-6 bg-slate-300 mx-auto" />
-
-                {/* Final Node: Capstone */}
-                <div className="flex justify-center">
-                  <div className="p-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl shadow-md text-center max-w-xs w-full">
-                    <div className="text-[10px] font-bold text-blue-200 uppercase tracking-wider">Target Objective</div>
-                    <div className="text-xs font-black mt-0.5">Verifiable Disheera Career Passport &bull; Job Ready</div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        )}
-
+        <div className="flex flex-wrap items-center gap-2">
+          <AnimatedTabs
+            activeTab={viewMode}
+            onChange={(v) => setViewMode(v as 'sprints' | 'explorer')}
+            variant="pill"
+            tabs={[
+              { id: 'sprints', label: 'Personal Roadmap' },
+              { id: 'explorer', label: 'Developer Explorer' },
+            ]}
+          />
+          <AnimatedButton variant="outline" onClick={handleStreakAlert} disabled={sendingNudge}>
+            <Bell className="w-3.5 h-3.5 text-[#2563EB]" /> {sendingNudge ? 'Sending...' : 'Streak Alert'}
+          </AnimatedButton>
+          <AnimatedButton variant="outline" onClick={() => setPopup('whatsapp')}>
+            <Send className="w-3.5 h-3.5 text-[#047857]" /> WhatsApp Notes
+          </AnimatedButton>
+          <AnimatedButton variant="outline" onClick={() => setPopup('leaderboard')}>
+            <Trophy className="w-4 h-4 text-[#D97706]" /> Leaderboard
+          </AnimatedButton>
+          <AnimatedButton variant="outline" onClick={() => setPopup('devTopic')}>
+            Developer Tree Topic Modal
+          </AnimatedButton>
+          <button
+            type="button"
+            onClick={() => setPopup('abandon')}
+            className="min-h-[42px] px-3 rounded-xl border border-[#FECACA] bg-white text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+          >
+            Abandon Track
+          </button>
+        </div>
       </div>
 
-      {/* MODAL: SUBMIT PART B CODE ARTIFACT */}
-      {showPartBModal && activeModalWeek && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-scaleIn">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                  <UploadCloud className="w-4 h-4" />
+      {/* Sprint Progress Telemetry Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Sprint Completion</div>
+          <div className="font-heading text-2xl font-bold text-[#2563EB]">
+            <AnimatedNumber value={completedCount} /> / {weeks.length} Weeks
+          </div>
+          <div className="text-xs text-[#059669] font-medium">
+            {Math.round((completedCount / Math.max(1, weeks.length)) * 100)}% Track Velocity
+          </div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Guided Lab Hours</div>
+          <div className="font-heading text-2xl font-bold text-[#0F172A]">
+            {verifiedHours} / {totalHours} hrs
+          </div>
+          <div className="text-xs text-[#475569]">Hands-on specs + CI builds</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Unlock Gate Rule</div>
+          <div className="font-heading text-2xl font-bold text-[#059669]">&ge; 70% Quiz</div>
+          <div className="text-xs text-[#475569]">Anti-Cheat proctored sprint gate</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-1">
+          <div className="font-mono text-[11px] uppercase text-[#475569]">Pro Access Gate</div>
+          <div className="font-heading text-2xl font-bold text-[#0F172A]">
+            {hasProAccess ? 'Unlocked' : 'Standard'}
+          </div>
+          <div className="text-xs text-[#475569]">
+            {hasProAccess ? 'Full Viva & Lab Retries Active' : 'Starter Tier · Core Sprints Free'}
+          </div>
+        </div>
+      </div>
+
+      {toastMsg && (
+        <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs font-semibold text-[#065F46] flex items-center justify-between">
+          <span>{toastMsg}</span>
+          <button type="button" onClick={() => setToastMsg(null)} className="underline text-[#047857] cursor-pointer">
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Career Track Tabs */}
+      <div className="p-2 rounded-xl bg-white border border-[#E2E8F0] flex flex-wrap gap-2" role="tablist">
+        {Object.entries(ROADMAP_TRACKS).map(([key, t]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={trackKey === key}
+            onClick={() => { setActiveTrack(key); navigate(`/roadmap?track=${key}`); }}
+            className={`min-h-[42px] px-4 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              trackKey === key ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]'
+            }`}
+          >
+            {t.title}
+          </button>
+        ))}
+      </div>
+
+      {/* Route Map Highway Stepper */}
+      <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0]">
+        <div className="flex items-center justify-between text-xs font-mono text-[#475569] mb-3">
+          <span className="font-bold text-[#0F172A]">ROUTE MAP HIGHWAY</span>
+          <span className="text-[#2563EB] font-semibold">
+            {completedCount} / {weeks.length} COMPLETED
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {weeks.map((wk) => (
+            <button
+              key={wk.week}
+              type="button"
+              onClick={() => setSelectedWeek(wk.week)}
+              className={`p-3 rounded-xl border text-left text-xs font-semibold cursor-pointer transition-colors ${
+                wk.status === 'completed'
+                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
+                  : wk.status === 'active'
+                    ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8]'
+                    : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span>Wk 0{wk.week}</span>
+                {wk.status === 'completed' ? (
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                ) : wk.status === 'locked' ? (
+                  <Lock className="w-3.5 h-3.5" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+              </div>
+              <div className="truncate mt-0.5">{wk.skill}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {viewMode === 'explorer' ? (
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-[#0F172A] m-0">Interactive Developer Roadmap Explorer Tree</h2>
+              <p className="text-xs text-[#475569] m-0 mt-1">
+                Click any engineering node to inspect official RFC/MDN references and architectural specs.
+              </p>
+            </div>
+            <span className="font-mono text-xs text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-1 rounded-full">
+              8 Core Nodes Indexed
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              ['HTTP & REST Contracts', 'Core Protocol · Idempotency & Status Codes', '/assets/tech-logos/custom/nextjs.svg'],
+              ['TypeScript Strict Mode', 'Static Types · Generic Discriminated Unions', '/assets/tech-logos/languages/typescript.svg'],
+              ['Express + Zod Guards', 'Runtime Schema · Trust Boundary Validation', '/assets/tech-logos/frameworks/nodejs.svg'],
+              ['PostgreSQL B-Tree Index', 'Relational SQL · Composite Index & ACID', '/assets/tech-logos/databases/postgresql.svg'],
+              ['React Fiber & Hooks', 'Frontend · Memoization & State Ownership', '/assets/tech-logos/frameworks/react.svg'],
+              ['Container Hardening', 'DevOps · Multi-Stage Docker Builds', '/assets/tech-logos/cloud/docker.svg'],
+              ['Python Asyncio & RAG', 'AI Systems · Hybrid Vector + BM25 Search', '/assets/tech-logos/languages/python.svg'],
+              ['OWASP API Security', 'AppSec · JWT Rotation & Rate Limiting', '/assets/tech-logos/custom/cybersecurity.svg'],
+            ].map(([topic, kind, logo]) => (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => setPopup('devTopic')}
+                className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB] hover:bg-[#EFF6FF] text-left space-y-2 cursor-pointer transition-colors"
+              >
+                <img src={logo} alt="" className="w-6 h-6" />
+                <div className="text-sm font-bold text-[#0F172A]">{topic}</div>
+                <div className="text-xs text-[#475569]">{kind}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {weeks.map((wk) => {
+            const taskList = wk.tasks || [];
+            const doneTasks = taskList.filter((t) => t.done).length;
+            return (
+              <div
+                key={wk.week}
+                className={`relative p-5 sm:p-6 rounded-2xl bg-white border flex flex-col justify-between gap-4 transition-colors overflow-hidden ${
+                  wk.status === 'active'
+                    ? 'border-[#2563EB] shadow-[0_8px_22px_rgba(37,99,235,0.08)]'
+                    : wk.status === 'completed'
+                      ? 'border-[#A7F3D0]'
+                      : 'border-[#E2E8F0]'
+                }`}
+              >
+                {wk.status === 'active' && <BorderBeam size={140} duration={15} colorFrom="#2563EB" colorTo="#10B981" />}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                    <span className="font-bold text-[#2563EB] inline-flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5" /> WEEK 0{wk.week}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#475569] inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {wk.hours}h · {wk.videoDuration}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-semibold ${
+                          wk.status === 'completed'
+                            ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
+                            : wk.status === 'active'
+                              ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]'
+                              : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]'
+                        }`}
+                      >
+                        {wk.status.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    {SKILL_LOGOS[wk.skill] && (
+                      <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0">
+                        <img src={SKILL_LOGOS[wk.skill]} alt="" className="w-6 h-6" />
+                      </div>
+                    )}
+                    <div>
+                      <h2 className="font-heading text-lg font-bold text-[#0F172A] m-0 leading-snug">{wk.title}</h2>
+                      <div className="text-xs text-[#475569] mt-0.5">
+                        Focus Skill: <strong className="text-[#0F172A]">{wk.skill}</strong>
+                        {wk.videoVerified ? ' · Video Verified ✓' : ''}
+                        {wk.rubricScore ? ` · 4D Rubric ${wk.rubricScore}/100` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                      <div className="font-mono text-[10px] font-bold uppercase text-[#2563EB]">Part A · Architecture</div>
+                      <div className="text-[#334155] mt-1">{wk.partA}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                      <div className="font-mono text-[10px] font-bold uppercase text-[#059669]">Part B · Build Deliverable</div>
+                      <div className="text-[#334155] mt-1">{wk.partB}</div>
+                    </div>
+                  </div>
+
+                  {taskList.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#475569]">
+                        <span>SPRINT TASKS</span>
+                        <span>{doneTasks}/{taskList.length} Done</span>
+                      </div>
+                      {taskList.map((task) => (
+                        <button
+                          key={task.id}
+                          type="button"
+                          disabled={wk.status === 'locked'}
+                          onClick={() => toggleWeekTask(trackKey, wk.week, task.id)}
+                          className="w-full p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-left text-xs flex items-center gap-2.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          <span
+                            className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                              task.done ? 'bg-[#059669] border-[#059669] text-white' : 'bg-white border-[#94A3B8]'
+                            }`}
+                          >
+                            {task.done && '✓'}
+                          </span>
+                          <span className={task.done ? 'line-through text-[#64748B]' : 'text-[#0F172A] font-medium'}>
+                            {task.title}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Submit Code Artifact</h3>
-                  <p className="text-xs text-slate-500">Week {activeModalWeek.weekNumber} &bull; {activeModalWeek.title}</p>
+
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    disabled={wk.status === 'locked'}
+                    onClick={() => { setSelectedWeek(wk.week); setPopup('video'); }}
+                    className="min-h-[40px] flex-1 px-3 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <Video className="w-3.5 h-3.5" /> Video Chamber
+                  </button>
+                  <button
+                    type="button"
+                    disabled={wk.status === 'locked'}
+                    onClick={() => { setSelectedWeek(wk.week); setPopup('weeklyTest'); }}
+                    className="min-h-[40px] px-3.5 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] text-xs font-semibold disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    Quiz
+                  </button>
+                  <button
+                    type="button"
+                    disabled={wk.status === 'locked'}
+                    onClick={() => { setSelectedWeek(wk.week); setPopup('assignment'); }}
+                    className="min-h-[40px] px-3.5 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] text-xs font-semibold disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    4D Rubric
+                  </button>
                 </div>
               </div>
-              <button
-                onClick={() => setShowPartBModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            );
+          })}
+        </div>
+      )}
 
-            <form onSubmit={handleSubmitArtifact} className="space-y-4">
+      {/* Focus Video Chamber */}
+      <ModalSheet open={popup === 'video'} onClose={() => setPopup(null)} kicker={`FOCUS VIDEO CHAMBER · Week 0${activeWeekObj.week}`} title="Curated Weekly Explanation & Concept Check" size="xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-7 space-y-3">
+            <div className="aspect-video rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex flex-col items-center justify-center p-6 text-center">
+              <PlayCircle className="w-12 h-12 text-[#2563EB] mb-2" />
+              <div className="font-heading font-bold text-[#0F172A]">Part {lessonPart}: {activeWeekObj.video}</div>
+              <div className="text-xs text-[#475569] mt-1">Watch Timer: 08:42 / {activeWeekObj.videoDuration} · Anti-Skip Enforced</div>
+            </div>
+            <div className="flex gap-2">
+              {[1, 2, 3].map((p) => (
+                <button key={p} type="button" onClick={() => setLessonPart(p)} className={`flex-1 min-h-[38px] rounded-lg border text-xs font-semibold cursor-pointer ${lessonPart === p ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0]'}`}>
+                  Part 0{p}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="lg:col-span-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+            <div className="font-mono text-xs font-bold text-[#2563EB]">MANDATORY CONCEPT CHECK</div>
+            <p className="text-xs text-[#334155] m-0">Complete topic reflection (&ge; 12 chars) to stamp Week 0{activeWeekObj.week} mastery.</p>
+            <textarea rows={3} value={reflection} onChange={(e) => setReflection(e.target.value)} aria-label="Topic reflection summary" className="w-full p-2.5 rounded-lg border border-[#CBD5E1] bg-white text-xs text-[#0F172A]" />
+            <AnimatedButton className="w-full" onClick={() => {
+              if (reflection.trim().length < 12) { setToastMsg('Write at least 12 characters of technical reflection first.'); return; }
+              markWeekVideoVerified(trackKey, activeWeekObj.week);
+              setToastMsg(`Week 0${activeWeekObj.week} Video Chamber verified cleanly! You may now pass the Weekly Unlock Quiz.`);
+              setPopup(null);
+            }}>
+              Verify Video Completion
+            </AnimatedButton>
+          </div>
+        </div>
+      </ModalSheet>
+
+      {/* Weekly Milestone Test with Proctoring Telemetry */}
+      <ModalSheet open={popup === 'weeklyTest'} onClose={() => setPopup(null)} kicker={`MILESTONE ASSESSMENT · Week 0${activeWeekObj.week} Unlock Gate`} title="Week Milestone Quiz (70% Unlock Gate)">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between text-xs font-mono p-2.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8]">
+            <span>Proctoring Armed: Clipboard &amp; Focus Lock Active</span>
+            <span>Strikes: {antiCheat.strikeCount}/3</span>
+          </div>
+          {antiCheat.activeStrikeModal !== null && (
+            <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs font-semibold text-[#92400E] flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 shrink-0" /> {antiCheat.lastViolationMessage}
+            </div>
+          )}
+          <p className="text-sm font-semibold text-[#0F172A] m-0">
+            In Week 0{activeWeekObj.week} ({activeWeekObj.skill}), why should external webhook bodies be parsed with strict schema validation?
+          </p>
+          <div className="space-y-2 text-xs">
+            {[
+              'To reject malformed fields cleanly at the trust boundary before DB writes execute',
+              'To disable HTTPS certificate verification on local routes',
+              'To increase client bundle size automatically',
+            ].map((opt, idx) => (
+              <button key={opt} type="button" onClick={() => setQuizAnswer(idx)} className={`w-full p-3 rounded-xl border text-left cursor-pointer ${quizAnswer === idx ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1D4ED8] font-semibold' : 'bg-[#F8FAFC] border-[#E2E8F0]'}`}>
+                {opt}
+              </button>
+            ))}
+          </div>
+          <AnimatedButton
+            disabled={antiCheat.isLocked}
+            onClick={() => {
+              if (quizAnswer === 0) {
+                passWeekQuiz(trackKey, activeWeekObj.week);
+                setToastMsg(`Milestone Passed (100%)! Week 0${activeWeekObj.week} completed & Week 0${Math.min(weeks.length, activeWeekObj.week + 1)} unlocked.`);
+              } else {
+                setToastMsg('Score below 70%. Select the boundary-validation option and retry to unlock.');
+              }
+              setPopup(null);
+            }}
+          >
+            Submit Weekly Quiz &amp; Unlock Next Sprint
+          </AnimatedButton>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet open={popup === 'whatsapp'} onClose={() => setPopup(null)} kicker="WHATSAPP CURRICULUM DISPATCH" title={`Send Week ${selectedWeek} Study Notes to WhatsApp`}>
+        <div className="space-y-4 text-xs text-[#334155]">
+          <p className="m-0">Enter your WhatsApp mobile number with country code to receive Week {selectedWeek}&apos;s cheat sheet PDF.</p>
+          <input value={whatsAppPhone} onChange={(e) => setWhatsAppPhone(e.target.value)} aria-label="WhatsApp phone" className="w-full min-h-[42px] px-3 rounded-lg border border-[#CBD5E1] font-mono text-[#0F172A]" />
+          <AnimatedButton onClick={async () => {
+            const msg = await sendWhatsAppNotes(selectedWeek, whatsAppPhone);
+            setToastMsg(msg);
+            setPopup(null);
+          }}>
+            Send Notes to WhatsApp
+          </AnimatedButton>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet open={popup === 'devTopic'} onClose={() => setPopup(null)} kicker="DEVELOPER EXPLORER · devRoadmapTopicModal" title="HTTP, REST Contracts & Stateless Auth">
+        <div className="space-y-3 text-xs text-[#334155]">
+          <p className="m-0">Aligned with roadmap.sh community developer guide and vetted official MDN / RFC references.</p>
+          <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-semibold inline-flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4" /> Covered in Week 02 Sprint &amp; 4D Code Assignment
+          </div>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet open={popup === 'assignment'} onClose={() => setPopup(null)} kicker={`4D COLLEGIATE RUBRIC · Week 0${activeWeekObj.week}`} title="Submit Practical Sprint Assignment" size="xl">
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            {['1. Brief & Rubric', '2. Submit Git Repo', '3. AI AST Review', '4. Score Breakdown'].map((tab) => (
+              <div key={tab} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] font-semibold text-[#0F172A]">{tab}</div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input value={repoInput} onChange={(e) => setRepoInput(e.target.value)} aria-label="GitHub repository URL" className="flex-1 min-h-[42px] px-3 rounded-lg border border-[#CBD5E1] font-mono text-xs" />
+            <AnimatedButton onClick={async () => {
+              const sc = await submitWeekAssignment(trackKey, activeWeekObj.week, repoInput);
+              setToastMsg(`GitHub repository analyzed under 4D Rubric: Score ${sc}/100 stamped on Week 0${activeWeekObj.week}!`);
+              setPopup(null);
+            }}>
+              Evaluate GitHub AST Repo
+            </AnimatedButton>
+          </div>
+        </div>
+      </ModalSheet>
+
+      <ModalSheet open={popup === 'leaderboard'} onClose={() => setPopup(null)} kicker="NATIONAL MERIT RANKINGS · leaderboardModal" title="Privacy-Safe Cohort Leaderboard" size="lg">
+        <div className="divide-y divide-[#E2E8F0] text-xs">
+          {state.cohort.map((c, idx) => (
+            <div key={c.id} className="py-2.5 flex items-center justify-between">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  GitHub Public Repository URL
-                </label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://github.com/your-username/repo-name"
-                  value={githubRepoUrl}
-                  onChange={(e) => setGithubRepoUrl(e.target.value)}
-                  className="w-full px-3 py-2 text-xs text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 outline-none"
-                />
+                <span className="font-mono font-bold text-[#2563EB] mr-2">#{idx + 1}</span>
+                <span className="font-semibold text-[#0F172A]">{c.name}</span>
+                <span className="text-[#475569]"> · {c.branch} (emails masked for DPDP privacy)</span>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Commit SHA / Tag (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. main or 55268be"
-                  className="w-full px-3 py-2 text-xs text-slate-900 font-mono bg-white border border-slate-300 rounded-xl focus:border-blue-600 outline-none"
-                />
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/70 text-xs text-slate-600 space-y-1">
-                <div className="font-bold text-slate-800">Automated Linter Verification:</div>
-                <p className="text-[11px]">
-                  Disheera bot will inspect cyclomatic complexity, test coverage (&gt;75%), and clean dependency manifests.
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPartBModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs"
-                >
-                  Verify &amp; Stamp Artifact
-                </button>
-              </div>
-            </form>
-          </div>
+              <span className="font-mono font-bold text-[#059669]">CMS {c.cms}</span>
+            </div>
+          ))}
         </div>
-      )}
+      </ModalSheet>
 
-      {/* MODAL: PART C AI ORAL VIVA DEFENSE SIMULATOR */}
-      {showVivaModal && activeModalWeek && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 animate-scaleIn">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                  <Mic className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">AI Oral Viva Defense Chamber</h3>
-                  <p className="text-xs text-slate-500">Week {activeModalWeek.weekNumber} &bull; Code Author Verification</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowVivaModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 bg-emerald-50/70 border border-emerald-100 rounded-xl mb-4">
-              <div className="text-xs font-bold text-emerald-900 mb-1">Defense Interrogation Protocol:</div>
-              <p className="text-[11px] text-emerald-800 leading-relaxed">
-                You will be presented with 3 code-grounded architectural questions about your submission. You have <strong>15s preparation</strong> and <strong>45s speech burst</strong> to defend your design choices. Linguistic equity supported (English / Hinglish).
-              </p>
-            </div>
-
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 mb-5 text-center">
-              <div className="w-14 h-14 rounded-full bg-blue-50 border-2 border-blue-600 flex items-center justify-center text-blue-600 mx-auto mb-2">
-                <Mic className="w-6 h-6 animate-pulse" />
-              </div>
-              <div className="text-xs font-bold text-slate-900">Microphone Check Ready</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">Real-time speech-to-text with semantic evaluation</div>
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowVivaModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-xl"
-              >
-                Close
-              </button>
-              <Link
-                to="/passport"
-                onClick={() => setShowVivaModal(false)}
-                className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs flex items-center gap-1.5"
-              >
-                <span>Enter Viva Examination Room</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal 3: WhatsApp Notes Dispatcher */}
-      {showWhatsAppModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl max-w-md w-full p-6 animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-              <div className="flex items-center gap-2 text-emerald-600 font-bold text-sm">
-                <Phone className="w-4 h-4" />
-                <span>Send Week {focusedWeekNumber} Notes to WhatsApp</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowWhatsAppModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSendWhatsAppNotes} className="space-y-4">
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Enter your WhatsApp mobile number (with country code, e.g. +91 9876543210) to receive Week {focusedWeekNumber}&apos;s verified curriculum cheat sheet and milestone study guide.
-              </p>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  WhatsApp Mobile Number
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="+91 98765 43210"
-                  value={whatsAppPhone}
-                  onChange={(e) => setWhatsAppPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-mono"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowWhatsAppModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={sendingWhatsApp}
-                  className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs flex items-center gap-1.5"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>{sendingWhatsApp ? 'Sending...' : 'Send to WhatsApp'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal 4: Abandon Route Confirmation Modal */}
-      {showAbandonModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl max-w-md w-full p-6 animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-              <div className="flex items-center gap-2 text-rose-600 font-bold text-sm">
-                <AlertTriangle className="w-4 h-4" />
-                <span>Abandon Current Career Route?</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAbandonModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 mb-5">
-              <p className="text-xs font-semibold text-slate-900">
-                Are you sure you want to abandon the <span className="text-blue-600 font-bold">{activeRoadmapTitle || trackData.title}</span> track?
-              </p>
-              <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-800 leading-relaxed">
-                <ShieldCheck className="w-4 h-4 inline-block mr-1 text-emerald-600" />
-                <strong>Your evidence is safe:</strong> All verified skills, quiz attempts, and milestone test scores remain permanently saved on your profile.
-              </div>
-              <p className="text-xs text-slate-500">
-                Abandoning frees your account to enroll in a new career route. You can explore career recommendations and enroll in another path immediately.
-              </p>
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAbandonModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-xl"
-              >
-                Keep Learning
-              </button>
-              <button
-                type="button"
-                onClick={handleAbandonRoute}
-                disabled={abandoningRoute}
-                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs flex items-center gap-1.5"
-              >
-                <AlertTriangle className="w-3.5 h-3.5" />
-                <span>{abandoningRoute ? 'Abandoning...' : 'Confirm & Abandon Route'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      <ModalSheet
+        open={popup === 'abandon'}
+        onClose={() => setPopup(null)}
+        kicker="ROUTE LIFECYCLE · confirmAbandonTrack"
+        title="Abandon Active Career Track?"
+        footer={
+          <button
+            type="button"
+            onClick={async () => {
+              await abandonActiveTrack();
+              setPopup(null);
+              navigate('/recommendations');
+            }}
+            className="min-h-[42px] px-5 rounded-xl bg-[#DC2626] text-white text-xs font-semibold cursor-pointer"
+          >
+            Confirm &amp; Reset Track
+          </button>
+        }
+      >
+        <p className="m-0 text-sm text-[#334155]">
+          Abandoning calls <code>/api/roadmaps/current/abandon</code> and returns you to Career Atlas while preserving all verified skills in your Career Passport.
+        </p>
+      </ModalSheet>
     </div>
   );
 };
+
+export default RoadmapPage;

@@ -451,10 +451,9 @@ exports.verifyCodeSolution = async (req, res) => {
     // Run test functions or pattern assertions defined in the challenge
     for (const tc of challenge.testCases) {
       let tcPass = false;
-      if (tc.testFn) {
+      if (typeof tc.testFn === 'function') {
         try {
-          const evalFn = new Function('input', `return (${tc.testFn})(input)`);
-          tcPass = Boolean(evalFn(submittedCode));
+          tcPass = Boolean(tc.testFn(submittedCode));
         } catch (e) {
           tcPass = false;
         }
