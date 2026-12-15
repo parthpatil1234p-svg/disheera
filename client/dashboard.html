@@ -196,7 +196,7 @@
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
 
   <link rel="stylesheet" href="css/tokens.css">
-
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 
 
@@ -1052,7 +1052,7 @@
 
                 <div class="d-flex align-items-center gap-3 flex-wrap">
 
-                  <a href="roadmap.html" class="btn btn-navy btn-sm px-4 py-2 fw-semibold" id="btnGoToRoadmap">
+                  <a href="roadmap.html" class="btn cp-btn-primary vui-shine-btn btn-sm px-4 py-2 fw-semibold" id="btnGoToRoadmap">
 
                     <i class="bi bi-map-fill me-1"></i> Open Full Roadmap
 
@@ -1074,45 +1074,53 @@
 
 
 
-          <!-- Journey Marker Progress Gauge Container (Normal 2D SVG) -->
+          <!-- Journey Marker Progress Gauge Container (21st.dev Radial Tick-Gauge + VUI Spotlight) -->
 
           <div class="col-lg-4">
 
-            <div class="journey-canvas-card p-4 rounded-3 text-center position-relative overflow-hidden d-flex flex-column align-items-center justify-content-between h-100">
+            <div class="journey-canvas-card vui-bento-card vui-border-beam p-4 text-center position-relative d-flex flex-column align-items-center justify-content-between h-100">
 
-              <div class="w-100">
+              <div class="w-100 d-flex align-items-center justify-content-between mb-1">
 
-                <div class="d-flex align-items-center justify-content-between w-100 mb-2">
+                <span class="d-inline-flex align-items-center gap-2 fw-bold text-ink small" style="font-family: 'Outfit', sans-serif;">
 
-                  <span class="text-teal font-monospace small fw-bold">
+                  <span class="vui-bento-icon" style="width: 30px; height: 30px; border-radius: 9px; font-size: 0.85rem;"><i class="bi bi-speedometer2"></i></span>
 
-                    <i class="bi bi-speedometer2 me-1"></i> Readiness Gauge
+                  Readiness Gauge
 
-                  </span>
+                </span>
 
-                  <span class="text-secondary font-monospace fw-bold text-uppercase" style="font-size: 0.75rem;">
+                <span class="text-secondary fw-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.06em;">
 
-                    ROADMAP PROGRESS
+                  Roadmap Progress
 
-                  </span>
+                </span>
+
+              </div>
+
+              <div id="progress-orb" class="w-100 my-auto py-1" style="min-height: 180px;">
+
+                <!-- Populated dynamically via initProgressOrb (21st.dev Radial Tick-Gauge) -->
+
+              </div>
+
+              <div class="w-100 pt-2 border-top border-line">
+
+                <div class="w-100 rounded-pill overflow-hidden mb-2" style="height: 6px; background: #F1F5F9;">
+
+                  <div data-vui-gauge-bar class="h-100 rounded-pill" style="width: 0%; background: linear-gradient(90deg, #2563EB, #10B981); transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);"></div>
 
                 </div>
 
-              </div>
+                <div class="d-flex justify-content-between text-muted" style="font-size: 0.7rem; font-weight: 500;">
 
+                  <span>Start</span>
 
+                  <span>50% Core</span>
 
-              <div id="progress-orb" class="w-100 my-auto py-2" style="min-height: 180px;">
+                  <span>100% Ready</span>
 
-                <!-- Populated dynamically via initProgressOrb (Normal 2D SVG) -->
-
-              </div>
-
-
-
-              <div class="text-muted small mt-2" style="font-size: 0.75rem;">
-
-                Milestone track • 0% to 100% roadmap completion
+                </div>
 
               </div>
 
@@ -2051,14 +2059,10 @@
                 <div>
 
                   <h3 class="h5 fw-bold text-ink mb-0">
-
-                    <i class="bi bi-check2-square text-teal me-2"></i>
-
+                    <i class="bi bi-list-check text-teal me-2"></i>
                     Next Priority Tasks
-
                   </h3>
-
-                  <p class="text-muted small mb-0">Directly mark completed milestones from your active route</p>
+                  <p class="text-muted small mb-0">Upcoming milestones from your active roadmap &mdash; verify &amp; complete inside each week</p>
 
                 </div>
 
@@ -2425,343 +2429,195 @@
 
 
     <!-- AI Interactive Mock Interview Chamber Modal -->
-
     <div class="modal fade" id="mockInterviewModal" tabindex="-1" aria-labelledby="mockInterviewModalLabel" aria-hidden="true" data-bs-backdrop="static">
-
-      <div class="modal-dialog modal-lg modal-dialog-centered">
-
-        <div class="modal-content border-line bg-white shadow-md">
-
-          <div class="modal-header border-bottom border-line">
-
-            <div class="d-flex align-items-center gap-2">
-
-              <span class="chamber-live-badge">
-
-                <span class="chamber-beacon-dot"></span> AI INTERVIEW CHAMBER
-
-              </span>
-
-              <h2 class="modal-title h5 fw-bold text-ink mb-0" id="mockInterviewModalLabel">Live Technical &amp; Behavioral Interview</h2>
-
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-line bg-white shadow-md rounded-4 overflow-hidden">
+          <div class="modal-header border-bottom border-line px-4 py-3 bg-white">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <div class="vui-modal-icon flex-shrink-0" aria-hidden="true">
+                <i class="bi bi-mic-fill"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="modal-title h5 fw-bold text-ink mb-0" id="mockInterviewModalLabel">Mock Interview Practice</h2>
+                <div class="vui-interview-roleline text-truncate">
+                  <span class="text-secondary">Target Role:</span>
+                  <strong class="text-primary" id="interviewTargetRole">Full-Stack Developer</strong>
+                </div>
+              </div>
             </div>
-
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="btnCloseMockInterview"></button>
-
+            <div class="d-flex align-items-center gap-2 ms-auto">
+              <div class="chamber-progress-chip font-monospace">
+                <i class="bi bi-layers me-1 text-primary"></i>
+                <span id="interviewProgressText">Question 1 of 3</span>
+              </div>
+              <button type="button" class="btn-close ms-1" data-bs-dismiss="modal" aria-label="Close" id="btnCloseMockInterview"></button>
+            </div>
           </div>
 
-
-
-          <div class="modal-body p-4">
-
-            <!-- Chamber Header / Status -->
-
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom border-line flex-wrap gap-2">
-
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-
-                <div class="chamber-meta-chip">
-
-                  <span class="chamber-meta-label">TARGET ROLE:</span>
-
-                  <strong class="chamber-meta-val text-primary" id="interviewTargetRole">Full-Stack Developer</strong>
-
+          <div class="modal-body p-3 bg-white">
+            <!-- Voice Controls + Question Bento Card -->
+            <div class="vui-bento-card vui-border-beam interview-hud-card p-3 mb-2.5">
+              <div class="d-flex align-items-center justify-content-between gap-2 pb-2 mb-2.5 border-bottom border-line flex-wrap">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="badge chamber-category-badge" id="questionCategoryBadge">Technical Deep Dive</span>
+                  <div class="interview-audio-spectrum d-none" id="interviewAudioSpectrum" aria-hidden="true">
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                    <div class="spectrum-bar"></div>
+                  </div>
                 </div>
 
-                <div class="chamber-progress-chip font-monospace">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <div class="d-flex align-items-center voice-select-pill">
+                    <i class="bi bi-soundwave text-primary" style="font-size: 0.92rem;" aria-hidden="true"></i>
+                    <label for="interviewVoiceSelector" class="visually-hidden">Interviewer Voice Persona</label>
+                    <select class="chamber-voice-select" id="interviewVoiceSelector" title="Select interviewer voice">
+                      <option value="Joanna" selected>Joanna (US Recruiter)</option>
+                      <option value="Matthew">Matthew (Tech Lead)</option>
+                      <option value="Amy">Amy (British Lead)</option>
+                      <option value="Brian">Brian (Principal Architect)</option>
+                      <option value="browser_natural">Browser Neural Voice</option>
+                    </select>
+                  </div>
 
-                  <i class="bi bi-terminal-split me-1 text-primary"></i>
-
-                  <span id="interviewProgressText">Question 1 of 3</span>
-
+                  <button type="button" class="btn cp-btn-outline btn-sm px-3 d-inline-flex align-items-center gap-1.5" id="btnSpeakQuestion" title="Listen to the interviewer ask this question">
+                    <span class="audio-wave-anim d-none" id="audioWaveBars" aria-hidden="true">
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                      <span class="wave-bar"></span>
+                    </span>
+                    <i class="bi bi-volume-up-fill text-primary" id="btnSpeakIcon"></i>
+                    <span id="btnSpeakText">Read Question</span>
+                  </button>
                 </div>
-
               </div>
-
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-
-                <!-- Natural Human Voice Selector -->
-
-                <div class="d-flex align-items-center voice-select-pill">
-
-                  <i class="bi bi-soundwave text-primary me-1.5" style="font-size: 0.95rem;"></i>
-
-                  <label for="interviewVoiceSelector" class="visually-hidden">Interviewer Voice Persona</label>
-
-                  <select class="chamber-voice-select" id="interviewVoiceSelector" title="Select natural human interviewer voice">
-
-                    <option value="Joanna" selected>✨ Joanna (Natural US Recruiter)</option>
-
-                    <option value="Matthew">👨 Matthew (Senior Tech Lead)</option>
-
-                    <option value="Amy">👩 Amy (British Tech Lead)</option>
-
-                    <option value="Brian">🇬🇧 Brian (Principal Architect)</option>
-
-                    <option value="browser_natural">🌐 Browser Neural Voice</option>
-
-                  </select>
-
-                </div>
-
-
-
-                <!-- Speak / Stop Question Button -->
-
-                <button type="button" class="btn cp-btn-outline btn-sm px-3 d-inline-flex align-items-center gap-1.5" id="btnSpeakQuestion" title="Play natural AI Interviewer voice">
-
-                  <span class="audio-wave-anim d-none" id="audioWaveBars" aria-hidden="true">
-
-                    <span class="wave-bar"></span>
-
-                    <span class="wave-bar"></span>
-
-                    <span class="wave-bar"></span>
-
-                    <span class="wave-bar"></span>
-
-                  </span>
-
-                  <i class="bi bi-volume-up-fill text-primary" id="btnSpeakIcon"></i>
-
-                  <span id="btnSpeakText">Read Question</span>
-
-                </button>
-
-              </div>
-
-            </div>
-
-
-
-            <!-- Question Prompt Box -->
-
-            <div class="interview-hud-card p-3 mb-4">
 
               <!-- Loading state inside prompt box -->
-
               <div id="interviewQuestionLoading" class="text-center py-4 d-none">
-
-                <div class="spinner-border text-primary mb-2" role="status" style="width: 2rem; height: 2rem;" aria-label="Loading question..."></div>
-
-                <div class="text-secondary small">AI Interviewer is formulating technical scenarios based on your verified skills...</div>
-
+                <div class="spinner-border text-primary mb-2" role="status" style="width: 1.75rem; height: 1.75rem;" aria-label="Loading question..."></div>
+                <div class="text-secondary small">Preparing your tailored interview round...</div>
               </div>
-
-
 
               <div id="interviewQuestionContainer" class="d-flex align-items-start gap-3">
-
-                <div class="ai-interviewer-avatar flex-shrink-0" id="aiAvatarIcon">
-
-                  <i class="bi bi-cpu-fill"></i>
-
+                <div class="ai-interviewer-avatar flex-shrink-0" id="aiAvatarIcon" aria-hidden="true">
+                  <i class="bi bi-person-workspace"></i>
                 </div>
-
-                <div class="flex-grow-1">
-
-                  <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-
-                    <span class="badge chamber-category-badge font-monospace text-uppercase" id="questionCategoryBadge">TECHNICAL SCENARIO</span>
-
-                    <!-- Dynamic Soundwave Visualizer while playing audio or listening -->
-
-                    <div class="interview-audio-spectrum d-none" id="interviewAudioSpectrum">
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                      <div class="spectrum-bar"></div>
-
-                    </div>
-
-                  </div>
-
-                  <h3 class="h6 fw-semibold text-ink mb-0" id="currentQuestionText" style="line-height: 1.65;">
-
+                <div class="flex-grow-1 min-w-0">
+                  <h3 class="h6 fw-semibold text-ink mb-2" id="currentQuestionText" style="line-height: 1.6;">
                     Loading your interview question...
-
                   </h3>
-
+                  <p class="vui-interview-cue small text-secondary mb-0" id="interviewPromptCue">
+                    Take a moment to gather your thoughts, then respond clearly in 30&ndash;60 seconds.
+                  </p>
                 </div>
-
               </div>
-
             </div>
 
-
-
-            <!-- Student Answer Section -->
-
-            <div class="mb-3">
-
+            <!-- Candidate Answer Studio -->
+            <div class="vui-answer-studio p-3 rounded-3 mb-2">
               <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-
                 <label class="form-label interview-section-label small fw-bold mb-0 d-flex align-items-center gap-2" for="interviewAnswerInput">
-
                   <i class="bi bi-chat-left-quote-fill text-primary"></i>
-
-                  <span>Your Spoken or Written Response</span>
-
+                  <span>Your Spoken or Written Answer</span>
                 </label>
 
-                <div class="d-flex align-items-center gap-2">
-
-                  <span class="text-danger small font-mono d-none" id="voiceLiveIndicator">
-
-                    <span class="chamber-beacon-dot"></span> Recording Live
-
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="small font-mono d-none" id="voiceLiveIndicator" role="status" aria-live="polite">
+                    <span class="chamber-beacon-dot"></span>
+                    <span>Listening</span>
+                    <span id="voiceRecordingTimer">00:00</span>
                   </span>
 
-                  <button type="button" class="btn btn-outline-danger btn-sm px-2.5 py-1" id="btnToggleMic">
-
-                    <i class="bi bi-mic-fill me-1"></i> <span id="micStatusText">Start Voice Answer</span>
-
+                  <button type="button" class="btn cp-btn-outline btn-sm px-2.5 py-1 d-none" id="btnClearAnswer" title="Clear response draft">
+                    <i class="bi bi-eraser me-1"></i>Clear
                   </button>
 
+                  <button type="button" class="btn btn-outline-danger btn-sm px-3 py-1" id="btnToggleMic">
+                    <i class="bi bi-mic-fill me-1" id="micIcon"></i>
+                    <span id="micStatusText">Start Voice Answer</span>
+                  </button>
                 </div>
-
               </div>
 
-              <textarea id="interviewAnswerInput" class="form-control" rows="5" placeholder="Speak into your microphone or type your technical response here..."></textarea>
+              <textarea id="interviewAnswerInput" class="form-control" rows="3" placeholder="Click Start Voice Answer to speak naturally, or type your response here..."></textarea>
 
               <div class="d-flex align-items-center justify-content-between mt-2 pt-1 interview-tip-bar flex-wrap gap-2">
-
                 <div class="interview-tip-text">
-
-                  <i class="bi bi-lightbulb-fill text-warning me-1"></i> <span class="fw-semibold text-secondary">Tip:</span> Use the <strong class="text-primary">STAR method</strong> (Situation, Task, Action, Result) for top marks.
-
+                  <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                  <strong class="text-primary">STAR framework:</strong>
+                  <span class="text-secondary">Context &rarr; Action taken &rarr; Measurable outcome.</span>
                 </div>
-
-                <div class="interview-char-badge" id="answerCharCount">0 chars</div>
-
+                <div class="d-flex align-items-center gap-2">
+                  <span class="vui-word-badge d-none" id="answerWordBadge">0 words</span>
+                  <div class="interview-char-badge" id="answerCharCount">0 chars</div>
+                </div>
               </div>
-
             </div>
 
-
-
-            <!-- Evaluation Feedback Card (Visible after submission) -->
-
-            <div id="evaluationFeedbackCard" class="d-none p-3 rounded-3 mb-3">
-
+            <!-- Evaluation Feedback Bento Card (Visible after submission) -->
+            <div id="evaluationFeedbackCard" class="vui-bento-card d-none p-3 p-md-4 rounded-3 mb-2">
               <div class="d-flex align-items-center justify-content-between mb-2.5 flex-wrap gap-2">
-
-                <div class="fw-bold text-primary d-flex align-items-center gap-1.5">
-
-                  <i class="bi bi-shield-check text-primary"></i>
-
-                  <span>AI Evaluation Breakdown</span>
-
+                <div class="fw-bold text-ink d-flex align-items-center gap-2">
+                  <i class="bi bi-patch-check-fill text-primary"></i>
+                  <span>Interviewer Feedback</span>
                 </div>
-
                 <div class="badge font-mono" id="evalScoreBadge">Score: 85/100</div>
-
               </div>
 
-              <div class="small text-secondary mb-3" id="evalFeedbackText">Great explanation of the architecture.</div>
+              <div class="small text-secondary mb-3" id="evalFeedbackText" style="line-height: 1.6;">Great explanation of the architecture.</div>
 
               <div class="row g-2 mb-3">
-
                 <div class="col-4">
-
                   <div class="eval-score-tile">
-
                     <div class="eval-score-label">TECHNICAL DEPTH</div>
-
                     <div class="eval-score-num text-primary" id="evalTechScore">85%</div>
-
                   </div>
-
                 </div>
-
                 <div class="col-4">
-
                   <div class="eval-score-tile">
-
-                    <div class="eval-score-label">COMMUNICATION</div>
-
+                    <div class="eval-score-label">CLARITY</div>
                     <div class="eval-score-num text-primary" id="evalCommScore">90%</div>
-
                   </div>
-
                 </div>
-
                 <div class="col-4">
-
                   <div class="eval-score-tile">
-
-                    <div class="eval-score-label">PRACTICALITY</div>
-
+                    <div class="eval-score-label">PRACTICAL IMPACT</div>
                     <div class="eval-score-num text-success" id="evalPracScore">80%</div>
-
                   </div>
-
                 </div>
-
               </div>
 
               <div class="eval-model-answer-box">
-
-                <strong class="text-ink d-block mb-1"><i class="bi bi-stars text-warning me-1"></i> Model Answer Benchmark:</strong>
-
+                <strong class="text-ink d-block mb-1"><i class="bi bi-stars text-warning me-1"></i> Strong Answer Example:</strong>
                 <span id="evalModelAnswer">--</span>
-
               </div>
-
             </div>
-
           </div>
 
-
-
-          <div class="modal-footer border-top border-line d-flex justify-content-between">
-
+          <div class="modal-footer border-top border-line px-4 py-3 bg-white d-flex justify-content-between">
             <button type="button" class="btn cp-btn-outline btn-sm chamber-exit-btn" data-bs-dismiss="modal">
-
               <i class="bi bi-box-arrow-left me-1.5"></i> Exit Interview
-
             </button>
-
             <div class="d-flex gap-2">
-
-              <button type="button" class="btn btn-success btn-sm px-4 fw-semibold chamber-submit-btn" id="btnSubmitAnswer">
-
+              <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm px-4 fw-semibold chamber-submit-btn" id="btnSubmitAnswer">
                 <i class="bi bi-lightning-charge-fill me-1"></i> Evaluate Response
-
               </button>
-
-              <button type="button" class="btn cp-btn-primary btn-sm px-4 fw-semibold d-none" id="btnNextQuestion">
-
+              <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm px-4 fw-semibold d-none" id="btnNextQuestion">
                 Next Question <i class="bi bi-arrow-right ms-1"></i>
-
               </button>
-
-              <button type="button" class="btn btn-warning btn-sm px-4 fw-semibold d-none text-dark" id="btnFinalizeInterview">
-
+              <button type="button" class="btn btn-success vui-shine-btn btn-sm px-4 fw-semibold d-none" id="btnFinalizeInterview">
                 <i class="bi bi-trophy-fill me-1"></i> Complete &amp; Save Score
-
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
 
 
@@ -3282,11 +3138,11 @@
 
               <!-- Loading Spinner -->
 
-              <div id="resumeViewerLoading" class="text-center py-5 text-white">
+              <div id="resumeViewerLoading" class="text-center py-5 text-ink">
 
-                <div class="spinner-border text-teal mb-3" role="status" aria-label="Loading resume..."></div>
+                <div class="spinner-border text-primary mb-3" role="status" aria-label="Loading resume..."></div>
 
-                <div class="text-light text-opacity-75 small">Loading document preview from Cloudinary...</div>
+                <div class="text-secondary small">Loading document preview from Cloudinary...</div>
 
               </div>
 
@@ -3310,13 +3166,13 @@
 
               <!-- Fallback Error Alert -->
 
-              <div id="resumeViewerError" class="d-none text-center p-4 text-white">
+              <div id="resumeViewerError" class="d-none text-center p-4 text-ink">
 
                 <i class="bi bi-exclamation-triangle text-warning fs-1 mb-2"></i>
 
-                <h3 class="h5 fw-bold text-white">Preview Not Available</h3>
+                <h3 class="h5 fw-bold text-ink">Preview Not Available</h3>
 
-                <p class="text-light text-opacity-75 small">You can still download or open the uncompressed original PDF below.</p>
+                <p class="text-secondary small">You can still download or open the uncompressed original PDF below.</p>
 
               </div>
 
@@ -3408,6 +3264,8 @@
 
             <a href="security.html" class="text-secondary text-decoration-none hover-primary">Security Architecture</a>
 
+            <a href="support.html" class="text-secondary text-decoration-none hover-primary">Support Desk</a>
+
             <a href="https://wa.me/917499085045" target="_blank" class="text-success text-decoration-none hover-primary"><i class="bi bi-whatsapp me-1"></i>WhatsApp: 7499085045</a>
 
           </div>
@@ -3457,8 +3315,7 @@
     <script src="js/dashboard.js?v=3.9"></script>
 
     <script src="js/chat.js?v=3.0"></script>
-    <!-- Browser Voice AI Support Agent Client -->
-    <script src="js/voice-support-agent.js?v=2.2"></script>
+    <script defer src="js/vui-enhance.js"></script>
 
   </body>
 

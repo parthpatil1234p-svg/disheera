@@ -102,8 +102,8 @@
       /* Floating Call Trigger Button */
       .voice-call-fab {
         position: fixed;
-        bottom: 84px;
-        right: 18px;
+        bottom: 24px;
+        right: 24px;
         z-index: 9998;
         background: #2563EB;
         color: #FFFFFF;
@@ -140,7 +140,7 @@
       }
       @media (max-width: 767.98px) {
         .voice-call-fab {
-          bottom: 78px;
+          bottom: 16px;
           right: 16px;
           width: 44px;
           height: 44px;
@@ -948,8 +948,13 @@
     toggleMute,
   };
 
-  // Auto-Initialize on DOM Ready
+  // Auto-Initialize on DOM Ready (Support Desk tab/page only)
   document.addEventListener('DOMContentLoaded', () => {
+    const isSupportPage =
+      /(^|\/)support(\.html)?$/i.test(window.location.pathname || '') ||
+      Boolean(document.querySelector('[data-voice-call="true"], #startBrowserVoiceCallBtn'));
+    if (!isSupportPage) return;
+
     injectStyles();
     injectModalDOM();
     injectFloatingButton();

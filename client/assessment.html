@@ -135,57 +135,42 @@
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
     <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/vui-light-upgrade.css" />
   </head>
 
   <body class="assessment-page bg-canvas-white font-body-base text-on-surface antialiased">
     <!-- ============================================================
-         STUDENT-FRIENDLY STITCH HEADER & NAVIGATION
+         FLOATING STITCH PILL HEADER (HOMEPAGE MATCHED)
          ============================================================ -->
-    <header class="sticky top-0 w-full z-50 bg-surface-pure/95 backdrop-blur-xl border-b border-border-whisper shadow-[0_1px_8px_rgba(0,0,0,0.04)] assessment-header">
-      <nav class="w-full" id="mainNav">
-        <div class="h-16 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <!-- Brand / Logo & Active Chamber Pill -->
-          <div class="flex items-center gap-3 sm:gap-6">
-            <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.html">
-              <div class="brand-icon">
-                <img src="assets/logo.svg" alt="Disheera Logo" class="brand-logo-img" width="36" height="36" />
+    <header class="vui-pill-header sticky top-0 w-full z-50 pt-3 px-4 pointer-events-none assessment-header">
+      <nav class="max-w-[1400px] mx-auto pointer-events-auto" id="mainNav">
+        <div class="h-[74px] w-full bg-surface-pure/95 backdrop-blur-xl border border-border-whisper rounded-full shadow-[0_4px_14px_-2px_rgba(15,23,42,0.08)] px-4 sm:px-6 flex items-center justify-between gap-4">
+          <!-- Brand / Logo -->
+          <div class="flex items-center gap-3">
+            <a class="navbar-brand d-flex align-items-center text-decoration-none gap-2.5 m-0" href="index.html">
+              <img src="assets/logo.svg" alt="Disheera Logo" class="h-9 w-9 object-contain" width="36" height="36" />
+              <div class="flex flex-col leading-none">
+                <span class="font-headline-sm text-lg font-bold text-on-background tracking-tight">Disheera</span>
+                <span class="text-[10px] text-slate-caption uppercase tracking-wider font-semibold">Assessment</span>
               </div>
-              <span class="brand-name font-headline-sm text-xl font-bold text-on-surface tracking-tight ms-2">Dishe<span class="text-primary font-bold">era</span></span>
-              <span class="brand-tagline-sub d-none d-xl-inline-flex align-items-center gap-1 ms-2 font-caption text-xs text-slate-caption"><span class="pulse-dot-indigo"></span>Assessment</span>
             </a>
-            <div class="h-6 w-px bg-slate-200 hidden md:block"></div>
-            <!-- Active Chamber Pill -->
-            <div class="hidden md:flex items-center space-x-2 bg-blue-50/80 border border-blue-200/80 px-3 py-1.5 rounded-lg text-xs font-medium text-blue-900">
-              <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
-              </span>
-              <span class="font-semibold text-blue-950">Track:</span>
-              <span>Diagnostic Evaluation Chamber</span>
-            </div>
-            <!-- Anti-Cheat Status Badge -->
-            <div class="hidden lg:flex items-center space-x-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">
-              <i class="bi bi-shield-check text-slate-500"></i>
-              <span>Anti-Cheat Proctor Active</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            </div>
           </div>
 
           <!-- Desktop Center Links & User Profile -->
           <div class="flex items-center gap-3 sm:gap-4">
-            <ul class="notch-nav-links d-none d-lg-flex list-unstyled mb-0 items-center gap-1">
+            <ul class="vui-nav-track d-none d-lg-flex list-unstyled mb-0 items-center">
               <li>
-                <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none flex items-center gap-1.5" href="index.html">
+                <a class="text-decoration-none flex items-center gap-1.5" href="index.html">
                   <i class="bi bi-house"></i> Home
                 </a>
               </li>
               <li>
-                <a class="notch-nav-link active text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-50 text-primary border border-blue-100 shadow-xs text-decoration-none flex items-center gap-1.5" href="assessment.html" aria-current="page">
+                <a class="active text-decoration-none flex items-center gap-1.5" href="assessment.html" aria-current="page">
                   <i class="bi bi-pencil-square"></i> Assessment
                 </a>
               </li>
               <li>
-                <a class="notch-nav-link text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-body hover:text-primary transition-colors text-decoration-none flex items-center gap-1.5" href="dashboard.html">
+                <a class="text-decoration-none flex items-center gap-1.5" href="dashboard.html">
                   <i class="bi bi-grid-1x2-fill"></i> Dashboard
                 </a>
               </li>
@@ -193,14 +178,14 @@
 
             <!-- Auth & Logout -->
             <div id="authNavActions" class="d-flex align-items-center gap-2">
-              <button class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" onclick="Auth.logout()" title="Logout" type="button">
+              <button class="p-2 text-slate-400 hover:text-rose-600 rounded-full hover:bg-rose-50 transition" onclick="Auth.logout()" title="Logout" type="button">
                 <i class="bi bi-box-arrow-right text-lg"></i>
               </button>
             </div>
 
             <!-- Mobile Toggle -->
             <button
-              class="notch-mobile-toggle d-lg-none btn btn-sm btn-light border"
+              class="notch-mobile-toggle d-lg-none btn btn-sm btn-light border rounded-full"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#notchMobileMenu"
@@ -214,7 +199,7 @@
         </div>
 
         <!-- Mobile Dropdown Collapse -->
-        <div class="collapse notch-mobile-collapse bg-surface-pure border-t border-border-whisper px-4 py-3" id="notchMobileMenu">
+        <div class="collapse notch-mobile-collapse bg-surface-pure border border-border-whisper rounded-2xl mt-2 px-4 py-3 shadow-lg" id="notchMobileMenu">
           <ul class="notch-mobile-links list-unstyled mb-0 d-flex flex-column gap-2">
             <li>
               <a class="text-decoration-none text-slate-body d-flex align-items-center gap-2 py-1" href="index.html">
@@ -241,39 +226,9 @@
       </nav>
     </header>
 
-    <!-- Secondary Sticky Diagnostic Telemetry Bar -->
-    <div class="assessment-telemetry-bar w-full bg-slate-50/90 backdrop-blur-md border-b border-slate-200/80 shadow-2xs sticky top-16 z-40 transition-all">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-        <div class="flex items-center flex-wrap gap-2.5">
-          <span class="inline-flex items-center space-x-1.5 font-semibold text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs text-xs">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Diagnostic Session</span>
-          </span>
-          <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[11px] font-semibold text-blue-700 border border-blue-100 font-mono">FORM-AST-01</span>
-          <div class="hidden sm:inline-flex items-center space-x-1.5 bg-gradient-to-r from-blue-50 to-indigo-50 text-indigo-900 border border-indigo-100 px-2.5 py-1 rounded-lg font-medium text-[11px]">
-            <span class="text-xs">✨</span>
-            <span>Deterministic Model: 60% Skills • 25% Interests • 15% Academics</span>
-          </div>
-        </div>
-
-        <div class="flex items-center space-x-2.5 text-[11px] font-medium">
-          <span class="flex items-center space-x-1.5 text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
-            <i class="bi bi-shield-check text-emerald-600"></i>
-            <span>Proctor Monitored</span>
-          </span>
-          <span class="flex items-center space-x-1.5 text-blue-700 bg-blue-50/80 border border-blue-200/70 px-2.5 py-1 rounded-lg shadow-2xs font-semibold">
-            <i class="bi bi-clock text-blue-600"></i>
-            <span>~4 mins to complete</span>
-          </span>
-          <span class="flex items-center space-x-1.5 text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
-            <i class="bi bi-cloud-check text-emerald-600"></i>
-            <span>Auto-Save: Active</span>
-          </span>
-        </div>
-      </div>
-      <div class="w-full bg-slate-200 h-[2px]">
-        <div class="bg-blue-600 h-full w-[20%] transition-all duration-500 ease-out" id="diagnosticProgressLine"></div>
-      </div>
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-200 h-[2px] sticky top-[88px] z-40">
+      <div class="bg-blue-600 h-full w-[20%] transition-all duration-500 ease-out" id="diagnosticProgressLine"></div>
     </div>
 
     <!-- Main Assessment Container -->
@@ -283,10 +238,7 @@
       <section class="mb-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1">
-            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-700">
-              <i class="bi bi-compass text-indigo-600"></i>
-              <span id="diagnosticWelcomeText">Welcome back, Student! Let's map your technical career path</span>
-            </div>
+            <p class="text-xs font-semibold text-primary mb-1" id="diagnosticWelcomeText">Welcome back, Student! Let's map your technical career path</p>
             <h1 class="text-[32px] leading-tight sm:text-4xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
               Skill Assessment &amp; Career Roadmap
             </h1>
@@ -1144,7 +1096,7 @@
         <div class="row align-items-center g-3">
           <div class="col-md-6 text-center text-md-start">
             <div class="footer-title font-headline-sm font-bold text-on-surface">Disheera &mdash; Student Portal</div>
-            <div class="font-body-sm text-slate-caption text-xs">Autonomous AI Career Guidance &amp; Skill Roadmap Ecosystem</div>
+            <div class="font-body-sm text-slate-caption text-xs">Verified Career Roadmaps &amp; Skill Checks</div>
           </div>
           <div class="col-md-6 text-center text-md-end">
             <span class="badge bg-blue-soft text-primary font-mono text-xs me-2 border border-blue-100">Enterprise Edition</span>
@@ -1177,6 +1129,6 @@
     <script src="js/skills-catalog.js?v=4.0.0"></script>
     <script src="js/assessment.js?v=4.0.0"></script>
     <script src="js/chat.js"></script>
-    <script src="js/voice-support-agent.js?v=2.2"></script>
+    <script defer src="js/vui-enhance.js"></script>
 </body>
 </html>

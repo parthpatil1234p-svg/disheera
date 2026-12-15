@@ -190,6 +190,7 @@
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
   <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
 </head>
 
   <body class="dashboard-page bg-light">
@@ -305,29 +306,48 @@
       <!-- Page Header -->
       <div class="row align-items-center mb-4 mt-2">
         <div class="col-md-8">
-          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-            <span class="verified-employer-pill">
-              <i class="bi bi-briefcase"></i> Recruiter Job Openings
-            </span>
-            <span class="badge bg-success-subtle text-success border border-success-subtle font-mono small rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1.5" id="realtimeJobStreamBadge">
-              <span class="badge-dot-pulse bg-success" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
-              <i class="bi bi-broadcast"></i> Hiring Updates
-            </span>
-            <span class="badge bg-light text-secondary border font-mono small">
-              Apply through the portal
-            </span>
-          </div>
           <h1 class="display-6 fw-bold text-ink mb-1" style="font-size: 2rem;">
             Verified Job Board &amp; Talent Radar
           </h1>
           <p class="text-muted small mb-0">
-            Apply directly to company recruiters using your verified skill badges, ATS resume, and Job Ready credentials.
+            Apply directly to vetted employers with your verified skills and Skill Passport.
           </p>
         </div>
         <div class="col-md-4 text-md-end mt-3 mt-md-0">
           <a href="register.html?role=recruiter" class="btn btn-outline-success btn-sm py-2 px-3 fw-semibold" style="color: #047857; border-color: #047857; min-height: 40px; display: inline-flex; align-items: center;">
             <i class="bi bi-building-add me-1"></i> Are you a Recruiter? Post Jobs
           </a>
+        </div>
+      </div>
+
+      <!-- 21st.dev Hiring Telemetry Bento Strip -->
+      <div class="vui-bento-grid mb-4">
+        <div class="vui-bento-card py-3 px-3.5">
+          <div class="d-flex align-items-center gap-2.5">
+            <span class="vui-bento-icon"><i class="bi bi-building-check"></i></span>
+            <div>
+              <div class="fw-bold text-ink small">Verified Employers</div>
+              <div class="text-muted" style="font-size: 0.76rem;">Every employer domain is checked before job posting.</div>
+            </div>
+          </div>
+        </div>
+        <div class="vui-bento-card py-3 px-3.5">
+          <div class="d-flex align-items-center gap-2.5">
+            <span class="vui-bento-icon"><i class="bi bi-radar"></i></span>
+            <div>
+              <div class="fw-bold text-ink small">Industrial Proximity Radar</div>
+              <div class="text-muted" style="font-size: 0.76rem;">Explore nearby engineering hubs and regional campus drives.</div>
+            </div>
+          </div>
+        </div>
+        <div class="vui-bento-card py-3 px-3.5">
+          <div class="d-flex align-items-center gap-2.5">
+            <span class="vui-bento-icon"><i class="bi bi-patch-check"></i></span>
+            <div>
+              <div class="fw-bold text-ink small">Skill Passport Boost</div>
+              <div class="text-muted" style="font-size: 0.76rem;">Verified skills rank your 1-click applications 3x higher.</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -421,7 +441,7 @@
             </div>
             <div class="col-12 col-md-2 text-md-end">
               <span class="text-muted small font-mono" id="searchRelevanceBadge" style="font-size:0.75rem;">
-                <i class="bi bi-stars text-warning me-1"></i>BM25 Ranked
+                <i class="bi bi-stars text-warning me-1"></i>Best Match
               </span>
             </div>
           </div>
@@ -497,17 +517,9 @@
                     <i class="bi bi-radar fs-3 text-teal"></i>
                   </div>
                   <div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                      <h2 class="h5 fw-bold text-ink mb-0">Industrial Proximity Radar</h2>
-                      <span class="badge bg-success-subtle text-success border border-success-subtle font-mono small rounded-pill px-2.5 py-1">
-                        <i class="bi bi-broadcast me-1"></i>Location tools
-                      </span>
-                      <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono small rounded-pill px-2.5 py-1">
-                        Interactive Geospatial Talent Density Map
-                      </span>
-                    </div>
+                    <h2 class="h5 fw-bold text-ink mb-0.5">Nearby Hiring Hubs</h2>
                     <p class="text-muted small mb-0" id="radarTelemetryStatus">
-                      <span class="text-teal fw-semibold">Device location:</span> Use your location or choose a region below.
+                      Use your location or choose a region below to sort companies by proximity.
                     </p>
                   </div>
                 </div>
@@ -607,7 +619,7 @@
         <div class="row align-items-center g-3">
           <div class="col-md-6 text-center text-md-start">
             <div class="footer-title fw-bold text-ink">Disheera &mdash; Verified Talent</div>
-            <div class="text-muted small">Autonomous AI Career Guidance &amp; Verified Job Board</div>
+            <div class="text-muted small">Verified Job Board &amp; Campus Talent Network</div>
           </div>
           <div class="col-md-6 text-center text-md-end">
             <span class="badge badge-teal font-monospace me-2">Enterprise Edition</span>
@@ -700,6 +712,6 @@
     <script src="js/search-engine.js?v=2.6"></script>
     <script src="js/jobs.js"></script>
     <script src="js/proximity-radar.js"></script>
-    <script src="js/voice-support-agent.js?v=2.2"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>

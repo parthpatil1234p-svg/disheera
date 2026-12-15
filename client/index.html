@@ -243,6 +243,8 @@
       ]
     }
     </script>
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/vui-light-upgrade.css" />
   </head>
 
   <body class="bg-canvas-white font-body-base text-body-base text-on-background antialiased selection:bg-blue-soft selection:text-primary-container">
@@ -310,7 +312,7 @@
               <!-- Institutional Pill -->
               <div class="inline-flex items-center gap-space-xs px-3.5 py-1.5 rounded-full bg-blue-soft border border-primary-container/20 w-fit">
                 <span class="material-symbols-outlined text-[18px] text-primary-container icon-fill">verified_user</span>
-                <span class="font-body-sm-medium text-body-sm-medium text-primary-container">Disheera Official &bull; Career Planning Platform</span>
+                <span class="font-body-sm-medium text-body-sm-medium text-primary-container">Free for Students &amp; Colleges</span>
               </div>
 
               <!-- Headline -->
@@ -319,13 +321,13 @@
                   <span class="sr-only">Disheera — </span>Build skills. <span class="text-primary-container">Plan your next</span> career move.
                 </h1>
                 <p class="font-body-base text-body-base text-slate-body max-w-xl">
-                  Choose a target role, follow a personalized roadmap, and practice with guided projects. Keep your verified skills together in a shareable career passport.
+                  Pick a target role, follow a guided roadmap, and build a verified Skill Passport employers trust.
                 </p>
               </div>
 
               <!-- Action Row -->
               <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
-                <a href="/register" class="inline-flex items-center justify-center gap-space-xs px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-primary shadow-[0_4px_14px_rgba(37,99,235,0.25)] transition-all active:-translate-y-px">
+                <a href="/register" class="vui-shine-btn inline-flex items-center justify-center gap-space-xs px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-primary shadow-[0_4px_14px_rgba(37,99,235,0.25)] transition-all active:-translate-y-px">
                   <span>Start Free Skill Assessment</span>
                   <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </a>
@@ -345,7 +347,7 @@
 
             <!-- Right Column: 5 cols (Career workflow preview) -->
             <div class="lg:col-span-5 relative">
-              <div class="w-full bg-surface-pure rounded-2xl border border-border-whisper p-space-lg md:p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col gap-space-md">
+              <div class="w-full bg-surface-pure rounded-2xl border border-border-whisper p-space-lg md:p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col gap-space-md vui-border-beam vui-glow-card">
                 <div class="pb-space-sm border-b border-border-whisper">
                   <span class="font-caption text-caption uppercase tracking-wider text-primary-container">Your career workflow</span>
                   <h2 class="mt-2 font-headline-md text-headline-md text-on-background">A clear path from learning to showing your skills</h2>
@@ -394,7 +396,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-lg">
             
             <!-- Bento 1: Full Stack Web (7 Cols) -->
-            <div class="lg:col-span-7 bg-surface-pure rounded-2xl border border-border-whisper p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-primary-container transition-all">
+            <div class="lg:col-span-7 bg-surface-pure rounded-2xl border border-border-whisper p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-primary-container transition-all vui-glow-card">
               <div class="flex flex-col gap-space-md">
                 <div class="flex items-start justify-between gap-space-sm">
                   <div class="flex items-center gap-space-sm">
@@ -403,23 +405,20 @@
                     </div>
                     <div>
                       <h3 class="font-headline-md text-headline-md text-on-background">Full Stack Web Engineering</h3>
-                      <span class="font-caption text-caption text-slate-caption">Frontend and backend development</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="flex flex-wrap gap-1.5 pt-space-xs">
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Frontend</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Backend</span>
+                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">React</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Node.js</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">APIs</span>
+                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">REST APIs</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Databases</span>
                 </div>
 
-                <div class="p-space-md rounded-xl bg-canvas-white border border-border-whisper flex flex-col gap-2.5">
-                  <span class="font-caption text-caption text-slate-caption uppercase tracking-wider">Roadmap options</span>
-                  <span class="font-body-sm text-body-sm text-slate-body">Structured in 4, 8, or 12-week tracks matched to your schedule.</span>
-                </div>
+                <p class="font-body-sm text-body-sm text-slate-body mb-0">
+                  Build and deploy full-stack apps across structured 4, 8, or 12-week sprints.
+                </p>
               </div>
 
               <div class="pt-space-lg border-t border-border-whisper mt-space-lg flex items-center justify-between">
@@ -431,11 +430,8 @@
             </div>
 
             <!-- Bento 2: AI & Data Engineering (5 Cols - High Placement Demand Highlight) -->
-            <div class="lg:col-span-5 bg-surface-pure rounded-2xl border-2 border-primary-container/30 p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between relative overflow-hidden">
-              <div class="absolute top-0 right-0">
-                <span class="inline-block px-3 py-1 bg-primary-container text-white font-caption text-caption font-semibold rounded-bl-xl uppercase tracking-wider">Career track</span>
-              </div>
-              <div class="flex flex-col gap-space-md pt-2">
+            <div class="lg:col-span-5 bg-surface-pure rounded-2xl border-2 border-primary-container/30 p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between relative overflow-hidden vui-glow-card vui-border-beam">
+              <div class="flex flex-col gap-space-md">
                 <div class="flex items-start justify-between gap-space-sm">
                   <div class="flex items-center gap-space-sm">
                     <div class="w-10 h-10 rounded-xl bg-emerald-soft border border-secondary/20 flex items-center justify-center text-secondary">
@@ -443,7 +439,6 @@
                     </div>
                     <div>
                       <h3 class="font-headline-md text-headline-md text-on-background">AI &amp; Data Engineering</h3>
-                      <span class="font-caption text-caption text-slate-caption">Data and AI engineering</span>
                     </div>
                   </div>
                 </div>
@@ -451,19 +446,13 @@
                 <div class="flex flex-wrap gap-1.5">
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Python</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">PyTorch</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Machine learning</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Data pipelines</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">AI applications</span>
+                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Machine Learning</span>
+                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Data Pipelines</span>
                 </div>
 
-                <div class="p-space-md rounded-xl bg-blue-soft border border-primary-container/10 flex flex-col gap-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-caption text-caption text-primary-container font-semibold uppercase">Learning focus</span>
-                  </div>
-                  <p class="font-body-sm text-body-sm text-slate-body">
-                    Build practical knowledge across data, machine learning, and AI-assisted applications.
-                  </p>
-                </div>
+                <p class="font-body-sm text-body-sm text-slate-body mb-0">
+                  Learn practical machine learning, data pipelines, and applied AI engineering.
+                </p>
               </div>
 
               <div class="pt-space-lg border-t border-border-whisper mt-space-lg flex items-center justify-between">
@@ -475,7 +464,7 @@
             </div>
 
             <!-- Bento 3: Cloud DevOps & SRE (6 Cols) -->
-            <div class="lg:col-span-6 bg-surface-pure rounded-2xl border border-border-whisper p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-primary-container transition-all">
+            <div class="lg:col-span-6 bg-surface-pure rounded-2xl border border-border-whisper p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-primary-container transition-all vui-glow-card">
               <div class="flex flex-col gap-space-md">
                 <div class="flex items-start justify-between gap-space-sm">
                   <div class="flex items-center gap-space-sm">
@@ -484,19 +473,17 @@
                     </div>
                     <div>
                       <h3 class="font-headline-md text-headline-md text-on-background">Cloud DevOps &amp; SRE</h3>
-                      <span class="font-caption text-caption text-slate-caption">Cloud systems and reliability</span>
                     </div>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Kubernetes</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Terraform</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">AWS Architecture</span>
+                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">AWS</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Docker</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Prometheus &amp; Grafana</span>
                 </div>
-                <p class="font-body-sm text-body-sm text-slate-body">
-                  Learn cloud deployment, monitoring, and reliability practices.
+                <p class="font-body-sm text-body-sm text-slate-body mb-0">
+                  Learn cloud deployment, monitoring, and reliability engineering.
                 </p>
               </div>
               <div class="pt-space-lg border-t border-border-whisper mt-space-lg flex items-center justify-between">
@@ -508,7 +495,7 @@
             </div>
 
             <!-- Bento 4: Cybersecurity & SecOps (6 Cols) -->
-            <div class="lg:col-span-6 bg-surface-pure rounded-2xl border border-border-whisper p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-primary-container transition-all">
+            <div class="lg:col-span-6 bg-surface-pure rounded-2xl border border-border-whisper p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col justify-between hover:border-primary-container transition-all vui-glow-card">
               <div class="flex flex-col gap-space-md">
                 <div class="flex items-start justify-between gap-space-sm">
                   <div class="flex items-center gap-space-sm">
@@ -517,19 +504,17 @@
                     </div>
                     <div>
                       <h3 class="font-headline-md text-headline-md text-on-background">Cybersecurity &amp; SecOps</h3>
-                      <span class="font-caption text-caption text-slate-caption">Security fundamentals and operations</span>
                     </div>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Wireshark</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">SIEM Analytics</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">OWASP Top 10</span>
-                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Linux Kernel Auditing</span>
+                  <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Linux Auditing</span>
                   <span class="px-2.5 py-1 rounded-md bg-canvas-white border border-border-whisper font-body-sm text-body-sm text-slate-body font-medium">Burp Suite</span>
                 </div>
-                <p class="font-body-sm text-body-sm text-slate-body">
-                  Build foundations in application security, threat monitoring, and incident response.
+                <p class="font-body-sm text-body-sm text-slate-body mb-0">
+                  Practice application security, threat monitoring, and incident response.
                 </p>
               </div>
               <div class="pt-space-lg border-t border-border-whisper mt-space-lg flex items-center justify-between">
@@ -544,17 +529,95 @@
         </section>
 
         <!-- ============================================================
+             2B. VENGEANCE UI HIGHLIGHT GRID & 21ST.DEV STATS BENTO
+             ============================================================ -->
+        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-xl border-t border-border-whisper space-y-8">
+          <div class="vui-bento-grid">
+            <div class="vui-bento-card">
+              <span class="vui-bento-icon"><i class="bi bi-patch-check-fill"></i></span>
+              <div>
+                <div class="text-3xl font-extrabold text-slate-900" data-vui-count="97">97</div>
+                <div class="text-sm font-bold text-slate-900 mt-1">Skill Checks</div>
+                <p class="text-xs text-slate-600 mt-1 mb-0">Benchmark coding and concepts across 10 engineering stacks.</p>
+              </div>
+            </div>
+            <div class="vui-bento-card">
+              <span class="vui-bento-icon"><i class="bi bi-compass-fill"></i></span>
+              <div>
+                <div class="text-3xl font-extrabold text-slate-900" data-vui-count="24">24</div>
+                <div class="text-sm font-bold text-slate-900 mt-1">Role Roadmaps</div>
+                <p class="text-xs text-slate-600 mt-1 mb-0">Hands-on projects, oral defense, and clear job-readiness milestones.</p>
+              </div>
+            </div>
+            <div class="vui-bento-card">
+              <span class="vui-bento-icon"><i class="bi bi-shield-lock-fill"></i></span>
+              <div>
+                <div class="text-3xl font-extrabold text-slate-900" data-vui-count="100" data-suffix="%">100%</div>
+                <div class="text-sm font-bold text-slate-900 mt-1">Verifiable Credentials</div>
+                <p class="text-xs text-slate-600 mt-1 mb-0">Instant public verification for recruiters and college placements.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-primary-container">Interactive Skill Matrix &bull; Click any skill to benchmark</span>
+              <span class="text-xs text-slate-500">Press <kbd class="vui-cmd-kbd">Ctrl+K</kbd> anytime to quick-jump</span>
+            </div>
+            <div class="vui-highlight-grid">
+              <div class="vui-hg-frame" data-vui-highlight-grid>
+                <div class="vui-hg-slider" aria-hidden="true"></div>
+                <div class="vui-hg-row">
+                  <a href="quiz.html?skill=React" class="vui-hg-cell" data-color="#2563EB">
+                    <span class="vui-hg-label">React.js</span>
+                    <span class="vui-hg-sub">Frontend Architecture</span>
+                  </a>
+                  <a href="quiz.html?skill=Node.js" class="vui-hg-cell" data-color="#059669">
+                    <span class="vui-hg-label">Node.js</span>
+                    <span class="vui-hg-sub">Backend &amp; APIs</span>
+                  </a>
+                  <a href="quiz.html?skill=Python" class="vui-hg-cell" data-color="#4F46E5">
+                    <span class="vui-hg-label">Python &amp; AI</span>
+                    <span class="vui-hg-sub">Data &amp; ML Pipelines</span>
+                  </a>
+                  <a href="quiz.html?skill=SQL" class="vui-hg-cell" data-color="#0284C7">
+                    <span class="vui-hg-label">PostgreSQL</span>
+                    <span class="vui-hg-sub">Schema &amp; Query Tuning</span>
+                  </a>
+                </div>
+                <div class="vui-hg-row">
+                  <a href="quiz.html?skill=Docker" class="vui-hg-cell" data-color="#1D4ED8">
+                    <span class="vui-hg-label">Docker &amp; K8s</span>
+                    <span class="vui-hg-sub">Cloud Infrastructure</span>
+                  </a>
+                  <a href="quiz.html?skill=TypeScript" class="vui-hg-cell" data-color="#0D9488">
+                    <span class="vui-hg-label">TypeScript</span>
+                    <span class="vui-hg-sub">Strict Type Engineering</span>
+                  </a>
+                  <a href="quiz.html?skill=Figma" class="vui-hg-cell" data-color="#7C3AED">
+                    <span class="vui-hg-label">UI/UX Systems</span>
+                    <span class="vui-hg-sub">Design Tokens &amp; Flows</span>
+                  </a>
+                  <a href="jobs.html" class="vui-hg-cell" data-color="#B45309">
+                    <span class="vui-hg-label">Verified Jobs</span>
+                    <span class="vui-hg-sub">Direct Recruiter Radar</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============================================================
              3. BILATERAL TRUST INFRASTRUCTURE (DUAL GATEWAY)
              ============================================================ -->
         <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-2xl border-t border-border-whisper">
           <div class="text-center max-w-3xl mx-auto mb-space-xl flex flex-col gap-space-xs">
-            <span class="font-caption text-caption uppercase text-primary-container tracking-wider font-semibold">One platform for different goals</span>
+            <span class="font-caption text-caption uppercase text-primary-container tracking-wider font-semibold">One platform, three portals</span>
             <h2 class="font-headline-lg text-headline-lg text-on-background">
-              Learn, verify, and connect
+              Learn, verify, and hire
             </h2>
-            <p class="font-body-base text-body-base text-slate-body">
-              Students build and demonstrate skills. Colleges and recruiters can use the same verified evidence to support career decisions.
-            </p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-xl">
@@ -668,28 +731,6 @@
           </div>
         </section>
 
-        <!-- ============================================================
-             4. INSTITUTIONAL ASSURANCE STRIP
-             ============================================================ -->
-        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-space-2xl">
-          <div class="rounded-2xl bg-canvas-white border border-border-whisper p-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md">
-            <div class="flex items-center gap-space-md">
-              <div class="w-12 h-12 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center flex-shrink-0">
-                <span class="material-symbols-outlined text-[24px]">school</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="font-headline-sm text-headline-sm text-on-background">How skill verification works</span>
-                <span class="font-body-sm text-body-sm text-slate-caption">Verification combines GitHub work with proctored assessments.</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-space-sm">
-              <a class="px-4 py-2 rounded-lg bg-surface-pure border border-border-whisper font-body-sm-medium text-body-sm-medium text-slate-body hover:text-on-background hover:border-primary-container transition-colors" href="/verify">
-                Verify a Credential
-              </a>
-            </div>
-          </div>
-        </section>
-
       </div>
     </main>
 
@@ -719,6 +760,7 @@
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/privacy">Privacy</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/terms">Terms</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/security">Security</a>
+            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/support">Support</a>
             <a class="font-body-sm text-body-sm text-secondary hover:text-on-background transition-colors font-medium flex items-center gap-1" href="https://wa.me/917499085045" target="_blank">
               WhatsApp Support
             </a>
@@ -756,6 +798,6 @@
     </script>
     <script defer src="js/config.js?v=2.2"></script>
     <script defer src="js/maintenance-guard.js"></script>
-    <script defer src="js/voice-support-agent.js?v=2.2"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>

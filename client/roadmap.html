@@ -153,6 +153,7 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
+    <link rel="stylesheet" href="css/vui-light-upgrade.css" />
   </head>
 
   <body class="roadmap-page bg-canvas-white font-body-base text-slate-body antialiased">
@@ -1219,24 +1220,26 @@
     <!-- Focus Video Chamber Modal (Exact-Topic Multi-Part Player & Checkpoints) -->
     <div class="modal fade" id="focusVideoChamberModal" tabindex="-1" aria-labelledby="vcModalTitle" aria-hidden="true" data-bs-backdrop="static">
       <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-md bg-white" style="border-radius: 18px; overflow: hidden;">
-          <div class="modal-header py-3 px-4 bg-white border-bottom border-line">
-            <div class="d-flex flex-column gap-1">
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <span class="badge bg-primary text-white font-mono px-2.5 py-1" id="vcModalCourseBadge">Course Track</span>
-                <span class="badge bg-light text-secondary border font-mono px-2.5 py-1" id="vcModalWeekBadge">Week 1</span>
-                <span class="badge bg-info-subtle text-primary border border-primary-subtle font-mono px-2.5 py-1" id="vcModalSourceBadge">YouTube AI Match</span>
+        <div class="modal-content border-0 bg-white" style="border-radius: 20px; border: 1px solid #E2E8F0 !important; box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.16); overflow: hidden;">
+          <div class="modal-header py-3 px-4 bg-white border-bottom" style="border-color: #E2E8F0 !important;">
+            <div class="d-flex flex-column gap-0.5 min-w-0">
+              <div class="d-flex align-items-center gap-2 flex-wrap text-xs fw-semibold" style="font-size: 0.76rem;">
+                <span class="text-primary" id="vcModalCourseBadge">Course Track</span>
+                <span class="text-slate-300" aria-hidden="true">&middot;</span>
+                <span class="text-secondary" id="vcModalWeekBadge">Week 1</span>
+                <span class="text-slate-300" aria-hidden="true">&middot;</span>
+                <span class="text-secondary" id="vcModalSourceBadge">Curated Lesson</span>
               </div>
-              <h3 class="h5 fw-bold text-ink mb-0 mt-1" id="vcModalTitle">Weekly Skill Video Chamber</h3>
+              <h3 class="h5 fw-bold mb-0 mt-0.5 text-truncate" id="vcModalTitle" style="font-family: 'Outfit', sans-serif; color: #0F172A; letter-spacing: -0.02em;">Weekly Skill Video Chamber</h3>
             </div>
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close Video Chamber"></button>
           </div>
 
-          <div class="modal-body p-3 p-md-4 bg-canvas">
-            <div class="row g-4">
-              <!-- Left Main Column: Video Player + AI Topic Explanation -->
-              <div class="col-lg-8">
-                <div class="card border border-line bg-white shadow-xs overflow-hidden mb-3" style="border-radius: 14px;">
+          <div class="modal-body p-3 p-md-4" style="background: #F8FAFC;">
+            <div class="row g-3 g-lg-4 align-items-start">
+              <!-- Left Main Column: Video Player + Alternatives + Topic Brief -->
+              <div class="col-lg-8 d-flex flex-column gap-3">
+                <div class="vui-bento-card vui-border-beam vc-player-bento bg-white overflow-hidden" style="border-radius: 16px;">
                   <div class="ratio ratio-16x9 bg-light position-relative" id="vcPlayerWrapper">
                     <div id="vcPlayerLoading" class="d-flex flex-column align-items-center justify-content-center h-100 w-100 bg-light text-secondary p-4 text-center">
                       <div class="spinner-border text-primary mb-2" role="status"></div>
@@ -1247,106 +1250,109 @@
                     <div id="vcPlayerFallback" class="d-none flex-column align-items-center justify-content-center h-100 w-100 bg-light p-4 text-center">
                       <i class="bi bi-play-btn text-primary fs-1 mb-2"></i>
                       <div class="fw-bold text-ink small mb-1" id="vcFallbackMsg">Player preview unavailable in embedded view.</div>
-                      <a id="vcFallbackExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn cp-btn-primary btn-sm mt-2">
+                      <a id="vcFallbackExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn cp-btn-primary vui-shine-btn btn-sm rounded-pill px-3 mt-2">
                         <i class="bi bi-box-arrow-up-right me-1"></i> Open Video on YouTube
                       </a>
                     </div>
-                    <div id="vcPlayerComingSoon" class="d-none flex-column align-items-center justify-content-center h-100 w-100 p-4 text-center" style="background: linear-gradient(135deg, #FFFBEB 0%, #F8FAFC 100%);">
+                    <div id="vcPlayerComingSoon" class="d-none flex-column align-items-center justify-content-center h-100 w-100 p-4 text-center" style="background: linear-gradient(135deg, #FFFDF5 0%, #F8FAFC 100%);">
                       <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 52px; height: 52px; background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309;">
                         <i class="bi bi-camera-video fs-4"></i>
                       </div>
-                      <span class="badge font-mono mb-2 px-3 py-1" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; font-size: 0.72rem;">
-                        <i class="bi bi-hourglass-split me-1"></i>COMING SOON
-                      </span>
-                      <div class="fw-bold text-ink mb-1" id="vcComingSoonHeading" style="font-size: 0.98rem;">Video Lesson Coming Soon</div>
+                      <div class="small fw-bold text-uppercase mb-1" style="color: #B45309; letter-spacing: 0.08em; font-size: 0.7rem;">
+                        Curated Module · Coming Soon
+                      </div>
+                      <div class="fw-bold mb-1" id="vcComingSoonHeading" style="font-family: 'Outfit', sans-serif; color: #0F172A; font-size: 1rem;">Video Lesson Coming Soon</div>
                       <p class="text-secondary small mb-0" id="vcComingSoonMsg" style="max-width: 420px; line-height: 1.5;">
                         Curated video explanations for this skill, course, or weekly task are coming soon. Review the study brief below in the meantime.
                       </p>
                     </div>
                   </div>
 
-                  <div class="p-3 bg-white border-top border-line d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="p-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-color: #E2E8F0 !important;">
                     <div class="min-w-0 flex-grow-1" style="max-width: 100%; flex-basis: 220px;">
-                      <div class="fw-bold text-ink small text-truncate" id="vcActivePartTitle">Select a video part</div>
-                      <div class="text-muted text-truncate" style="font-size: 0.76rem;">
+                      <div class="fw-bold small text-truncate" id="vcActivePartTitle" style="font-family: 'Outfit', sans-serif; color: #0F172A; font-size: 0.94rem;">Select a video part</div>
+                      <div class="text-secondary text-truncate" style="font-size: 0.78rem;">
                         <i class="bi bi-person-video3 text-primary me-1"></i>
                         <span id="vcActiveChannel">Instructor</span>
-                        <span id="vcWatchExtWrap"><span class="mx-1">&middot;</span><a id="vcWatchExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-none">Open on YouTube</a></span>
+                        <span id="vcWatchExtWrap"><span class="mx-1">&middot;</span><a id="vcWatchExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-primary fw-medium text-decoration-none">Open on YouTube <i class="bi bi-arrow-up-right" style="font-size: 0.68rem;"></i></a></span>
                       </div>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mw-100">
-                      <span class="badge bg-light text-ink border font-mono px-2.5 py-1.5" id="vcWatchTimerBadge">
-                        <i class="bi bi-clock me-1 text-primary"></i><span id="vcWatchTimerText">00:00</span> watched
+                      <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" id="vcWatchTimerBadge" style="background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums;">
+                        <i class="bi bi-clock text-primary"></i><span id="vcWatchTimerText">00:00</span> watched
                       </span>
-                      <button type="button" class="btn btn-outline-primary btn-sm d-none text-nowrap" id="vcBtnMarkPartDone">
+                      <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm d-none text-nowrap rounded-pill px-3" id="vcBtnMarkPartDone">
                         <i class="bi bi-check2-circle me-1"></i> Complete Part &amp; Next
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <!-- Switch Alternative Instructors -->
-                <div class="card border border-line bg-white p-3 mb-3 d-none" id="vcAlternativesCard" style="border-radius: 12px;">
-                  <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="small fw-bold text-ink"><i class="bi bi-collection-play text-primary me-1"></i> Alternative Instructors for This Topic</span>
-                    <span class="text-muted" style="font-size: 0.74rem;">Switch if preferred</span>
+                <!-- Switch Alternative Instructors (21st.dev 2-Column Bento Cards) -->
+                <div class="vui-bento-card bg-white p-3 d-none" id="vcAlternativesCard" style="border-radius: 16px;">
+                  <div class="d-flex align-items-center justify-content-between mb-2.5">
+                    <span class="small fw-bold d-flex align-items-center gap-2" style="font-family: 'Outfit', sans-serif; color: #0F172A;">
+                      <i class="bi bi-collection-play text-primary"></i> Alternative Instructors
+                    </span>
+                    <span class="text-secondary" style="font-size: 0.74rem;">Switch instructor anytime</span>
                   </div>
-                  <div class="d-flex flex-wrap gap-2" id="vcAlternativesList"></div>
+                  <div class="vc-alt-grid" id="vcAlternativesList"></div>
                 </div>
 
-                <!-- AI Topic Explanation Brief -->
-                <div class="card border p-3 p-md-4 bg-white" style="border-radius: 14px; border-color: #BFDBFE !important; background: #F8FAFC !important;">
+                <!-- Topic Explanation Brief Bento Card -->
+                <div class="vui-bento-card bg-white p-3 p-md-4" style="border-radius: 16px;">
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle font-mono">
-                      <i class="bi bi-journal-check me-1"></i> Week Topic Explanation Brief
+                    <span class="fw-bold d-flex align-items-center gap-2 small" style="font-family: 'Outfit', sans-serif; color: #0F172A; font-size: 0.94rem;">
+                      <span class="vui-bento-icon" style="width: 28px; height: 28px; border-radius: 8px; font-size: 0.8rem;"><i class="bi bi-journal-check"></i></span>
+                      Week Topic Study Brief
                     </span>
-                    <span class="text-muted font-mono text-break" style="font-size: 0.72rem;" id="vcSearchQueryTag"></span>
+                    <span class="text-secondary small d-none" id="vcSearchQueryTag"></span>
                   </div>
-                  <p class="text-secondary small mb-3" id="vcLessonOverview" style="line-height: 1.55;">
+                  <p class="text-secondary small mb-3" id="vcLessonOverview" style="line-height: 1.6;">
                     Lesson overview loads automatically for this weekly topic.
                   </p>
-                  <div class="p-3 rounded-3 bg-white border border-line">
-                    <div class="fw-bold text-ink small mb-1" id="vcPartFocusHeading">Why This Video Explains This Part</div>
+                  <div class="p-3 rounded-3" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <div class="fw-bold small mb-1.5" id="vcPartFocusHeading" style="font-family: 'Outfit', sans-serif; color: #0F172A;">Why This Video Explains This Part</div>
                     <p class="text-secondary small mb-2" id="vcPartExplanation" style="line-height: 1.55;"></p>
-                    <ul class="small text-secondary mb-0 ps-3" id="vcPartTakeaways"></ul>
+                    <ul class="small text-secondary mb-0 ps-3" id="vcPartTakeaways" style="line-height: 1.6;"></ul>
                   </div>
                 </div>
               </div>
 
-              <!-- Right Sidebar: Sequential Parts + Checkpoint + Reflection -->
+              <!-- Right Sidebar: Sequential Parts + Checkpoint + Reflection Bento Column -->
               <div class="col-lg-4 d-flex flex-column gap-3">
                 <!-- Parts Playlist -->
-                <div class="card border border-line bg-white p-3 shadow-xs" style="border-radius: 14px;">
+                <div class="vui-bento-card bg-white p-3" style="border-radius: 16px;">
                   <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h4 class="h6 fw-bold text-ink mb-0"><i class="bi bi-list-ol text-primary me-1"></i> Lesson Parts</h4>
-                    <span class="badge bg-light text-secondary border font-mono" id="vcPartsProgressLabel">0 / 0</span>
+                    <h4 class="h6 fw-bold mb-0 d-flex align-items-center gap-1.5" style="font-family: 'Outfit', sans-serif; color: #0F172A;"><i class="bi bi-list-ol text-primary"></i> Lesson Parts</h4>
+                    <span class="badge bg-light text-secondary border rounded-pill" style="font-variant-numeric: tabular-nums;" id="vcPartsProgressLabel">0 / 0</span>
                   </div>
                   <div class="d-flex flex-column gap-2" id="vcPartsList"></div>
                 </div>
 
                 <!-- Concept Pulse Checkpoint -->
-                <div class="card border border-line bg-white p-3 shadow-xs" style="border-radius: 14px;" id="vcCheckpointCard">
+                <div class="vui-bento-card bg-white p-3" style="border-radius: 16px;" id="vcCheckpointCard">
                   <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h4 class="h6 fw-bold text-ink mb-0"><i class="bi bi-patch-question text-primary me-1"></i> Concept Check</h4>
-                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-mono" id="vcCheckpointStatusBadge">Required</span>
+                    <h4 class="h6 fw-bold mb-0 d-flex align-items-center gap-1.5" style="font-family: 'Outfit', sans-serif; color: #0F172A;"><i class="bi bi-patch-question text-primary"></i> Concept Check</h4>
+                    <span class="small fw-semibold px-2 py-0.5 rounded-pill" style="background: #FFFBEB; color: #B45309; font-size: 0.72rem;" id="vcCheckpointStatusBadge">Required</span>
                   </div>
-                  <p class="text-muted small mb-2" id="vcCheckpointQuestion">Complete watching the lesson or click below to verify your understanding.</p>
+                  <p class="text-secondary small mb-2.5" id="vcCheckpointQuestion" style="line-height: 1.5;">Complete watching the lesson or click below to verify your understanding.</p>
                   <div id="vcCheckpointOptions" class="d-flex flex-column gap-1.5 mb-2"></div>
                   <div id="vcCheckpointFeedback" class="small d-none mb-2"></div>
-                  <button type="button" class="btn btn-outline-primary btn-sm w-100" id="vcBtnLoadOrSubmitCheckpoint">
-                    <i class="bi bi-lightning-charge me-1"></i> Load Concept Check Question
+                  <button type="button" class="btn cp-btn-outline btn-sm w-100 rounded-pill fw-semibold" id="vcBtnLoadOrSubmitCheckpoint">
+                    <i class="bi bi-lightning-charge me-1 text-primary"></i> Load Concept Check Question
                   </button>
                 </div>
 
                 <!-- Post-Video Reflection -->
-                <div class="card border border-line bg-white p-3 shadow-xs" style="border-radius: 14px;" id="vcReflectionCard">
-                  <h4 class="h6 fw-bold text-ink mb-1"><i class="bi bi-pencil-square text-success me-1"></i> Topic Reflection &amp; Verify</h4>
-                  <p class="text-muted mb-2" style="font-size: 0.76rem;">
-                    Summarize 2-3 key concepts you learned from this video lesson to verify the task.
+                <div class="vui-bento-card vui-border-beam bg-white p-3" style="border-radius: 16px;" id="vcReflectionCard">
+                  <h4 class="h6 fw-bold mb-1 d-flex align-items-center gap-1.5" style="font-family: 'Outfit', sans-serif; color: #0F172A;"><i class="bi bi-pencil-square text-success"></i> Topic Reflection &amp; Verify</h4>
+                  <p class="text-secondary mb-2.5" style="font-size: 0.78rem; line-height: 1.5;">
+                    Summarize 2–3 key concepts you learned from this lesson to mark the task verified.
                   </p>
-                  <textarea id="vcReflectionInput" class="form-control form-control-sm bg-light border-line text-ink mb-2" rows="3" placeholder="Explain in your own words what you learned and how it applies to this week's task..."></textarea>
+                  <textarea id="vcReflectionInput" class="form-control form-control-sm mb-2.5" rows="3" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; color: #0F172A; font-size: 0.8rem;" placeholder="Explain in your own words what you learned and how it applies to this week's task..."></textarea>
                   <div id="vcVerifyFeedback" class="small d-none mb-2"></div>
-                  <button type="button" class="btn cp-btn-primary btn-sm w-100 fw-semibold" id="vcBtnVerifyVideo">
+                  <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm w-100 fw-semibold rounded-pill" id="vcBtnVerifyVideo">
                     <i class="bi bi-shield-check me-1"></i> Verify &amp; Complete Task
                   </button>
                 </div>
@@ -1404,6 +1410,6 @@
     <script src="js/modules/leaderboardView.js"></script>
     <script src="js/roadmap.js?v=3.4.0"></script>
     <script src="js/chat.js"></script>
-    <script src="js/voice-support-agent.js?v=2.2"></script>
+    <script defer src="js/vui-enhance.js"></script>
   </body>
 </html>
