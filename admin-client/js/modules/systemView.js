@@ -29,12 +29,20 @@ async function loadInfrastructureTelemetry() {
   const t3Ping = document.getElementById('tier3Ping');
   const t3Engine = document.getElementById('tier3Engine');
 
+  const t4Badge = document.getElementById('tier4StatusBadge');
+  const t4Ping = document.getElementById('tier4Ping');
+  const t4Runtime = document.getElementById('tier4Runtime');
+  const t4Role = document.getElementById('tier4Role');
+
   const vPctEl = document.getElementById('trafficVercelPct');
   const rPctEl = document.getElementById('trafficRenderPct');
+  const aPctEl = document.getElementById('trafficAwsPct');
   const vReqsEl = document.getElementById('trafficVercelReqs');
   const rReqsEl = document.getElementById('trafficRenderReqs');
+  const aReqsEl = document.getElementById('trafficAwsReqs');
   const vBarEl = document.getElementById('trafficBarVercel');
   const rBarEl = document.getElementById('trafficBarRender');
+  const aBarEl = document.getElementById('trafficBarAws');
 
   try {
     const res = await adminFetch('/api/admin/system/infrastructure');
@@ -48,17 +56,22 @@ async function loadInfrastructureTelemetry() {
 
     // Traffic Split Meter
     if (t.trafficSplit) {
-      const vPct = t.trafficSplit.vercelPct;
-      const rPct = t.trafficSplit.renderPct;
-      const vReqs = t.trafficSplit.vercelRequests;
-      const rReqs = t.trafficSplit.renderRequests;
+      const vPct = t.trafficSplit.vercelPct || 0;
+      const rPct = t.trafficSplit.renderPct || 0;
+      const aPct = t.trafficSplit.awsPct || 0;
+      const vReqs = t.trafficSplit.vercelRequests || 0;
+      const rReqs = t.trafficSplit.renderRequests || 0;
+      const aReqs = t.trafficSplit.awsRequests || 0;
 
       if (vPctEl) vPctEl.textContent = `${vPct}%`;
       if (rPctEl) rPctEl.textContent = `${rPct}%`;
+      if (aPctEl) aPctEl.textContent = `${aPct}%`;
       if (vReqsEl) vReqsEl.textContent = `${vReqs.toLocaleString()} reqs`;
       if (rReqsEl) rReqsEl.textContent = `${rReqs.toLocaleString()} reqs`;
+      if (aReqsEl) aReqsEl.textContent = `${aReqs.toLocaleString()} reqs`;
       if (vBarEl) vBarEl.style.width = `${vPct}%`;
       if (rBarEl) rBarEl.style.width = `${rPct}%`;
+      if (aBarEl) aBarEl.style.width = `${aPct}%`;
     }
 
     // Tier 1: Vercel Serverless
@@ -123,6 +136,26 @@ async function loadInfrastructureTelemetry() {
       }
       if (t3Ping) t3Ping.textContent = `${t3.latencyMs} ms`;
       if (t3Engine) t3Engine.textContent = t3.engine || 'PostgreSQL 16';
+    }
+
+    // Tier 4: AWS Lambda (disheera-backend)
+    if (t.tiers && t.tiers.tier4_aws_lambda) {
+      const t4 = t.tiers.tier4_aws_lambda;
+      if (t4Badge) {
+        if (t4.status === 'healthy') {
+          t4Badge.className = 'badge badge-emerald';
+          t4Badge.innerHTML = '<i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Active (200 OK)';
+        } else if (t4.status === 'degraded') {
+          t4Badge.className = 'badge badge-amber';
+          t4Badge.innerHTML = `<i class="bi bi-exclamation-circle-fill"></i> Degraded (${Number(t4.statusCode) || 502})`;
+        } else {
+          t4Badge.className = 'badge badge-rose';
+          t4Badge.innerHTML = '<i class="bi bi-x-circle-fill"></i> Unreachable';
+        }
+      }
+      if (t4Ping) t4Ping.textContent = `${t4.latencyMs} ms`;
+      if (t4Runtime) t4Runtime.textContent = t4.runtime || 'AWS Lambda (ap-southeast-2)';
+      if (t4Role) t4Role.textContent = t4.role || 'serverless-api-fallback';
     }
   } catch (err) {
     console.warn('Failed to probe infrastructure telemetry:', err);

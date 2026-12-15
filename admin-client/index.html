@@ -1335,6 +1335,35 @@
                   <span id="tier2Role" style="display: none;">realtime-worker</span>
                 </div>
               </div>
+
+              <!-- Item 3: AWS Lambda Serverless (ap-southeast-2) -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-cloud-check-fill" style="color: #B45309;"></i>
+                    <strong style="font-size: 0.85rem; color: #0F172A;">AWS Lambda (disheera-backend)</strong>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 4px; color: #475569;">ap-southeast-2.on.aws</span>
+                  </div>
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;">
+                    <span style="color: #B45309; font-weight: 700;" id="trafficAwsPct">0%</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="trafficAwsReqs">0 reqs</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="tier4Ping">— ms</span>
+                  </div>
+                </div>
+                <div style="font-size: 0.72rem; color: #475569; margin-bottom: 0.4rem;">
+                  Serverless Function URL backup API in Sydney (deployed via GitHub Actions CI/CD).
+                </div>
+                <div style="background: #E2E8F0; height: 6px; border-radius: 3px; overflow: hidden;">
+                  <div id="trafficBarAws" style="background: #D97706; height: 100%; width: 0%; border-radius: 3px; transition: width 0.5s ease;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; font-size: 0.7rem; color: #475569; font-family: 'JetBrains Mono', monospace;">
+                  <span>Runtime: <span id="tier4Runtime" style="color: #0F172A;">AWS Lambda Node 22</span></span>
+                  <span>Role: <span id="tier4Role" style="color: #0F172A;">serverless-api-fallback</span></span>
+                  <span id="tier4StatusBadge" class="badge badge-muted" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">Checking...</span>
+                </div>
+              </div>
             </div>
 
             <!-- Infrastructure Health Stats Row (3 Subcards) -->

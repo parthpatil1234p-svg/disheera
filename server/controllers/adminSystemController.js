@@ -130,12 +130,13 @@ async function getSystemMetrics(req, res) {
 async function getInfrastructureTelemetry(req, res) {
   const vercelTarget = process.env.VERCEL_API_URL || 'https://apivercel.disheera.site/api/health';
   const renderTarget = process.env.RENDER_API_URL || 'https://api.disheera.site/api/health';
+  const awsLambdaTarget = process.env.AWS_LAMBDA_API_URL || 'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api/health';
 
-  const probeEndpoint = async (url) => {
+  const probeEndpoint = async (url, defaultRuntime, defaultRole) => {
     const t0 = Date.now();
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
       const resp = await fetch(url, { signal: controller.signal });
       clearTimeout(timeoutId);
       const latencyMs = Date.now() - t0;
@@ -146,8 +147,8 @@ async function getInfrastructureTelemetry(req, res) {
         status: resp.status === 200 ? 'healthy' : 'degraded',
         statusCode: resp.status,
         latencyMs,
-        runtime: data?.runtime || (url.includes('vercel') ? 'Vercel Serverless Function' : 'Persistent Node.js Worker'),
-        role: data?.role || (url.includes('vercel') ? 'request-driven-api' : 'realtime-worker'),
+        runtime: (defaultRuntime.startsWith('AWS Lambda') && (!data?.runtime || data.runtime === 'Persistent Node.js Worker')) ? defaultRuntime : (data?.runtime || defaultRuntime),
+        role: data?.role || defaultRole,
         requestsHandled: Number(data?.requestsHandled) || 0,
         uptimeSeconds: Number(data?.uptime) || 0,
         requestBreakdown: data?.requestBreakdown || {},
@@ -159,18 +160,21 @@ async function getInfrastructureTelemetry(req, res) {
         status: 'unreachable',
         statusCode: 0,
         latencyMs: Date.now() - t0,
+        runtime: defaultRuntime,
+        role: defaultRole,
         requestsHandled: 0,
         uptimeSeconds: 0,
         requestBreakdown: {},
-        error: err.name === 'AbortError' ? 'Probe timed out (4s)' : err.message,
+        error: err.name === 'AbortError' ? 'Probe timed out (8s)' : err.message,
         timestamp: new Date().toISOString()
       };
     }
   };
 
-  const [vercelProbe, renderProbe] = await Promise.all([
-    probeEndpoint(vercelTarget),
-    probeEndpoint(renderTarget)
+  const [vercelProbe, renderProbe, awsProbe] = await Promise.all([
+    probeEndpoint(vercelTarget, 'Vercel Serverless Function', 'request-driven-api'),
+    probeEndpoint(renderTarget, 'Persistent Node.js Worker', 'realtime-worker'),
+    probeEndpoint(awsLambdaTarget, 'AWS Lambda (ap-southeast-2)', 'serverless-api-fallback')
   ]);
 
   // Measure Supabase PostgreSQL query latency
@@ -187,9 +191,11 @@ async function getInfrastructureTelemetry(req, res) {
 
   const vercelReqs = vercelProbe.requestsHandled || 0;
   const renderReqs = renderProbe.requestsHandled || 0;
-  const totalObserved = vercelReqs + renderReqs;
-  const vercelPct = totalObserved > 0 ? Math.round((vercelReqs / totalObserved) * 100) : 75;
-  const renderPct = totalObserved > 0 ? (100 - vercelPct) : 25;
+  const awsReqs = awsProbe.requestsHandled || 0;
+  const totalObserved = vercelReqs + renderReqs + awsReqs;
+  const vercelPct = totalObserved > 0 ? Math.round((vercelReqs / totalObserved) * 100) : 0;
+  const awsPct = totalObserved > 0 ? Math.round((awsReqs / totalObserved) * 100) : 0;
+  const renderPct = totalObserved > 0 ? Math.max(0, 100 - vercelPct - awsPct) : 100;
 
   return res.status(200).json({
     success: true,
@@ -199,8 +205,10 @@ async function getInfrastructureTelemetry(req, res) {
         totalObservedRequests: totalObserved,
         vercelRequests: vercelReqs,
         renderRequests: renderReqs,
+        awsRequests: awsReqs,
         vercelPct,
-        renderPct
+        renderPct,
+        awsPct
       },
       currentInstance: {
         runtime: process.env.VERCEL ? 'Vercel Serverless Function' : 'Persistent Node.js Worker',
@@ -255,6 +263,18 @@ async function getInfrastructureTelemetry(req, res) {
           latencyMs: dbLatency,
           poolerMode: 'PgBouncer Transaction Pooler (Port 6543)',
           connectionLimit: process.env.VERCEL ? 2 : 15
+        },
+        tier4_aws_lambda: {
+          name: 'AWS Lambda (disheera-backend)',
+          target: awsLambdaTarget,
+          status: awsProbe.status,
+          statusCode: awsProbe.statusCode,
+          latencyMs: awsProbe.latencyMs,
+          runtime: awsProbe.runtime,
+          role: awsProbe.role,
+          requestsHandled: awsProbe.requestsHandled,
+          uptimeSeconds: awsProbe.uptimeSeconds,
+          trafficShareEst: `${awsPct}%`
         }
       }
     }
