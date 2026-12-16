@@ -19,6 +19,7 @@
 
 const express = require('express');
 const router = express.Router();
+const { responseCache } = require('../middleware/responseCache');
 const {
   getSkills,
   searchSkillsApi,
@@ -30,15 +31,17 @@ const {
 } = require('../controllers/skillController');
 const { protect } = require('../middleware/authMiddleware');
 
+const catalogCache = responseCache(600, { browserMaxAgeSec: 120 });
+
 // Lightcast Taxonomy specialized endpoints (must be declared before /:slug routes)
-router.get('/search', searchSkillsApi);
-router.get('/resolve', resolveSkillApi);
-router.get('/taxonomy/tree', getTaxonomyTreeApi);
-router.get('/taxonomy/summary', getTaxonomySummaryApi);
-router.get('/related/:slug', getRelatedSkillsApi);
+router.get('/search', responseCache(300, { browserMaxAgeSec: 60 }), searchSkillsApi);
+router.get('/resolve', catalogCache, resolveSkillApi);
+router.get('/taxonomy/tree', catalogCache, getTaxonomyTreeApi);
+router.get('/taxonomy/summary', catalogCache, getTaxonomySummaryApi);
+router.get('/related/:slug', catalogCache, getRelatedSkillsApi);
 
 // Public catalog listing with optional category & search filters
-router.get('/', getSkills);
+router.get('/', catalogCache, getSkills);
 
 // Protected custom skill registration
 router.post('/custom', protect, addCustomSkill);

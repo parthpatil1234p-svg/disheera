@@ -15,6 +15,7 @@
 
 const express = require('express');
 const router = express.Router();
+const { responseCache } = require('../middleware/responseCache');
 const {
   getCareers,
   getCareerBySlug,
@@ -23,11 +24,11 @@ const {
   detectLocation,
 } = require('../controllers/careerController');
 
-router.get('/regional', getRegionalCareers);
+router.get('/regional', responseCache(600, { browserMaxAgeSec: 120 }), getRegionalCareers);
 router.get('/regional/detect-location', detectLocation);
-router.get('/regional/companies', getRegionalCompanies);
-router.get('/', getCareers);
-router.get('/:slug', getCareerBySlug);
+router.get('/regional/companies', responseCache(600, { browserMaxAgeSec: 120 }), getRegionalCompanies);
+router.get('/', responseCache(600, { browserMaxAgeSec: 120 }), getCareers);
+router.get('/:slug', responseCache(600, { browserMaxAgeSec: 120 }), getCareerBySlug);
 
 module.exports = router;
 

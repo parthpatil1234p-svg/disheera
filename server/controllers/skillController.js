@@ -286,6 +286,7 @@ const addCustomSkill = async (req, res, next) => {
     cacheManager.del('taxonomy:summary');
     cacheManager.delPrefix('skills:list:');
     cacheManager.delPrefix('skills:related:');
+    cacheManager.delPrefix('http:/api/skills');
 
     res.status(201).json({
       success: true,

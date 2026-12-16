@@ -17,6 +17,7 @@
 
 const express = require('express');
 const router = express.Router();
+const { responseCache } = require('../middleware/responseCache');
 const { protect, requireSkillVerification, requireStudent } = require('../middleware/authMiddleware');
 const {
   validateRoadmapGeneration,
@@ -49,10 +50,11 @@ const {
   getDeveloperRoadmapTopicGuide,
 } = require('../controllers/roadmapController');
 
+const explorerCache = responseCache(1800, { browserMaxAgeSec: 300 });
 // Interactive Developer Roadmap Explorer (nilbuild/developer-roadmap standards)
-router.get('/developer-explorer/tracks', getDeveloperRoadmapTracks);
-router.get('/developer-explorer/:slug', getDeveloperRoadmapBySlug);
-router.get('/developer-explorer/topic/:nodeId', getDeveloperRoadmapTopicGuide);
+router.get('/developer-explorer/tracks', explorerCache, getDeveloperRoadmapTracks);
+router.get('/developer-explorer/:slug', explorerCache, getDeveloperRoadmapBySlug);
+router.get('/developer-explorer/topic/:nodeId', explorerCache, getDeveloperRoadmapTopicGuide);
 
 router.use(protect, requireStudent);
 

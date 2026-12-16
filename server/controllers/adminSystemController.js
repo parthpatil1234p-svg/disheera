@@ -14,6 +14,7 @@
 
 const { prisma } = require('../config/prisma');
 const { getMaintenanceConfig, setMaintenanceConfig } = require('../services/maintenanceService');
+const { cacheManager } = require('../utils/cacheManager');
 
 /**
  * GET /api/admin/system/health
@@ -230,6 +231,7 @@ async function getInfrastructureTelemetry(req, res) {
         memoryUsedMb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
         requestsHandled: req.app?.locals?.requestTelemetry?.totalRequests || 0
       },
+      cacheStats: cacheManager.getStats(),
       tiers: {
         tier1_vercel: {
           name: 'Vercel Serverless Gateway',

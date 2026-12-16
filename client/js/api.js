@@ -10,7 +10,136 @@
  * payloads, parse standardised API responses, and handle HTTP errors.
  */
 
+const CLIENT_CACHE_PREFIX = 'disheera_api_cache_v1:';
+
 const API = {
+  _memCache: new Map(),
+  _inFlight: new Map(),
+
+  _getCachePolicy(endpointWithQuery, method, token) {
+    const verb = String(method || 'GET').toUpperCase();
+    if (verb !== 'GET') return null;
+
+    const ep = String(endpointWithQuery || '').split('?')[0].toLowerCase();
+    // Never cache auth, interviews, exams, payments, voice, live status, or IP detection
+    if (
+      ep.includes('/auth') ||
+      ep.includes('/interview') ||
+      ep.includes('/viva') ||
+      ep.includes('/assignments') ||
+      ep.includes('/payment') ||
+      ep.includes('/create-order') ||
+      ep.includes('/verify-payment') ||
+      ep.includes('/voice') ||
+      ep.includes('/whatsapp') ||
+      ep.includes('/system/maintenance') ||
+      ep.includes('/health') ||
+      ep.includes('/regional/detect-location') ||
+      ep.includes('/admin')
+    ) {
+      return null;
+    }
+
+    const tokenScope = token ? `u_${String(token).slice(-12)}` : 'anon';
+
+    // Public catalogs: 5 min L0 RAM + sessionStorage
+    if (
+      ep.startsWith('/careers') ||
+      ep.startsWith('/skills') ||
+      ep.startsWith('/roadmaps/developer-explorer') ||
+      ep.startsWith('/quiz/code-challenges')
+    ) {
+      return { key: `pub:${endpointWithQuery}`, ttlMs: 300000, persist: true, scope: 'public' };
+    }
+
+    // Semi-live public telemetry / leaderboard / verify: 45s
+    if (ep.startsWith('/leaderboard') || ep.startsWith('/readiness/public-verify')) {
+      return { key: `${tokenScope}:${endpointWithQuery}`, ttlMs: 45000, persist: !token, scope: token ? 'user' : 'public' };
+    }
+
+    // Authenticated workspace reads: 25s RAM-only cache, purged automatically on any mutation
+    if (
+      token && (
+        ep.startsWith('/dashboard') ||
+        ep.startsWith('/roadmaps') ||
+        ep.startsWith('/users/me') ||
+        ep.startsWith('/recommendations') ||
+        ep.startsWith('/jobs') ||
+        ep.startsWith('/readiness')
+      )
+    ) {
+      return { key: `${tokenScope}:${endpointWithQuery}`, ttlMs: 25000, persist: false, scope: 'user' };
+    }
+
+    return null;
+  },
+
+  _readClientCache(policy) {
+    if (!policy) return null;
+    const now = Date.now();
+    const memEntry = this._memCache.get(policy.key);
+    if (memEntry && now < memEntry.expiresAt) {
+      return memEntry;
+    }
+    if (memEntry) this._memCache.delete(policy.key);
+
+    if (policy.persist && typeof sessionStorage !== 'undefined') {
+      try {
+        const raw = sessionStorage.getItem(CLIENT_CACHE_PREFIX + policy.key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && now < parsed.expiresAt) {
+            this._memCache.set(policy.key, parsed);
+            return parsed;
+          }
+          sessionStorage.removeItem(CLIENT_CACHE_PREFIX + policy.key);
+        }
+      } catch (_) {}
+    }
+    return null;
+  },
+
+  _writeClientCache(policy, data) {
+    if (!policy || data === undefined || data === null) return;
+    if (typeof data === 'object' && data.success === false) return;
+    const entry = {
+      data,
+      scope: policy.scope,
+      expiresAt: Date.now() + policy.ttlMs
+    };
+    if (this._memCache.size > 200) {
+      const oldestKey = this._memCache.keys().next().value;
+      if (oldestKey) this._memCache.delete(oldestKey);
+    }
+    this._memCache.set(policy.key, entry);
+
+    if (policy.persist && typeof sessionStorage !== 'undefined') {
+      try {
+        sessionStorage.setItem(CLIENT_CACHE_PREFIX + policy.key, JSON.stringify(entry));
+      } catch (_) {}
+    }
+  },
+
+  invalidateUserCache() {
+    for (const [k, entry] of this._memCache.entries()) {
+      if (entry?.scope === 'user' || String(k).startsWith('u_')) {
+        this._memCache.delete(k);
+      }
+    }
+  },
+
+  clearCache() {
+    this._memCache.clear();
+    this._inFlight.clear();
+    if (typeof sessionStorage !== 'undefined') {
+      try {
+        Object.keys(sessionStorage)
+          .filter(k => k.startsWith(CLIENT_CACHE_PREFIX))
+          .forEach(k => sessionStorage.removeItem(k));
+      } catch (_) {}
+    }
+  },
+
   getBaseUrl(endpoint = '', method = 'GET') {
     if (window.CONFIG?.getApiBase) {
       return window.CONFIG.getApiBase(endpoint, method);
@@ -31,6 +160,9 @@ const API = {
       ? endpointWithQuery
       : `/${endpointWithQuery || ''}`;
     const method = (fetchConfig.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      this.invalidateUserCache();
+    }
     const candidates = window.CONFIG?.resolveApiUrls
       ? window.CONFIG.resolveApiUrls(cleanEp, method)
       : [`${this.getBaseUrl(cleanEp, method)}${cleanEp}`];
@@ -62,17 +194,38 @@ const API = {
   },
 
   async fetch(endpoint, fetchConfig = {}) {
-    return this._fetchWithFailover(endpoint, fetchConfig);
+    const cleanEp = String(endpoint || '').startsWith('/') ? endpoint : `/${endpoint || ''}`;
+    const method = (fetchConfig.method || 'GET').toUpperCase();
+    const token = fetchConfig.headers?.Authorization?.replace(/^Bearer\s+/i, '') || this.getToken();
+    const policy = !fetchConfig.noCache ? this._getCachePolicy(cleanEp, method, token) : null;
+
+    const cached = this._readClientCache(policy);
+    if (cached && typeof Response === 'function') {
+      return new Response(JSON.stringify(cached.data), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Client-Cache': 'HIT' }
+      });
+    }
+
+    const res = await this._fetchWithFailover(cleanEp, fetchConfig);
+    if (policy && res && res.ok) {
+      try {
+        const cloned = res.clone();
+        const json = await cloned.json();
+        this._writeClientCache(policy, json);
+      } catch (_) {}
+    }
+    return res;
   },
 
   /**
-   * Generic request dispatcher
+   * Generic request dispatcher with L0 Browser Cache & in-flight deduplication
    *
    * @param {string} endpoint - e.g. '/careers', '/assessment', '/auth/login'
-   * @param {Object} options - { method, body, auth, query }
+   * @param {Object} options - { method, body, auth, query, noCache }
    * @returns {Promise<Object>} API JSON payload
    */
-  async request(endpoint, { method = 'GET', body = null, auth = false, query = null } = {}) {
+  async request(endpoint, { method = 'GET', body = null, auth = false, query = null, noCache = false } = {}) {
     let cleanEp = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
 
     // Append query parameters if provided
@@ -100,8 +253,21 @@ const API = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const upperMethod = method.toUpperCase();
+    const policy = !noCache ? this._getCachePolicy(cleanEp, upperMethod, token) : null;
+    const cached = this._readClientCache(policy);
+    if (cached) {
+      window._serverIsWarm = true;
+      return JSON.parse(JSON.stringify(cached.data));
+    }
+
+    if (policy && this._inFlight.has(policy.key)) {
+      const sharedData = await this._inFlight.get(policy.key);
+      return JSON.parse(JSON.stringify(sharedData));
+    }
+
     const fetchConfig = {
-      method: method.toUpperCase(),
+      method: upperMethod,
       headers,
     };
 
@@ -109,7 +275,7 @@ const API = {
       fetchConfig.body = JSON.stringify(body);
     }
 
-    try {
+    const executeRequest = async () => {
       const response = await this._fetchWithFailover(cleanEp, fetchConfig);
 
       const data = await response.json().catch(() => ({
@@ -119,6 +285,7 @@ const API = {
 
       // Handle 401 Unauthorized globally
       if (response.status === 401) {
+        this.clearCache();
         if (auth && window.Auth?.isAuthenticated()) {
           console.warn('Session expired or invalid token — logging out');
           window.Auth.logout();
@@ -139,7 +306,22 @@ const API = {
       }
 
       window._serverIsWarm = true;
+      if (policy) {
+        this._writeClientCache(policy, data);
+      }
       return data;
+    };
+
+    try {
+      if (policy) {
+        const promise = executeRequest().finally(() => {
+          this._inFlight.delete(policy.key);
+        });
+        this._inFlight.set(policy.key, promise);
+        const result = await promise;
+        return JSON.parse(JSON.stringify(result));
+      }
+      return await executeRequest();
     } catch (err) {
       // Re-throw structured error for catch blocks in UI scripts
       if (err.name === 'TypeError' && err.message.includes('fetch')) {
