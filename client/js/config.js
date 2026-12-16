@@ -42,6 +42,9 @@
   // Production Persistent Real-Time & WebSockets (Render 24/7 worker on api.disheera.site)
   const PRODUCTION_REALTIME_URL = 'https://api.disheera.site';
 
+  // Production Serverless Failover API (AWS Lambda ap-southeast-2)
+  const PRODUCTION_AWS_LAMBDA_API = 'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api';
+
   // Production Request-Driven API: Same-origin Vercel Gateway (/api) eliminates CORS preflight latency
   // Routes short-lived APIs to Vercel Serverless and heavy compute to Render via vercel.json rewrites
   // Primary Production API endpoint: Direct to high-performance verified cloud cluster
@@ -50,6 +53,10 @@
   const CONFIG = {
     // Stateless REST API (Vercel Serverless / Same-Origin in Prod, localhost:5000 in dev)
     API_BASE_URL: isLocal ? LOCAL_API_URL : PRODUCTION_REST_API,
+
+    // Multi-cloud serverless backup (AWS Lambda) & static edge mirror (Firebase Hosting)
+    AWS_LAMBDA_API_URL: PRODUCTION_AWS_LAMBDA_API,
+    FIREBASE_HOSTING_URL: 'https://disheera-a4935.web.app',
 
     // Dedicated Heavy Compute & Background Operations Endpoint
     HEAVY_API_BASE_URL: isLocal ? LOCAL_API_URL : 'https://api.disheera.site/api',

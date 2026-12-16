@@ -34,6 +34,12 @@ async function loadInfrastructureTelemetry() {
   const t4Runtime = document.getElementById('tier4Runtime');
   const t4Role = document.getElementById('tier4Role');
 
+  const t5Badge = document.getElementById('tier5StatusBadge');
+  const t5Ping = document.getElementById('tier5Ping');
+  const t5Runtime = document.getElementById('tier5Runtime');
+  const t5Role = document.getElementById('tier5Role');
+  const fBarEl = document.getElementById('trafficBarFirebase');
+
   const vPctEl = document.getElementById('trafficVercelPct');
   const rPctEl = document.getElementById('trafficRenderPct');
   const aPctEl = document.getElementById('trafficAwsPct');
@@ -156,6 +162,33 @@ async function loadInfrastructureTelemetry() {
       if (t4Ping) t4Ping.textContent = `${t4.latencyMs} ms`;
       if (t4Runtime) t4Runtime.textContent = t4.runtime || 'AWS Lambda (ap-southeast-2)';
       if (t4Role) t4Role.textContent = t4.role || 'serverless-api-fallback';
+    } else if (t4Badge) {
+      t4Badge.className = 'badge badge-amber';
+      t4Badge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Restart API';
+    }
+
+    // Tier 5: Firebase Hosting (disheera-a4935)
+    if (t.tiers && t.tiers.tier5_firebase) {
+      const t5 = t.tiers.tier5_firebase;
+      if (t5Badge) {
+        if (t5.status === 'healthy') {
+          t5Badge.className = 'badge badge-emerald';
+          t5Badge.innerHTML = '<i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Active (200 OK)';
+        } else if (t5.status === 'degraded') {
+          t5Badge.className = 'badge badge-amber';
+          t5Badge.innerHTML = `<i class="bi bi-exclamation-circle-fill"></i> Status (${Number(t5.statusCode) || 404})`;
+        } else {
+          t5Badge.className = 'badge badge-rose';
+          t5Badge.innerHTML = '<i class="bi bi-x-circle-fill"></i> Unreachable';
+        }
+      }
+      if (t5Ping) t5Ping.textContent = `${t5.latencyMs} ms`;
+      if (t5Runtime) t5Runtime.textContent = t5.runtime || 'Firebase Hosting CDN';
+      if (t5Role) t5Role.textContent = t5.role || 'static-edge-mirror';
+      if (fBarEl) fBarEl.style.width = t5.status === 'healthy' ? '100%' : '0%';
+    } else if (t5Badge) {
+      t5Badge.className = 'badge badge-amber';
+      t5Badge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Restart API';
     }
   } catch (err) {
     console.warn('Failed to probe infrastructure telemetry:', err);

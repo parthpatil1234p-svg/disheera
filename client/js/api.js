@@ -65,22 +65,41 @@ const API = {
     }
 
     try {
+      const awsLambdaApiBase =
+        window.CONFIG?.AWS_LAMBDA_API_URL ||
+        'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api';
       let response;
       try {
         response = await fetch(url, fetchConfig);
       } catch (fetchErr) {
-        // If local backend is offline, gracefully failover to live Render cloud backend
+        // Failover chain: localhost:5000 -> Render (api.disheera.site) -> AWS Lambda (ap-southeast-2)
         if (url.includes('localhost:5000') || url.includes('127.0.0.1:5000')) {
           console.warn('⚠️ Local backend at localhost:5000 is offline. Failing over to live Render cloud backend...');
           const cloudUrl = url.replace(/https?:\/\/(localhost|127\.0\.0\.1):5000\/api/, 'https://api.disheera.site/api');
-          response = await fetch(cloudUrl, fetchConfig);
+          try {
+            response = await fetch(cloudUrl, fetchConfig);
+          } catch (_) {
+            const awsUrl = url.replace(/https?:\/\/(localhost|127\.0\.0\.1):5000\/api/, awsLambdaApiBase);
+            response = await fetch(awsUrl, fetchConfig);
+          }
+        } else if (url.includes('api.disheera.site')) {
+          console.warn('⚠️ Render primary API unreachable. Failing over to AWS Lambda serverless backend...');
+          const awsUrl = url.replace(/https?:\/\/api\.disheera\.site\/api/, awsLambdaApiBase);
+          response = await fetch(awsUrl, fetchConfig);
         } else {
           throw fetchErr;
         }
       }
 
-            // If gateway returns 404 (e.g. edge proxy routing glitch), failover to live Render cloud backend
-      if (response && response.status === 404 && !url.includes('api.disheera.site')) {
+      // If primary gateway returns 404/502/503/504, seamlessly failover across Render and AWS Lambda
+      if (response && [502, 503, 504].includes(response.status) && url.includes('api.disheera.site')) {
+        try {
+          console.warn(`⚠️ Render returned ${response.status}. Failing over to AWS Lambda serverless backend...`);
+          const awsUrl = url.replace(/https?:\/\/api\.disheera\.site\/api/, awsLambdaApiBase);
+          const awsRes = await fetch(awsUrl, fetchConfig);
+          if (awsRes) response = awsRes;
+        } catch (_) {}
+      } else if (response && response.status === 404 && !url.includes('api.disheera.site')) {
         try {
           console.warn(`⚠️ Endpoint ${url} returned 404 on gateway. Failing over to Render persistent worker...`);
           const fallbackUrl = url.replace(/https?:\/\/[^/]+\/api/, 'https://api.disheera.site/api');

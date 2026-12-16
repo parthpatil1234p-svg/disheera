@@ -131,6 +131,7 @@ async function getInfrastructureTelemetry(req, res) {
   const vercelTarget = process.env.VERCEL_API_URL || 'https://apivercel.disheera.site/api/health';
   const renderTarget = process.env.RENDER_API_URL || 'https://api.disheera.site/api/health';
   const awsLambdaTarget = process.env.AWS_LAMBDA_API_URL || 'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api/health';
+  const firebaseTarget = process.env.FIREBASE_HOSTING_URL || 'https://disheera-a4935.web.app';
 
   const probeEndpoint = async (url, defaultRuntime, defaultRole) => {
     const t0 = Date.now();
@@ -171,10 +172,11 @@ async function getInfrastructureTelemetry(req, res) {
     }
   };
 
-  const [vercelProbe, renderProbe, awsProbe] = await Promise.all([
+  const [vercelProbe, renderProbe, awsProbe, firebaseProbe] = await Promise.all([
     probeEndpoint(vercelTarget, 'Vercel Serverless Function', 'request-driven-api'),
     probeEndpoint(renderTarget, 'Persistent Node.js Worker', 'realtime-worker'),
-    probeEndpoint(awsLambdaTarget, 'AWS Lambda (ap-southeast-2)', 'serverless-api-fallback')
+    probeEndpoint(awsLambdaTarget, 'AWS Lambda (ap-southeast-2)', 'serverless-api-fallback'),
+    probeEndpoint(firebaseTarget, 'Firebase Hosting CDN (Spark)', 'static-edge-mirror')
   ]);
 
   // Measure Supabase PostgreSQL query latency
@@ -275,6 +277,16 @@ async function getInfrastructureTelemetry(req, res) {
           requestsHandled: awsProbe.requestsHandled,
           uptimeSeconds: awsProbe.uptimeSeconds,
           trafficShareEst: `${awsPct}%`
+        },
+        tier5_firebase: {
+          name: 'Firebase Hosting (disheera-a4935)',
+          target: firebaseTarget,
+          status: firebaseProbe.status,
+          statusCode: firebaseProbe.statusCode,
+          latencyMs: firebaseProbe.latencyMs,
+          runtime: firebaseProbe.runtime,
+          role: firebaseProbe.role,
+          statusLabel: firebaseProbe.status === 'healthy' ? 'CDN Live (200 OK)' : 'Not Deployed'
         }
       }
     }
