@@ -29,7 +29,9 @@ const isServerlessRuntime = Boolean(
   process.env.AWS_LAMBDA_FUNCTION_NAME ||
   process.env.LAMBDA_TASK_ROOT ||
   process.env.FIREBASE_FUNCTIONS ||
-  process.env.FUNCTION_TARGET
+  process.env.FUNCTION_TARGET ||
+  process.env.AMPLIFY_APP_NAME ||
+  process.env.AMPLIFY_DEPLOYMENT_ID
 );
 const CALLS_UPLOAD_DIR = isServerlessRuntime
   ? path.join(os.tmpdir(), 'disheera-calls')

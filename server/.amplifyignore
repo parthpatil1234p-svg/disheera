@@ -1,0 +1,14 @@
+node_modules/
+.git/
+.amplify/
+.env
+.env.*
+!.env.example
+uploads/
+data/call_logs.json
+data/support_tickets.json
+data/radar_overrides.json
+logs/
+tests/
+*.log
+amplify.local.json

@@ -70,6 +70,7 @@
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nodejs": "^1.0.0",
     "nodemon": "^3.0.2",
     "prisma": "^6.19.3"
   },

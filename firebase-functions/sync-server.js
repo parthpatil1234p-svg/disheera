@@ -12,8 +12,8 @@ const path = require('path');
 const SERVER_DIR = path.resolve(__dirname, '..', 'server');
 const DEST_DIR = path.resolve(__dirname, 'app');
 
-const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'uploads', 'data', 'logs', 'tests']);
-const EXCLUDED_FILES = new Set(['.env', '.env.local', '.env.production', '.env.development']);
+const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'uploads', 'logs', 'tests', '.amplify']);
+const EXCLUDED_FILES = new Set(['.env', '.env.local', '.env.production', '.env.development', 'call_logs.json', 'support_tickets.json', 'radar_overrides.json']);
 
 function copyRecursive(src, dest) {
   if (!fs.existsSync(dest)) {

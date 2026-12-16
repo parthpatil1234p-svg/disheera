@@ -14,6 +14,8 @@
 # ------------------------------------------------------------------------------
 !.gitignore
 !**/.gitignore
+!.amplifyignore
+!**/.amplifyignore
 !.gitkeep
 !**/.gitkeep
 !.gitmodules
@@ -53,6 +55,9 @@ client/node_modules/
 server/node_modules/
 firebase-functions/node_modules/
 firebase-functions/app/
+/.amplify/
+/**/.amplify/
+amplify.local.json
 
 # ------------------------------------------------------------------------------
 # 5. Build, Bundles & Deployments

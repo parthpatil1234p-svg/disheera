@@ -29,3 +29,4 @@ build/
 
 # Ephemeral Radar Overrides (Migrated to PostgreSQL)
 data/radar_overrides.json
+/.amplify/

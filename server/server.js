@@ -221,6 +221,8 @@ app.use(helmet({
         "https://api.disheera.site",
         "https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws",
         "https://asia-south1-disheera-a4935.cloudfunctions.net",
+        "https://preview-uacy--disheera-api.amplify.app",
+        "https://disheera-api.amplify.app",
         "https://voice-agent.disheera.site",
         "https://disheera-voice-service.onrender.com",
         "https://api.groq.com",
@@ -262,6 +264,8 @@ const rawOrigins = [
   'https://apivercel.disheera.site',
   'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws',
   'https://asia-south1-disheera-a4935.cloudfunctions.net',
+  'https://preview-uacy--disheera-api.amplify.app',
+  'https://disheera-api.amplify.app',
   'http://localhost:5500',
   'http://127.0.0.1:5500',
   'http://localhost:5501',
@@ -398,14 +402,18 @@ const healthHandler = (req, res) => {
         ? 'AWS Lambda (ap-southeast-2)'
         : (process.env.FIREBASE_FUNCTIONS || process.env.FUNCTION_TARGET)
           ? 'Firebase Cloud Functions (asia-south1)'
-          : 'Persistent Node.js Worker',
+          : process.env.AMPLIFY_APP_NAME
+            ? `AWS Amplify Gen 3 (${process.env.AMPLIFY_ENVIRONMENT_NAME || 'preview'})`
+            : 'Persistent Node.js Worker',
     role: process.env.VERCEL
       ? 'request-driven-api'
       : (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT)
         ? 'serverless-api-fallback'
         : (process.env.FIREBASE_FUNCTIONS || process.env.FUNCTION_TARGET)
           ? 'serverless-firebase-api'
-          : (process.env.SERVER_ROLE || 'unified-worker'),
+          : process.env.AMPLIFY_APP_NAME
+            ? 'amplify-nodejs-api'
+            : (process.env.SERVER_ROLE || 'unified-worker'),
     uptime: Math.floor(process.uptime()),
     requestsHandled: requestTelemetry.totalRequests,
     requestBreakdown: requestTelemetry.endpoints,
@@ -767,21 +775,23 @@ app.use(errorHandler);
 
 // ── Start Listening ───────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
+const isAmplifyGen3 = Boolean(process.env.AMPLIFY_APP_NAME || process.env.AMPLIFY_DEPLOYMENT_ID);
 
-if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.LAMBDA_TASK_ROOT) {
+if (isAmplifyGen3 || (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.LAMBDA_TASK_ROOT && !process.env.FIREBASE_FUNCTIONS && !process.env.FUNCTION_TARGET)) {
   const server = http.createServer(app);
   initSocket(server);
-  // Decoupled Background Worker: disabled when running dedicated worker.js or in production
-  if (process.env.RUN_CRON_IN_PROCESS !== 'false') {
+  // Decoupled Background Worker: disabled in serverless/Amplify Gen 3 containers or when RUN_CRON_IN_PROCESS=false
+  if (!isAmplifyGen3 && process.env.RUN_CRON_IN_PROCESS !== 'false') {
     initCron();
   } else {
-    console.log('⚡ [Cron] In-process cron worker disabled (RUN_CRON_IN_PROCESS=false). Background routines managed by standalone worker.');
+    console.log('⚡ [Cron] In-process cron worker disabled for serverless/decoupled runtime.');
   }
 
-  server.listen(PORT, () => {
+  const HOST = process.env.HOST;
+  const onServerListening = () => {
     console.log('');
     console.log('🚀 Disheera Unified Server started!');
-    console.log(`📡 Listening on      : http://localhost:${PORT}`);
+    console.log(`📡 Listening on      : http://${HOST || 'localhost'}:${PORT}`);
     console.log(`⚡ REST APIs         : http://localhost:${PORT}/api`);
     console.log(`🔌 WebSockets        : ws://localhost:${PORT}`);
     console.log(`🔍 Health check      : http://localhost:${PORT}/api/health`);
@@ -796,7 +806,13 @@ if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env
     console.log(`📧 Email Service     : Configured via Dakly Engine API (${process.env.DAKLY_API_URL || 'https://dakly.disheera.site/api/send'})`);
     console.log('👥 Platform          : Disheera Dual-Engine Hybrid Architecture');
     console.log('');
-  });
+  };
+
+  if (HOST) {
+    server.listen(PORT, HOST, onServerListening);
+  } else {
+    server.listen(PORT, onServerListening);
+  }
 }
 
 // ── Process-Level Safety Handlers ─────────────────────────────
