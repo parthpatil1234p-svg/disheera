@@ -11,12 +11,58 @@
  */
 
 const API = {
-  getBaseUrl() {
+  getBaseUrl(endpoint = '', method = 'GET') {
+    if (window.CONFIG?.getApiBase) {
+      return window.CONFIG.getApiBase(endpoint, method);
+    }
     return window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api';
   },
 
   getToken() {
     return window.Auth?.getToken() || localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+  },
+
+  /**
+   * Dispatches a fetch request across workload-prioritized & latency-sorted cloud backends
+   * (Render Persistent Worker, AWS Amplify Gen 3, AWS Lambda) with automatic failover.
+   */
+  async _fetchWithFailover(endpointWithQuery, fetchConfig = {}) {
+    const cleanEp = String(endpointWithQuery || '').startsWith('/')
+      ? endpointWithQuery
+      : `/${endpointWithQuery || ''}`;
+    const method = (fetchConfig.method || 'GET').toUpperCase();
+    const candidates = window.CONFIG?.resolveApiUrls
+      ? window.CONFIG.resolveApiUrls(cleanEp, method)
+      : [`${this.getBaseUrl(cleanEp, method)}${cleanEp}`];
+
+    let lastResponse = null;
+    let lastError = null;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const targetUrl = candidates[i];
+      try {
+        const res = await fetch(targetUrl, fetchConfig);
+        lastResponse = res;
+        // Retry next tier only on gateway/cold-start errors (502/503/504) or routing 404
+        const shouldRetryStatus = [502, 503, 504, 404].includes(res.status) && i < candidates.length - 1;
+        if (!shouldRetryStatus) {
+          return res;
+        }
+        console.warn(`⚠️ [Router] ${targetUrl} returned ${res.status}; failing over to next tier...`);
+      } catch (err) {
+        lastError = err;
+        if (i < candidates.length - 1) {
+          console.warn(`⚠️ [Router] ${targetUrl} unreachable; failing over to next tier...`);
+        }
+      }
+    }
+
+    if (lastResponse) return lastResponse;
+    throw lastError || new Error('All backend servers are unreachable.');
+  },
+
+  async fetch(endpoint, fetchConfig = {}) {
+    return this._fetchWithFailover(endpoint, fetchConfig);
   },
 
   /**
@@ -27,8 +73,7 @@ const API = {
    * @returns {Promise<Object>} API JSON payload
    */
   async request(endpoint, { method = 'GET', body = null, auth = false, query = null } = {}) {
-    const baseUrl = window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api';
-    let url = `${baseUrl}${endpoint.startsWith('/') ? endpoint : '/' + endpoint}`;
+    let cleanEp = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
 
     // Append query parameters if provided
     if (query && typeof query === 'object') {
@@ -40,7 +85,7 @@ const API = {
       });
       const queryString = searchParams.toString();
       if (queryString) {
-        url += (url.includes('?') ? '&' : '?') + queryString;
+        cleanEp += (cleanEp.includes('?') ? '&' : '?') + queryString;
       }
     }
 
@@ -65,50 +110,7 @@ const API = {
     }
 
     try {
-      const awsLambdaApiBase =
-        window.CONFIG?.AWS_LAMBDA_API_URL ||
-        'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api';
-      let response;
-      try {
-        response = await fetch(url, fetchConfig);
-      } catch (fetchErr) {
-        // Failover chain: localhost:5000 -> Render (api.disheera.site) -> AWS Lambda (ap-southeast-2)
-        if (url.includes('localhost:5000') || url.includes('127.0.0.1:5000')) {
-          console.warn('⚠️ Local backend at localhost:5000 is offline. Failing over to live Render cloud backend...');
-          const cloudUrl = url.replace(/https?:\/\/(localhost|127\.0\.0\.1):5000\/api/, 'https://api.disheera.site/api');
-          try {
-            response = await fetch(cloudUrl, fetchConfig);
-          } catch (_) {
-            const awsUrl = url.replace(/https?:\/\/(localhost|127\.0\.0\.1):5000\/api/, awsLambdaApiBase);
-            response = await fetch(awsUrl, fetchConfig);
-          }
-        } else if (url.includes('api.disheera.site')) {
-          console.warn('⚠️ Render primary API unreachable. Failing over to AWS Lambda serverless backend...');
-          const awsUrl = url.replace(/https?:\/\/api\.disheera\.site\/api/, awsLambdaApiBase);
-          response = await fetch(awsUrl, fetchConfig);
-        } else {
-          throw fetchErr;
-        }
-      }
-
-      // If primary gateway returns 404/502/503/504, seamlessly failover across Render and AWS Lambda
-      if (response && [502, 503, 504].includes(response.status) && url.includes('api.disheera.site')) {
-        try {
-          console.warn(`⚠️ Render returned ${response.status}. Failing over to AWS Lambda serverless backend...`);
-          const awsUrl = url.replace(/https?:\/\/api\.disheera\.site\/api/, awsLambdaApiBase);
-          const awsRes = await fetch(awsUrl, fetchConfig);
-          if (awsRes) response = awsRes;
-        } catch (_) {}
-      } else if (response && response.status === 404 && !url.includes('api.disheera.site')) {
-        try {
-          console.warn(`⚠️ Endpoint ${url} returned 404 on gateway. Failing over to Render persistent worker...`);
-          const fallbackUrl = url.replace(/https?:\/\/[^/]+\/api/, 'https://api.disheera.site/api');
-          const fallbackRes = await fetch(fallbackUrl, fetchConfig);
-          if (fallbackRes.ok || fallbackRes.status !== 404) {
-            response = fallbackRes;
-          }
-        } catch (_) {}
-      }
+      const response = await this._fetchWithFailover(cleanEp, fetchConfig);
 
       const data = await response.json().catch(() => ({
         success: false,
@@ -150,10 +152,19 @@ const API = {
   },
 
   /**
-   * Pre-warm Render backend on initial frontend page load
+   * Pre-warm and benchmark multi-cloud backends (Render, AWS Amplify, AWS Lambda)
    */
   warmup() {
     try {
+      if (window.CONFIG?.measureBackendLatencies) {
+        window.CONFIG.measureBackendLatencies().then((latencies) => {
+          if (latencies) {
+            window._serverIsWarm = true;
+            console.log('⚡ Multi-cloud latency telemetry ready:', latencies);
+          }
+        }).catch(() => {});
+        return;
+      }
       const baseUrl = window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api';
       const rootUrl = baseUrl.replace(/\/api\/?$/, '');
       fetch(`${rootUrl}/health`, { method: 'GET', cache: 'no-store', mode: 'cors' })

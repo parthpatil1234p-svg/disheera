@@ -211,8 +211,10 @@
     const btnGpsText = document.getElementById('btnGpsText');
 
     try {
-      const baseUrl = window.CONFIG?.API_BASE_URL || (window.location.origin.includes('5500') ? 'http://localhost:5000/api' : 'https://api.disheera.site/api');
-      const res = await fetch(`${baseUrl}/careers/regional/detect-location`);
+      const baseUrl = window.CONFIG?.getApiBase?.('/careers/regional/detect-location', 'GET') || window.CONFIG?.API_BASE_URL || (window.location.origin.includes('5500') ? 'http://localhost:5000/api' : 'https://api.disheera.site/api');
+      const res = window.API?.fetch
+        ? await window.API.fetch('/careers/regional/detect-location')
+        : await fetch(`${baseUrl}/careers/regional/detect-location`);
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data && json.data.lat && json.data.lng) {
@@ -307,7 +309,7 @@
       if (window.API?.get) {
         json = await window.API.get(`/careers/regional/companies?${params.toString()}`);
       } else {
-        const baseUrl = window.CONFIG?.API_BASE_URL || (window.location.origin.includes('5500') ? 'http://localhost:5000/api' : 'https://api.disheera.site/api');
+        const baseUrl = window.CONFIG?.getApiBase?.('/careers/regional/companies', 'GET') || window.CONFIG?.API_BASE_URL || (window.location.origin.includes('5500') ? 'http://localhost:5000/api' : 'https://api.disheera.site/api');
         const res = await fetch(`${baseUrl}/careers/regional/companies?${params.toString()}`);
         json = await res.json();
       }

@@ -38,18 +38,27 @@ async function loadInfrastructureTelemetry() {
   const t5Ping = document.getElementById('tier5Ping');
   const t5Runtime = document.getElementById('tier5Runtime');
   const t5Role = document.getElementById('tier5Role');
+
+  const t6Badge = document.getElementById('tier6StatusBadge');
+  const t6Ping = document.getElementById('tier6Ping');
+  const t6Runtime = document.getElementById('tier6Runtime');
+  const t6Role = document.getElementById('tier6Role');
+
   const vPctEl = document.getElementById('trafficVercelPct');
   const rPctEl = document.getElementById('trafficRenderPct');
   const aPctEl = document.getElementById('trafficAwsPct');
   const fPctEl = document.getElementById('trafficFirebasePct');
+  const mPctEl = document.getElementById('trafficAmplifyPct');
   const vReqsEl = document.getElementById('trafficVercelReqs');
   const rReqsEl = document.getElementById('trafficRenderReqs');
   const aReqsEl = document.getElementById('trafficAwsReqs');
   const fReqsEl = document.getElementById('trafficFirebaseReqs');
+  const mReqsEl = document.getElementById('trafficAmplifyReqs');
   const vBarEl = document.getElementById('trafficBarVercel');
   const rBarEl = document.getElementById('trafficBarRender');
   const aBarEl = document.getElementById('trafficBarAws');
   const fBarEl = document.getElementById('trafficBarFirebase');
+  const mBarEl = document.getElementById('trafficBarAmplify');
 
   try {
     const res = await adminFetch('/api/admin/system/infrastructure');
@@ -67,23 +76,28 @@ async function loadInfrastructureTelemetry() {
       const rPct = t.trafficSplit.renderPct || 0;
       const aPct = t.trafficSplit.awsPct || 0;
       const fPct = t.trafficSplit.firebasePct || 0;
+      const mPct = t.trafficSplit.amplifyPct || 0;
       const vReqs = t.trafficSplit.vercelRequests || 0;
       const rReqs = t.trafficSplit.renderRequests || 0;
       const aReqs = t.trafficSplit.awsRequests || 0;
       const fReqs = t.trafficSplit.firebaseRequests || 0;
+      const mReqs = t.trafficSplit.amplifyRequests || 0;
 
       if (vPctEl) vPctEl.textContent = `${vPct}%`;
       if (rPctEl) rPctEl.textContent = `${rPct}%`;
       if (aPctEl) aPctEl.textContent = `${aPct}%`;
       if (fPctEl) fPctEl.textContent = `${fPct}%`;
+      if (mPctEl) mPctEl.textContent = `${mPct}%`;
       if (vReqsEl) vReqsEl.textContent = `${vReqs.toLocaleString()} reqs`;
       if (rReqsEl) rReqsEl.textContent = `${rReqs.toLocaleString()} reqs`;
       if (aReqsEl) aReqsEl.textContent = `${aReqs.toLocaleString()} reqs`;
       if (fReqsEl) fReqsEl.textContent = `${fReqs.toLocaleString()} reqs`;
+      if (mReqsEl) mReqsEl.textContent = `${mReqs.toLocaleString()} reqs`;
       if (vBarEl) vBarEl.style.width = `${vPct}%`;
       if (rBarEl) rBarEl.style.width = `${rPct}%`;
       if (aBarEl) aBarEl.style.width = `${aPct}%`;
       if (fBarEl) fBarEl.style.width = `${fPct}%`;
+      if (mBarEl) mBarEl.style.width = `${mPct}%`;
     }
 
     // Tier 1: Vercel Serverless
@@ -194,6 +208,29 @@ async function loadInfrastructureTelemetry() {
     } else if (t5Badge) {
       t5Badge.className = 'badge badge-amber';
       t5Badge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Restart API';
+    }
+
+    // Tier 6: AWS Amplify Gen 3 (disheera-api)
+    if (t.tiers && t.tiers.tier6_amplify) {
+      const t6 = t.tiers.tier6_amplify;
+      if (t6Badge) {
+        if (t6.status === 'healthy') {
+          t6Badge.className = 'badge badge-emerald';
+          t6Badge.innerHTML = '<i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Active (200 OK)';
+        } else if (t6.status === 'degraded') {
+          t6Badge.className = 'badge badge-amber';
+          t6Badge.innerHTML = `<i class="bi bi-exclamation-circle-fill"></i> Degraded (${Number(t6.statusCode) || 502})`;
+        } else {
+          t6Badge.className = 'badge badge-rose';
+          t6Badge.innerHTML = '<i class="bi bi-x-circle-fill"></i> Unreachable';
+        }
+      }
+      if (t6Ping) t6Ping.textContent = `${t6.latencyMs} ms`;
+      if (t6Runtime) t6Runtime.textContent = t6.runtime || 'AWS Amplify Gen 3';
+      if (t6Role) t6Role.textContent = t6.role || 'core-rest-api';
+    } else if (t6Badge) {
+      t6Badge.className = 'badge badge-amber';
+      t6Badge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Restart API';
     }
   } catch (err) {
     console.warn('Failed to probe infrastructure telemetry:', err);

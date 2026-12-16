@@ -377,11 +377,14 @@
     const token = window.Auth?.getToken() || localStorage.getItem('token');
 
     try {
-      const response = await fetch(`${window.CONFIG?.API_BASE_URL || '/api'}/leaderboard`, {
-        headers: {
-          Authorization: token ? `Bearer ${token}` : ''
-        }
-      });
+      const lbBase = window.CONFIG?.getApiBase?.('/leaderboard', 'GET') || window.CONFIG?.API_BASE_URL || '/api';
+      const response = window.API?.fetch
+        ? await window.API.fetch('/leaderboard', { headers: { Authorization: token ? `Bearer ${token}` : '' } })
+        : await fetch(`${lbBase}/leaderboard`, {
+            headers: {
+              Authorization: token ? `Bearer ${token}` : ''
+            }
+          });
       const data = await response.json();
 
       if (!data.success) throw new Error(data.message || 'Failed to load leaderboard');

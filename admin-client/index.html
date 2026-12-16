@@ -1365,7 +1365,36 @@
                 </div>
               </div>
 
-              <!-- Item 4: Firebase Cloud Functions Backend (asia-south1) -->
+              <!-- Item 4: AWS Amplify Gen 3 Backend (disheera-api) -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-hdd-rack-fill" style="color: #7C3AED;"></i>
+                    <strong style="font-size: 0.85rem; color: #0F172A;">AWS Amplify Gen 3 (disheera-api)</strong>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 4px; color: #475569;">disheera-api.amplify.app</span>
+                  </div>
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;">
+                    <span style="color: #7C3AED; font-weight: 700;" id="trafficAmplifyPct">0%</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="trafficAmplifyReqs">0 reqs</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="tier6Ping">— ms</span>
+                  </div>
+                </div>
+                <div style="font-size: 0.72rem; color: #475569; margin-bottom: 0.4rem;">
+                  Handles core REST traffic (Auth, Dashboard, Roadmaps, Assessments) via latency-aware router.
+                </div>
+                <div style="background: #E2E8F0; height: 6px; border-radius: 3px; overflow: hidden;">
+                  <div id="trafficBarAmplify" style="background: #7C3AED; height: 100%; width: 0%; border-radius: 3px; transition: width 0.5s ease;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; font-size: 0.7rem; color: #475569; font-family: 'JetBrains Mono', monospace;">
+                  <span>Runtime: <span id="tier6Runtime" style="color: #0F172A;">AWS Amplify Gen 3</span></span>
+                  <span>Role: <span id="tier6Role" style="color: #0F172A;">core-rest-api</span></span>
+                  <span id="tier6StatusBadge" class="badge badge-muted" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">Checking...</span>
+                </div>
+              </div>
+
+              <!-- Item 5: Firebase Cloud Functions Backend (asia-south1) -->
               <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
                   <div style="display: flex; align-items: center; gap: 0.5rem;">

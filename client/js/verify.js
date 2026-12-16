@@ -50,10 +50,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Auto resolve API base URL for local or production
     const isLocalDev = window.location.port === '5500' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const apiBase = isLocalDev ? 'http://localhost:5000/api' : '/api';
+    const verifyPath = `/readiness/public-verify/${encodeURIComponent(certId)}`;
+    const apiBase = window.CONFIG?.getApiBase?.(verifyPath, 'GET') || (isLocalDev ? 'http://localhost:5000/api' : 'https://api.disheera.site/api');
 
     try {
-      const response = await fetch(`${apiBase}/readiness/public-verify/${encodeURIComponent(certId)}`, {
+      const response = await fetch(`${apiBase}${verifyPath}`, {
         method: 'GET',
         headers: {
           'Accept': 'application/json'

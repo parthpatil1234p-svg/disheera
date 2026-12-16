@@ -39,27 +39,197 @@
   const LOCAL_API_URL = 'http://localhost:5000/api';
   const LOCAL_REALTIME_URL = 'http://localhost:5000';
 
-  // Production Persistent Real-Time & WebSockets (Render 24/7 worker on api.disheera.site)
+  // Production Multi-Cloud Backend Registry (capabilities & roles)
   const PRODUCTION_REALTIME_URL = 'https://api.disheera.site';
-
-  // Production Serverless Failover API (AWS Lambda ap-southeast-2)
-  const PRODUCTION_AWS_LAMBDA_API = 'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api';
-
-  // Production Request-Driven API: Same-origin Vercel Gateway (/api) eliminates CORS preflight latency
-  // Routes short-lived APIs to Vercel Serverless and heavy compute to Render via vercel.json rewrites
-  // Primary Production API endpoint: Direct to high-performance verified cloud cluster
   const PRODUCTION_REST_API = 'https://api.disheera.site/api';
+  const PRODUCTION_AWS_LAMBDA_API = 'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws/api';
+  const PRODUCTION_AMPLIFY_API = 'https://preview-uacy--disheera-api.amplify.app/api';
+
+  const BACKENDS = {
+    render: {
+      id: 'render',
+      label: 'Render Persistent Worker',
+      apiUrl: PRODUCTION_REST_API,
+      rootUrl: PRODUCTION_REALTIME_URL,
+      healthUrl: `${PRODUCTION_REALTIME_URL}/api/health`,
+      role: 'heavy-realtime-worker',
+      supportsHeavy: true,
+      supportsStateful: true
+    },
+    amplify: {
+      id: 'amplify',
+      label: 'AWS Amplify Gen 3 (disheera-api)',
+      apiUrl: PRODUCTION_AMPLIFY_API,
+      rootUrl: 'https://preview-uacy--disheera-api.amplify.app',
+      healthUrl: `${PRODUCTION_AMPLIFY_API}/health`,
+      role: 'core-rest-api',
+      supportsHeavy: false,
+      supportsStateful: false
+    },
+    lambda: {
+      id: 'lambda',
+      label: 'AWS Lambda (disheera-backend)',
+      apiUrl: PRODUCTION_AWS_LAMBDA_API,
+      rootUrl: 'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws',
+      healthUrl: `${PRODUCTION_AWS_LAMBDA_API}/health`,
+      role: 'stateless-burst-read',
+      supportsHeavy: false,
+      supportsStateful: false
+    }
+  };
+
+  const LATENCY_CACHE_KEY = 'disheera_backend_latencies_v1';
+  const LATENCY_TTL_MS = 60000;
+
+  function readLatencyCache() {
+    try {
+      if (typeof sessionStorage === 'undefined') return null;
+      const raw = sessionStorage.getItem(LATENCY_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.updatedAt || (Date.now() - parsed.updatedAt) > LATENCY_TTL_MS) {
+        return null;
+      }
+      return parsed.latencies || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeLatencyCache(latencies) {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      sessionStorage.setItem(LATENCY_CACHE_KEY, JSON.stringify({ updatedAt: Date.now(), latencies }));
+    } catch (_) {}
+  }
+
+  function classifyEndpoint(endpoint, method) {
+    const ep = String(endpoint || '').split('?')[0].toLowerCase();
+    const verb = String(method || 'GET').toUpperCase();
+
+    const isHeavy =
+      ep.includes('/socket.io') ||
+      ep.includes('/interview') ||
+      ep.includes('/viva') ||
+      ep.includes('/assignments') ||
+      ep.includes('/resume') ||
+      ep.includes('/projects') ||
+      ep.includes('/whatsapp') ||
+      ep.includes('/voice') ||
+      ep.includes('/notes-pdf') ||
+      ep.includes('/campus/export') ||
+      ep.includes('/create-order') ||
+      ep.includes('/verify-payment') ||
+      ep.includes('/payment') ||
+      ep.includes('/chat/message') ||
+      ep.includes('/admin') ||
+      ep.includes('/tpo') ||
+      (['POST', 'PUT', 'PATCH', 'DELETE'].includes(verb) && (ep.includes('/upload') || ep.includes('/submit')));
+
+    if (isHeavy) return 'heavy';
+
+    const isLightRead =
+      verb === 'GET' && (
+        ep.includes('/careers') ||
+        ep.includes('/skills') ||
+        ep.includes('/leaderboard') ||
+        ep.includes('/readiness/public-verify') ||
+        ep.includes('/quiz/code-challenges') ||
+        ep.includes('/maintenance') ||
+        ep.includes('/health') ||
+        ep.includes('/roadmaps/developer-explorer')
+      );
+
+    return isLightRead ? 'light' : 'standard';
+  }
+
+  function getBackendOrder(workloadClass) {
+    const latencies = readLatencyCache();
+    const score = (id, fallbackRank) => {
+      if (!latencies || typeof latencies[id] !== 'number') return fallbackRank * 10000;
+      return latencies[id];
+    };
+
+    if (workloadClass === 'heavy') {
+      // Heavy, stateful, WebSocket, PDF/AI jobs always anchor on Render Persistent Worker first
+      return ['render', 'amplify', 'lambda'];
+    }
+    if (workloadClass === 'light') {
+      // Stateless public reads spread across fastest serverless edge (Lambda <-> Amplify) with Render fallback
+      const serverless = ['lambda', 'amplify'].sort((a, b) => score(a, a === 'lambda' ? 0 : 1) - score(b, b === 'lambda' ? 0 : 1));
+      return [...serverless, 'render'];
+    }
+    // Standard REST traffic (auth, dashboard, roadmaps, assessment) selects lowest-latency cloud node
+    return ['amplify', 'render', 'lambda'].sort((a, b) => {
+      const rank = { amplify: 0, render: 1, lambda: 2 };
+      return score(a, rank[a]) - score(b, rank[b]);
+    });
+  }
+
+  function resolveApiUrls(endpoint, method) {
+    const cleanEp = String(endpoint || '').startsWith('/') ? endpoint : `/${endpoint || ''}`;
+    const workloadClass = classifyEndpoint(cleanEp, method);
+    const cloudBases = getBackendOrder(workloadClass).map(id => BACKENDS[id].apiUrl);
+    const bases = isLocal ? [LOCAL_API_URL, ...cloudBases] : cloudBases;
+    return bases.map(base => `${base}${cleanEp}`);
+  }
+
+  function getApiBase(endpoint, method) {
+    if (isLocal) return LOCAL_API_URL;
+    const workloadClass = classifyEndpoint(endpoint || '', method || 'GET');
+    const order = getBackendOrder(workloadClass);
+    return BACKENDS[order[0]].apiUrl;
+  }
+
+  let _probeInFlight = null;
+  function measureBackendLatencies(force) {
+    if (_probeInFlight) return _probeInFlight;
+    if (!force && readLatencyCache()) return Promise.resolve(readLatencyCache());
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+
+    _probeInFlight = (async () => {
+      const results = {};
+      await Promise.all(Object.keys(BACKENDS).map(async (id) => {
+        const t0 = Date.now();
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+          const resp = await fetch(BACKENDS[id].healthUrl, {
+            method: 'GET',
+            cache: 'no-store',
+            mode: 'cors',
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          results[id] = resp.ok ? (Date.now() - t0) : 999999;
+        } catch (_) {
+          results[id] = 999999;
+        }
+      }));
+      writeLatencyCache(results);
+      _probeInFlight = null;
+      return results;
+    })();
+    return _probeInFlight;
+  }
 
   const CONFIG = {
-    // Stateless REST API (Vercel Serverless / Same-Origin in Prod, localhost:5000 in dev)
+    // Primary REST API fallback base (dynamic routing uses getApiBase / resolveApiUrls)
     API_BASE_URL: isLocal ? LOCAL_API_URL : PRODUCTION_REST_API,
 
-    // Multi-cloud serverless backup backends (AWS Lambda + Firebase Cloud Functions)
+    // Multi-cloud backend registry & routing helpers
+    BACKENDS,
     AWS_LAMBDA_API_URL: PRODUCTION_AWS_LAMBDA_API,
+    AWS_AMPLIFY_API_URL: PRODUCTION_AMPLIFY_API,
     FIREBASE_BACKEND_API_URL: 'https://asia-south1-disheera-a4935.cloudfunctions.net/api/api',
+    classifyEndpoint,
+    getBackendOrder,
+    resolveApiUrls,
+    getApiBase,
+    measureBackendLatencies,
 
-    // Dedicated Heavy Compute & Background Operations Endpoint
-    HEAVY_API_BASE_URL: isLocal ? LOCAL_API_URL : 'https://api.disheera.site/api',
+    // Dedicated Heavy Compute & Background Operations Endpoint (Render Persistent Worker)
+    HEAVY_API_BASE_URL: isLocal ? LOCAL_API_URL : PRODUCTION_REST_API,
 
     // Dedicated Standalone Voice AI Service (Isolated Microservice on Render)
     // Primary: https://voice-agent.disheera.site/api

@@ -28,14 +28,13 @@
 
   async function checkMaintenanceStatus() {
     try {
-      const baseUrl = window.CONFIG?.API_BASE_URL || 'https://api.disheera.site/api';
+      const baseUrl = window.CONFIG?.getApiBase?.('/system/maintenance', 'GET') || window.CONFIG?.API_BASE_URL || 'https://api.disheera.site/api';
       const cleanBase = baseUrl.replace(/\/api$/, '');
       const endpoint = `${cleanBase}/api/system/maintenance`;
 
-      const res = await fetch(endpoint, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-cache'
-      });
+      const res = window.API?.fetch
+        ? await window.API.fetch('/system/maintenance', { headers: { Accept: 'application/json' }, cache: 'no-cache' })
+        : await fetch(endpoint, { headers: { Accept: 'application/json' }, cache: 'no-cache' });
 
       if (!res.ok && res.status !== 503) return;
 

@@ -1806,8 +1806,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Fetch all tracks and populate track selector
   const loadDeveloperExplorer = async () => {
     try {
-      const baseUrl = window.API?.baseUrl || 'http://localhost:5000/api';
-      const res = await fetch(`${baseUrl}/roadmaps/developer-explorer/tracks`);
+      const res = window.API?.fetch
+        ? await window.API.fetch('/roadmaps/developer-explorer/tracks')
+        : await fetch(`${window.CONFIG?.getApiBase?.('/roadmaps/developer-explorer/tracks', 'GET') || window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api'}/roadmaps/developer-explorer/tracks`);
       const json = await res.json();
 
       if (!json.success || !Array.isArray(json.data)) {
@@ -1877,8 +1878,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Fetch track data
     try {
-      const baseUrl = window.API?.baseUrl || 'http://localhost:5000/api';
-      const res = await fetch(`${baseUrl}/roadmaps/developer-explorer/${encodeURIComponent(slug)}`);
+      const ep = `/roadmaps/developer-explorer/${encodeURIComponent(slug)}`;
+      const res = window.API?.fetch
+        ? await window.API.fetch(ep)
+        : await fetch(`${window.CONFIG?.getApiBase?.(ep, 'GET') || window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api'}${ep}`);
       const json = await res.json();
 
       if (!json.success || !json.data) return;
@@ -2062,8 +2065,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Open Topic Guide Modal
   const openTopicGuideModal = async (nodeId) => {
     try {
-      const baseUrl = window.API?.baseUrl || 'http://localhost:5000/api';
-      const res = await fetch(`${baseUrl}/roadmaps/developer-explorer/topic/${encodeURIComponent(nodeId)}`);
+      const ep = `/roadmaps/developer-explorer/topic/${encodeURIComponent(nodeId)}`;
+      const res = window.API?.fetch
+        ? await window.API.fetch(ep)
+        : await fetch(`${window.CONFIG?.getApiBase?.(ep, 'GET') || window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api'}${ep}`);
       const json = await res.json();
 
       if (!json.success || !json.data) return;
