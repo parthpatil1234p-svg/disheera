@@ -38,17 +38,18 @@ async function loadInfrastructureTelemetry() {
   const t5Ping = document.getElementById('tier5Ping');
   const t5Runtime = document.getElementById('tier5Runtime');
   const t5Role = document.getElementById('tier5Role');
-  const fBarEl = document.getElementById('trafficBarFirebase');
-
   const vPctEl = document.getElementById('trafficVercelPct');
   const rPctEl = document.getElementById('trafficRenderPct');
   const aPctEl = document.getElementById('trafficAwsPct');
+  const fPctEl = document.getElementById('trafficFirebasePct');
   const vReqsEl = document.getElementById('trafficVercelReqs');
   const rReqsEl = document.getElementById('trafficRenderReqs');
   const aReqsEl = document.getElementById('trafficAwsReqs');
+  const fReqsEl = document.getElementById('trafficFirebaseReqs');
   const vBarEl = document.getElementById('trafficBarVercel');
   const rBarEl = document.getElementById('trafficBarRender');
   const aBarEl = document.getElementById('trafficBarAws');
+  const fBarEl = document.getElementById('trafficBarFirebase');
 
   try {
     const res = await adminFetch('/api/admin/system/infrastructure');
@@ -65,19 +66,24 @@ async function loadInfrastructureTelemetry() {
       const vPct = t.trafficSplit.vercelPct || 0;
       const rPct = t.trafficSplit.renderPct || 0;
       const aPct = t.trafficSplit.awsPct || 0;
+      const fPct = t.trafficSplit.firebasePct || 0;
       const vReqs = t.trafficSplit.vercelRequests || 0;
       const rReqs = t.trafficSplit.renderRequests || 0;
       const aReqs = t.trafficSplit.awsRequests || 0;
+      const fReqs = t.trafficSplit.firebaseRequests || 0;
 
       if (vPctEl) vPctEl.textContent = `${vPct}%`;
       if (rPctEl) rPctEl.textContent = `${rPct}%`;
       if (aPctEl) aPctEl.textContent = `${aPct}%`;
+      if (fPctEl) fPctEl.textContent = `${fPct}%`;
       if (vReqsEl) vReqsEl.textContent = `${vReqs.toLocaleString()} reqs`;
       if (rReqsEl) rReqsEl.textContent = `${rReqs.toLocaleString()} reqs`;
       if (aReqsEl) aReqsEl.textContent = `${aReqs.toLocaleString()} reqs`;
+      if (fReqsEl) fReqsEl.textContent = `${fReqs.toLocaleString()} reqs`;
       if (vBarEl) vBarEl.style.width = `${vPct}%`;
       if (rBarEl) rBarEl.style.width = `${rPct}%`;
       if (aBarEl) aBarEl.style.width = `${aPct}%`;
+      if (fBarEl) fBarEl.style.width = `${fPct}%`;
     }
 
     // Tier 1: Vercel Serverless
@@ -167,7 +173,7 @@ async function loadInfrastructureTelemetry() {
       t4Badge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Restart API';
     }
 
-    // Tier 5: Firebase Hosting (disheera-a4935)
+    // Tier 5: Firebase Cloud Functions Backend (disheera-a4935)
     if (t.tiers && t.tiers.tier5_firebase) {
       const t5 = t.tiers.tier5_firebase;
       if (t5Badge) {
@@ -176,16 +182,15 @@ async function loadInfrastructureTelemetry() {
           t5Badge.innerHTML = '<i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Active (200 OK)';
         } else if (t5.status === 'degraded') {
           t5Badge.className = 'badge badge-amber';
-          t5Badge.innerHTML = `<i class="bi bi-exclamation-circle-fill"></i> Status (${Number(t5.statusCode) || 404})`;
+          t5Badge.innerHTML = `<i class="bi bi-exclamation-circle-fill"></i> Pending Deploy (${Number(t5.statusCode) || 404})`;
         } else {
           t5Badge.className = 'badge badge-rose';
           t5Badge.innerHTML = '<i class="bi bi-x-circle-fill"></i> Unreachable';
         }
       }
       if (t5Ping) t5Ping.textContent = `${t5.latencyMs} ms`;
-      if (t5Runtime) t5Runtime.textContent = t5.runtime || 'Firebase Hosting CDN';
-      if (t5Role) t5Role.textContent = t5.role || 'static-edge-mirror';
-      if (fBarEl) fBarEl.style.width = t5.status === 'healthy' ? '100%' : '0%';
+      if (t5Runtime) t5Runtime.textContent = t5.runtime || 'Firebase Cloud Functions (asia-south1)';
+      if (t5Role) t5Role.textContent = t5.role || 'serverless-firebase-api';
     } else if (t5Badge) {
       t5Badge.className = 'badge badge-amber';
       t5Badge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Restart API';

@@ -61,7 +61,7 @@ function validateEnv() {
     console.error('\n❌ [FATAL] STARTUP ABORTED: Missing required environment variables:');
     missing.forEach(k => console.error(`  - ${k}`));
     console.error('\nPlease copy .env.example to .env and configure the missing variables.\n');
-    if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.LAMBDA_TASK_ROOT) {
+    if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.LAMBDA_TASK_ROOT && !process.env.FIREBASE_FUNCTIONS && !process.env.FUNCTION_TARGET) {
       process.exit(1);
     }
   }
@@ -220,8 +220,7 @@ app.use(helmet({
         "https://admin.disheera.site",
         "https://api.disheera.site",
         "https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws",
-        "https://disheera-a4935.web.app",
-        "https://disheera-a4935.firebaseapp.com",
+        "https://asia-south1-disheera-a4935.cloudfunctions.net",
         "https://voice-agent.disheera.site",
         "https://disheera-voice-service.onrender.com",
         "https://api.groq.com",
@@ -262,8 +261,7 @@ const rawOrigins = [
   'https://api.disheera.site',
   'https://apivercel.disheera.site',
   'https://xs6p7zme5rprf4coloxd2spd6e0mpuru.lambda-url.ap-southeast-2.on.aws',
-  'https://disheera-a4935.web.app',
-  'https://disheera-a4935.firebaseapp.com',
+  'https://asia-south1-disheera-a4935.cloudfunctions.net',
   'http://localhost:5500',
   'http://127.0.0.1:5500',
   'http://localhost:5501',
@@ -394,8 +392,20 @@ const healthHandler = (req, res) => {
     status: 'healthy',
     success: true,
     message: 'Disheera Server is running and healthy ✅',
-    runtime: process.env.VERCEL ? 'Vercel Serverless Function' : 'Persistent Node.js Worker',
-    role: process.env.VERCEL ? 'request-driven-api' : (process.env.SERVER_ROLE || 'unified-worker'),
+    runtime: process.env.VERCEL
+      ? 'Vercel Serverless Function'
+      : (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT)
+        ? 'AWS Lambda (ap-southeast-2)'
+        : (process.env.FIREBASE_FUNCTIONS || process.env.FUNCTION_TARGET)
+          ? 'Firebase Cloud Functions (asia-south1)'
+          : 'Persistent Node.js Worker',
+    role: process.env.VERCEL
+      ? 'request-driven-api'
+      : (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT)
+        ? 'serverless-api-fallback'
+        : (process.env.FIREBASE_FUNCTIONS || process.env.FUNCTION_TARGET)
+          ? 'serverless-firebase-api'
+          : (process.env.SERVER_ROLE || 'unified-worker'),
     uptime: Math.floor(process.uptime()),
     requestsHandled: requestTelemetry.totalRequests,
     requestBreakdown: requestTelemetry.endpoints,

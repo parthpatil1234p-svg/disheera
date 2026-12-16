@@ -1,41 +1,17 @@
 {
-  "hosting": {
-    "public": "client",
-    "cleanUrls": true,
-    "trailingSlash": false,
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**",
-      "server/**",
-      "admin-client/**",
-      "tests/**",
-      "docs/**",
-      "scripts/**"
-    ],
-    "headers": [
-      {
-        "source": "**",
-        "headers": [
-          { "key": "X-Content-Type-Options", "value": "nosniff" },
-          { "key": "X-Frame-Options", "value": "DENY" },
-          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-          { "key": "Permissions-Policy", "value": "camera=(), microphone=(self), geolocation=(self)" },
-          { "key": "Content-Security-Policy", "value": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" }
-        ]
-      },
-      {
-        "source": "**/*.@(css|js)",
-        "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
-        ]
-      },
-      {
-        "source": "**/*.@(png|jpg|jpeg|svg|webp|woff2|woff|ttf|ico)",
-        "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-        ]
-      }
-    ]
-  }
+  "functions": [
+    {
+      "source": "firebase-functions",
+      "codebase": "default",
+      "predeploy": [
+        "node firebase-functions/sync-server.js"
+      ],
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ]
 }

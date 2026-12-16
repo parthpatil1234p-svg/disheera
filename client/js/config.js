@@ -54,9 +54,9 @@
     // Stateless REST API (Vercel Serverless / Same-Origin in Prod, localhost:5000 in dev)
     API_BASE_URL: isLocal ? LOCAL_API_URL : PRODUCTION_REST_API,
 
-    // Multi-cloud serverless backup (AWS Lambda) & static edge mirror (Firebase Hosting)
+    // Multi-cloud serverless backup backends (AWS Lambda + Firebase Cloud Functions)
     AWS_LAMBDA_API_URL: PRODUCTION_AWS_LAMBDA_API,
-    FIREBASE_HOSTING_URL: 'https://disheera-a4935.web.app',
+    FIREBASE_BACKEND_API_URL: 'https://asia-south1-disheera-a4935.cloudfunctions.net/api/api',
 
     // Dedicated Heavy Compute & Background Operations Endpoint
     HEAVY_API_BASE_URL: isLocal ? LOCAL_API_URL : 'https://api.disheera.site/api',

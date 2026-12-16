@@ -1365,27 +1365,31 @@
                 </div>
               </div>
 
-              <!-- Item 4: Firebase Hosting Edge (disheera-a4935) -->
+              <!-- Item 4: Firebase Cloud Functions Backend (asia-south1) -->
               <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <i class="bi bi-fire" style="color: #EA580C;"></i>
-                    <strong style="font-size: 0.85rem; color: #0F172A;">Firebase Hosting CDN</strong>
-                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 4px; color: #475569;">disheera-a4935.web.app</span>
+                    <strong style="font-size: 0.85rem; color: #0F172A;">Firebase Cloud Functions (API)</strong>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 4px; color: #475569;">asia-south1-disheera-a4935</span>
                   </div>
                   <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;">
-                    <span style="color: #EA580C; font-weight: 700;" id="tier5Ping">— ms</span>
+                    <span style="color: #EA580C; font-weight: 700;" id="trafficFirebasePct">0%</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="trafficFirebaseReqs">0 reqs</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="tier5Ping">— ms</span>
                   </div>
                 </div>
                 <div style="font-size: 0.72rem; color: #475569; margin-bottom: 0.4rem;">
-                  Global static edge mirror on Firebase Spark serving the web app with Render &amp; AWS Lambda API failover.
+                  Serverless Express API backend on Firebase Cloud Functions v2 (Mumbai asia-south1; requires Blaze plan).
                 </div>
                 <div style="background: #E2E8F0; height: 6px; border-radius: 3px; overflow: hidden;">
                   <div id="trafficBarFirebase" style="background: #EA580C; height: 100%; width: 0%; border-radius: 3px; transition: width 0.5s ease;"></div>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; font-size: 0.7rem; color: #475569; font-family: 'JetBrains Mono', monospace;">
-                  <span>Runtime: <span id="tier5Runtime" style="color: #0F172A;">Firebase Hosting CDN</span></span>
-                  <span>Role: <span id="tier5Role" style="color: #0F172A;">static-edge-mirror</span></span>
+                  <span>Runtime: <span id="tier5Runtime" style="color: #0F172A;">Firebase Cloud Functions (asia-south1)</span></span>
+                  <span>Role: <span id="tier5Role" style="color: #0F172A;">serverless-firebase-api</span></span>
                   <span id="tier5StatusBadge" class="badge badge-muted" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">Checking...</span>
                 </div>
               </div>

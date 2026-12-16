@@ -51,6 +51,8 @@ service_account.json
 node_modules/
 client/node_modules/
 server/node_modules/
+firebase-functions/node_modules/
+firebase-functions/app/
 
 # ------------------------------------------------------------------------------
 # 5. Build, Bundles & Deployments

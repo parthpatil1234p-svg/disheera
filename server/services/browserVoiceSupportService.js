@@ -24,7 +24,13 @@ const whatsappService = require('./whatsappService');
 const { callGemini } = require('./geminiService');
 
 // File paths (use writable /tmp on read-only serverless runtimes like AWS Lambda / Vercel)
-const isServerlessRuntime = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const isServerlessRuntime = Boolean(
+  process.env.VERCEL ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.LAMBDA_TASK_ROOT ||
+  process.env.FIREBASE_FUNCTIONS ||
+  process.env.FUNCTION_TARGET
+);
 const CALLS_UPLOAD_DIR = isServerlessRuntime
   ? path.join(os.tmpdir(), 'disheera-calls')
   : path.join(__dirname, '../uploads/calls');
