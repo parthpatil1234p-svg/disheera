@@ -566,6 +566,54 @@ function escapeHtml(str) {
 }
 
 window.escapeHtml = escapeHtml;
+const ALLOWED_REDIRECT_DESTINATIONS = {
+  'dashboard': 'dashboard.html',
+  'dashboard.html': 'dashboard.html',
+  'assessment': 'assessment.html',
+  'assessment.html': 'assessment.html',
+  'recommendations': 'recommendations.html',
+  'recommendations.html': 'recommendations.html',
+  'roadmap': 'roadmap.html',
+  'roadmap.html': 'roadmap.html',
+  'jobs': 'jobs.html',
+  'jobs.html': 'jobs.html',
+  'verify': 'verify.html',
+  'verify.html': 'verify.html',
+  'recruiter-dashboard': 'recruiter-dashboard.html',
+  'recruiter-dashboard.html': 'recruiter-dashboard.html',
+  'profile': 'dashboard.html',
+  'profile.html': 'dashboard.html',
+  'passport': 'passport.html',
+  'passport.html': 'passport.html',
+  'index': 'index.html',
+  'index.html': 'index.html'
+};
+
+/**
+ * Validates client-side redirect parameters against open-redirect vulnerabilities
+ */
+Auth.getSafeRedirectUrl = (raw) => {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleanKey = decodeURIComponent(raw).trim().replace(/^\//, '').split('?')[0].split('#')[0].toLowerCase();
+  return Object.prototype.hasOwnProperty.call(ALLOWED_REDIRECT_DESTINATIONS, cleanKey)
+    ? ALLOWED_REDIRECT_DESTINATIONS[cleanKey]
+    : null;
+};
+
+/**
+ * Redirects authenticated users away from auth pages to their active portal
+ */
+Auth.redirectIfAuthenticated = () => {
+  if (!Auth.isAuthenticated()) return false;
+  const user = Auth.getCurrentUser();
+  if (user?.role === 'recruiter') {
+    window.location.href = 'recruiter-dashboard.html';
+    return true;
+  }
+  window.location.href = user && user.profileCompleted ? 'dashboard.html' : 'assessment.html';
+  return true;
+};
+
 window.Auth = Auth;
 
 // ── Strict WhatsApp Phone Gate for Existing Students (Option A) ───

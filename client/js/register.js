@@ -12,17 +12,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // If already authenticated, redirect to appropriate destination
-  if (window.Auth?.isAuthenticated()) {
-    const user = window.Auth.getCurrentUser();
-    if (user?.role === 'recruiter') {
-      window.location.href = 'recruiter-dashboard.html';
-      return;
-    }
-    if (user && user.profileCompleted) {
-      window.location.href = 'dashboard.html';
-    } else {
-      window.location.href = 'assessment.html';
-    }
+  if (window.Auth?.redirectIfAuthenticated?.()) {
     return;
   }
 

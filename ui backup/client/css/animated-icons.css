@@ -1,0 +1,291 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — 21st.dev Animated Icons System (animated-icons.css)
+   Micro-animations · State Transitions · Spring Physics · Ambient Glow
+   Disheera · Enterprise Edition
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Master Icon Interactive Micro-Animations (Hover & Continuous)
+   -------------------------------------------------------------------------- */
+.bi,
+[class^="bi-"],
+[class*=" bi-"] {
+  display: inline-block;
+  vertical-align: middle;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.3s ease,
+              color 0.25s ease;
+  will-change: transform;
+}
+
+/* Global button/interactive icon hover bounce (clean, crisp, no fuzzy drop-shadow artifacts) */
+.btn:not(:disabled):not(.disabled):hover > .bi,
+.btn:not(:disabled):not(.disabled):hover > [class^="bi-"],
+.btn:not(:disabled):not(.disabled):hover > [class*=" bi-"],
+.cp-btn:not(:disabled):hover > .bi,
+.notch-nav-link:hover .bi {
+  transform: scale(1.12);
+}
+
+/* Ensure disabled buttons and static cards never distort child icons */
+.btn:disabled .bi,
+.btn.disabled .bi,
+.cp-btn:disabled .bi,
+.cp-btn-locked .bi,
+.btn-locked-route .bi {
+  transform: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Dedicated Animated Icon Micro-Motions (21st.dev Style)
+   -------------------------------------------------------------------------- */
+
+/* 🧭 Brand Logo & Compass (Fast Small-to-Big Pop + Dynamic Magnetic Wobble) */
+.brand-icon,
+.brand-compass {
+  animation: logo-small-to-big 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@keyframes logo-small-to-big {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-20deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(6deg);
+  }
+  85% {
+    transform: scale(0.95) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.brand-icon i,
+.bi-compass-fill,
+.bi-compass,
+.anim-compass {
+  animation: anim-compass-spin 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: center center;
+  display: inline-block;
+}
+
+@keyframes anim-compass-spin {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(38deg) scale(1.12); }
+  45%  { transform: rotate(15deg) scale(1.03); }
+  70%  { transform: rotate(-30deg) scale(1.1); }
+  85%  { transform: rotate(-8deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.brand-icon:hover,
+.navbar-brand:hover .brand-icon {
+  transform: scale(1.15) !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+}
+
+.brand-icon:hover i,
+.navbar-brand:hover .brand-icon i {
+  animation: anim-compass-hyper 0.8s ease-in-out infinite alternate !important;
+}
+
+@keyframes anim-compass-hyper {
+  0%   { transform: rotate(-55deg) scale(1.22); }
+  100% { transform: rotate(55deg) scale(1.3); }
+}
+
+/* ⚡ Lightning / Spark Pulse (Clean Amber subtle pulse without cyan drop-shadow boxes) */
+.anim-lightning {
+  animation: anim-lightning-flicker 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes anim-lightning-flicker {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15) translateY(-1px); }
+  60%      { transform: scale(1.18) rotate(-4deg); }
+}
+
+/* 🚀 Rocket Launch Float */
+.bi-rocket-takeoff-fill,
+.bi-rocket-takeoff,
+.bi-rocket,
+.anim-rocket {
+  animation: anim-rocket-float 3.5s ease-in-out infinite;
+  transform-origin: bottom left;
+}
+
+@keyframes anim-rocket-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(3px, -4px) rotate(4deg); }
+}
+
+/* ⏱️ Speedometer Sweep */
+.bi-speedometer2,
+.bi-speedometer,
+.anim-speedometer {
+  animation: anim-speedometer-sweep 4.5s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes anim-speedometer-sweep {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(18deg) scale(1.1); }
+  60%      { transform: rotate(-10deg) scale(1.05); }
+}
+
+/* ✨ Stars & Sparks Twinkle */
+.bi-stars,
+.bi-star-fill,
+.bi-magic,
+.anim-sparkle {
+  animation: anim-stars-twinkle 3s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes anim-stars-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+  50%      { transform: scale(1.22) rotate(180deg); opacity: 1; }
+}
+
+/* 🔥 Flame / Fire Ember Pulse */
+.bi-fire,
+.anim-flame {
+  animation: anim-fire-pulse 2.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes anim-fire-pulse {
+  0%, 100% { transform: scale(1) skewX(0deg); }
+  25%      { transform: scale(1.15, 1.22) skewX(-4deg); }
+  75%      { transform: scale(1.1, 1.18) skewX(4deg); }
+}
+
+/* 🧠 CPU & Neural Graph Synapse Pulse */
+.bi-cpu-fill,
+.bi-cpu,
+.bi-diagram-3,
+.bi-diagram-3-fill,
+.anim-cpu {
+  animation: anim-cpu-pulse 4s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes anim-cpu-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
+}
+
+/* 🗺️ Roadmap & Map Waypoint Shimmer */
+.bi-map,
+.bi-map-fill,
+.anim-map {
+  animation: anim-map-wobble 5s ease-in-out infinite;
+}
+
+@keyframes anim-map-wobble {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px) scale(1.05); }
+}
+
+/* ✅ Success Checkmark Pop */
+.bi-check2-circle,
+.bi-check-circle-fill,
+.bi-patch-check-fill,
+.anim-check {
+  animation: anim-check-pop 3.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes anim-check-pop {
+  0%, 80%, 100% { transform: scale(1); }
+  88%           { transform: scale(1.28); }
+  94%           { transform: scale(0.95); }
+}
+
+/* 🎓 Graduation Cap / Education Bounce */
+.bi-mortarboard,
+.bi-mortarboard-fill,
+.anim-education {
+  animation: anim-cap-tilt 4s ease-in-out infinite;
+  transform-origin: center 70%;
+}
+
+@keyframes anim-cap-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  35%      { transform: rotate(-8deg) scale(1.08); }
+  70%      { transform: rotate(6deg) scale(1.04); }
+}
+
+/* 🏆 Trophy Glow Shimmer */
+.bi-trophy,
+.bi-trophy-fill,
+.bi-award,
+.bi-award-fill,
+.anim-trophy {
+  animation: anim-trophy-sheen 3.6s ease-in-out infinite;
+}
+
+@keyframes anim-trophy-sheen {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15) rotate(5deg); }
+}
+
+/* 🎯 Target / Crosshair Pulse */
+.bi-bullseye,
+.bi-crosshair,
+.anim-target {
+  animation: anim-target-pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes anim-target-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.18); }
+}
+
+/* 💻 Code / Brackets Squeeze */
+.bi-code-slash,
+.bi-terminal,
+.bi-terminal-fill,
+.anim-code {
+  animation: anim-code-squeeze 3.5s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes anim-code-squeeze {
+  0%, 100% { transform: scale(1); }
+  45%      { transform: scaleX(0.85) scaleY(1.12); }
+  55%      { transform: scaleX(1.18) scaleY(0.92); }
+}
+
+/* --------------------------------------------------------------------------
+   3. Animated Live Morphing SVG Icon Wrapper (21st.dev Spec)
+   -------------------------------------------------------------------------- */
+.anim-state-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  vertical-align: middle;
+}
+
+.anim-state-icon-wrapper svg {
+  overflow: visible;
+  transition: all 0.3s ease;
+}
+
+.anim-state-icon-wrapper:hover svg {
+  transform: scale(1.06);
+}

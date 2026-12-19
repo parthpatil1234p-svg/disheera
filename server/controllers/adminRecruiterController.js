@@ -11,6 +11,7 @@
  */
 
 const { prisma } = require('../config/prisma');
+const { parsePagination } = require('../utils/controllerHelpers');
 
 /**
  * GET /api/admin/recruiters
@@ -18,9 +19,7 @@ const { prisma } = require('../config/prisma');
  */
 async function listRecruiters(req, res) {
   try {
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 15));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(req.query);
 
     const { status, search } = req.query;
 

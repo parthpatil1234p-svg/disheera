@@ -1,0 +1,47 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.{js,mjs}",
+        "tests/*.{js,cjs}",
+        "functions/**/*.js"
+      ],
+      "ignoreFiles": [
+        "ui backup/**",
+        "client/**",
+        "admin-client/**",
+        "firebase-functions/**",
+        "voice-server/**",
+        "components/ui/**",
+        "lib/**"
+      ],
+      "ignoreDependencies": [
+        "pg",
+        "@prisma/client",
+        "adm-zip",
+        "cloudinary",
+        "cors",
+        "express-rate-limit",
+        "google-auth-library",
+        "helmet",
+        "morgan",
+        "node-edge-tts",
+        "socket.io"
+      ]
+    },
+    "server": {
+      "entry": [
+        "lambda.js",
+        "scripts/*.js",
+        "tests/*.js",
+        "loadtest/*.js"
+      ],
+      "ignoreDependencies": [
+        "mongoose",
+        "@aws-amplifygen3/adapter-nodejs",
+        "k6"
+      ]
+    }
+  }
+}

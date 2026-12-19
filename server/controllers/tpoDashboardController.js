@@ -16,6 +16,7 @@
  */
 
 const { prisma } = require('../config/prisma');
+const { ensureTpoUserAndCollege } = require('../utils/controllerHelpers');
 
 /**
  * Realistic Demo Sandbox Cohort for Pending TPOs
@@ -82,28 +83,14 @@ const DEMO_SANDBOX_TELEMETRY = {
  */
 exports.getDashboardTelemetry = async (req, res) => {
   try {
-    const user = req.user;
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Authentication required' });
-    }
-
-    if (user.role && user.role !== 'tpo' && user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        code: user.role === 'recruiter' ? 'RECRUITER_TPO_ACCESS_DENIED' : 'STUDENT_TPO_ACCESS_DENIED',
-        message: 'Access denied. Campus TPO Cockpit telemetry is restricted to Training & Placement Officers.'
-      });
-    }
-
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: {
-        college: true,
-        managedCollege: true
-      }
-    });
-
-    const college = dbUser?.managedCollege || dbUser?.college;
+    const ctx = await ensureTpoUserAndCollege(
+      req,
+      res,
+      'Access denied. Campus TPO Cockpit telemetry is restricted to Training & Placement Officers.',
+      { requireCollege: false }
+    );
+    if (!ctx) return;
+    const { college } = ctx;
     const isVerified = Boolean(college?.isVerified);
 
     // If no college or pending verification without live students, deliver Sandbox Telemetry
@@ -231,27 +218,13 @@ exports.getDashboardTelemetry = async (req, res) => {
  */
 exports.generateInviteLink = async (req, res) => {
   try {
-    const user = req.user;
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Authentication required' });
-    }
-
-    if (user.role && user.role !== 'tpo' && user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        code: user.role === 'recruiter' ? 'RECRUITER_TPO_ACCESS_DENIED' : 'STUDENT_TPO_ACCESS_DENIED',
-        message: 'Access denied. Generating student invite links is restricted to Training & Placement Officers.'
-      });
-    }
-const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { college: true, managedCollege: true }
-    });
-
-    const college = dbUser?.managedCollege || dbUser?.college;
-    if (!college) {
-      return res.status(404).json({ success: false, message: 'Institutional record not found' });
-    }
+    const ctx = await ensureTpoUserAndCollege(
+      req,
+      res,
+      'Access denied. Generating student invite links is restricted to Training & Placement Officers.'
+    );
+    if (!ctx) return;
+    const { college } = ctx;
 
     const origin = req.headers.origin || 'https://disheera.site';
     const inviteUrl = `${origin}/register.html?college=${encodeURIComponent(college.inviteCode)}`;
@@ -273,33 +246,19 @@ const dbUser = await prisma.user.findUnique({
  */
 exports.uploadStudentRoster = async (req, res) => {
   try {
-    const user = req.user;
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Authentication required' });
-    }
-
-    if (user.role && user.role !== 'tpo' && user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        code: user.role === 'recruiter' ? 'RECRUITER_TPO_ACCESS_DENIED' : 'STUDENT_TPO_ACCESS_DENIED',
-        message: 'Access denied. Roster upload is restricted to Training & Placement Officers.'
-      });
-    }
-const { students = [] } = req.body;
-
+    const { students = [] } = req.body;
     if (!Array.isArray(students) || students.length === 0) {
       return res.status(400).json({ success: false, message: 'A list of student records is required' });
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { college: true, managedCollege: true }
-    });
-
-    const college = dbUser?.managedCollege || dbUser?.college;
-    if (!college) {
-      return res.status(404).json({ success: false, message: 'College record not found' });
-    }
+    const ctx = await ensureTpoUserAndCollege(
+      req,
+      res,
+      'Access denied. Roster upload is restricted to Training & Placement Officers.',
+      { collegeNotFoundMessage: 'College record not found' }
+    );
+    if (!ctx) return;
+    const { college } = ctx;
 
     // Update college student count cache
     const count = await prisma.user.count({ where: { collegeId: college.id } });

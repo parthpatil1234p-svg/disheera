@@ -11,17 +11,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // If already authenticated, redirect to appropriate destination
-  if (window.Auth?.isAuthenticated()) {
-    const user = window.Auth.getCurrentUser();
-    if (user?.role === 'recruiter') {
-      window.location.href = 'recruiter-dashboard.html';
-      return;
-    }
-    if (user && user.profileCompleted) {
-      window.location.href = 'dashboard.html';
-    } else {
-      window.location.href = 'assessment.html';
-    }
+  if (window.Auth?.redirectIfAuthenticated?.()) {
     return;
   }
 
@@ -104,36 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         const redirect = urlParams.get('redirect');
 
-        const ALLOWED_REDIRECT_DESTINATIONS = {
-          'dashboard': 'dashboard.html',
-          'dashboard.html': 'dashboard.html',
-          'assessment': 'assessment.html',
-          'assessment.html': 'assessment.html',
-          'recommendations': 'recommendations.html',
-          'recommendations.html': 'recommendations.html',
-          'roadmap': 'roadmap.html',
-          'roadmap.html': 'roadmap.html',
-          'jobs': 'jobs.html',
-          'jobs.html': 'jobs.html',
-          'verify': 'verify.html',
-          'verify.html': 'verify.html',
-          'recruiter-dashboard': 'recruiter-dashboard.html',
-          'recruiter-dashboard.html': 'recruiter-dashboard.html',
-          'profile': 'dashboard.html',
-          'profile.html': 'dashboard.html',
-          'passport': 'passport.html',
-          'passport.html': 'passport.html',
-          'index': 'index.html',
-          'index.html': 'index.html'
-        };
-
-        const getSafeRedirect = (raw) => {
-          if (!raw || typeof raw !== 'string') return null;
-          const cleanKey = decodeURIComponent(raw).trim().replace(/^\//, '').split('?')[0].split('#')[0].toLowerCase();
-          return Object.prototype.hasOwnProperty.call(ALLOWED_REDIRECT_DESTINATIONS, cleanKey)
-            ? ALLOWED_REDIRECT_DESTINATIONS[cleanKey]
-            : null;
-        };
+        const getSafeRedirect = (raw) => window.Auth?.getSafeRedirectUrl?.(raw) || null;
 
         setTimeout(() => {
           const role = response.data.user?.role;

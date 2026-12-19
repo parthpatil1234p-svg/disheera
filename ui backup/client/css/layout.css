@@ -1,0 +1,327 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — Layout & Grid (layout.css)
+   Clean Modern EduTech Layout · Max Width Constraints · Responsive
+   Disheera · Enterprise Edition
+   ========================================================================== */
+
+/* Global Container Constraints — Optimized to fill modern screens while maintaining readability */
+/* Global Container Constraints — 90% width, leaving only 10% total margins (5% left, 5% right) */
+:root {
+  --container-max-width: 90vw;
+}
+
+.container,
+.container-lg,
+.container-xl,
+.container-xxl {
+  width: 90% !important;
+  max-width: 90vw !important;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .container,
+  .container-lg,
+  .container-xl,
+  .container-xxl {
+    width: 95% !important;
+    max-width: 95vw !important;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .container,
+  .container-lg,
+  .container-xl,
+  .container-xxl {
+    width: 98% !important;
+    max-width: 98vw !important;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+.container-narrow {
+  width: 85% !important;
+  max-width: 85vw !important;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ==========================================================================
+   NAVIGATION BAR (Standard Fallback Header)
+   ========================================================================== */
+.cp-navbar,
+.atlas-navbar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: 0.85rem 0;
+  transition: all var(--transition-normal);
+  z-index: 1040;
+}
+
+.cp-navbar.scrolled,
+.atlas-navbar.scrolled {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-bottom-color: #CBD5E1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.navbar-brand {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--color-text-primary) !important;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-icon,
+.brand-compass {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  min-height: 46px;
+  background: #080B16;
+  border: 1.5px solid rgba(37, 99, 235, 0.45);
+  color: #00F2FE;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2), 0 2px 6px rgba(79, 70, 229, 0.15);
+  transition: all var(--transition-fast);
+  overflow: hidden;
+  padding: 3px;
+}
+
+.brand-icon img,
+.brand-compass img,
+.brand-logo-img {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px;
+  min-height: 38px;
+  display: block;
+  border-radius: 9px;
+  object-fit: contain;
+  transition: transform var(--transition-fast);
+}
+
+.brand-icon.brand-icon-sm {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 1rem;
+}
+
+.brand-icon.brand-icon-sm img {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+.navbar-brand:hover .brand-icon,
+.navbar-brand:hover .brand-compass {
+  transform: translateY(-1px) scale(1.06);
+  border-color: rgba(37, 99, 235, 0.85);
+  box-shadow: 0 8px 12px rgba(37, 99, 235, 0.35), 0 0 14px rgba(99, 102, 241, 0.3);
+}
+
+.navbar-brand:hover .brand-icon img {
+  transform: scale(1.05);
+}
+
+.brand-name,
+.brand-title {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+  line-height: 1.15;
+}
+
+.brand-accent {
+  background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.brand-tagline,
+.brand-tagline-sub {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-indigo-700);
+  background: var(--color-surface-indigo);
+  border: 1px solid #C7D2FE;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+}
+
+/* Nav Links */
+.navbar-nav .nav-link {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-secondary) !important;
+  padding: 0.45rem 0.9rem !important;
+  border-radius: 8px;
+  transition: all var(--transition-fast);
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--color-indigo-700) !important;
+  background: var(--color-surface-muted);
+}
+
+.navbar-nav .nav-link.active {
+  color: var(--color-indigo-700) !important;
+  background: var(--color-surface-indigo);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   SECTIONS & BANDS
+   ========================================================================== */
+.cp-section {
+  padding: 5rem 0;
+  position: relative;
+  scroll-margin-top: calc(var(--notch-nav-height, 58px) + 2rem);
+}
+
+section[id],
+div[id].cp-section {
+  scroll-margin-top: calc(var(--notch-nav-height, 58px) + 2rem);
+}
+
+.cp-section-hero {
+  padding-top: 7rem;
+  padding-bottom: 5rem;
+}
+
+.cp-section-band {
+  background: var(--color-surface-muted);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  position: relative;
+}
+
+.section-header {
+  margin-bottom: 3rem;
+}
+
+.section-tag,
+.atlas-kicker {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--color-indigo-700);
+  background: var(--color-surface-indigo);
+  border: 1px solid #C7D2FE;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ==========================================================================
+   FOOTER (Clean Modern Light Footer)
+   ========================================================================== */
+.cp-footer,
+.atlas-footer {
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--color-border);
+  padding: 4rem 0 3rem 0;
+  color: var(--color-text-muted);
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.footer-col-title,
+.footer-heading {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.footer-links a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all var(--transition-fast);
+}
+
+.footer-links a:hover {
+  color: var(--color-indigo-600);
+}
+
+.footer-bottom {
+  padding-top: 2rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.85rem;
+  color: var(--color-text-disabled);
+}

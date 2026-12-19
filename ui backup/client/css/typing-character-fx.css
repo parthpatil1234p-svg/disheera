@@ -1,0 +1,123 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   typing-character-fx.css — Keystroke Character Pop-up Micro-Animation
+   Disheera · Enterprise Edition
+   
+   High-performance, GPU-accelerated character pop-up animations that trigger
+   dynamically above input carets as users type in form fields and search bars.
+   ========================================================================== */
+
+.cp-char-popup {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid #C7D2FE;
+  color: #4F46E5;
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: none;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(79, 70, 229, 0.15);
+  animation: cpCharPopUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  user-select: none;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+/* Color Theme Variations */
+.cp-char-popup.color-cyan {
+  border-color: #A5F3FC;
+  color: #0891B2;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(6, 182, 212, 0.2);
+}
+
+.cp-char-popup.color-purple {
+  border-color: #DDD6FE;
+  color: #7C3AED;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(124, 58, 237, 0.2);
+}
+
+.cp-char-popup.color-emerald {
+  border-color: #A7F3D0;
+  color: #059669;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(16, 185, 129, 0.2);
+}
+
+.cp-char-popup.color-amber {
+  border-color: #FDE68A;
+  color: #D97706;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(217, 119, 6, 0.2);
+}
+
+.cp-char-popup.color-rose {
+  border-color: #FECDD3;
+  color: #E11D48;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(225, 29, 72, 0.2);
+}
+
+.cp-char-popup.is-password {
+  border-color: #DDD6FE;
+  color: #7C3AED;
+  font-size: 11px;
+  min-width: 22px;
+  height: 22px;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+}
+
+.cp-char-popup.is-backspace {
+  border-color: #FECDD3;
+  color: #DC2626;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+  animation: cpCharPopDown 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Keyframe Pop-Up Animations */
+@keyframes cpCharPopUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.3) rotate(var(--pop-rot, 0deg));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -16px) scale(1.25) rotate(var(--pop-rot, 0deg));
+  }
+  65% {
+    opacity: 0.95;
+    transform: translate(-50%, -28px) scale(1.02) rotate(var(--pop-rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.65) rotate(var(--pop-rot, 0deg));
+  }
+}
+
+@keyframes cpCharPopDown {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(1) rotate(var(--pop-rot, 0deg));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1.1) rotate(var(--pop-rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.5) rotate(var(--pop-rot, 0deg));
+  }
+}

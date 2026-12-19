@@ -1305,6 +1305,12 @@ const regionalCompanies = [
  * @param {string} [options.search] - Text search across name, industry, cluster, skills
  * @returns {Array<Object>} Sorted list of companies with calculated distanceKm
  */
+let externalCompanySourceProvider = null;
+
+function setCompanySourceProvider(provider) {
+  externalCompanySourceProvider = typeof provider === 'function' ? provider : null;
+}
+
 function getCompaniesByProximity(options = {}) {
   const {
     userLat = null,
@@ -1322,11 +1328,15 @@ function getCompaniesByProximity(options = {}) {
   const uLat = hasCoords ? Number(userLat) : null;
   const uLng = hasCoords ? Number(userLng) : null;
 
-  let sourceCompanies = regionalCompanies;
-  try {
-    const { getAllEmployers } = require('./radarEmployerStore');
-    sourceCompanies = getAllEmployers(false);
-  } catch (_) {}
+  let sourceCompanies = Array.isArray(options.sourceCompanies)
+    ? options.sourceCompanies
+    : regionalCompanies;
+  if (!Array.isArray(options.sourceCompanies) && typeof externalCompanySourceProvider === 'function') {
+    try {
+      const provided = externalCompanySourceProvider();
+      if (Array.isArray(provided)) sourceCompanies = provided;
+    } catch (_) {}
+  }
 
   let list = sourceCompanies.map(c => {
     let distance = c.distanceKm;
@@ -1399,5 +1409,6 @@ regionalCompanies.REGIONAL_COMPANIES = regionalCompanies;
 regionalCompanies.regionalCompanies = regionalCompanies;
 regionalCompanies.getCompaniesByProximity = getCompaniesByProximity;
 regionalCompanies.calculateHaversineKm = calculateHaversineKm;
+regionalCompanies.setCompanySourceProvider = setCompanySourceProvider;
 
 module.exports = regionalCompanies;

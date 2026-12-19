@@ -31,28 +31,56 @@
 
   <!-- Top Floating Institutional Pill Bar (Homepage Matched) -->
   <header class="vui-pill-header sticky top-0 z-40 pt-3 px-4 pointer-events-none">
-    <div class="max-w-[1400px] mx-auto pointer-events-auto h-[74px] bg-white/95 backdrop-blur-xl border border-slate-200 rounded-full shadow-[0_4px_14px_-2px_rgba(15,23,42,0.08)] px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="max-w-[1360px] mx-auto pointer-events-auto h-14 lg:h-16 bg-white border border-slate-200 rounded-full shadow-sm px-4 sm:px-6 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <a href="index.html" class="flex items-center gap-2.5 text-decoration-none group">
-          <img src="assets/logo.svg" alt="Disheera Logo" class="w-9 h-9 object-contain transition-transform group-hover:scale-105" />
+          <img src="assets/logo.svg" alt="Disheera Logo" class="w-9 h-9 object-contain" />
           <div class="flex flex-col leading-none">
             <span class="font-bold text-slate-900 text-lg tracking-tight">Disheera</span>
-            <span class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Campus OS</span>
+            <span class="dh-brand-subtitle text-[10px] text-slate-600 uppercase tracking-wider font-semibold">Campus TPO</span>
           </div>
         </a>
       </div>
-      <div class="flex items-center gap-2.5 text-xs">
-        <a href="login.html" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-blue-600 hover:border-blue-300 font-semibold transition text-decoration-none">Student Portal &rarr;</a>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="login.html" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-blue-600 hover:border-blue-300 font-semibold transition text-decoration-none whitespace-nowrap">Student Portal &rarr;</a>
+        <button
+          type="button"
+          data-dh-drawer-target="tpoMobileDrawer"
+          aria-controls="tpoMobileDrawer"
+          aria-expanded="false"
+          aria-label="Open navigation menu"
+          class="lg:hidden inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 flex-shrink-0"
+          style="width: 44px; height: 44px;"
+        >
+          <i class="bi bi-list text-xl" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
 
+  <div id="tpoMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+  <aside id="tpoMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+      <span class="font-bold text-slate-900">Disheera · Campus TPO</span>
+      <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800" style="width: 44px; height: 44px;">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="flex flex-col gap-1" aria-label="Mobile Links">
+      <a class="dh-drawer-link" href="index.html"><i class="bi bi-house" aria-hidden="true"></i> Home</a>
+      <a class="dh-drawer-link active" href="tpo-login.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> Campus TPO</a>
+      <a class="dh-drawer-link" href="login.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Student Portal</a>
+      <a class="dh-drawer-link" href="recruiter-dashboard.html"><i class="bi bi-building" aria-hidden="true"></i> Recruiter Portal</a>
+    </nav>
+  </aside>
+  <script defer src="js/dh-drawer.js"></script>
+
   <!-- Main Login / Registration Form -->
-  <main class="flex-grow flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-xl bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden vui-border-beam vui-glow-card">
+  <main class="flex-grow flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       
-      <!-- Card Header (Stitch Light Theme) -->
-      <div class="p-6 sm:p-8 bg-white border-b border-slate-200 text-slate-900 relative vui-rays-bg">
+      <!-- Card Header -->
+      <div class="p-6 sm:p-8 bg-white border-b border-slate-200 text-slate-900">
         <h1 class="text-[32px] leading-tight sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Campus TPO Portal
         </h1>
@@ -98,7 +126,7 @@
               class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
             />
           </div>
-          <span class="text-[11px] text-slate-400 mt-1 block">Institutional email required (@college.ac.in, @college.edu).</span>
+          <span class="text-xs text-slate-600 mt-1 block">Institutional email required (@college.ac.in, @college.edu).</span>
         </div>
 
         <div>
@@ -125,7 +153,7 @@
           class="vui-shine-btn w-full py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <i class="bi bi-box-arrow-in-right"></i>
-          <span>Log In to Campus OS</span>
+          <span>Sign In to Campus TPO</span>
         </button>
 
         <p class="text-center text-xs text-slate-500 pt-2">
@@ -317,7 +345,7 @@
           class="w-full py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <i class="bi bi-check2-circle"></i>
-          <span>Verify &amp; Launch Campus OS</span>
+          <span>Verify &amp; Open Campus TPO</span>
         </button>
       </div>
 
@@ -327,7 +355,7 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>&copy; 2026 Disheera Technologies Inc. &middot; Institutional Campus OS</span>
+      <span>&copy; 2026 Disheera Technologies Inc. &middot; Campus TPO Portal</span>
       <div class="flex items-center gap-4">
         <a href="terms.html" class="hover:text-blue-600">Terms</a>
         <a href="privacy.html" class="hover:text-blue-600">Privacy Policy</a>
@@ -430,7 +458,7 @@
           }
 
           alertBox.className = 'p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs block';
-          alertBox.textContent = 'Login successful! Launching Campus OS...';
+          alertBox.textContent = 'Login successful! Opening Campus TPO...';
           setTimeout(() => {
             window.location.href = 'tpo-dashboard.html';
           }, 800);
@@ -438,13 +466,13 @@
           alertBox.className = 'p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs block';
           alertBox.textContent = data.message || 'Login failed. Please check credentials.';
           btn.disabled = false;
-          btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Log In to Campus OS</span>';
+          btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Sign In to Campus TPO</span>';
         }
       } catch (err) {
         alertBox.className = 'p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs block';
         alertBox.textContent = err.message || 'Network error occurred.';
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Log In to Campus OS</span>';
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Sign In to Campus TPO</span>';
       }
     }
 
@@ -553,13 +581,13 @@
           alertBox.className = 'p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs block';
           alertBox.textContent = data.message || 'OTP verification failed.';
           btn.disabled = false;
-          btn.innerHTML = '<i class="bi bi-check2-circle"></i><span>Verify &amp; Launch Campus OS</span>';
+          btn.innerHTML = '<i class="bi bi-check2-circle"></i><span>Verify &amp; Open Campus TPO</span>';
         }
       } catch (err) {
         alertBox.className = 'p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs block';
         alertBox.textContent = err.message || 'Error verifying OTP.';
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-check2-circle"></i><span>Verify &amp; Launch Campus OS</span>';
+        btn.innerHTML = '<i class="bi bi-check2-circle"></i><span>Verify &amp; Open Campus TPO</span>';
       }
     }
   </script>

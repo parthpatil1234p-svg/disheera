@@ -43,37 +43,10 @@ window.GitHubAuth = (function () {
     }
   };
 
-  const ALLOWED_REDIRECT_DESTINATIONS = {
-    'dashboard': 'dashboard.html',
-    'dashboard.html': 'dashboard.html',
-    'assessment': 'assessment.html',
-    'assessment.html': 'assessment.html',
-    'recommendations': 'recommendations.html',
-    'recommendations.html': 'recommendations.html',
-    'roadmap': 'roadmap.html',
-    'roadmap.html': 'roadmap.html',
-    'jobs': 'jobs.html',
-    'jobs.html': 'jobs.html',
-    'verify': 'verify.html',
-    'verify.html': 'verify.html',
-    'recruiter-dashboard': 'recruiter-dashboard.html',
-    'recruiter-dashboard.html': 'recruiter-dashboard.html',
-    'profile': 'dashboard.html',
-    'profile.html': 'dashboard.html',
-    'index': 'index.html',
-    'index.html': 'index.html'
-  };
-
   /**
    * Validates client-side redirect parameters against open-redirect vulnerabilities
    */
-  const getSafeRedirectUrl = (raw) => {
-    if (!raw || typeof raw !== 'string') return null;
-    const cleanKey = decodeURIComponent(raw).trim().replace(/^\//, '').split('?')[0].split('#')[0].toLowerCase();
-    return Object.prototype.hasOwnProperty.call(ALLOWED_REDIRECT_DESTINATIONS, cleanKey)
-      ? ALLOWED_REDIRECT_DESTINATIONS[cleanKey]
-      : null;
-  };
+  const getSafeRedirectUrl = (raw) => window.Auth?.getSafeRedirectUrl?.(raw) || null;
 
   /**
    * Sends GitHub authentication payload to backend API

@@ -780,15 +780,32 @@ function resolveCuratedSync(skillName) {
   };
 }
 
+function cleanSearchTopic(raw = '') {
+  return String(raw || '')
+    .replace(/^(lecture|lab|workshop|project|quiz|sprint)\s*[:\-–—]\s*/i, '')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[—–|/&,+:]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .slice(0, 7)
+    .join(' ');
+}
+
 async function generateLessonSearchPlan({ skillName = '', topic = '', taskDescription = '', courseTitle = '', weekNumber = '', language = 'en' }) {
   const lang = normalizeVideoLanguage(language);
   const focusLabel = topic || skillName || 'Core Competency';
+  const cleanFocus = cleanSearchTopic(focusLabel) || cleanSearchTopic(skillName) || 'Programming';
   const wkNum = parseInt(weekNumber, 10) || 1;
   const levelLabel = wkNum <= 1 ? 'Beginner Foundation' : wkNum === 2 ? 'Beginner to Intermediate' : 'Intermediate Applied';
-  const baseQuery = `${skillName && !focusLabel.toLowerCase().includes(skillName.toLowerCase()) ? skillName + ' ' : ''}${focusLabel}`.trim();
+  const baseQuery = `${skillName && !cleanFocus.toLowerCase().includes(skillName.toLowerCase()) ? cleanSearchTopic(skillName) + ' ' : ''}${cleanFocus}`
+    .trim()
+    .split(/\s+/)
+    .slice(0, 8)
+    .join(' ');
   const deterministicQuery = lang === 'hi'
-    ? `${baseQuery} tutorial in hindi explained`.trim()
-    : `${baseQuery} ${wkNum <= 1 ? 'for beginners' : 'tutorial'} explained`.trim();
+    ? `${baseQuery} tutorial in hindi`.trim()
+    : `${baseQuery} ${wkNum <= 1 ? 'for beginners' : 'tutorial'}`.trim();
   const deterministicPlan = {
     searchQuery: deterministicQuery,
     lessonOverview: lang === 'hi'

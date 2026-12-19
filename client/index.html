@@ -27,9 +27,6 @@
     })(window,document,'script','dataLayer','GTM-N35KF9W4');</script>
     <!-- End Google Tag Manager -->
 
-    <!-- Razorpay Standard Web Checkout SDK -->
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
     <meta
       name="description"
       content="Official Disheera platform. Discover your ideal career path with AI diagnostic benchmarking, interactive milestone roadmaps, placement prep, and SHA-256 verified credentials."
@@ -37,7 +34,7 @@
     <meta name="keywords" content="Disheera, disheera.site, dis era, Disheera AI, Disheera Technologies, career guidance, autonomous career GPS, verified talent OS, skill assessment, proctored roadmaps, student roadmap, placement preparation, campus recruitment OS" />
     <meta name="author" content="Disheera Technologies Inc." />
     <meta name="theme-color" content="#FFFFFF" />
-    <title>Disheera™ Official — AI Career Roadmaps &amp; Skill Verification</title>
+    <title>Disheera — Career Roadmaps &amp; Skill Verification</title>
 
     <!-- Canonical URL & Machine-Readable LLM Context Declarations -->
     <link rel="canonical" href="https://disheera.site/" />
@@ -256,54 +253,90 @@
     <!-- ============================================================
          FLOATING STITCH NOTCH NAVBAR
          ============================================================ -->
-    <header class="fixed top-0 left-0 right-0 z-50 pt-4 px-margin-mobile md:px-margin pointer-events-none">
-      <div class="max-w-[1400px] mx-auto">
-        <div class="pointer-events-auto h-20 bg-surface-pure/95 backdrop-blur-xl border border-border-whisper rounded-full shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] px-space-md md:px-space-lg flex items-center justify-between gap-space-md">
+    <header class="fixed top-0 left-0 right-0 z-50 pt-3 px-2 sm:px-4 md:px-margin pointer-events-none">
+      <div class="max-w-[1360px] mx-auto">
+        <div class="pointer-events-auto h-14 lg:h-16 bg-surface-pure border border-border-whisper rounded-full shadow-sm px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 lg:gap-5">
           
           <!-- Brand Logo -->
-          <a class="flex items-center gap-space-sm group" href="/">
-            <img src="assets/logo.svg" alt="Disheera Compass" class="h-9 w-9 object-contain transition-transform group-hover:scale-105" />
-            <div class="flex flex-col">
-              <span class="font-headline-sm text-headline-sm text-on-background tracking-tight leading-none">Disheera</span>
-              <span class="font-caption text-caption text-slate-caption uppercase tracking-wider scale-90 -ml-1">Career Portal</span>
+          <a class="flex items-center gap-2 sm:gap-2.5 group flex-shrink-0 text-decoration-none" href="/">
+            <img src="assets/logo.svg" alt="Disheera Compass" class="h-8 w-8 sm:h-9 sm:w-9 object-contain transition-transform group-hover:scale-105" />
+            <div class="flex flex-col leading-none">
+              <span class="font-headline-sm text-base sm:text-lg font-bold text-on-background tracking-tight whitespace-nowrap">Disheera</span>
+              <span class="dh-brand-subtitle font-caption text-[10px] text-slate-caption uppercase tracking-wider whitespace-nowrap">Career Portal</span>
             </div>
           </a>
 
           <!-- Center Navigation Links -->
-          <nav class="hidden lg:flex items-center gap-1 p-1 bg-surface-muted/70 rounded-full border border-border-whisper/80">
-            <a class="px-space-md py-2 transition-all bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-full shadow-sm" href="#career-tracks">Career Tracks</a>
-            <a class="px-space-md py-2 rounded-full font-body-sm text-body-sm text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all" href="/roadmap">Weekly Sprints</a>
-            <a class="px-space-md py-2 rounded-full font-body-sm text-body-sm text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all" href="/passport">Career Passport</a>
-            <a class="px-space-md py-2 rounded-full font-body-sm text-body-sm text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all" href="/recommendations">Market Radar</a>
+          <nav class="hidden lg:flex items-center gap-1 p-1 bg-surface-muted/80 rounded-full border border-border-whisper/80" aria-label="Primary Navigation">
+            <a class="px-3.5 py-1.5 transition-all bg-primary-container text-white font-body-sm-medium text-[13px] font-semibold rounded-full shadow-sm whitespace-nowrap text-decoration-none" href="#career-tracks">Career Tracks</a>
+            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="/roadmap">Weekly Sprints</a>
+            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="/passport">Career Passport</a>
+            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="/recommendations">Market Radar</a>
           </nav>
 
           <!-- Right Action Controls -->
-          <div class="flex items-center gap-space-sm" id="navAuthCluster">
-            <a class="hidden md:inline-flex items-center justify-center px-3 py-2 border border-blue-200 rounded-xl bg-blue-50/60 font-body-sm-medium text-body-sm-medium text-blue-700 hover:bg-blue-100 transition-all text-decoration-none" href="tpo-login.html">
-              <i class="bi bi-mortarboard me-1.5 text-blue-600"></i> Campus TPO
+          <div class="flex items-center gap-2 lg:gap-2.5 flex-shrink-0" id="navAuthCluster">
+            <a class="hidden xl:inline-flex items-center justify-center h-10 px-3.5 border border-blue-200 rounded-full bg-blue-50/70 font-body-sm-medium text-[13px] font-semibold text-blue-700 hover:bg-blue-100 transition-all text-decoration-none whitespace-nowrap" href="tpo-login.html">
+              <i class="bi bi-mortarboard me-1.5 text-blue-600" aria-hidden="true"></i> Campus TPO
             </a>
-            <a class="hidden sm:inline-flex items-center justify-center px-4 py-2 border border-border-outline rounded-xl bg-surface-pure font-body-sm-medium text-body-sm-medium text-slate-body hover:bg-canvas-white hover:border-slate-body transition-all active:-translate-y-px" href="/recruiter-dashboard">
+            <a class="hidden lg:inline-flex items-center justify-center h-10 px-3.5 border border-border-outline rounded-full bg-surface-pure font-body-sm-medium text-[13px] font-medium text-slate-body hover:bg-canvas-white hover:border-slate-body transition-all active:-translate-y-px whitespace-nowrap text-decoration-none" href="/recruiter-dashboard">
               Recruiter Portal
             </a>
-            <a id="navPrimaryCta" class="inline-flex items-center justify-center px-5 py-2.5 bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-primary shadow-[0_4px_12px_rgba(37,99,235,0.2)] transition-all active:-translate-y-px" href="/register">
-              Get Started Free
+            <a id="navPrimaryCta" class="inline-flex items-center justify-center px-4 lg:px-5 h-10 bg-primary-container text-white font-body-sm-medium text-[13px] sm:text-sm font-semibold rounded-full hover:bg-primary shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-all active:-translate-y-px whitespace-nowrap text-decoration-none" href="/register">
+              <span class="dh-cta-label-full">Get Started Free</span>
+              <span class="dh-cta-label-short">Get Started</span>
             </a>
-            <a id="navUserAvatarPill" class="hidden w-9 h-9 rounded-full bg-blue-soft border border-primary-container text-primary-container font-headline-sm flex items-center justify-center shadow-sm" href="/dashboard" title="Go to Dashboard">
+            <a id="navUserAvatarPill" class="hidden w-10 h-10 rounded-full bg-blue-soft border border-primary-container text-primary-container font-headline-sm flex items-center justify-center shadow-sm flex-shrink-0 text-decoration-none" href="/dashboard" title="Go to Dashboard">
               <span id="navAvatarInitial">U</span>
             </a>
+            <button
+              type="button"
+              id="indexMobileMenuBtn"
+              data-dh-drawer-target="indexMobileDrawer"
+              aria-controls="indexMobileDrawer"
+              aria-expanded="false"
+              aria-label="Open navigation menu"
+              class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-outline bg-surface-pure text-on-background hover:bg-surface-muted flex-shrink-0"
+            >
+              <i class="bi bi-list text-xl" aria-hidden="true"></i>
+            </button>
           </div>
 
         </div>
       </div>
     </header>
 
-    <main class="w-full pt-28">
+    <!-- Mobile Navigation Drawer -->
+    <div id="indexMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+    <aside id="indexMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-border-whisper">
+        <span class="font-headline-sm font-bold text-on-background">Disheera</span>
+        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-outline bg-surface-pure text-on-background">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="flex flex-col gap-1" aria-label="Mobile Links">
+        <a class="dh-drawer-link active" href="#career-tracks"><i class="bi bi-compass" aria-hidden="true"></i> Career Tracks</a>
+        <a class="dh-drawer-link" href="/roadmap"><i class="bi bi-signpost-split" aria-hidden="true"></i> Weekly Sprints</a>
+        <a class="dh-drawer-link" href="/passport"><i class="bi bi-patch-check" aria-hidden="true"></i> Career Passport</a>
+        <a class="dh-drawer-link" href="/recommendations"><i class="bi bi-radar" aria-hidden="true"></i> Market Radar</a>
+        <a class="dh-drawer-link" href="/quiz"><i class="bi bi-check2-circle" aria-hidden="true"></i> Skill Check</a>
+        <a class="dh-drawer-link" href="/jobs"><i class="bi bi-briefcase" aria-hidden="true"></i> Verified Jobs</a>
+        <a class="dh-drawer-link" href="/verify"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify Credential</a>
+        <hr class="my-2 border-border-whisper" />
+        <a class="dh-drawer-link" href="tpo-login.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> Campus TPO</a>
+        <a class="dh-drawer-link" href="/recruiter-dashboard"><i class="bi bi-building" aria-hidden="true"></i> Recruiter Portal</a>
+        <a class="dh-drawer-link" href="/login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In</a>
+      </nav>
+    </aside>
+
+    <main class="w-full pt-24">
       <div class="flex flex-col w-full">
 
         <!-- ============================================================
              1. ASYMMETRIC HERO SECTION (7:5 SPLIT)
              ============================================================ -->
-        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pt-space-lg pb-space-2xl">
+        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pt-space-md pb-space-xl">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
             
             <!-- Left Column: 7 cols -->
@@ -327,7 +360,7 @@
 
               <!-- Action Row -->
               <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
-                <a href="/register" class="vui-shine-btn inline-flex items-center justify-center gap-space-xs px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-primary shadow-[0_4px_14px_rgba(37,99,235,0.25)] transition-all active:-translate-y-px">
+                <a href="/register" class="inline-flex items-center justify-center gap-space-xs px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-primary shadow-sm transition-all active:-translate-y-px">
                   <span>Start Free Skill Assessment</span>
                   <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </a>
@@ -347,23 +380,23 @@
 
             <!-- Right Column: 5 cols (Career workflow preview) -->
             <div class="lg:col-span-5 relative">
-              <div class="w-full bg-surface-pure rounded-2xl border border-border-whisper p-space-lg md:p-space-xl shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08)] flex flex-col gap-space-md vui-border-beam vui-glow-card">
+              <div class="w-full bg-surface-pure rounded-2xl border border-border-whisper p-space-lg shadow-sm flex flex-col">
                 <div class="pb-space-sm border-b border-border-whisper">
-                  <span class="font-caption text-caption uppercase tracking-wider text-primary-container">Your career workflow</span>
-                  <h2 class="mt-2 font-headline-md text-headline-md text-on-background">A clear path from learning to showing your skills</h2>
+                  <span class="font-caption text-caption uppercase tracking-wider text-primary-container">Workflow</span>
+                  <h2 class="mt-1 font-headline-md text-headline-md text-on-background mb-0">From assessment to verified passport</h2>
                 </div>
-                <ol class="m-0 flex flex-col gap-space-sm p-0 list-none">
-                  <li class="flex items-start gap-space-md rounded-xl border border-border-whisper bg-canvas-white p-space-md">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-soft text-primary-container" aria-hidden="true"><span class="material-symbols-outlined">fact_check</span></span>
-                    <span class="flex flex-col"><strong class="font-body-sm-medium text-body-sm-medium text-on-background">Assess your skills</strong><span class="font-body-sm text-body-sm text-slate-caption">See where you are starting from.</span></span>
+                <ol class="m-0 p-0 list-none divide-y divide-border-whisper">
+                  <li class="flex items-start gap-space-md py-3.5">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-soft text-primary-container" aria-hidden="true"><span class="material-symbols-outlined text-[20px]">fact_check</span></span>
+                    <span class="flex flex-col"><strong class="font-body-sm-medium text-body-sm-medium text-on-background">Assess your skills</strong><span class="font-body-sm text-body-sm text-slate-caption">Benchmark your current level across core stacks.</span></span>
                   </li>
-                  <li class="flex items-start gap-space-md rounded-xl border border-border-whisper bg-canvas-white p-space-md">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-soft text-primary-container" aria-hidden="true"><span class="material-symbols-outlined">route</span></span>
-                    <span class="flex flex-col"><strong class="font-body-sm-medium text-body-sm-medium text-on-background">Follow a roadmap</strong><span class="font-body-sm text-body-sm text-slate-caption">Practice with guided milestones.</span></span>
+                  <li class="flex items-start gap-space-md py-3.5">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-soft text-primary-container" aria-hidden="true"><span class="material-symbols-outlined text-[20px]">route</span></span>
+                    <span class="flex flex-col"><strong class="font-body-sm-medium text-body-sm-medium text-on-background">Follow a roadmap</strong><span class="font-body-sm text-body-sm text-slate-caption">Complete weekly milestones and timed checks.</span></span>
                   </li>
-                  <li class="flex items-start gap-space-md rounded-xl border border-border-whisper bg-canvas-white p-space-md">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-soft text-primary-container" aria-hidden="true"><span class="material-symbols-outlined">workspace_premium</span></span>
-                    <span class="flex flex-col"><strong class="font-body-sm-medium text-body-sm-medium text-on-background">Share your progress</strong><span class="font-body-sm text-body-sm text-slate-caption">Keep verified skills in your passport.</span></span>
+                  <li class="flex items-start gap-space-md pt-3.5">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-soft text-primary-container" aria-hidden="true"><span class="material-symbols-outlined text-[20px]">workspace_premium</span></span>
+                    <span class="flex flex-col"><strong class="font-body-sm-medium text-body-sm-medium text-on-background">Share your passport</strong><span class="font-body-sm text-body-sm text-slate-caption">Send a verifiable record to recruiters and colleges.</span></span>
                   </li>
                 </ol>
               </div>
@@ -531,38 +564,35 @@
         <!-- ============================================================
              2B. VENGEANCE UI HIGHLIGHT GRID & 21ST.DEV STATS BENTO
              ============================================================ -->
-        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-xl border-t border-border-whisper space-y-8">
-          <div class="vui-bento-grid">
-            <div class="vui-bento-card">
-              <span class="vui-bento-icon"><i class="bi bi-patch-check-fill"></i></span>
+        <section class="w-full max-w-[1400px] min-w-0 mx-auto px-margin-mobile md:px-margin py-space-xl border-t border-border-whisper space-y-6 overflow-x-hidden">
+          <div class="bg-surface-pure border border-border-whisper rounded-2xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border-whisper">
+            <div class="p-5 flex items-baseline justify-between gap-4">
               <div>
-                <div class="text-3xl font-extrabold text-slate-900" data-vui-count="97">97</div>
-                <div class="text-sm font-bold text-slate-900 mt-1">Skill Checks</div>
-                <p class="text-xs text-slate-600 mt-1 mb-0">Benchmark coding and concepts across 10 engineering stacks.</p>
+                <div class="text-sm font-bold text-slate-900">Skill Checks</div>
+                <p class="text-xs text-slate-600 mt-0.5 mb-0">Timed coding &amp; concept benchmarks</p>
               </div>
+              <div class="text-2xl font-extrabold text-primary-container tabular-nums" data-vui-count="97">97</div>
             </div>
-            <div class="vui-bento-card">
-              <span class="vui-bento-icon"><i class="bi bi-compass-fill"></i></span>
+            <div class="p-5 flex items-baseline justify-between gap-4">
               <div>
-                <div class="text-3xl font-extrabold text-slate-900" data-vui-count="24">24</div>
-                <div class="text-sm font-bold text-slate-900 mt-1">Role Roadmaps</div>
-                <p class="text-xs text-slate-600 mt-1 mb-0">Hands-on projects, oral defense, and clear job-readiness milestones.</p>
+                <div class="text-sm font-bold text-slate-900">Role Roadmaps</div>
+                <p class="text-xs text-slate-600 mt-0.5 mb-0">Guided weekly milestones &amp; projects</p>
               </div>
+              <div class="text-2xl font-extrabold text-primary-container tabular-nums" data-vui-count="24">24</div>
             </div>
-            <div class="vui-bento-card">
-              <span class="vui-bento-icon"><i class="bi bi-shield-lock-fill"></i></span>
+            <div class="p-5 flex items-baseline justify-between gap-4">
               <div>
-                <div class="text-3xl font-extrabold text-slate-900" data-vui-count="100" data-suffix="%">100%</div>
-                <div class="text-sm font-bold text-slate-900 mt-1">Verifiable Credentials</div>
-                <p class="text-xs text-slate-600 mt-1 mb-0">Instant public verification for recruiters and college placements.</p>
+                <div class="text-sm font-bold text-slate-900">Verifiable Credentials</div>
+                <p class="text-xs text-slate-600 mt-0.5 mb-0">Public lookup for recruiters &amp; colleges</p>
               </div>
+              <div class="text-2xl font-extrabold text-primary-container tabular-nums" data-vui-count="100" data-suffix="%">100%</div>
             </div>
           </div>
 
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-primary-container">Interactive Skill Matrix &bull; Click any skill to benchmark</span>
-              <span class="text-xs text-slate-500">Press <kbd class="vui-cmd-kbd">Ctrl+K</kbd> anytime to quick-jump</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-primary-container">Benchmark skills</span>
+              <span class="text-xs text-slate-600">Select a skill to start a timed check</span>
             </div>
             <div class="vui-highlight-grid">
               <div class="vui-hg-frame" data-vui-highlight-grid>
@@ -572,35 +602,35 @@
                     <span class="vui-hg-label">React.js</span>
                     <span class="vui-hg-sub">Frontend Architecture</span>
                   </a>
-                  <a href="quiz.html?skill=Node.js" class="vui-hg-cell" data-color="#059669">
+                  <a href="quiz.html?skill=Node.js" class="vui-hg-cell" data-color="#2563EB">
                     <span class="vui-hg-label">Node.js</span>
                     <span class="vui-hg-sub">Backend &amp; APIs</span>
                   </a>
-                  <a href="quiz.html?skill=Python" class="vui-hg-cell" data-color="#4F46E5">
+                  <a href="quiz.html?skill=Python" class="vui-hg-cell" data-color="#2563EB">
                     <span class="vui-hg-label">Python &amp; AI</span>
                     <span class="vui-hg-sub">Data &amp; ML Pipelines</span>
                   </a>
-                  <a href="quiz.html?skill=SQL" class="vui-hg-cell" data-color="#0284C7">
+                  <a href="quiz.html?skill=SQL" class="vui-hg-cell" data-color="#2563EB">
                     <span class="vui-hg-label">PostgreSQL</span>
                     <span class="vui-hg-sub">Schema &amp; Query Tuning</span>
                   </a>
                 </div>
                 <div class="vui-hg-row">
-                  <a href="quiz.html?skill=Docker" class="vui-hg-cell" data-color="#1D4ED8">
+                  <a href="quiz.html?skill=Docker" class="vui-hg-cell" data-color="#2563EB">
                     <span class="vui-hg-label">Docker &amp; K8s</span>
                     <span class="vui-hg-sub">Cloud Infrastructure</span>
                   </a>
-                  <a href="quiz.html?skill=TypeScript" class="vui-hg-cell" data-color="#0D9488">
+                  <a href="quiz.html?skill=TypeScript" class="vui-hg-cell" data-color="#2563EB">
                     <span class="vui-hg-label">TypeScript</span>
                     <span class="vui-hg-sub">Strict Type Engineering</span>
                   </a>
-                  <a href="quiz.html?skill=Figma" class="vui-hg-cell" data-color="#7C3AED">
+                  <a href="quiz.html?skill=Figma" class="vui-hg-cell" data-color="#2563EB">
                     <span class="vui-hg-label">UI/UX Systems</span>
                     <span class="vui-hg-sub">Design Tokens &amp; Flows</span>
                   </a>
-                  <a href="jobs.html" class="vui-hg-cell" data-color="#B45309">
-                    <span class="vui-hg-label">Verified Jobs</span>
-                    <span class="vui-hg-sub">Direct Recruiter Radar</span>
+                  <a href="jobs.html" class="vui-hg-cell" data-color="#2563EB">
+                    <span class="vui-hg-label">Open Roles</span>
+                    <span class="vui-hg-sub">Recruiter Openings</span>
                   </a>
                 </div>
               </div>
@@ -612,9 +642,9 @@
         <!-- ============================================================
              3. BILATERAL TRUST INFRASTRUCTURE (DUAL GATEWAY)
              ============================================================ -->
-        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-2xl border-t border-border-whisper">
+        <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-xl border-t border-border-whisper">
           <div class="text-center max-w-3xl mx-auto mb-space-xl flex flex-col gap-space-xs">
-            <span class="font-caption text-caption uppercase text-primary-container tracking-wider font-semibold">One platform, three portals</span>
+            <span class="font-caption text-caption uppercase text-primary-container tracking-wider font-semibold">Portals by role</span>
             <h2 class="font-headline-lg text-headline-lg text-on-background">
               Learn, verify, and hire
             </h2>
@@ -670,7 +700,7 @@
               <div class="pt-space-xl mt-space-lg border-t border-border-whisper">
                 <a href="/register" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-primary shadow-sm transition-all active:-translate-y-px">
                   <span>Create a student account</span>
-                  <span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+                  <span class="material-symbols-outlined text-[20px]">person_add</span>
                 </a>
               </div>
             </div>
@@ -756,7 +786,7 @@
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/verify">Credentials</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/passport">Career Passport</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/recruiter-dashboard">For Recruiters</a>
-            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="tpo-login.html">Campus TPO OS</a>
+            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="tpo-login.html">Campus TPO</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/privacy">Privacy</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/terms">Terms</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/security">Security</a>
@@ -799,5 +829,6 @@
     <script defer src="js/config.js?v=2.2"></script>
     <script defer src="js/maintenance-guard.js"></script>
     <script defer src="js/vui-enhance.js"></script>
+    <script defer src="js/dh-drawer.js"></script>
   </body>
 </html>

@@ -1,0 +1,268 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — Scroll Dissolve Transformation Section (scroll-dissolve.css)
+   Clean Modern EduTech Transformation · Indigo & Blue Highlights
+   ========================================================================== */
+
+.cp-transformation-section {
+  position: relative;
+  padding: 5rem 0 6rem;
+  background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 50%, #F8FAFC 100%);
+  border-top: 1px solid #E2E8F0;
+  border-bottom: 1px solid #E2E8F0;
+  overflow: hidden;
+  scroll-margin-top: calc(var(--notch-nav-height, 58px) + 2.5rem);
+}
+
+.transformation-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* Glass Viewport Container (Clean Browser/Canvas Window) */
+.transformation-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 12 / 8;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  box-shadow: 0 8px 12px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px #F1F5F9;
+  overflow: hidden;
+}
+
+/* Comparison Layers */
+.dissolve-fallback-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.dissolve-fallback-layer.front {
+  z-index: 2;
+}
+
+.dissolve-fallback-layer.back {
+  z-index: 1;
+}
+
+/* Window Navigation Dots */
+.transformation-window-dots {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.transformation-window-dots .w-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.w-dot.w-red { background: #EF4444; opacity: 0.85; }
+.w-dot.w-yellow { background: #F59E0B; opacity: 0.85; }
+.w-dot.w-green { background: #10B981; opacity: 0.85; }
+
+/* Floating Status Pills (Hidden: native SVG vector headers provide smooth dissolve badges) */
+.transformation-overlay-bar {
+  display: none !important;
+}
+
+.transformation-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 0.35rem 0.95rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0F172A;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.transformation-status-pill.pill-before {
+  border-color: #FECDD3;
+  color: #DC2626;
+  background: #FFF1F2;
+}
+
+.transformation-status-pill.pill-after {
+  border-color: #C7D2FE;
+  color: #4338CA;
+  background: #EEF2FF;
+}
+
+.transformation-status-pill .pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.pill-before .pill-dot {
+  background: #EF4444;
+}
+
+.pill-after .pill-dot {
+  background: #4F46E5;
+}
+
+/* Interactive Controls & Scrubber */
+.transformation-controls {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.transformation-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 0.35rem;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.btn-toggle-state {
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-family: var(--font-heading, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.55rem 1.35rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-toggle-state:hover {
+  color: #0F172A;
+}
+
+.btn-toggle-state.active {
+  background: #4F46E5;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  font-weight: 700;
+}
+
+.btn-toggle-state.active i {
+  color: #FFFFFF !important;
+}
+
+.transformation-slider-wrap {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  background: #FFFFFF;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.transformation-slider-label {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.transformation-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #94A3B8 0%, #6366F1 50%, #4338CA 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.transformation-slider:focus-visible {
+  outline: 3px solid #4F46E5;
+  outline-offset: 3px;
+}
+
+.transformation-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 4px solid #4338CA;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.22), 0 3px 8px rgba(15, 23, 42, 0.28);
+  cursor: grab;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.transformation-slider::-webkit-slider-thumb:hover,
+.transformation-slider::-webkit-slider-thumb:active {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.32), 0 4px 12px rgba(15, 23, 42, 0.38);
+  cursor: grabbing;
+}
+
+.transformation-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 4px solid #4338CA;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.22), 0 3px 8px rgba(15, 23, 42, 0.28);
+  cursor: grab;
+}
+
+@media (max-width: 768px) {
+  .transformation-viewport {
+    aspect-ratio: 12 / 8;
+  }
+  .transformation-window-dots {
+    display: none;
+  }
+  .transformation-overlay-bar {
+    left: 10px;
+    top: 10px;
+    right: 10px;
+  }
+  .transformation-status-pill {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .transformation-slider-wrap {
+    padding: 0.5rem 1rem;
+    gap: 0.75rem;
+  }
+}

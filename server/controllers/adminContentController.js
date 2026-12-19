@@ -13,6 +13,32 @@
 
 const crypto = require('crypto');
 const { prisma } = require('../config/prisma');
+const { rejectUnknownBodyFields, buildAdminAuditPayload } = require('../utils/controllerHelpers');
+
+async function resolveSkillVideoTarget(res, skillName, videoId) {
+  const normalizedSkill = skillName.trim().toLowerCase();
+  const queryKey = `skill:${normalizedSkill}`;
+  const cache = await prisma.youtubeCache.findUnique({ where: { queryKey } });
+  if (!cache) {
+    res.status(404).json({
+      success: false,
+      code: 'SKILL_CACHE_NOT_FOUND',
+      message: `No video masterclasses found for skill ${normalizedSkill}.`
+    });
+    return null;
+  }
+  const rawVideos = Array.isArray(cache.videos) ? cache.videos : [];
+  const index = rawVideos.findIndex(v => v.videoId === videoId);
+  if (index === -1) {
+    res.status(404).json({
+      success: false,
+      code: 'VIDEO_NOT_FOUND',
+      message: `Video ${videoId} not found under skill ${normalizedSkill}.`
+    });
+    return null;
+  }
+  return { normalizedSkill, queryKey, cache, rawVideos, index };
+}
 
 // YouTube URL parser & allowlist validator
 const YOUTUBE_URL_REGEX = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})([&?].*)?$/;
@@ -228,33 +254,32 @@ async function addVideo(req, res) {
       }
       updatedVideos = [...beforeVideos, newVideo];
 
+      const auditEntry = prisma.adminAuditLog.create({
+        data: buildAdminAuditPayload(req, {
+          action: 'VIDEO_ADD',
+          targetType: 'COURSE',
+          targetId: videoId,
+          details: { skillName: normalizedSkill, videoId, before: null, after: newVideo }
+        })
+      });
       await prisma.$transaction([
         prisma.youtubeCache.update({
           where: { queryKey },
           data: { videos: updatedVideos }
         }),
-        prisma.adminAuditLog.create({
-          data: {
-            adminId: req.admin.id,
-            adminEmail: req.admin.email,
-            action: 'VIDEO_ADD',
-            targetType: 'COURSE',
-            targetId: videoId,
-            details: {
-              skillName: normalizedSkill,
-              videoId,
-              before: null,
-              after: newVideo
-            },
-            ipAddress: req.ip || null,
-            userAgent: req.headers['user-agent'] || null
-          }
-        })
+        auditEntry
       ]);
     } else {
       updatedVideos = [newVideo];
       const newId = crypto.randomUUID();
-
+      const auditEntry = prisma.adminAuditLog.create({
+        data: buildAdminAuditPayload(req, {
+          action: 'VIDEO_ADD',
+          targetType: 'COURSE',
+          targetId: videoId,
+          details: { skillName: normalizedSkill, videoId, before: null, after: newVideo }
+        })
+      });
       await prisma.$transaction([
         prisma.youtubeCache.create({
           data: {
@@ -265,23 +290,7 @@ async function addVideo(req, res) {
             videos: updatedVideos
           }
         }),
-        prisma.adminAuditLog.create({
-          data: {
-            adminId: req.admin.id,
-            adminEmail: req.admin.email,
-            action: 'VIDEO_ADD',
-            targetType: 'COURSE',
-            targetId: videoId,
-            details: {
-              skillName: normalizedSkill,
-              videoId,
-              before: null,
-              after: newVideo
-            },
-            ipAddress: req.ip || null,
-            userAgent: req.headers['user-agent'] || null
-          }
-        })
+        auditEntry
       ]);
     }
 
@@ -308,42 +317,11 @@ async function updateVideo(req, res) {
   try {
     const { skillName, videoId } = req.params;
 
-    // Strict input validation: reject unknown fields
-    const allowedKeys = ['title', 'channelTitle', 'durationCategory', 'language', 'instructor', 'isActive'];
-    const extraKeys = Object.keys(req.body).filter(k => !allowedKeys.includes(k));
-    if (extraKeys.length > 0) {
-      return res.status(400).json({
-        success: false,
-        code: 'UNKNOWN_FIELDS',
-        message: `Unknown fields not permitted: ${extraKeys.join(', ')}`
-      });
-    }
+    if (rejectUnknownBodyFields(req, res, ['title', 'channelTitle', 'durationCategory', 'language', 'instructor', 'isActive'])) return;
 
-    const normalizedSkill = skillName.trim().toLowerCase();
-    const queryKey = `skill:${normalizedSkill}`;
-
-    const cache = await prisma.youtubeCache.findUnique({
-      where: { queryKey }
-    });
-
-    if (!cache) {
-      return res.status(404).json({
-        success: false,
-        code: 'SKILL_CACHE_NOT_FOUND',
-        message: `No video masterclasses found for skill ${normalizedSkill}.`
-      });
-    }
-
-    const rawVideos = Array.isArray(cache.videos) ? cache.videos : [];
-    const index = rawVideos.findIndex(v => v.videoId === videoId);
-
-    if (index === -1) {
-      return res.status(404).json({
-        success: false,
-        code: 'VIDEO_NOT_FOUND',
-        message: `Video ${videoId} not found under skill ${normalizedSkill}.`
-      });
-    }
+    const target = await resolveSkillVideoTarget(res, skillName, videoId);
+    if (!target) return;
+    const { normalizedSkill, queryKey, rawVideos, index } = target;
 
     const beforeVideo = { ...rawVideos[index] };
     const { title, channelTitle, durationCategory, language, instructor, isActive } = req.body;
@@ -451,31 +429,9 @@ async function deleteVideo(req, res) {
     const { skillName, videoId } = req.params;
     const isPermanent = req.query.permanent === 'true';
 
-    const normalizedSkill = skillName.trim().toLowerCase();
-    const queryKey = `skill:${normalizedSkill}`;
-
-    const cache = await prisma.youtubeCache.findUnique({
-      where: { queryKey }
-    });
-
-    if (!cache) {
-      return res.status(404).json({
-        success: false,
-        code: 'SKILL_CACHE_NOT_FOUND',
-        message: `No video masterclasses found for skill ${normalizedSkill}.`
-      });
-    }
-
-    const rawVideos = Array.isArray(cache.videos) ? cache.videos : [];
-    const index = rawVideos.findIndex(v => v.videoId === videoId);
-
-    if (index === -1) {
-      return res.status(404).json({
-        success: false,
-        code: 'VIDEO_NOT_FOUND',
-        message: `Video ${videoId} not found under skill ${normalizedSkill}.`
-      });
-    }
+    const target = await resolveSkillVideoTarget(res, skillName, videoId);
+    if (!target) return;
+    const { normalizedSkill, queryKey, rawVideos, index } = target;
 
     const targetVideo = rawVideos[index];
 

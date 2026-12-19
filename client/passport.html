@@ -229,16 +229,16 @@
 <body class="bg-canvas-white font-body-base text-on-surface antialiased min-h-screen flex flex-col">
 
   <!-- Top Floating Navigation Bar (Homepage Matched Pill Capsule) -->
-  <header class="vui-pill-header fixed top-0 left-0 right-0 z-50 pt-3 px-3 sm:px-6 pointer-events-none">
-    <div class="max-w-[1400px] mx-auto pointer-events-auto h-[74px] bg-surface-pure/95 backdrop-blur-xl border border-border-whisper rounded-full shadow-[0_4px_14px_-2px_rgba(15,23,42,0.08)] px-4 sm:px-6 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 flex-shrink-0">
-        <a class="flex items-center gap-2.5 text-decoration-none group" href="index.html">
-          <img src="assets/logo.svg" alt="Disheera Logo" class="h-9 w-9 object-contain" width="36" height="36" />
-          <span class="font-headline-sm text-lg font-bold text-on-background tracking-tight">Disheera</span>
+  <header class="vui-pill-header fixed top-0 left-0 right-0 z-50 pt-2 pt-lg-3 px-2 sm:px-6 pointer-events-none">
+    <div class="max-w-[1400px] mx-auto pointer-events-auto h-14 lg:h-16 bg-surface-pure border border-border-whisper rounded-full shadow-sm px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <a class="flex items-center gap-2 text-decoration-none group" href="index.html">
+          <img src="assets/logo.svg" alt="Disheera Logo" class="h-8 w-8 sm:h-9 sm:w-9 object-contain" width="36" height="36" />
+          <span class="font-headline-sm text-base sm:text-lg font-bold text-on-background tracking-tight whitespace-nowrap">Disheera</span>
         </a>
       </div>
 
-      <nav class="hidden lg:flex items-center vui-nav-track flex-nowrap">
+      <nav class="hidden lg:flex items-center vui-nav-track flex-nowrap" aria-label="Primary Navigation">
         <a class="text-decoration-none" href="index.html">Home</a>
         <a class="text-decoration-none" href="dashboard.html">Dashboard</a>
         <a class="text-decoration-none" href="roadmap.html">Roadmap</a>
@@ -247,12 +247,41 @@
       </nav>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm rounded-full font-body-sm-medium px-4 py-2 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap" id="btnSharePassport">
-          <i class="bi bi-share"></i><span>Share</span>
+        <button type="button" class="btn cp-btn-primary vui-shine-btn btn-sm rounded-full font-body-sm-medium px-3 px-sm-4 h-10 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap" id="btnSharePassport" aria-label="Share Passport">
+          <i class="bi bi-share" aria-hidden="true"></i><span class="d-none d-sm-inline">Share</span>
+        </button>
+        <button
+          type="button"
+          data-dh-drawer-target="passportMobileDrawer"
+          aria-controls="passportMobileDrawer"
+          aria-expanded="false"
+          aria-label="Open navigation menu"
+          class="d-lg-none inline-flex items-center justify-center rounded-full border border-border-outline bg-surface-pure text-on-background flex-shrink-0"
+          style="width: 44px; height: 44px;"
+        >
+          <i class="bi bi-list fs-5" aria-hidden="true"></i>
         </button>
       </div>
     </div>
   </header>
+
+  <div id="passportMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+  <aside id="passportMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="flex items-center justify-between pb-3 mb-3 border-b border-border-whisper">
+      <span class="font-headline-sm font-bold text-on-background">Disheera</span>
+      <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="inline-flex items-center justify-center rounded-full border border-border-outline bg-surface-pure text-on-background" style="width: 44px; height: 44px;">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="flex flex-col gap-1" aria-label="Mobile Links">
+      <a class="dh-drawer-link" href="index.html"><i class="bi bi-house" aria-hidden="true"></i> Home</a>
+      <a class="dh-drawer-link" href="dashboard.html"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+      <a class="dh-drawer-link" href="roadmap.html"><i class="bi bi-signpost-split" aria-hidden="true"></i> Roadmap</a>
+      <a class="dh-drawer-link active" href="passport.html"><i class="bi bi-patch-check" aria-hidden="true"></i> Passport</a>
+      <a class="dh-drawer-link" href="resume-builder.html"><i class="bi bi-file-earmark-person" aria-hidden="true"></i> Resume</a>
+    </nav>
+  </aside>
+  <script defer src="js/dh-drawer.js"></script>
 
   <!-- Sub-header Breadcrumb / Registry Ledger Bar (Shown only when active passport loads) -->
   <section id="passportLedgerStrip" class="d-none w-full bg-surface-pure border-b border-border-whisper shadow-sm mt-24">

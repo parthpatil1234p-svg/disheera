@@ -110,77 +110,68 @@
     <!-- ============================================================
          FLOATING STITCH NOTCH TOP NAVIGATION (HOMEPAGE MATCHED)
          ============================================================ -->
-    <header class="vui-pill-header fixed-top pt-3 px-3 px-md-4 pointer-events-none" style="z-index: 1040;">
+    <header class="vui-pill-header fixed-top pt-2 pt-lg-3 px-2 px-md-4 pointer-events-none" style="z-index: 1040;">
       <nav class="max-w-[1400px] mx-auto pointer-events-auto" id="mainNav">
-        <div class="h-[74px] w-full bg-surface-pure/95 backdrop-blur-xl border border-border-whisper rounded-full shadow-[0_4px_14px_-2px_rgba(15,23,42,0.08)] px-4 sm:px-6 flex items-center justify-between gap-4 relative">
+        <div class="w-full bg-surface-pure border border-border-whisper rounded-full shadow-sm px-3 px-sm-4 flex items-center justify-between gap-2 relative" style="min-height: 56px;">
           <!-- Brand / Logo -->
-          <div class="flex items-center gap-3">
-            <a class="navbar-brand d-flex align-items-center text-decoration-none gap-2.5 m-0" href="index.html">
-              <img src="assets/logo.svg" alt="Disheera Logo" class="h-9 w-9 object-contain" width="36" height="36" />
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <a class="navbar-brand d-flex align-items-center text-decoration-none gap-2 m-0" href="index.html">
+              <img src="assets/logo.svg" alt="Disheera Logo" class="h-8 w-8 sm:h-9 sm:w-9 object-contain flex-shrink-0" width="36" height="36" />
               <div class="flex flex-col leading-none">
-                <span class="font-headline-sm text-lg font-bold text-on-background tracking-tight">Disheera</span>
-                <span class="text-[10px] text-slate-caption uppercase tracking-wider font-semibold">Career Portal</span>
+                <span class="font-headline-sm text-base sm:text-lg font-bold text-on-background tracking-tight whitespace-nowrap">Disheera</span>
+                <span class="dh-brand-subtitle text-[10px] text-slate-caption uppercase tracking-wider font-semibold whitespace-nowrap">Career Portal</span>
               </div>
             </a>
           </div>
 
           <!-- Actions & Mobile Toggle -->
-          <div class="flex items-center gap-2.5">
-            <a href="index.html" class="btn cp-btn-outline btn-sm rounded-xl px-3.5 py-2 font-body-sm-medium text-xs text-decoration-none">
-              <i class="bi bi-house me-1"></i> Home
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <a href="index.html" class="d-none d-sm-inline-flex btn cp-btn-outline btn-sm rounded-xl px-3 py-2 font-body-sm-medium text-xs text-decoration-none whitespace-nowrap">
+              <i class="bi bi-house me-1" aria-hidden="true"></i> Home
             </a>
-            <a href="register.html" class="btn cp-btn-primary btn-sm rounded-xl px-4 py-2 font-body-sm-medium text-xs font-semibold shadow-sm text-decoration-none">
-              Create Account
+            <a href="register.html" class="btn cp-btn-primary btn-sm rounded-xl px-3 px-sm-4 py-2 font-body-sm-medium text-xs font-semibold shadow-sm text-decoration-none whitespace-nowrap">
+              <span class="dh-cta-label-full">Create Account</span>
+              <span class="dh-cta-label-short">Sign Up</span>
             </a>
             <button
-              class="notch-mobile-toggle d-lg-none btn btn-sm btn-light border rounded-full"
+              class="notch-mobile-toggle d-lg-none btn btn-sm btn-light border rounded-full d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              style="width: 44px; height: 44px;"
               type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#notchMobileMenu"
-              aria-controls="notchMobileMenu"
+              data-dh-drawer-target="loginMobileDrawer"
+              aria-controls="loginMobileDrawer"
               aria-expanded="false"
               aria-label="Toggle navigation"
             >
-              <i class="bi bi-list fs-5"></i>
+              <i class="bi bi-list fs-5" aria-hidden="true"></i>
             </button>
           </div>
-        </div>
-
-        <!-- Mobile Dropdown Collapse -->
-        <div class="collapse notch-mobile-collapse bg-surface-pure border border-border-whisper rounded-2xl mt-2 px-4 py-3 shadow-lg" id="notchMobileMenu">
-          <ul class="notch-mobile-links list-unstyled mb-0 d-flex flex-column gap-2">
-            <li>
-              <a class="text-decoration-none text-slate-body d-flex align-items-center gap-2 py-1" href="index.html">
-                <i class="bi bi-house text-primary"></i> Return Home
-              </a>
-            </li>
-            <li>
-              <a class="text-decoration-none fw-bold text-primary d-flex align-items-center gap-2 py-1" href="register.html">
-                <i class="bi bi-person-plus text-primary"></i> Create Account
-              </a>
-            </li>
-          </ul>
         </div>
       </nav>
     </header>
 
-    <!-- Main Content: Clean Central Auth Screen with Stitch Ambient Aura -->
-    <main class="auth-wrapper flex-grow-1 flex items-center justify-center pt-24 pb-12 px-4 sm:px-6 relative overflow-hidden">
-      <!-- Ambient Blueprint Grid & Glow Accent -->
-      <div class="absolute inset-0 pointer-events-none opacity-40 bg-[radial-gradient(#CBD5E1_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_70%,transparent_100%)]"></div>
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-blue-soft rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+    <div id="loginMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+    <aside id="loginMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+      <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-line">
+        <span class="fw-bold text-ink">Disheera</span>
+        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="d-flex flex-column gap-1" aria-label="Mobile Links">
+        <a class="dh-drawer-link" href="index.html"><i class="bi bi-house" aria-hidden="true"></i> Return Home</a>
+        <a class="dh-drawer-link" href="register.html"><i class="bi bi-person-plus" aria-hidden="true"></i> Create Account</a>
+        <a class="dh-drawer-link active" href="login.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In</a>
+      </nav>
+    </aside>
+    <script defer src="js/dh-drawer.js"></script>
 
-      <div class="relative z-10 w-full max-w-[460px] bg-surface-pure rounded-2xl border border-border-whisper shadow-[0_20px_45px_-12px_rgba(15,23,42,0.12)] p-6 sm:p-8 vui-border-beam vui-glow-card">
+    <main class="auth-wrapper flex-grow-1 flex items-center justify-center pt-20 pb-10 px-4 sm:px-6">
+      <div class="w-full max-w-[440px] bg-surface-pure rounded-2xl border border-border-whisper shadow-sm p-6 sm:p-8">
         <!-- Brand Emblem & Header -->
         <div class="flex flex-col items-center text-center mb-6">
-          <div class="w-12 h-12 rounded-2xl bg-primary-container text-white flex items-center justify-center shadow-md mb-3">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polygon fill="white" points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke="none"></polygon>
-            </svg>
-          </div>
+          <img src="assets/logo.svg" alt="Disheera" class="w-10 h-10 object-contain mb-3" width="40" height="40" />
           <h1 class="font-headline-md text-2xl font-bold text-on-surface tracking-tight mb-1">Sign In to Disheera</h1>
-          <p class="font-body-sm text-slate-caption text-xs px-2 mb-0">
+          <p class="font-body-sm text-slate-600 text-xs px-2 mb-0">
             Access your dashboard, roadmap, and verified skills.
           </p>
         </div>
@@ -193,15 +184,17 @@
           <button
             type="button"
             id="btnGoogleAuth"
-            class="w-full h-11 flex items-center justify-center gap-3 bg-surface-pure hover:bg-slate-50 border border-border-outline rounded-xl shadow-xs text-on-surface font-medium text-sm transition-all active:-translate-y-px"
+            aria-label="Continue with Google"
+            class="w-full h-11 flex items-center justify-center gap-2.5 bg-surface-pure hover:bg-slate-50 border border-border-outline rounded-xl shadow-xs text-on-surface font-medium text-sm transition-all active:-translate-y-px"
           >
-            <svg class="google-icon-animated w-4 h-4 flex-shrink-0" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+            <svg aria-hidden="true" class="google-icon-animated w-4 h-4 flex-shrink-0" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
               <path class="google-path-blue" fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.616z"/>
               <path class="google-path-green" fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
               <path class="google-path-yellow" fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.347 2.825.957 4.039l3.007-2.332z"/>
               <path class="google-path-red" fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/>
             </svg>
-            <span>Continue with Google</span>
+            <span class="dh-cta-label-full" style="display:inline !important;">Continue with Google</span>
+            <span class="dh-cta-label-short" style="display:none !important;">Google</span>
           </button>
         </div>
 

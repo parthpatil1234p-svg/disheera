@@ -16,6 +16,7 @@
  */
 
 const bcrypt = require('bcryptjs');
+const { ensureTpoUserAndCollege } = require('../utils/controllerHelpers');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { prisma } = require('../config/prisma');
@@ -381,32 +382,17 @@ exports.loginTpo = async (req, res) => {
  */
 exports.getProfile = async (req, res) => {
   try {
-    const user = req.user;
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Authentication required' });
-    }
-
-    if (user.role && user.role !== 'tpo' && user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        code: user.role === 'recruiter' ? 'RECRUITER_TPO_ACCESS_DENIED' : 'STUDENT_TPO_ACCESS_DENIED',
-        message: 'Access denied. Campus TPO Cockpit profile is restricted to Training & Placement Officers.'
-      });
-    }
-
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: {
-        college: true,
-        managedCollege: true
-      }
-    });
-
+    const ctx = await ensureTpoUserAndCollege(
+      req,
+      res,
+      'Access denied. Campus TPO Cockpit profile is restricted to Training & Placement Officers.',
+      { requireCollege: false }
+    );
+    if (!ctx) return;
+    const { dbUser, college } = ctx;
     if (!dbUser) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
-
-    const college = dbUser.managedCollege || dbUser.college;
 
     return res.status(200).json({
       success: true,

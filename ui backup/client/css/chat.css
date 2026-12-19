@@ -1,0 +1,1059 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — Student-Portal AI Career Mentor (chat.css)
+   Enterprise Student Portal Aesthetics · Indigo, Violet & Emerald Accents
+   Features: Code Cards, Step Badges, Section Tags, Pro-Tips & Action Pills
+   Disheera Technologies Inc.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Floating Trigger Button (Interactive Eye-Tracking Mentor CTA)
+   -------------------------------------------------------------------------- */
+.cp-chat-trigger {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  width: auto;
+  height: 44px;
+  padding: 0 1rem;
+  background-color: #4338CA !important;
+  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.28), 0 0 0 1px rgba(79, 70, 229, 0.12);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  overflow: visible;
+  white-space: nowrap !important;
+  color: #FFFFFF;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.cp-chat-trigger:hover {
+  background-color: #3730A3 !important;
+  background: linear-gradient(135deg, #4338CA 0%, #3730A3 100%);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 12px -2px rgba(79, 70, 229, 0.35), 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+.cp-chat-trigger:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.trigger-icon {
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trigger-label {
+  font-family: var(--font-heading, system-ui, -apple-system, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-left: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.trigger-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  margin-left: 0.5rem;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34D399;
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   2. Floating Prompt Nudge Popup
+   -------------------------------------------------------------------------- */
+.cp-chat-question-popup {
+  position: fixed;
+  bottom: 86px;
+  right: 24px;
+  z-index: 9998;
+  width: 330px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 8px 12px -4px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.landing-page .cp-chat-question-popup,
+.recommendations-page .cp-chat-question-popup,
+.assessment-page .cp-chat-question-popup,
+body:has(.quiz-page-container) .cp-chat-question-popup,
+body:has(.quiz-page-container) .cp-chat-trigger,
+body.modal-open .cp-chat-question-popup,
+body.modal-open .cp-chat-trigger {
+  display: none !important;
+}
+
+.cp-chat-question-popup.dismissed {
+  opacity: 0;
+  transform: scale(0.92) translateY(12px);
+  pointer-events: none;
+}
+
+.cp-chat-question-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #F1F5F9;
+  padding-bottom: 0.5rem;
+}
+
+.cp-chat-question-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4F46E5;
+  font-family: var(--font-heading, system-ui, sans-serif);
+}
+
+.cp-chat-question-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1E293B;
+  margin: 0;
+}
+
+.cp-chat-question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cp-question-item-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.cp-question-item-btn:hover {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: #4338CA;
+  transform: translateX(2px);
+}
+
+.cp-question-item-btn .q-arrow {
+  color: #4F46E5;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.cp-question-close {
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+.cp-question-close:hover {
+  color: #EF4444;
+}
+
+/* --------------------------------------------------------------------------
+   3. Chat Drawer Container (Student Portal Glassmorphic Window)
+   -------------------------------------------------------------------------- */
+.cp-chat-drawer {
+  position: fixed;
+  bottom: 86px;
+  right: 24px;
+  z-index: 1050;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  height: 600px;
+  max-height: calc(100vh - 105px);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 12px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  display: none !important;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(24px) scale(0.96);
+  transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.26s, width 0.2s ease, height 0.2s ease;
+}
+
+.cp-chat-drawer.open {
+  display: flex !important;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.cp-chat-drawer.expanded {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  height: 740px;
+  max-height: calc(100vh - 100px);
+}
+
+/* --------------------------------------------------------------------------
+   4. Chat Header & Academic Telemetry
+   -------------------------------------------------------------------------- */
+.cp-chat-header {
+  padding: 0.85rem 1.15rem;
+  background: linear-gradient(to right, #FFFFFF 0%, #F8FAFC 100%);
+  border-bottom: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cp-chat-header-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.cp-chat-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+  border: 1px solid #C7D2FE;
+  color: #4F46E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+}
+
+.cp-avatar-status {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10B981;
+  border: 2px solid #FFFFFF;
+}
+
+.cp-chat-header-text {
+  min-width: 0;
+}
+
+.cp-chat-title {
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-verified-icon {
+  color: #4F46E5;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.cp-chat-subtitle {
+  font-size: 0.73rem;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10B981;
+  display: inline-block;
+  box-shadow: 0 0 6px #10B981;
+  flex-shrink: 0;
+}
+
+.cp-chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.cp-chat-btn-icon {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  color: #64748B;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-size: 0.85rem;
+}
+
+.cp-chat-btn-icon:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+  border-color: #CBD5E1;
+}
+
+/* --------------------------------------------------------------------------
+   5. Topic Quick Ribbon (Roadmap, Skills, Resume, Interviews, Projects)
+   -------------------------------------------------------------------------- */
+.cp-chat-topic-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.cp-chat-topic-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.cp-topic-pill {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.cp-topic-pill:hover {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: #4338CA;
+}
+
+.cp-topic-pill.active {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+}
+
+.cp-topic-pill.active i {
+  color: #FFFFFF !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Messages Area & Message Bubbles
+   -------------------------------------------------------------------------- */
+.cp-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  background: #F8FAFC;
+}
+
+.cp-chat-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.cp-chat-messages::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.cp-chat-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 92%;
+  animation: cpFadeInUp 0.22s ease-out;
+}
+
+@keyframes cpFadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cp-chat-row.user {
+  align-self: flex-end;
+  max-width: 85%;
+}
+
+.cp-chat-row.ai {
+  align-self: flex-start;
+}
+
+/* Message Meta Header */
+.cp-msg-meta-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.cp-msg-meta-header.user-header {
+  justify-content: flex-end;
+}
+
+.cp-meta-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #EEF2FF;
+  color: #4F46E5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+}
+
+.cp-meta-avatar.user-avatar {
+  background: #E2E8F0;
+  color: #334155;
+}
+
+.cp-meta-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.cp-meta-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: #EEF2FF;
+  color: #4338CA;
+  border: 1px solid #E0E7FF;
+  border-radius: 9999px;
+  padding: 0.08rem 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Chat Bubbles */
+.cp-chat-bubble {
+  padding: 0.85rem 1.05rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  border-radius: 16px;
+  word-break: break-word;
+}
+
+.cp-chat-row.user .cp-chat-bubble {
+  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.22);
+}
+
+.cp-chat-row.ai .cp-chat-bubble {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  color: #1E293B;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.cp-chat-row.ai .cp-chat-bubble p {
+  margin-bottom: 0.6rem;
+}
+
+.cp-chat-row.ai .cp-chat-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+/* Message Footer */
+.cp-msg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  padding: 0 0.25rem;
+}
+
+.cp-chat-time {
+  font-size: 0.68rem;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cp-msg-copy-btn {
+  background: transparent;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 0.18rem 0.48rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748B;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.15s ease;
+}
+
+.cp-msg-copy-btn:hover {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* --------------------------------------------------------------------------
+   7. Student Portal Output Formatting Components
+   -------------------------------------------------------------------------- */
+
+/* Section Tag Banners */
+.cp-section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  margin: 0.65rem 0 0.45rem 0;
+  letter-spacing: -0.01em;
+}
+
+.cp-section-tag.takeaway {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1D4ED8;
+}
+
+.cp-section-tag.action-plan {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #15803D;
+}
+
+.cp-section-tag.tech-stack {
+  background: #FAF5FF;
+  border: 1px solid #E9D5FF;
+  color: #7E22CE;
+}
+
+.cp-section-tag.portal-action {
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color: #C2410C;
+}
+
+.cp-section-tag.pro-tip {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #B45309;
+}
+
+/* Pro-Tip Callout Card */
+.cp-portal-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  background: linear-gradient(to right, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1px solid #FDE68A;
+  border-left: 4px solid #F59E0B;
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  margin: 0.65rem 0;
+  font-size: 0.84rem;
+  color: #78350F;
+  line-height: 1.5;
+}
+
+.cp-callout-icon {
+  color: #D97706;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.cp-callout-body strong {
+  color: #92400E;
+}
+
+/* Numbered Step Rows */
+.cp-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0.45rem 0;
+  font-size: 0.86rem;
+}
+
+.cp-step-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4F46E5;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.cp-step-content {
+  flex: 1;
+}
+
+/* Portal Action Buttons (Internal Page Navigation) */
+.cp-portal-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #4F46E5;
+  color: #FFFFFF !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.32rem 0.75rem;
+  border-radius: 9999px;
+  text-decoration: none !important;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  transition: all 0.18s ease;
+}
+
+.cp-portal-action-pill:hover {
+  background: #4338CA;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+}
+
+.cp-portal-link {
+  color: #4F46E5;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.cp-highlight-text {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.cp-inline-chip {
+  background: #EEF2FF;
+  color: #4338CA;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.82em;
+  padding: 0.12rem 0.4rem;
+  border-radius: 5px;
+  border: 1px solid #E0E7FF;
+}
+
+/* Bullet Lists */
+.cp-bullet-list {
+  padding-left: 1.25rem;
+  margin: 0.4rem 0;
+}
+
+.cp-bullet-list li {
+  margin-bottom: 0.3rem;
+  font-size: 0.86rem;
+}
+
+/* Code Block Cards */
+.cp-code-block-card {
+  margin: 0.65rem 0;
+  background: #0F172A;
+  border: 1px solid #1E293B;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.cp-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.85rem;
+  background: #1E293B;
+  border-bottom: 1px solid #334155;
+  color: #94A3B8;
+  font-size: 0.76rem;
+  font-family: var(--font-mono, monospace);
+}
+
+.cp-code-copy-btn {
+  background: transparent;
+  border: none;
+  color: #38BDF8;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+}
+
+.cp-code-copy-btn:hover {
+  color: #7DD3FC;
+}
+
+.cp-code-pre {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  overflow-x: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #F8FAFC;
+}
+
+/* Welcome Card Features */
+.cp-welcome-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.cp-welcome-item {
+  font-size: 0.83rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #334155;
+}
+
+/* Follow-up Question Chips */
+.cp-followup-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding-left: 0.2rem;
+}
+
+.cp-followup-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.cp-followup-pill {
+  background: #FFFFFF;
+  border: 1px solid #C7D2FE;
+  border-radius: 9999px;
+  color: #4338CA;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.06);
+}
+
+.cp-followup-pill:hover {
+  background: #EEF2FF;
+  border-color: #818CF8;
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   8. Suggested Prompts Drawer
+   -------------------------------------------------------------------------- */
+.cp-chat-suggestions {
+  padding: 0.65rem 1rem 0.5rem 1rem;
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cp-suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cp-chat-suggestions-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cp-suggestions-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cp-chat-chip {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #334155;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.81rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.cp-chat-chip:hover {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: #4338CA;
+  transform: translateX(2px);
+}
+
+/* --------------------------------------------------------------------------
+   9. Typing Indicator
+   -------------------------------------------------------------------------- */
+.cp-chat-typing {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  border-bottom-left-radius: 2px;
+  width: fit-content;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.cp-chat-typing-dot {
+  width: 7px;
+  height: 7px;
+  background: #4F46E5;
+  border-radius: 50%;
+  animation: cpTypingBounce 1.4s infinite ease-in-out both;
+}
+
+.cp-chat-typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.cp-chat-typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes cpTypingBounce {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.35; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   10. Chat Input Footer & Controls
+   -------------------------------------------------------------------------- */
+.cp-chat-footer {
+  padding: 0.75rem 1rem 0.85rem 1rem;
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+}
+
+.cp-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cp-prompts-toggle-btn {
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #4F46E5;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+.cp-prompts-toggle-btn:hover {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: #4338CA;
+}
+
+.cp-chat-input {
+  flex: 1;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  color: #0F172A;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.18s ease;
+}
+
+.cp-chat-input:focus {
+  background: #FFFFFF;
+  border-color: #4F46E5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.cp-chat-input::placeholder {
+  color: #94A3B8;
+  font-size: 0.84rem;
+}
+
+.cp-chat-send-btn {
+  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+}
+
+.cp-chat-send-btn:hover {
+  background: linear-gradient(135deg, #4338CA 0%, #3730A3 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.38);
+}
+
+.cp-chat-footer-telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  padding: 0 0.2rem;
+  font-size: 0.8125rem;
+  color: #64748B;
+}
+
+/* --------------------------------------------------------------------------
+   11. Mobile Responsiveness (< 768px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .cp-chat-question-popup {
+    display: none !important;
+  }
+
+  .cp-chat-drawer {
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 85vh;
+    max-height: 85vh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+  }
+
+  .cp-chat-drawer.expanded {
+    width: 100%;
+    height: 94vh;
+    max-height: 94vh;
+  }
+
+  .cp-chat-trigger {
+    bottom: 16px !important;
+    right: 16px !important;
+    min-width: 50px !important;
+    width: 50px !important;
+    height: 50px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  .cp-chat-trigger .trigger-label,
+  .cp-chat-trigger .trigger-badge {
+    display: none !important;
+  }
+}

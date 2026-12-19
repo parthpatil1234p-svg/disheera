@@ -1,0 +1,287 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — Base & Typography (base.css)
+   Clean Modern EduTech Aesthetics · Indigo, Blue & Cyan Accents
+   Disheera · Enterprise Edition
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-feature-settings: "zero" 0, "ss19" 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+@media (min-width: 1440px) {
+  html {
+    font-size: 16.5px;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-background);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  max-width: 100%;
+  position: relative;
+}
+
+/* Clean Normal Background (No neon blobs) */
+body::before,
+body::after {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Typography Hierarchy (Clean, Accessible, Modern)
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6,
+.font-heading {
+  font-family: var(--font-heading);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 0;
+  letter-spacing: -0.02em;
+}
+
+h1, .h1 {
+  font-size: 2.35rem;
+  font-size: clamp(2.1rem, 3.2vw, 2.85rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+}
+
+h2, .h2 {
+  font-size: 1.7rem;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+h3, .h3 {
+  font-size: 1.25rem;
+  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.visually-hidden,
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+h4, .h4 {
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+h5, .h5 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+h6, .h6 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+  color: var(--color-text-secondary);
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+p.lead {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+small, .small {
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+
+.text-xs {
+  font-size: 0.78rem !important;
+}
+
+.text-sm {
+  font-size: 0.88rem !important;
+}
+
+.text-md {
+  font-size: 0.96rem !important;
+}
+
+.text-lg {
+  font-size: 1.1rem !important;
+}
+
+.font-mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0, "ss19" 0, "tnum" 1;
+}
+
+.font-mono i,
+.font-mono .bi,
+.font-mono [class*="bi-"] {
+  font-family: "bootstrap-icons" !important;
+  font-style: normal;
+}
+
+/* Radiant Indigo-Blue Highlight Utilities */
+.gradient-text,
+.brand-accent,
+.text-gradient {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  font-weight: 800;
+}
+
+.gradient-text-teal {
+  background: var(--gradient-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.gradient-text-hero {
+  background: var(--gradient-hero-title);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+/* Status Pill & Live Badge */
+.atlas-coordinate,
+.atlas-kicker,
+.live-status-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-indigo-700);
+  background: var(--color-surface-indigo);
+  border: 1px solid #C7D2FE;
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-indigo-600);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* Focus Visible Accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-600) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Clean Modern Light Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* --------------------------------------------------------------------------
+   High-Contrast Text Utilities (WCAG AA Compliant)
+   -------------------------------------------------------------------------- */
+.text-muted {
+  color: var(--color-text-muted) !important;
+}
+
+.text-secondary {
+  color: var(--color-text-secondary) !important;
+}
+
+.text-white {
+  color: #FFFFFF !important;
+}
+
+.text-ink {
+  color: var(--color-text-primary) !important;
+}
+
+.text-navy {
+  color: var(--color-primary-800) !important;
+}
+
+.text-teal {
+  color: var(--color-cyan-600) !important;
+}
+
+.text-gold {
+  color: var(--color-warning) !important;
+}
+
+.text-leaf {
+  color: var(--color-success) !important;
+}
+
+.text-coral {
+  color: var(--color-danger) !important;
+}
+
+.text-cyan {
+  color: var(--color-cyan-600) !important;
+}

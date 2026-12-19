@@ -12,6 +12,7 @@
  */
 
 const { prisma } = require('../config/prisma');
+const { parsePagination, rejectUnknownBodyFields, buildAdminAuditPayload } = require('../utils/controllerHelpers');
 const { generatePassportData } = require('../services/passportService');
 
 /**
@@ -21,9 +22,7 @@ const { generatePassportData } = require('../services/passportService');
  */
 async function listPassports(req, res) {
   try {
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 15));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(req.query);
 
     const { search, status } = req.query;
 
@@ -174,127 +173,23 @@ async function getPassportDossier(req, res) {
  * Soft-revokes candidate skill passport, making public QR returns "revoked"
  * Roles: ADMIN, SUPER_ADMIN
  */
-async function revokePassport(req, res) {
+async function updatePassportRevocationState(req, res, isRevoke) {
+  const actionLabel = isRevoke ? 'revoke' : 'reinstate';
   try {
     const { studentId } = req.params;
 
-    // Strict input validation: reject unknown fields
-    const allowedKeys = ['reason'];
-    const extraKeys = Object.keys(req.body).filter(k => !allowedKeys.includes(k));
-    if (extraKeys.length > 0) {
-      return res.status(400).json({
-        success: false,
-        code: 'UNKNOWN_FIELDS',
-        message: `Unknown fields not permitted: ${extraKeys.join(', ')}`
-      });
-    }
+    if (rejectUnknownBodyFields(req, res, ['reason'])) return;
 
     const { reason } = req.body;
-    if (!reason || typeof reason !== 'string' || reason.trim().length < 3 || reason.trim().length > 300) {
-      return res.status(400).json({
-        success: false,
-        code: 'INVALID_REASON',
-        message: 'Revocation reason is required and must be between 3 and 300 characters.'
-      });
-    }
-
-    const student = await prisma.user.findUnique({
-      where: { id: studentId },
-      select: { id: true, email: true, name: true, role: true, profileStatus: true }
-    });
-
-    if (!student || student.role !== 'student') {
-      return res.status(404).json({
-        success: false,
-        code: 'STUDENT_NOT_FOUND',
-        message: 'Target student account could not be found.'
-      });
-    }
-
-    const currentProfileStatus = (typeof student.profileStatus === 'string')
-      ? (() => { try { return JSON.parse(student.profileStatus); } catch (_) { return {}; } })()
-      : (student.profileStatus || {});
-
-    const beforeState = currentProfileStatus.passportRevocation || null;
-
-    const afterState = {
-      isRevoked: true,
-      revokedAt: new Date().toISOString(),
-      revokedBy: req.admin.email,
-      reason: reason.trim()
-    };
-
-    const updatedProfileStatus = {
-      ...currentProfileStatus,
-      passportRevocation: afterState
-    };
-
-    await prisma.$transaction([
-      prisma.user.update({
-        where: { id: studentId },
-        data: { profileStatus: updatedProfileStatus }
-      }),
-      prisma.adminAuditLog.create({
-        data: {
-          adminId: req.admin.id,
-          adminEmail: req.admin.email,
-          action: 'PASSPORT_REVOKE',
-          targetType: 'PASSPORT',
-          targetId: student.id,
-          details: {
-            studentEmail: student.email,
-            studentName: student.name,
-            before: beforeState,
-            after: afterState
-          },
-          ipAddress: req.ip || null,
-          userAgent: req.headers['user-agent'] || null
-        }
-      })
-    ]);
-
-    return res.status(200).json({
-      success: true,
-      message: `Skill Passport for candidate ${student.name} has been revoked.`,
-      passport: {
-        studentId: student.id,
-        credentialStatus: 'revoked',
-        status: 'revoked',
-        isRevoked: true,
-        revocation: afterState
+    if (isRevoke) {
+      if (!reason || typeof reason !== 'string' || reason.trim().length < 3 || reason.trim().length > 300) {
+        return res.status(400).json({
+          success: false,
+          code: 'INVALID_REASON',
+          message: 'Revocation reason is required and must be between 3 and 300 characters.'
+        });
       }
-    });
-  } catch (error) {
-    console.error('[AdminPassportController.revokePassport Error]:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to revoke skill passport.'
-    });
-  }
-}
-
-/**
- * POST /api/admin/passports/:studentId/reinstate
- * Reinstates a revoked skill passport.
- * STRICT ENFORCEMENT: ONLY SUPER_ADMIN may reinstate revoked credentials.
- */
-async function reinstatePassport(req, res) {
-  try {
-    const { studentId } = req.params;
-
-    // Strict input validation: reject unknown fields
-    const allowedKeys = ['reason'];
-    const extraKeys = Object.keys(req.body).filter(k => !allowedKeys.includes(k));
-    if (extraKeys.length > 0) {
-      return res.status(400).json({
-        success: false,
-        code: 'UNKNOWN_FIELDS',
-        message: `Unknown fields not permitted: ${extraKeys.join(', ')}`
-      });
-    }
-
-    const { reason } = req.body;
-    if (reason && (typeof reason !== 'string' || reason.trim().length > 300)) {
+    } else if (reason && (typeof reason !== 'string' || reason.trim().length > 300)) {
       return res.status(400).json({
         success: false,
         code: 'INVALID_REASON',
@@ -320,13 +215,19 @@ async function reinstatePassport(req, res) {
       : (student.profileStatus || {});
 
     const beforeState = currentProfileStatus.passportRevocation || null;
-
-    const afterState = {
-      isRevoked: false,
-      reinstatedAt: new Date().toISOString(),
-      reinstatedBy: req.admin.email,
-      reason: reason ? reason.trim() : 'Credential reinstated by Super Admin'
-    };
+    const afterState = isRevoke
+      ? {
+          isRevoked: true,
+          revokedAt: new Date().toISOString(),
+          revokedBy: req.admin.email,
+          reason: reason.trim()
+        }
+      : {
+          isRevoked: false,
+          reinstatedAt: new Date().toISOString(),
+          reinstatedBy: req.admin.email,
+          reason: reason ? reason.trim() : 'Credential reinstated by Super Admin'
+        };
 
     const updatedProfileStatus = {
       ...currentProfileStatus,
@@ -339,10 +240,8 @@ async function reinstatePassport(req, res) {
         data: { profileStatus: updatedProfileStatus }
       }),
       prisma.adminAuditLog.create({
-        data: {
-          adminId: req.admin.id,
-          adminEmail: req.admin.email,
-          action: 'PASSPORT_REINSTATE',
+        data: buildAdminAuditPayload(req, {
+          action: isRevoke ? 'PASSPORT_REVOKE' : 'PASSPORT_REINSTATE',
           targetType: 'PASSPORT',
           targetId: student.id,
           details: {
@@ -350,35 +249,49 @@ async function reinstatePassport(req, res) {
             studentName: student.name,
             before: beforeState,
             after: afterState
-          },
-          ipAddress: req.ip || null,
-          userAgent: req.headers['user-agent'] || null
-        }
+          }
+        })
       })
     ]);
 
-    const rawSkills = Array.isArray(student.skills) ? student.skills : [];
-    const verifiedSkillsCount = rawSkills.filter(s => s.isQuizVerified || s.isProjectVerified || s.isCodeVerified).length;
-    const reinstatedStatus = verifiedSkillsCount >= 1 ? 'verified' : 'pending';
+    let nextStatus = 'revoked';
+    if (!isRevoke) {
+      const rawSkills = Array.isArray(student.skills) ? student.skills : [];
+      const verifiedSkillsCount = rawSkills.filter(s => s.isQuizVerified || s.isProjectVerified || s.isCodeVerified).length;
+      nextStatus = verifiedSkillsCount >= 1 ? 'verified' : 'pending';
+    }
 
     return res.status(200).json({
       success: true,
-      message: `Skill Passport for candidate ${student.name} has been reinstated.`,
+      message: `Skill Passport for candidate ${student.name} has been ${isRevoke ? 'revoked' : 'reinstated'}.`,
       passport: {
         studentId: student.id,
-        credentialStatus: reinstatedStatus,
-        status: reinstatedStatus,
-        isRevoked: false,
+        credentialStatus: nextStatus,
+        status: nextStatus,
+        isRevoked: isRevoke,
         revocation: afterState
       }
     });
   } catch (error) {
-    console.error('[AdminPassportController.reinstatePassport Error]:', error);
+    console.error(`[AdminPassportController.${actionLabel}Passport Error]:`, error);
     return res.status(500).json({
       success: false,
-      message: 'Failed to reinstate skill passport.'
+      message: `Failed to ${actionLabel} skill passport.`
     });
   }
+}
+
+function revokePassport(req, res) {
+  return updatePassportRevocationState(req, res, true);
+}
+
+/**
+ * POST /api/admin/passports/:studentId/reinstate
+ * Reinstates a revoked skill passport.
+ * STRICT ENFORCEMENT: ONLY SUPER_ADMIN may reinstate revoked credentials.
+ */
+function reinstatePassport(req, res) {
+  return updatePassportRevocationState(req, res, false);
 }
 
 module.exports = {

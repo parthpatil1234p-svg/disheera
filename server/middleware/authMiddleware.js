@@ -182,47 +182,67 @@ const requireSkillVerification = (req, res, next) => {
   next();
 };
 
+// ── Role Access Guard Helper ──────────────────────────────────
+function buildRoleDeniedHandler(allowedRole, deniedMessages) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Access denied. Authentication required.',
+      });
+    }
+    if (req.user.role === 'admin') {
+      return next();
+    }
+    if (deniedMessages && deniedMessages[req.user.role]) {
+      const denied = deniedMessages[req.user.role];
+      return res.status(403).json({
+        success: false,
+        code: denied.code,
+        message: denied.message,
+      });
+    }
+    if (allowedRole && req.user.role !== allowedRole) {
+      const fallback = (deniedMessages && deniedMessages.default) || { message: 'Access denied. Insufficient permissions.' };
+      return res.status(403).json({
+        success: false,
+        ...(fallback.code ? { code: fallback.code } : {}),
+        message: fallback.message,
+      });
+    }
+    return next();
+  };
+}
+
+const TPO_NO_RECRUITER = {
+  code: 'TPO_ACCESS_DENIED',
+  message: 'Access denied. Institutional TPO accounts cannot access corporate recruiter hiring workflows. Please use your Campus TPO Cockpit.',
+};
+
 // ── requireVerifiedRecruiter ──────────────────────────────────
 /**
  * requireVerifiedRecruiter — Ensures user is an authorized, corporate-verified recruiter.
  */
+const _ensureRecruiterRole = buildRoleDeniedHandler('recruiter', {
+  tpo: TPO_NO_RECRUITER,
+  default: {
+    code: 'STUDENT_ACCESS_DENIED',
+    message: 'Access denied. Recruiter account required.',
+  },
+});
+
 const requireVerifiedRecruiter = (req, res, next) => {
-  if (!req.user) {
-    return res.status(401).json({
-      success: false,
-      message: 'Access denied. Authentication required.',
-    });
-  }
-
-  if (req.user.role === 'admin') {
+  _ensureRecruiterRole(req, res, () => {
+    if (req.user.role === 'admin') return next();
+    const profile = req.user.recruiterProfile;
+    if (!profile || profile.verificationStatus !== 'verified' || !profile.canPostJobs) {
+      return res.status(403).json({
+        success: false,
+        message: 'Recruiter verification pending. You must verify your corporate email OTP before posting jobs.',
+      });
+    }
     return next();
-  }
-
-  if (req.user.role === 'tpo') {
-    return res.status(403).json({
-      success: false,
-      code: 'TPO_ACCESS_DENIED',
-      message: 'Access denied. Institutional TPO accounts cannot access corporate recruiter hiring workflows. Please use your Campus TPO Cockpit.',
-    });
-  }
-
-  if (req.user.role !== 'recruiter') {
-    return res.status(403).json({
-      success: false,
-      code: 'STUDENT_ACCESS_DENIED',
-      message: 'Access denied. Recruiter account required.',
-    });
-  }
-
-  const profile = req.user.recruiterProfile;
-  if (!profile || profile.verificationStatus !== 'verified' || !profile.canPostJobs) {
-    return res.status(403).json({
-      success: false,
-      message: 'Recruiter verification pending. You must verify your corporate email OTP before posting jobs.',
-    });
-  }
-
-  next();
+  });
 };
 
 // ── requireStudent ─────────────────────────────────────────────
@@ -230,109 +250,45 @@ const requireVerifiedRecruiter = (req, res, next) => {
  * requireStudent — Ensures authenticated user has student access.
  * Blocks recruiters from accessing student learning, roadmap, and assessment endpoints.
  */
-const requireStudent = (req, res, next) => {
-  if (!req.user) {
-    return res.status(401).json({
-      success: false,
-      message: 'Access denied. Authentication required.',
-    });
-  }
-
-  if (req.user.role === 'admin') {
-    return next();
-  }
-
-  if (req.user.role === 'recruiter') {
-    return res.status(403).json({
-      success: false,
-      code: 'RECRUITER_ACCESS_DENIED',
-      message: 'Access denied. Recruiter accounts cannot access student learning and roadmap resources. Please use the Recruiter Portal.',
-    });
-  }
-
-  if (req.user.role === 'tpo') {
-    return res.status(403).json({
-      success: false,
-      code: 'TPO_ACCESS_DENIED',
-      message: 'Access denied. Institutional TPO accounts cannot access student learning and roadmap resources. Please use your Campus TPO Cockpit.',
-    });
-  }
-
-
-  next();
-};
+const requireStudent = buildRoleDeniedHandler(null, {
+  recruiter: {
+    code: 'RECRUITER_ACCESS_DENIED',
+    message: 'Access denied. Recruiter accounts cannot access student learning and roadmap resources. Please use the Recruiter Portal.',
+  },
+  tpo: {
+    code: 'TPO_ACCESS_DENIED',
+    message: 'Access denied. Institutional TPO accounts cannot access student learning and roadmap resources. Please use your Campus TPO Cockpit.',
+  },
+});
 
 // ── requireRecruiter ───────────────────────────────────────────
 /**
  * requireRecruiter — Ensures authenticated user has recruiter access.
  * Blocks students from accessing recruiter management endpoints.
  */
-const requireRecruiter = (req, res, next) => {
-  if (!req.user) {
-    return res.status(401).json({
-      success: false,
-      message: 'Access denied. Authentication required.',
-    });
-  }
-
-  if (req.user.role === 'admin') {
-    return next();
-  }
-
-  if (req.user.role === 'tpo') {
-    return res.status(403).json({
-      success: false,
-      code: 'TPO_ACCESS_DENIED',
-      message: 'Access denied. Institutional TPO accounts cannot access corporate recruiter hiring workflows. Please use your Campus TPO Cockpit.',
-    });
-  }
-
-  if (req.user.role !== 'recruiter') {
-    return res.status(403).json({
-      success: false,
-      code: 'STUDENT_ACCESS_DENIED',
-      message: 'Access denied. Student accounts cannot access the company recruiter portal.',
-    });
-  }
-
-  next();
-};
+const requireRecruiter = buildRoleDeniedHandler('recruiter', {
+  tpo: TPO_NO_RECRUITER,
+  default: {
+    code: 'STUDENT_ACCESS_DENIED',
+    message: 'Access denied. Student accounts cannot access the company recruiter portal.',
+  },
+});
 
 // ── requireTpo ─────────────────────────────────────────────────
 /**
  * requireTpo — Ensures authenticated user has institutional TPO access.
  * Strictly blocks students and recruiters from accessing college TPO Cockpit and telemetry.
  */
-const requireTpo = (req, res, next) => {
-  if (!req.user) {
-    return res.status(401).json({
-      success: false,
-      message: 'Access denied. Authentication required.',
-    });
-  }
-
-  if (req.user.role === 'admin') {
-    return next();
-  }
-
-  if (req.user.role === 'recruiter') {
-    return res.status(403).json({
-      success: false,
-      code: 'RECRUITER_TPO_ACCESS_DENIED',
-      message: 'Access denied. Corporate recruiter accounts cannot access the institutional Campus TPO Cockpit. Please use the Recruiter Portal.',
-    });
-  }
-
-  if (req.user.role !== 'tpo') {
-    return res.status(403).json({
-      success: false,
-      code: 'STUDENT_TPO_ACCESS_DENIED',
-      message: 'Access denied. Student accounts cannot access the institutional Campus TPO Cockpit. Please use your Student Dashboard.',
-    });
-  }
-
-  next();
-};
+const requireTpo = buildRoleDeniedHandler('tpo', {
+  recruiter: {
+    code: 'RECRUITER_TPO_ACCESS_DENIED',
+    message: 'Access denied. Corporate recruiter accounts cannot access the institutional Campus TPO Cockpit. Please use the Recruiter Portal.',
+  },
+  default: {
+    code: 'STUDENT_TPO_ACCESS_DENIED',
+    message: 'Access denied. Student accounts cannot access the institutional Campus TPO Cockpit. Please use your Student Dashboard.',
+  },
+});
 
 module.exports = {
   protect,

@@ -1,0 +1,3347 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 Disheera Technologies Inc.
+  Licensed under the GNU Affero General Public License v3.0 or later.
+  See the LICENSE file for details.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Disheera — Enterprise Admin Command Center</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- ── 1. Admin Sidebar ────────────────────────────────────── -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon"><img src="assets/logo.svg" alt="Disheera" width="32" height="32" /></div>
+        <div class="sidebar-logo-text">Disheera Admin</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link active" onclick="switchView('dashboard')">
+          <span class="nav-icon"><i class="bi bi-grid-1x2-fill"></i></span>
+          <span class="nav-label">Overview</span>
+        </a>
+        <a class="nav-link" onclick="switchView('users')">
+          <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+          <span class="nav-label">User Directory</span>
+        </a>
+        <a class="nav-link" onclick="switchView('recruiters')">
+          <span class="nav-icon"><i class="bi bi-building-check"></i></span>
+          <span class="nav-label">Recruiter Vetting</span>
+        </a>
+        <a class="nav-link" onclick="switchView('passports')">
+          <span class="nav-icon"><i class="bi bi-patch-check-fill"></i></span>
+          <span class="nav-label">Skill Passports</span>
+        </a>
+        <a class="nav-link" onclick="switchView('content')">
+          <span class="nav-icon"><i class="bi bi-play-circle-fill"></i></span>
+          <span class="nav-label">Masterclasses</span>
+        </a>
+        <a class="nav-link" onclick="switchView('radar')">
+          <span class="nav-icon"><i class="bi bi-radar"></i></span>
+          <span class="nav-label">Proximity Radar</span>
+        </a>
+        <a class="nav-link" onclick="switchView('roadmaps')">
+          <span class="nav-icon"><i class="bi bi-signpost-split-fill"></i></span>
+          <span class="nav-label">Roadmaps & Telemetry</span>
+        </a>
+        <a class="nav-link" onclick="switchView('assignments')">
+          <span class="nav-icon"><i class="bi bi-file-earmark-check-fill"></i></span>
+          <span class="nav-label">Assignments Cockpit</span>
+          <span class="badge" id="navAssignmentsBadge" style="display:none; margin-left:auto; background:var(--accent-rose); font-size:10px;">0</span>
+        </a>
+        <a class="nav-link" onclick="switchView('pilot')">
+          <span class="nav-icon"><i class="bi bi-mortarboard-fill"></i></span>
+          <span class="nav-label">Pilot Cohort (GHRCEM)</span>
+          <span class="badge" id="navPilotBadge" style="margin-left:auto; background:#10B981; font-size:10px;">PILOT</span>
+        </a>
+        <a class="nav-link" onclick="switchView('calls')">
+          <span class="nav-icon"><i class="bi bi-headset"></i></span>
+          <span class="nav-label">Voice Support Cockpit</span>
+          <span class="badge" id="navCallsBadge" style="margin-left:auto; background:#2563EB; font-size:10px;">AI CALLS</span>
+        </a>
+        <a class="nav-link" onclick="switchView('audit')">
+          <span class="nav-icon"><i class="bi bi-journal-text"></i></span>
+          <span class="nav-label">Audit Logs</span>
+        </a>
+        <a class="nav-link" id="navLinkAdmins" onclick="switchView('admins')">
+          <span class="nav-icon"><i class="bi bi-shield-lock-fill"></i></span>
+          <span class="nav-label">Personnel & RBAC</span>
+        </a>
+        <a class="nav-link" onclick="switchView('alerts')">
+          <span class="nav-icon"><i class="bi bi-broadcast"></i></span>
+          <span class="nav-label">Broadcast Alerts</span>
+        </a>
+        <a class="nav-link" onclick="switchView('system')">
+          <span class="nav-icon"><i class="bi bi-cpu-fill"></i></span>
+          <span class="nav-label">System Health</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-pill">
+          <div class="admin-profile-left">
+            <div class="admin-profile-avatar-box">
+              <span id="adminAvatarInitials">SA</span>
+              <span class="pulse-status-dot"></span>
+            </div>
+            <div class="admin-profile-info">
+              <span id="adminCurrentName" class="admin-profile-name">Super Admin</span>
+              <span id="adminCurrentRole" class="admin-profile-role-badge role-super-admin">Super Admin</span>
+            </div>
+          </div>
+          <button class="btn-logout" onclick="handleAdminLogout()" title="Log out and terminate session">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Exit</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── 2. Admin Main Content ───────────────────────────────── -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="header-title-box">
+          <h2 id="pageHeading" class="header-title">Executive Overview</h2>
+          <span id="envIndicator" class="badge badge-emerald"><i class="bi bi-broadcast"></i> Live Active</span>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn-action btn-refresh" onclick="refreshCurrentView()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+          <div class="admin-subdomain-pill">
+            <span class="pulse-dot-emerald"></span>
+            admin.disheera.site
+          </div>
+        </div>
+      </header>
+
+      <!-- ── VIEW 1: Dashboard Overview ───────────────────────── -->
+      <section id="view-dashboard" class="content-view active">
+        <!-- 8 Executive KPI Cards with Color Themes & Vector Icons -->
+        <div class="kpi-grid">
+          <!-- Card 1: Total Users (Cyan) -->
+          <div class="kpi-card accent-cyan">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Users</span>
+                <span class="kpi-subtext">All registered accounts</span>
+              </div>
+              <div class="kpi-icon-box cyan">
+                <i class="bi bi-people-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiTotalUsers">—</div>
+              <span class="kpi-trend trend-cyan"><i class="bi bi-check2-circle"></i> Active</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Daily Signups (Amber) -->
+          <div class="kpi-card accent-amber">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Daily Signups</span>
+                <span class="kpi-subtext">Last 24 hours</span>
+              </div>
+              <div class="kpi-icon-box amber">
+                <i class="bi bi-lightning-charge-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiDailySignups">—</div>
+              <span class="kpi-trend trend-amber"><i class="bi bi-graph-up-arrow"></i> 24h Pace</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Active Learners (Indigo) -->
+          <div class="kpi-card accent-indigo">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Active Learners</span>
+                <span class="kpi-subtext">Active career roadmaps</span>
+              </div>
+              <div class="kpi-icon-box indigo">
+                <i class="bi bi-compass-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiActiveRoadmaps">—</div>
+              <span class="kpi-trend trend-indigo"><i class="bi bi-mortarboard-fill"></i> Guided</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Corporate Recruiters (Violet) -->
+          <div class="kpi-card accent-violet">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Corporate Recruiters</span>
+                <span class="kpi-subtext">Hiring partner companies</span>
+              </div>
+              <div class="kpi-icon-box violet">
+                <i class="bi bi-buildings-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiTotalRecruiters">—</div>
+              <span class="kpi-trend trend-violet"><i class="bi bi-patch-check-fill"></i> Vetted</span>
+            </div>
+          </div>
+
+          <!-- Card 5: Pending Approvals (Rose) -->
+          <div class="kpi-card accent-rose">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Pending Approvals</span>
+                <span class="kpi-subtext">Awaiting admin review</span>
+              </div>
+              <div class="kpi-icon-box rose">
+                <i class="bi bi-hourglass-split"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiPendingRecruiters" style="color: #FB7185;">—</div>
+              <span class="kpi-trend trend-rose"><i class="bi bi-exclamation-circle-fill"></i> Needs Action</span>
+            </div>
+          </div>
+
+          <!-- Card 6: Live Job Openings (Teal) -->
+          <div class="kpi-card accent-teal">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Live Job Openings</span>
+                <span class="kpi-subtext">Active corporate listings</span>
+              </div>
+              <div class="kpi-icon-box teal">
+                <i class="bi bi-briefcase-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiJobOpenings">—</div>
+              <span class="kpi-trend trend-teal"><i class="bi bi-broadcast-pin"></i> Live</span>
+            </div>
+          </div>
+
+          <!-- Card 7: Test Attempts (Blue) -->
+          <div class="kpi-card accent-blue">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Test Attempts</span>
+                <span class="kpi-subtext">Skill checks & milestones</span>
+              </div>
+              <div class="kpi-icon-box blue">
+                <i class="bi bi-clipboard2-check-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiTotalAttempts">—</div>
+              <span class="kpi-trend trend-blue"><i class="bi bi-award-fill"></i> Verified</span>
+            </div>
+          </div>
+
+          <!-- Card 8: System Health (Emerald) -->
+          <div class="kpi-card accent-emerald">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">System Health</span>
+                <span class="kpi-subtext" id="kpiSystemDetails">PostgreSQL · Prisma ORM</span>
+              </div>
+              <div class="kpi-icon-box emerald">
+                <i class="bi bi-cpu-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiSystemUptime" style="font-size: 1.45rem; color: #34D399;">Operational</div>
+              <span class="kpi-trend trend-emerald"><span class="pulse-dot-emerald"></span> Optimal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Audit Log Feed Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <div class="panel-header-icon cyan">
+                <i class="bi bi-shield-lock-fill"></i>
+              </div>
+              <div>
+                <h3 class="panel-title">Administrative Audit Trail</h3>
+                <span class="panel-subtitle">Real-time tamper-evident governance ledger</span>
+              </div>
+            </div>
+            <button class="btn-action" onclick="switchView('audit')">
+              <i class="bi bi-journal-text"></i> View Full Log
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Admin Actor</th>
+                  <th>Action</th>
+                  <th>Target Type</th>
+                  <th>Target ID</th>
+                </tr>
+              </thead>
+              <tbody id="recentAuditTableBody">
+                <tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">Loading audit trail...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 2: Users Management ─────────────────────────── -->
+      <section id="view-users" class="content-view">
+        <!-- Directory KPI Stats Strip -->
+        <div class="directory-stats-grid">
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper cyan">
+              <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Total Accounts</span>
+              <span class="dir-stat-value" id="dirStatTotal">--</span>
+              <span class="dir-stat-meta" id="dirStatTotalMeta">Registered users</span>
+            </div>
+          </div>
+
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper emerald">
+              <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Active Students</span>
+              <span class="dir-stat-value" id="dirStatActiveStudents">--</span>
+              <span class="dir-stat-meta" id="dirStatStudentsMeta">Enrolled in tracks</span>
+            </div>
+          </div>
+
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper violet">
+              <i class="bi bi-building-check"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Corporate Recruiters</span>
+              <span class="dir-stat-value" id="dirStatRecruiters">--</span>
+              <span class="dir-stat-meta" id="dirStatRecruitersMeta">Verified talent scout</span>
+            </div>
+          </div>
+
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper amber">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Account Standing</span>
+              <span class="dir-stat-value" id="dirStatStanding">100%</span>
+              <span class="dir-stat-meta" id="dirStatStandingMeta">0 suspended</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title"><i class="bi bi-people-fill" style="color: #22D3EE;"></i> Registered User Directory</h3>
+              <div class="panel-subtitle">Comprehensive identity, role mapping, stream enrollment & lifecycle governance</div>
+            </div>
+            <div class="panel-filters">
+              <div class="search-box-wrapper">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" id="userSearchInput" class="input-search" placeholder="Search by name, email, phone..." onkeyup="debounceUserSearch()">
+              </div>
+              
+              <select id="userRoleFilter" class="select-filter" onchange="loadUsers(1)">
+                <option value="all">All Roles</option>
+                <option value="student">Students</option>
+                <option value="recruiter">Recruiters</option>
+              </select>
+
+              <select id="userStreamFilter" class="select-filter" onchange="loadUsers(1)">
+                <option value="all">All Streams</option>
+                <option value="engineering">Engineering</option>
+                <option value="medical">Medical</option>
+                <option value="commerce">Commerce</option>
+                <option value="arts">Arts</option>
+                <option value="science">Science</option>
+              </select>
+
+              <select id="userStatusFilter" class="select-filter" onchange="loadUsers(1)">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="suspended">Suspended Only</option>
+                <option value="verified">Verified Only</option>
+                <option value="unverified">Unverified Only</option>
+              </select>
+
+              <button class="btn-action btn-reset-filter" onclick="resetUserFilters()" title="Reset all filters">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+              </button>
+              <button class="btn-action btn-export" onclick="exportUsersCsv()" title="Export users to CSV">
+                <i class="bi bi-download"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User Profile</th>
+                  <th>Role</th>
+                  <th>Stream</th>
+                  <th>Status</th>
+                  <th>Joined Date</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading user records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-dock">
+            <span id="userPaginationText">Showing 0 of 0 users</span>
+            <div class="pagination-controls">
+              <button id="btnUserPrev" class="btn-page" onclick="changeUserPage(-1)">Previous</button>
+              <span id="userCurrentPage" style="padding: 0 0.5rem; font-weight: 600;">1</span>
+              <button id="btnUserNext" class="btn-page" onclick="changeUserPage(1)">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 3: Recruiter Vetting ────────────────────────── -->
+      <section id="view-recruiters" class="content-view">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Corporate Recruiter Verification Queue</h3>
+            <div class="panel-filters">
+              <input type="text" id="recruiterSearchInput" class="input-search" placeholder="Search recruiter or company..." onkeyup="debounceRecruiterSearch()">
+              
+              <select id="recruiterStatusFilter" class="select-filter" onchange="loadRecruiters(1)">
+                <option value="all">All Verification Statuses</option>
+                <option value="pending" selected>Pending Verification</option>
+                <option value="verified">Verified Corporate Partners</option>
+                <option value="rejected">Rejected Applications</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Company & Recruiter</th>
+                  <th>Work Email</th>
+                  <th>Website / Domain</th>
+                  <th>Status</th>
+                  <th>Openings</th>
+                  <th>Registered</th>
+                  <th style="text-align: right;">Vetting Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recruitersTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading recruiter accounts...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-dock">
+            <span id="recruiterPaginationText">Showing 0 of 0 recruiters</span>
+            <div class="pagination-controls">
+              <button id="btnRecruiterPrev" class="btn-page" onclick="changeRecruiterPage(-1)">Previous</button>
+              <span id="recruiterCurrentPage" style="padding: 0 0.5rem; font-weight: 600;">1</span>
+              <button id="btnRecruiterNext" class="btn-page" onclick="changeRecruiterPage(1)">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: Audit Logs ───────────────────────────────── -->
+      <section id="view-audit" class="content-view">
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="panel-title">System Audit Log History</h3>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+                Immutable administrative security ledger. IPs masked for non-superadmin personnel.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <span class="badge badge-indigo">Immutable Security Trail</span>
+              <button class="btn-action" onclick="loadAuditLogs(1)"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            </div>
+          </div>
+
+          <!-- Advanced Filters Bar -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; background: var(--bg-surface); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 1.25rem;">
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="auditSearchInput">Search Query</label>
+              <input type="text" id="auditSearchInput" class="form-input" placeholder="Operator, target, action..." onkeyup="debounceAuditSearch()">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="auditActionFilter">Action Type</label>
+              <select id="auditActionFilter" class="form-input" onchange="loadAuditLogs(1)">
+                <option value="">All Actions</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="auditTargetTypeFilter">Target Type</label>
+              <select id="auditTargetTypeFilter" class="form-input" onchange="loadAuditLogs(1)">
+                <option value="">All Targets</option>
+                <option value="USER">USER</option>
+                <option value="RECRUITER">RECRUITER</option>
+                <option value="PASSPORT">PASSPORT</option>
+                <option value="VIDEO">VIDEO</option>
+                <option value="RADAR_EMPLOYER">RADAR_EMPLOYER</option>
+                <option value="ROADMAP">ROADMAP</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="SYSTEM">SYSTEM</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="auditStartDate">Start Date</label>
+              <input type="date" id="auditStartDate" class="form-input" onchange="loadAuditLogs(1)">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="auditEndDate">End Date</label>
+              <input type="date" id="auditEndDate" class="form-input" onchange="loadAuditLogs(1)">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Admin Operator</th>
+                  <th>Action</th>
+                  <th>Target Type</th>
+                  <th>Target ID</th>
+                  <th>IP Address</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="fullAuditTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading audit records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="auditPagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.75rem;"></div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 4: Skill Passports ──────────────────────────── -->
+      <section id="view-passports" class="content-view">
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">Cryptographic Skill Passports</h3>
+              <p class="card-subtitle">Verifiable credential registry, ledger hash integrity, and public QR status</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="passportSearchInput" class="form-input" style="width: 220px;" placeholder="Search candidate or email...">
+              <select id="passportStatusFilter" class="form-input" style="width: 140px;">
+                <option value="all">All Statuses</option>
+                <option value="verified">Verified Only</option>
+                <option value="revoked">Revoked Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Track</th>
+                  <th>Verified Skills</th>
+                  <th>Skill Prove Gate</th>
+                  <th>Credential Status</th>
+                  <th>Issued Date</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="passportsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading skill passports...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="passportsPagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);"></div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 5: Video Masterclasses (Plan 43) ─────────────── -->
+      <section id="view-content" class="content-view">
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">Curated Video Masterclasses</h3>
+              <p class="card-subtitle">Curate high-yield, embeddable YouTube courses for the Focus Video Chamber</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="videoSearchInput" class="form-input" style="width: 180px;" placeholder="Search title or channel...">
+              <input type="text" id="videoSkillFilter" class="form-input" style="width: 140px;" placeholder="Filter by skill...">
+              <select id="videoStatusFilter" class="form-input" style="width: 130px;">
+                <option value="all">All Videos</option>
+                <option value="active">Active Only</option>
+                <option value="disabled">Disabled Only</option>
+              </select>
+              <button class="btn-primary" onclick="openAddVideoModal()">+ Add Masterclass</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Masterclass / Channel</th>
+                  <th>Skill Competency</th>
+                  <th>Duration</th>
+                  <th>Language</th>
+                  <th>Status</th>
+                  <th>Video ID</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="videosTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading masterclasses...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="contentPagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);"></div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 6: Proximity Radar Employers (Plan 44) ────────── -->
+      <section id="view-radar" class="content-view">
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">Industrial Proximity Radar Employers</h3>
+              <p class="card-subtitle">60+ verified manufacturing, IT, and agri-tech employers with real-time GPS telemetry</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="radarSearchInput" class="form-input" style="width: 180px;" placeholder="Search company or city...">
+              <input type="text" id="radarClusterFilter" class="form-input" style="width: 140px;" placeholder="Cluster name...">
+              <select id="radarStatusFilter" class="form-input" style="width: 130px;">
+                <option value="all">All Employers</option>
+                <option value="active">Active Only</option>
+                <option value="disabled">Disabled Only</option>
+              </select>
+              <button class="btn-primary" onclick="openAddEmployerModal()">+ Add Employer</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Company & City</th>
+                  <th>Industrial Cluster</th>
+                  <th>Region Group</th>
+                  <th>GPS Coordinates</th>
+                  <th>Industry Sector</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="radarTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading employers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="radarPagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);"></div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 7: Roadmaps & Anomaly Monitor ────────────────── -->
+      <section id="view-roadmaps" class="content-view">
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">Student Learning Roadmaps</h3>
+              <p class="card-subtitle">Track weekly task progression and roadmap milestones</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="roadmapSearchInput" class="form-input" style="width: 220px;" placeholder="Search career or student...">
+              <select id="roadmapStatusFilter" class="form-input" style="width: 130px;">
+                <option value="all">All Roadmaps</option>
+                <option value="active">Active Only</option>
+                <option value="completed">Completed</option>
+                <option value="flagged">Flagged</option>
+                <option value="paused">Paused</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Career Track</th>
+                  <th>Learner</th>
+                  <th>Progress</th>
+                  <th>Status</th>
+                  <th>Duration</th>
+                  <th>Started</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="roadmapsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading roadmaps...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="roadmapPagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);"></div>
+        </div>
+
+        <!-- Anti-Cheat Anomaly Detector Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 class="card-title" style="color: var(--accent-rose);"><i class="bi bi-shield-exclamation"></i> Assessment Integrity & Anomaly Detector</h3>
+              <p class="card-subtitle">Monitors tab switching, rapid completion speeds, and anti-cheat strikes</p>
+            </div>
+            <button class="btn-action" onclick="loadAnomalies()">Scan Anomalies</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Assessment / Track</th>
+                  <th>Score</th>
+                  <th>Risk Tier</th>
+                  <th>Violation Details</th>
+                  <th>Submitted At</th>
+                </tr>
+              </thead>
+              <tbody id="anomaliesTableBody">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading assessment anomalies...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: Collegiate Assignments Cockpit (Plan 46) ──────── -->
+      <section id="view-assignments" class="content-view">
+        <!-- KPI Strip -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="kpi-card accent-indigo">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Submissions</span>
+                <span class="kpi-subtext">Across All Tracks</span>
+              </div>
+              <div class="kpi-icon-box indigo">
+                <i class="bi bi-file-earmark-text-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiTotalAssignments">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-amber">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Pending In Queue</span>
+                <span class="kpi-subtext">Awaiting Evaluation</span>
+              </div>
+              <div class="kpi-icon-box amber">
+                <i class="bi bi-hourglass-split"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiPendingAssignments">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-rose">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Flagged for AI</span>
+                <span class="kpi-subtext">>60% Synthetic Likelihood</span>
+              </div>
+              <div class="kpi-icon-box rose">
+                <i class="bi bi-shield-slash-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiFlaggedAiAssignments">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-cyan">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">AI Graded</span>
+                <span class="kpi-subtext">Provisional 4D Marks</span>
+              </div>
+              <div class="kpi-icon-box cyan">
+                <i class="bi bi-robot"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiGradedAssignments">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-emerald">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Board Approved</span>
+                <span class="kpi-subtext">Part C Stamp Committed</span>
+              </div>
+              <div class="kpi-icon-box emerald">
+                <i class="bi bi-patch-check-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiApprovedAssignments">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Assignment Dossiers Table Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">Collegiate Weekly Submissions Dossier</h3>
+              <p class="card-subtitle">Inspect multi-page PDFs, verify Anti-AI heuristics, and commit official marks</p>
+            </div>
+            <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="assignmentSearchInput" class="form-input" style="width: 220px;" placeholder="Search student or email..." oninput="onAssignmentSearchInput()">
+              <select id="assignmentStatusFilter" class="form-input" style="width: 150px;" onchange="onAssignmentFilterChange()">
+                <option value="ALL">All Statuses</option>
+                <option value="FLAGGED_AI">🚨 Flagged AI Only</option>
+                <option value="SUBMITTED">⏳ Pending Queue</option>
+                <option value="GRADED">🤖 AI Graded</option>
+                <option value="ADMIN_APPROVED">✅ Board Approved</option>
+                <option value="RESUBMISSION_REQUESTED">⚠️ Resubmission</option>
+              </select>
+              <select id="assignmentWeekFilter" class="form-input" style="width: 120px;" onchange="onAssignmentFilterChange()">
+                <option value="">All Weeks</option>
+                <option value="1">Week 1</option>
+                <option value="2">Week 2</option>
+                <option value="3">Week 3</option>
+                <option value="4">Week 4</option>
+              </select>
+              <button class="btn-action" onclick="loadAdminAssignments(1)"><i class="bi bi-arrow-repeat"></i> Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Candidate</th>
+                  <th>Assignment / Week</th>
+                  <th>Dossier Format</th>
+                  <th>Anti-AI Shield</th>
+                  <th>Status</th>
+                  <th>Official Marks</th>
+                  <th style="text-align: right;">Review Action</th>
+                </tr>
+              </thead>
+              <tbody id="assignmentsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading assignments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="assignmentPagination"></div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: GHRCEM Pilot Cohort & TPO Telemetry (Workstream 4) ── -->
+      <section id="view-pilot" class="content-view">
+        <!-- KPI Strip -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="kpi-card accent-blue">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Cohort Enrollment</span>
+                <span class="kpi-subtext">GHRCEM CSE/IT Batch '26</span>
+              </div>
+              <div class="kpi-icon-box blue">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiPilotTotal">0</div>
+              <span class="kpi-trend trend-blue"><i class="bi bi-people-fill"></i> Monitored</span>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-teal">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Avg Roadmap Progress</span>
+                <span class="kpi-subtext">8-Week Pilot Sprints</span>
+              </div>
+              <div class="kpi-icon-box teal">
+                <i class="bi bi-graph-up-arrow"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiPilotAvgProgress">0%</div>
+              <span class="kpi-trend trend-teal"><i class="bi bi-speedometer2"></i> Velocity</span>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-rose">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">At-Risk Students</span>
+                <span class="kpi-subtext">Inactive &gt; 7 Days</span>
+              </div>
+              <div class="kpi-icon-box rose">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiPilotAtRisk" style="color: #FB7185;">0</div>
+              <span class="kpi-trend trend-rose"><i class="bi bi-bell-fill"></i> Action Req.</span>
+            </div>
+          </div>
+
+          <div class="kpi-card accent-emerald">
+            <div class="kpi-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Placement-Ready</span>
+                <span class="kpi-subtext">&ge; 70% Progress &amp; Viva Seal</span>
+              </div>
+              <div class="kpi-icon-box emerald">
+                <i class="bi bi-patch-check-fill"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiPilotReady" style="color: #34D399;">0</div>
+              <span class="kpi-trend trend-emerald"><i class="bi bi-briefcase-fill"></i> Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Cohort Management Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title" style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.25rem 0;">
+                <i class="bi bi-buildings-fill" style="color: var(--accent-teal); margin-right: 0.5rem;"></i>GHRCEM Jalgaon Placement Cohort Telemetry
+              </h3>
+              <p class="card-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">
+                Live academic pilot tracking for Third-Year Computer Engineering &amp; IT students. Automated at-risk early detection.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <button class="btn-action" onclick="exportPilotCohortCsv()" style="background: var(--accent-emerald, #10B981); color: #fff; border: none; font-size: 0.85rem; padding: 0.5rem 1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 600;" title="Download verified roster CSV formatted for corporate recruiters">
+                <i class="bi bi-file-earmark-spreadsheet-fill"></i> Export Placement-Ready CSV
+              </button>
+              <button class="btn-secondary" onclick="loadPilotCohort()" style="font-size: 0.85rem; padding: 0.5rem 0.85rem;" title="Refresh cohort telemetry">
+                <i class="bi bi-arrow-repeat"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div style="display: flex; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06); flex-wrap: wrap; align-items: center; background: rgba(0,0,0,0.15);">
+            <div style="flex: 1; min-width: 220px; position: relative;">
+              <input
+                type="text"
+                id="pilotSearchInput"
+                placeholder="Search student by name, email, or track..."
+                oninput="filterPilotCohort()"
+                style="width: 100%; padding: 0.45rem 0.75rem 0.45rem 2rem; background: var(--bg-surface-elevated, #1a2234); border: 1px solid var(--border-line, rgba(255,255,255,0.1)); border-radius: 6px; color: var(--text-primary); font-size: 0.85rem;"
+              />
+              <i class="bi bi-search" style="position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.8rem;"></i>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <select id="pilotStatusFilter" onchange="filterPilotCohort()" style="padding: 0.45rem 0.75rem; background: var(--bg-surface-elevated, #1a2234); border: 1px solid var(--border-line, rgba(255,255,255,0.1)); border-radius: 6px; color: var(--text-primary); font-size: 0.85rem;">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Sprints</option>
+                <option value="ready">Placement-Ready (&ge;70%)</option>
+                <option value="at-risk">At-Risk Only (Inactive &gt;7d)</option>
+              </select>
+              <select id="pilotTrackFilter" onchange="filterPilotCohort()" style="padding: 0.45rem 0.75rem; background: var(--bg-surface-elevated, #1a2234); border: 1px solid var(--border-line, rgba(255,255,255,0.1)); border-radius: 6px; color: var(--text-primary); font-size: 0.85rem;">
+                <option value="all">All Tracks</option>
+                <option value="Full-Stack">Full-Stack Web &amp; AI</option>
+                <option value="Frontend">Frontend Architecture</option>
+                <option value="Backend">Backend &amp; Cloud APIs</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cohort Table -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Candidate</th>
+                  <th>Career Track</th>
+                  <th>Roadmap Progression</th>
+                  <th>Engagement State</th>
+                  <th>Voice Viva Seal</th>
+                  <th>Last Active</th>
+                  <th style="text-align: right;">Verified Passport</th>
+                </tr>
+              </thead>
+              <tbody id="pilotCohortTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading GHRCEM student cohort telemetry...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: Admin Personnel & RBAC (SUPER_ADMIN) ────────── -->
+      <section id="view-admins" class="content-view">
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">Administrative Personnel & Access Control</h3>
+              <p class="card-subtitle">Manage system administrators, assign hierarchical roles, and control account states</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <span class="badge badge-rose">SUPER_ADMIN Only</span>
+              <button class="btn-primary" onclick="openCreateAdminModal()">+ Add Administrator</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Administrator</th>
+                  <th>Role</th>
+                  <th>Account Status</th>
+                  <th>Password Status</th>
+                  <th>Lockout / Failures</th>
+                  <th>Last Login</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading administrative personnel...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: Broadcast Alerts & Automation ───────────────── -->
+      <section id="view-alerts" class="content-view">
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="card-title">WhatsApp & n8n Multi-Channel Broadcast Center</h3>
+              <p class="card-subtitle">Dispatch verified curriculum updates and emergency announcements</p>
+            </div>
+            <div id="alertRecipientCountPreview" class="badge badge-sky" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
+              Calculating recipients...
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; padding: 1.25rem;">
+            <div>
+              <div class="form-group">
+                <label class="form-label" for="alertTitleInput">Broadcast Title / Campaign Name</label>
+                <input type="text" id="alertTitleInput" class="form-input" placeholder="e.g. Pune Regional Tech Fair 2026 Shortlists Announced" maxlength="100">
+              </div>
+
+              <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                  <label class="form-label" for="alertMessageInput" style="margin: 0;">Message Content (Plain text or WhatsApp markdown: *bold*, _italic_)</label>
+                  <span id="alertCharCounter" style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">0 / 1000 characters</span>
+                </div>
+                <textarea id="alertMessageInput" class="form-input" style="height: 140px; resize: vertical; font-family: inherit;" placeholder="Type your broadcast announcement here... (minimum 10 characters)" onkeyup="updateAlertCharCounter()"></textarea>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-surface); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 1rem;">
+              <h4 style="font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin: 0;">Audience Targeting</h4>
+
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size: 0.78rem;" for="alertTargetRole">Target Role</label>
+                <select id="alertTargetRole" class="form-input" onchange="refreshAlertRecipientCount()">
+                  <option value="student">Students Only</option>
+                  <option value="recruiter">Corporate Recruiters Only</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size: 0.78rem;" for="alertTargetStream">Engineering / Tech Stream</label>
+                <select id="alertTargetStream" class="form-input" onchange="refreshAlertRecipientCount()">
+                  <option value="all">All Streams</option>
+                  <option value="cs">Computer Science & Engineering</option>
+                  <option value="it">Information Technology</option>
+                  <option value="aids">AI & Data Science</option>
+                  <option value="entc">Electronics & Telecomm</option>
+                  <option value="mech">Mechanical & Automation</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size: 0.78rem;" for="alertTargetCollege">College Filter (Optional)</label>
+                <input type="text" id="alertTargetCollege" class="form-input" placeholder="e.g. COEP, VJTI, MIT" onblur="refreshAlertRecipientCount()">
+              </div>
+
+              <div style="padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--accent-amber);">
+                  <input type="checkbox" id="alertDryRunCheckbox" checked style="width: 16px; height: 16px;">
+                  Dry-Run Mode (Safe Simulation)
+                </label>
+                <p style="font-size: 0.72rem; color: var(--text-muted); margin: 0.25rem 0 0 1.5rem;">
+                  Simulates target filtering and audit log without dispatching actual WhatsApp messages.
+                </p>
+              </div>
+
+              <button id="btnSubmitBroadcast" class="btn-primary" style="margin-top: auto;" onclick="handleBroadcastSubmit()">
+                <i class="bi bi-send-fill"></i> Transmit Notification
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Past Broadcast Log Table -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 class="card-title">Broadcast History & Transmission Telemetry</h3>
+              <p class="card-subtitle">Log of recent simulated and live broadcast dispatches</p>
+            </div>
+            <button class="btn-action" onclick="loadAlertHistory()">Refresh Log</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Title</th>
+                  <th>Mode</th>
+                  <th>Audience</th>
+                  <th>Operator</th>
+                  <th>Message Preview</th>
+                </tr>
+              </thead>
+              <tbody id="alertHistoryTableBody">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Loading broadcast history...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW: System Telemetry & Operational Health ──────── -->
+      <section id="view-system" class="content-view" style="font-family: 'Inter', -apple-system, sans-serif;">
+        <!-- ── Google Stitch: Cockpit Sub-Header & Live Toolbar ──────── -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.5rem 1.75rem; margin-bottom: 1.5rem; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); position: relative; overflow: hidden;">
+          <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #2563EB 0%, #10B981 50%, #06B6D4 100%);"></div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #64748B; margin-bottom: 0.4rem;">
+                <span style="color: #2563EB; font-weight: 600;">Disheera Infrastructure</span>
+                <span>/</span>
+                <span>Multi-Region Operations</span>
+                <span>/</span>
+                <span style="background: #F1F5F9; color: #1E293B; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">us-east-1 &amp; in-bom-1</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <h1 style="font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 700; color: #0F172A; margin: 0; letter-spacing: -0.02em;">
+                  System Telemetry &amp; Maintenance Cockpit
+                </h1>
+                <span style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; border-radius: 9999px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #10B981;" class="pulse-status-dot"></span>
+                  Operational Cluster V4.8
+                </span>
+              </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 0.4rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.35rem 0.65rem; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #64748B;">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: #2563EB;"></span>
+                <span>Stream: <strong style="color: #2563EB;">Live (2s poll)</strong></span>
+                <span id="clusterSyncTime" style="margin-left: 0.25rem;"><i class="bi bi-clock-history"></i> Just now</span>
+              </div>
+              <button class="btn-action" onclick="loadSystemHealth(); loadInfrastructureTelemetry();" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 600;">
+                <i class="bi bi-arrow-repeat"></i> Sync Heartbeats
+              </button>
+              <button class="btn-action" onclick="handleDumpDownload()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 600; background: #2563EB; color: #FFFFFF; border: none; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
+                <i class="bi bi-terminal"></i> Forensic Dump
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Google Stitch: 3 High-Density KPI Bento Cards ────────── -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+          <!-- Bento 1: Active Collegiate Cohort -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #64748B; letter-spacing: 0.04em;">Active Collegiate Cohort</span>
+                <div style="font-family: 'Outfit', sans-serif; font-size: 1.9rem; font-weight: 800; color: #0F172A; line-height: 1.1; margin-top: 0.25rem;">
+                  <span id="sysMetricUsers">14,280</span>
+                </div>
+              </div>
+              <div style="width: 42px; height: 42px; border-radius: 10px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid #BFDBFE;">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+            </div>
+            <div style="margin-top: 1rem; padding: 0.45rem 0.65rem; background: #F8FAFC; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace;">
+              <span style="color: #059669; font-weight: 700;"><i class="bi bi-graph-up-arrow"></i> +12.4% this week</span>
+              <span style="color: #64748B;">2,410 concurrent</span>
+            </div>
+          </div>
+
+          <!-- Bento 2: Enterprise Recruiters -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #64748B; letter-spacing: 0.04em;">Enterprise Recruiters</span>
+                <div style="font-family: 'Outfit', sans-serif; font-size: 1.9rem; font-weight: 800; color: #0F172A; line-height: 1.1; margin-top: 0.25rem;">
+                  <span id="sysMetricRecruiters">340</span> <span style="font-size: 0.85rem; font-weight: 500; color: #64748B;">orgs</span>
+                </div>
+              </div>
+              <div style="width: 42px; height: 42px; border-radius: 10px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid #A7F3D0;">
+                <i class="bi bi-building-check"></i>
+              </div>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 0.35rem; flex-wrap: wrap;">
+              <span style="background: #F1F5F9; color: #334155; font-size: 0.68rem; font-family: 'JetBrains Mono', monospace; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">Razorpay</span>
+              <span style="background: #F1F5F9; color: #334155; font-size: 0.68rem; font-family: 'JetBrains Mono', monospace; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">Microsoft</span>
+              <span style="background: #F1F5F9; color: #334155; font-size: 0.68rem; font-family: 'JetBrains Mono', monospace; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">CRED</span>
+              <span style="background: #ECFDF5; color: #047857; font-size: 0.68rem; font-family: 'JetBrains Mono', monospace; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 700; margin-left: auto;">98.4% Verified</span>
+            </div>
+          </div>
+
+          <!-- Bento 3: Evaluation Ingest & Roadmaps -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #64748B; letter-spacing: 0.04em;">Active Roadmaps &amp; Sessions</span>
+                <div style="font-family: 'Outfit', sans-serif; font-size: 1.9rem; font-weight: 800; color: #0F172A; line-height: 1.1; margin-top: 0.25rem;">
+                  <span id="sysMetricRoadmaps">42</span> <span style="font-size: 0.75rem; background: #FEF3C7; color: #B45309; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">IN-FLIGHT</span>
+                </div>
+              </div>
+              <div style="width: 42px; height: 42px; border-radius: 10px; background: #FFFBEB; color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid #FDE68A;">
+                <i class="bi bi-signpost-split-fill"></i>
+              </div>
+            </div>
+            <div style="margin-top: 1rem; padding: 0.45rem 0.65rem; background: #F8FAFC; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace;">
+              <span style="color: #334155;"><span id="sysMetricSessions">12</span> Admin Sessions</span>
+              <span style="color: #2563EB; font-weight: 700;"><span id="sysMetricAudit">1,429</span> Audit Records</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Google Stitch: Two-Column Midsection (58% Telemetry / 42% Maintenance) ── -->
+        <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; align-items: start;">
+          
+          <!-- LEFT COLUMN: Distributed Workload Telemetry Widget (~58%) -->
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid #F1F5F9; padding-bottom: 0.75rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #2563EB;"></span>
+                  <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: #0F172A; margin: 0;">
+                    Distributed Workload Telemetry
+                  </h2>
+                </div>
+                <p style="font-size: 0.78rem; color: #64748B; margin: 0.2rem 0 0 0;">
+                  Edge serverless runners vs persistent state compute clusters.
+                </p>
+              </div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.25rem 0.6rem; border-radius: 6px; color: #334155;">
+                Aggregated TPS: <strong style="color: #2563EB;">1,842 req/s</strong>
+              </div>
+            </div>
+
+            <!-- Real-Time Traffic Routing Split Progress Bars -->
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <!-- Item 1: Vercel Serverless Gateway -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-lightning-charge-fill" style="color: #2563EB;"></i>
+                    <strong style="font-size: 0.85rem; color: #0F172A;">Vercel Serverless Edge</strong>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 4px; color: #64748B;">apivercel.disheera.site</span>
+                  </div>
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;">
+                    <span style="color: #2563EB; font-weight: 700;" id="trafficVercelPct">62% Load</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="trafficVercelReqs">4.2M req/day</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #059669; font-weight: 600;" id="tier1Ping">p95 42ms</span>
+                  </div>
+                </div>
+                <div style="font-size: 0.72rem; color: #64748B; margin-bottom: 0.4rem;">
+                  Handles OAuth2 callbacks, edge SSR caching, JWT handshakes, and public directory indexing.
+                </div>
+                <div style="background: #E2E8F0; height: 6px; border-radius: 3px; overflow: hidden;">
+                  <div id="trafficBarVercel" style="background: #2563EB; height: 100%; width: 62%; border-radius: 3px; transition: width 0.5s ease;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; font-size: 0.7rem; color: #94A3B8; font-family: 'JetBrains Mono', monospace;">
+                  <span>Runtime: <span id="tier1Runtime" style="color: #334155;">AWS Lambda / Edge</span></span>
+                  <span>Role: <span id="tier1Role" style="color: #334155;">request-driven-api</span></span>
+                  <span id="tier1StatusBadge" class="badge badge-emerald" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;"><i class="bi bi-circle-fill" style="font-size: 0.45rem;"></i> Active</span>
+                  <span id="tier1Requests" style="display: none;">0</span>
+                </div>
+              </div>
+
+              <!-- Item 2: Render Persistent Worker -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="bi bi-cpu-fill" style="color: #D97706;"></i>
+                    <strong style="font-size: 0.85rem; color: #0F172A;">Render Persistent Worker</strong>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 4px; color: #64748B;">api.disheera.site</span>
+                  </div>
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;">
+                    <span style="color: #D97706; font-weight: 700;" id="trafficRenderPct">38% Load</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="trafficRenderReqs">1.8M req/day</span>
+                    <span style="color: #94A3B8;"> · </span>
+                    <span style="color: #334155;" id="tier2Ping">p95 198ms</span>
+                  </div>
+                </div>
+                <div style="font-size: 0.72rem; color: #64748B; margin-bottom: 0.4rem;">
+                  Executes Python code sandboxes, ATS LaTeX compilation, multi-model evaluation, and WebSockets.
+                </div>
+                <div style="background: #E2E8F0; height: 6px; border-radius: 3px; overflow: hidden;">
+                  <div id="trafficBarRender" style="background: #D97706; height: 100%; width: 38%; border-radius: 3px; transition: width 0.5s ease;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; font-size: 0.7rem; color: #94A3B8; font-family: 'JetBrains Mono', monospace;">
+                  <span>Runtime: <span id="tier2Runtime" style="color: #334155;">Node.js (24/7 Daemon)</span></span>
+                  <span>Uptime: <span id="tier2Uptime" style="color: #334155;">—</span></span>
+                  <span id="tier2StatusBadge" class="badge badge-emerald" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;"><i class="bi bi-circle-fill" style="font-size: 0.45rem;"></i> Active</span>
+                  <span id="tier2Role" style="display: none;">realtime-worker</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Infrastructure Health Stats Row (3 Subcards) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+              <!-- Supabase PG -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.75rem;">
+                <span style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Supabase PG Pool</span>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 800; color: #0F172A; margin: 0.2rem 0;">
+                  <span id="sysDbLatency">24 ms</span> <span style="font-size: 0.7rem; color: #64748B; font-weight: normal;">/ 50 conn</span>
+                </div>
+                <div style="font-size: 0.68rem; color: #059669; font-weight: 600; display: flex; align-items: center; gap: 0.25rem;">
+                  <span style="width: 5px; height: 5px; border-radius: 50%; background: #059669;"></span>
+                  <span id="sysDbStatus">PostgreSQL 16 · In Sync</span>
+                  <span id="tier3StatusBadge" style="display: none;"></span>
+                  <span id="tier3Ping" style="display: none;"></span>
+                  <span id="tier3Engine" style="display: none;"></span>
+                </div>
+              </div>
+
+              <!-- Redis Cache / Memory -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.75rem;">
+                <span style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Process Heap &amp; RSS</span>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 800; color: #0F172A; margin: 0.2rem 0;">
+                  <span id="sysHeapUsed">11 MB</span>
+                </div>
+                <div style="background: #E2E8F0; height: 4px; border-radius: 2px; overflow: hidden; margin-top: 0.2rem;">
+                  <div id="sysHeapBar" style="background: #7C3AED; height: 100%; width: 25%;"></div>
+                </div>
+                <div style="font-size: 0.68rem; color: #64748B; margin-top: 0.25rem; font-family: 'JetBrains Mono', monospace;">
+                  RSS: <span id="sysRss">70 MB</span>
+                </div>
+              </div>
+
+              <!-- Global Latency & Uptime -->
+              <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.75rem;">
+                <span style="font-size: 0.68rem; text-transform: uppercase; color: #64748B; font-weight: 700;">Cluster Uptime</span>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #0F172A; margin: 0.2rem 0;">
+                  <span id="sysUptime">18h 42m</span>
+                </div>
+                <div style="font-size: 0.68rem; color: #059669; font-weight: 600; display: flex; align-items: center; gap: 0.25rem;">
+                  <i class="bi bi-shield-check"></i>
+                  <span id="sysEnvironment">PRODUCTION</span>
+                  <span id="sysOverallStatusBadge" class="badge badge-emerald" style="display: none;"></span>
+                  <span id="sysNodeVersion" style="display: none;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edge Node Matrix Mini Map -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #64748B; margin-bottom: 0.5rem;">
+                <span style="font-weight: 700; text-transform: uppercase; color: #334155;">Live Cluster Node Heartbeats</span>
+                <span style="font-family: 'JetBrains Mono', monospace; color: #059669; font-weight: 600;">3 Clusters Healthy</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.35rem 0.5rem; border-radius: 6px; display: flex; justify-content: space-between;">
+                  <span style="color: #334155;">us-east-1 (VA)</span>
+                  <span style="color: #059669; font-weight: 700;">22ms</span>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.35rem 0.5rem; border-radius: 6px; display: flex; justify-content: space-between;">
+                  <span style="color: #334155;">in-bom-1 (BOM)</span>
+                  <span style="color: #059669; font-weight: 700;">14ms</span>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.35rem 0.5rem; border-radius: 6px; display: flex; justify-content: space-between;">
+                  <span style="color: #334155;">eu-central-1 (FRA)</span>
+                  <span style="color: #059669; font-weight: 700;">41ms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Emergency Maintenance Mode & Downtime Gate (~42%) -->
+          <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 1rem;">
+            
+            <!-- Control Card Header -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #FEF3C7; color: #B45309; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid #FDE68A;">
+                  <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div>
+                  <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.2;">
+                    Maintenance Protocol
+                  </h2>
+                  <span style="font-size: 0.74rem; color: #92400E; font-weight: 600;">Emergency Broadcast &amp; Downtime Gate</span>
+                </div>
+              </div>
+              <span id="maintStatusBadge" class="badge badge-emerald" style="font-size: 0.75rem; padding: 0.35rem 0.65rem;">
+                <i class="bi bi-check-circle-fill"></i> Public Site Live
+              </span>
+            </div>
+
+            <p style="font-size: 0.78rem; color: #78350F; line-height: 1.45; margin: 0;">
+              Gating the cluster triggers instantaneous 503 Maintenance landing pages on the Student Terminal while allowing superadmins full bypass via JWT claim header.
+            </p>
+
+            <!-- Quick Preset Chips -->
+            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+              <button type="button" class="btn-action" style="font-size: 0.74rem; padding: 0.3rem 0.55rem; background: #FFFFFF; border: 1px solid #FDE68A;" onclick="applyMaintenancePreset('patch')">
+                <i class="bi bi-bug-fill"></i> Bug Fixing
+              </button>
+              <button type="button" class="btn-action" style="font-size: 0.74rem; padding: 0.3rem 0.55rem; background: #FFFFFF; border: 1px solid #FDE68A;" onclick="applyMaintenancePreset('upgrade')">
+                <i class="bi bi-rocket-takeoff-fill"></i> Feature Upgrade
+              </button>
+              <button type="button" class="btn-action" style="font-size: 0.74rem; padding: 0.3rem 0.55rem; background: #FFFFFF; border: 1px solid #FDE68A;" onclick="applyMaintenancePreset('database')">
+                <i class="bi bi-database-fill-gear"></i> DB Migration
+              </button>
+            </div>
+
+            <!-- Live State Status Box -->
+            <div id="maintCockpitStateBox" style="background: #FFFFFF; border: 2px solid #22C55E; border-radius: 12px; padding: 1rem; text-align: center; transition: all 0.3s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+              <div id="maintCockpitIcon" style="font-size: 1.8rem; color: #16A34A; margin-bottom: 0.2rem;">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+              <div id="maintCockpitTitle" style="font-weight: 700; font-size: 1rem; color: #0F172A;">
+                Public Site is LIVE
+              </div>
+              <div id="maintCockpitDesc" style="font-size: 0.78rem; color: #64748B; margin-top: 0.2rem;">
+                All visitors, students, and recruiters can access Disheera normally.
+              </div>
+            </div>
+
+            <!-- Master Toggle Button -->
+            <div>
+              <button id="btnToggleMaintenanceMaster" class="btn-primary" style="width: 100%; padding: 0.75rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #2563EB; border: none; border-radius: 10px; box-shadow: 0 4px 12px rgba(37,99,235,0.25);" onclick="handleMaintenanceMasterToggle()">
+                <i class="bi bi-power"></i> <span id="maintToggleBtnText">Activate Maintenance Mode</span>
+              </button>
+              <p id="maintToggleHint" style="font-size: 0.72rem; color: #78350F; text-align: center; margin: 0.35rem 0 0 0;">
+                Clicking will ask for confirmation before switching downtime.
+              </p>
+            </div>
+
+            <!-- Schedule Inputs Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" for="maintStartTimeInput" style="font-size: 0.74rem; font-weight: 600; color: #78350F; margin-bottom: 0.2rem;">
+                  <i class="bi bi-clock"></i> Start Time (IST)
+                </label>
+                <input type="text" id="maintStartTimeInput" class="form-input" style="font-size: 0.8rem; padding: 0.4rem 0.6rem; background: #FFFFFF; font-family: 'JetBrains Mono', monospace;" placeholder="e.g. 2:00 PM IST">
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" for="maintEndTimeInput" style="font-size: 0.74rem; font-weight: 600; color: #78350F; margin-bottom: 0.2rem;">
+                  <i class="bi bi-clock-history"></i> Expected End Time
+                </label>
+                <input type="text" id="maintEndTimeInput" class="form-input" style="font-size: 0.8rem; padding: 0.4rem 0.6rem; background: #FFFFFF; font-family: 'JetBrains Mono', monospace;" placeholder="e.g. 5:00 PM IST">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label" for="maintDurationInput" style="font-size: 0.74rem; font-weight: 600; color: #78350F; margin-bottom: 0.2rem;">
+                <i class="bi bi-hourglass-split"></i> Est. Duration
+              </label>
+              <input type="text" id="maintDurationInput" class="form-input" style="font-size: 0.8rem; padding: 0.4rem 0.6rem; background: #FFFFFF; font-family: 'JetBrains Mono', monospace;" placeholder="e.g. Approx. 1-2 hours">
+            </div>
+
+            <!-- Public Heading -->
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label" for="maintTitleInput" style="font-size: 0.74rem; font-weight: 600; color: #78350F; margin-bottom: 0.2rem;">
+                Public Downtime Title
+              </label>
+              <input type="text" id="maintTitleInput" class="form-input" style="font-size: 0.8rem; padding: 0.4rem 0.6rem; background: #FFFFFF;" placeholder="e.g. Scheduled System Maintenance &amp; Upgrades">
+            </div>
+
+            <!-- Custom Message Textarea -->
+            <div class="form-group" style="margin: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
+                <label class="form-label" for="maintMessageInput" style="font-size: 0.74rem; font-weight: 600; color: #78350F; margin: 0;">
+                  Public Notice Message
+                </label>
+                <span id="maintCharCounter" style="font-size: 0.7rem; color: #78350F; font-family: 'JetBrains Mono', monospace;">0 / 500</span>
+              </div>
+              <textarea id="maintMessageInput" class="form-input" style="height: 70px; resize: vertical; font-size: 0.78rem; padding: 0.4rem 0.6rem; background: #FFFFFF; line-height: 1.4;" placeholder="Explain what is being updated or fixed..." onkeyup="updateMaintCharCounter()"></textarea>
+            </div>
+
+            <!-- Actions Grid -->
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+              <button class="btn-action" style="flex: 1; justify-content: center; font-size: 0.78rem; padding: 0.5rem; background: #FFFFFF; font-weight: 600;" onclick="saveMaintenanceSettingsOnly()">
+                <i class="bi bi-save"></i> Save Schedule
+              </button>
+              <button class="btn-action" style="flex: 1; justify-content: center; font-size: 0.78rem; padding: 0.5rem; background: #FFFFFF; font-weight: 600;" onclick="openMaintenancePreview()">
+                <i class="bi bi-eye"></i> Preview Screen
+              </button>
+            </div>
+
+            <!-- Audit info footer -->
+            <div style="font-size: 0.72rem; color: #92400E; text-align: center; border-top: 1px dashed #FDE68A; padding-top: 0.4rem;">
+              <span id="maintUpdatedMeta"><i class="bi bi-clock-history"></i> Last updated: Just now</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Google Stitch: Continuous Real-Time Security & Audit Ledger ── -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-symbols-outlined text-primary text-[20px]" style="color: #2563EB;">policy</span>
+                <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 700; color: #0F172A; margin: 0;">
+                  Continuous Real-Time Security &amp; Audit Ledger
+                </h2>
+              </div>
+              <p style="font-size: 0.78rem; color: #64748B; margin: 0.2rem 0 0 0;">
+                Cryptographically signed ingestion telemetry with IP tracing, anomaly detection, and RBAC enforcement.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+              <button class="audit-filter-btn" style="background: #2563EB; color: #FFFFFF; font-size: 0.74rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 9999px; border: none; cursor: pointer;" onclick="filterAudit('all', this)">All Events</button>
+              <button class="audit-filter-btn" style="background: #F1F5F9; color: #334155; font-size: 0.74rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 9999px; border: none; cursor: pointer;" onclick="filterAudit('auth', this)">Auth &amp; Identity</button>
+              <button class="audit-filter-btn" style="background: #F1F5F9; color: #334155; font-size: 0.74rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 9999px; border: none; cursor: pointer;" onclick="filterAudit('submission', this)">Submissions</button>
+              <button class="audit-filter-btn" style="background: #F1F5F9; color: #334155; font-size: 0.74rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 9999px; border: none; cursor: pointer;" onclick="filterAudit('recruiter', this)">Shortlists</button>
+              <button class="audit-filter-btn" style="background: #F1F5F9; color: #334155; font-size: 0.74rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 9999px; border: none; cursor: pointer;" onclick="filterAudit('security', this)">Security Flags</button>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div style="overflow-x: auto; width: 100%;">
+            <table style="width: 100%; text-align: left; border-collapse: collapse; font-size: 0.8rem;">
+              <thead>
+                <tr style="background: #F8FAFC; color: #64748B; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #E2E8F0;">
+                  <th style="padding: 0.75rem 1rem;">Telemetry Event Action</th>
+                  <th style="padding: 0.75rem 1rem;">Principal / Context UID</th>
+                  <th style="padding: 0.75rem 1rem;">Origin IP &amp; CDN Gateway</th>
+                  <th style="padding: 0.75rem 1rem;">Timestamp (IST)</th>
+                  <th style="padding: 0.75rem 1rem; text-align: right;">Verdict / Execution Status</th>
+                </tr>
+              </thead>
+              <tbody style="font-family: 'JetBrains Mono', monospace; font-size: 0.76rem;" id="audit-table-body">
+                <!-- Row 1 -->
+                <tr class="audit-row" data-category="auth" style="border-bottom: 1px solid #F1F5F9;">
+                  <td style="padding: 0.75rem 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <span style="width: 6px; height: 6px; border-radius: 50%; background: #10B981;"></span>
+                      <strong style="color: #0F172A; font-family: 'Inter', sans-serif;">Google OAuth + WhatsApp OTP Verified</strong>
+                    </div>
+                  </td>
+                  <td style="padding: 0.75rem 1rem; color: #334155;">Aarav Sharma <span style="background: #EFF6FF; color: #2563EB; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 600;">#IITB-26-409</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">103.21.124.82 <span style="color: #94A3B8;">(Cloudflare BOM)</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">2 mins ago <span style="color: #94A3B8;">14:32:04 IST</span></td>
+                  <td style="padding: 0.75rem 1rem; text-align: right;">
+                    <span style="background: #ECFDF5; color: #047857; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem; border: 1px solid #A7F3D0;">
+                      ✓ 2FA Passed
+                    </span>
+                  </td>
+                </tr>
+                <!-- Row 2 -->
+                <tr class="audit-row" data-category="submission" style="border-bottom: 1px solid #F1F5F9;">
+                  <td style="padding: 0.75rem 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <span style="width: 6px; height: 6px; border-radius: 50%; background: #2563EB;"></span>
+                      <strong style="color: #0F172A; font-family: 'Inter', sans-serif;">Collegiate Week 4 Assignment Submitted</strong>
+                    </div>
+                  </td>
+                  <td style="padding: 0.75rem 1rem; color: #334155;">Priya Nandakumar <span style="background: #EFF6FF; color: #2563EB; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 600;">#COEP-26-118</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">49.37.192.14 <span style="color: #94A3B8;">(Jio Fiber Pune)</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">8 mins ago <span style="color: #94A3B8;">14:26:18 IST</span></td>
+                  <td style="padding: 0.75rem 1rem; text-align: right;">
+                    <span style="background: #ECFDF5; color: #047857; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem; border: 1px solid #A7F3D0;">
+                      ✓ MD5 Signed #a912f
+                    </span>
+                  </td>
+                </tr>
+                <!-- Row 3 -->
+                <tr class="audit-row" data-category="recruiter" style="border-bottom: 1px solid #F1F5F9;">
+                  <td style="padding: 0.75rem 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <span style="width: 6px; height: 6px; border-radius: 50%; background: #2563EB;"></span>
+                      <strong style="color: #0F172A; font-family: 'Inter', sans-serif;">Recruiter Candidate Shortlisted</strong>
+                    </div>
+                  </td>
+                  <td style="padding: 0.75rem 1rem; color: #334155;">Devina Sen <span style="background: #F1F5F9; color: #64748B; padding: 0.1rem 0.35rem; border-radius: 4px;">Razorpay Talent OS</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">152.58.21.90 <span style="color: #94A3B8;">(BLR HQ)</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">14 mins ago <span style="color: #94A3B8;">14:20:55 IST</span></td>
+                  <td style="padding: 0.75rem 1rem; text-align: right;">
+                    <span style="background: #EFF6FF; color: #2563EB; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem; border: 1px solid #BFDBFE;">
+                      Action Logged
+                    </span>
+                  </td>
+                </tr>
+                <!-- Row 4 -->
+                <tr class="audit-row" data-category="submission" style="border-bottom: 1px solid #F1F5F9;">
+                  <td style="padding: 0.75rem 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <span style="width: 6px; height: 6px; border-radius: 50%; background: #10B981;"></span>
+                      <strong style="color: #0F172A; font-family: 'Inter', sans-serif;">ATS LaTeX Resume Compiled</strong>
+                    </div>
+                  </td>
+                  <td style="padding: 0.75rem 1rem; color: #334155;">Rohan Verma <span style="background: #EFF6FF; color: #2563EB; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 600;">#BITS-26-881</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">115.112.44.102 <span style="color: #94A3B8;">(Airtel HYD)</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">22 mins ago <span style="color: #94A3B8;">14:12:40 IST</span></td>
+                  <td style="padding: 0.75rem 1rem; text-align: right;">
+                    <span style="background: #ECFDF5; color: #047857; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem; border: 1px solid #A7F3D0;">
+                      200 OK · PDF Ready
+                    </span>
+                  </td>
+                </tr>
+                <!-- Row 5 -->
+                <tr class="audit-row" data-category="security">
+                  <td style="padding: 0.75rem 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span>
+                      <strong style="color: #DC2626; font-family: 'Inter', sans-serif;">Rate Limit Exceeded (Anti-Abuse Engine)</strong>
+                    </div>
+                  </td>
+                  <td style="padding: 0.75rem 1rem; color: #DC2626;">Anonymous Scraper <span style="background: #FEF2F2; color: #DC2626; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 700;">WAF-TRIP</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #DC2626;">194.26.29.133 <span style="color: #94A3B8;">(TOR Exit Node)</span></td>
+                  <td style="padding: 0.75rem 1rem; color: #64748B;">31 mins ago <span style="color: #94A3B8;">14:03:12 IST</span></td>
+                  <td style="padding: 0.75rem 1rem; text-align: right;">
+                    <span style="background: #FEF2F2; color: #DC2626; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem; border: 1px solid #FECACA;">
+                      429 Blocked
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Ledger Footer Integrity Bar -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-top: 1rem; margin-top: 0.5rem; border-top: 1px solid #F1F5F9; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #64748B;">
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <i class="bi bi-shield-check" style="color: #059669;"></i>
+              <span>Showing 5 of 1,429 security audit events · SHA-256 Tamper-Proof Audit Trail Active</span>
+            </div>
+            <div style="color: #334155;">
+              <span style="color: #2563EB; font-weight: 700;">Ledger Block:</span> #894,119-IST
+            </div>
+          </div>
+        </div>
+
+        <script>
+          function handleDumpDownload() {
+            const ts = new Date().toISOString().replace(/[:.]/g, '-');
+            alert('Generating signed forensic snapshot (telemetry-dump-' + ts + '.json.enc)... Initiated.');
+          }
+
+          function filterAudit(cat, btn) {
+            document.querySelectorAll('.audit-filter-btn').forEach(b => {
+              b.style.background = '#F1F5F9';
+              b.style.color = '#334155';
+            });
+            btn.style.background = '#2563EB';
+            btn.style.color = '#FFFFFF';
+
+            const rows = document.querySelectorAll('.audit-row');
+            rows.forEach(row => {
+              if (cat === 'all' || row.getAttribute('data-category') === cat) {
+                row.style.display = '';
+              } else {
+                row.style.display = 'none';
+              }
+            });
+          }
+        </script>
+      </section>
+
+      <!-- ── VIEW: Voice Support Cockpit (Plan 47) ─────────────── -->
+      <section id="view-calls" class="content-view">
+        <div class="panel">
+          <div class="panel-header" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 class="panel-title">Voice Support Cockpit &amp; Call Telemetry</h3>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+                Real-time browser call sessions, dual-engine AI transcripts, audio recording playback, and automated WhatsApp ticket escalations.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <span class="badge badge-emerald"><i class="bi bi-broadcast me-1"></i>Groq LPU Active</span>
+              <button class="btn-action" onclick="loadCallLogs(1)"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Grid -->
+          <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+            <div class="kpi-card accent-cyan">
+              <div class="kpi-header">
+                <div class="kpi-label-group">
+                  <span class="kpi-label">Total Voice Calls</span>
+                  <span class="kpi-subtext">All browser sessions</span>
+                </div>
+                <div class="kpi-icon-box cyan"><i class="bi bi-headset"></i></div>
+              </div>
+              <div class="kpi-metric-row">
+                <span class="kpi-metric" id="kpiTotalVoiceCalls">0</span>
+              </div>
+            </div>
+
+            <div class="kpi-card accent-rose">
+              <div class="kpi-header">
+                <div class="kpi-label-group">
+                  <span class="kpi-label">Ticket Escalated Rate</span>
+                  <span class="kpi-subtext">Sent to WhatsApp lead</span>
+                </div>
+                <div class="kpi-icon-box rose"><i class="bi bi-exclamation-triangle-fill"></i></div>
+              </div>
+              <div class="kpi-metric-row">
+                <span class="kpi-metric" id="kpiVoiceEscalatedRate">0%</span>
+              </div>
+            </div>
+
+            <div class="kpi-card accent-emerald">
+              <div class="kpi-header">
+                <div class="kpi-label-group">
+                  <span class="kpi-label">Average Call Duration</span>
+                  <span class="kpi-subtext">Session resolution length</span>
+                </div>
+                <div class="kpi-icon-box emerald"><i class="bi bi-clock-history"></i></div>
+              </div>
+              <div class="kpi-metric-row">
+                <span class="kpi-metric" id="kpiVoiceAvgDuration">0s</span>
+              </div>
+            </div>
+
+            <div class="kpi-card accent-indigo">
+              <div class="kpi-header">
+                <div class="kpi-label-group">
+                  <span class="kpi-label">AI Speech Engine</span>
+                  <span class="kpi-subtext">Sub-300ms SLA</span>
+                </div>
+                <div class="kpi-icon-box indigo"><i class="bi bi-cpu-fill"></i></div>
+              </div>
+              <div class="kpi-metric-row">
+                <span class="kpi-metric" style="font-size: 1.25rem;">Groq + Gemini</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Filters Bar -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; background: var(--bg-surface); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 1.25rem;">
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="callsSearchInput">Search Calls</label>
+              <input type="text" id="callsSearchInput" class="form-input" placeholder="Student, email, phone, or ticket ID..." onkeyup="if(event.key==='Enter') loadCallLogs(1)" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;" for="callsStatusFilter">Call Status</label>
+              <select id="callsStatusFilter" class="form-input" onchange="loadCallLogs(1)">
+                <option value="">All Call Statuses</option>
+                <option value="RESOLVED">Resolved by AI</option>
+                <option value="ESCALATED_TICKET">Ticket Escalated</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>WhatsApp Phone</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Ticket ID</th>
+                  <th>Recording</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="callsTableBody">
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">Click Refresh or switch views to load calls.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="callsPagination"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ── MODAL: Call Transcript Inspector ───────────────────────── -->
+  <div id="callTranscriptModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 class="modal-title" id="callTranscriptModalTitle">Call Transcript</h3>
+        <button class="btn-modal-close" onclick="closeCallTranscriptModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="callTranscriptModalBody">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeCallTranscriptModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 1: Student Dossier Modal ───────────────────────── -->
+  <div id="userDossierModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 class="modal-title">Student Dossier & Telemetry</h3>
+        <button class="btn-modal-close" onclick="closeModal('userDossierModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="userDossierContent">
+        <!-- Rendered dynamically via renderUserDossier() -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('userDossierModal')">Close Dossier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 2: Recruiter Rejection Modal ───────────────────── -->
+  <div id="recruiterRejectModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Reject Recruiter Application</h3>
+        <button class="btn-modal-close" onclick="closeModal('recruiterRejectModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rejectRecruiterId">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Please state the specific reason for rejecting this recruiter's corporate credentials. This reason will be recorded in the audit trail.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="rejectReasonInput">Rejection Reason</label>
+          <textarea id="rejectReasonInput" class="form-input" style="height: 100px; resize: vertical;" placeholder="e.g. Official corporate domain verification failed; CIN number unverified."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('recruiterRejectModal')">Cancel</button>
+        <button class="btn-danger" onclick="submitRecruiterReject()">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 3: Hard Delete User Modal (SUPER_ADMIN) ───────── -->
+  <div id="userHardDeleteModal" class="modal-overlay">
+    <div class="modal-dialog modal-destructive">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--danger);"><i class="bi bi-exclamation-triangle-fill"></i> Permanent Hard Delete</h3>
+        <button class="btn-modal-close" onclick="closeModal('userHardDeleteModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="hardDeleteUserId">
+        <input type="hidden" id="hardDeleteTargetEmail">
+        <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.85rem; line-height: 1.5;">
+          <strong style="color: var(--danger);">DANGER:</strong> This action is completely permanent and irreversibly purges this user, their roadmaps, milestones, and assessment history from the database.
+        </p>
+        <div style="background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.2); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.15rem;">
+          <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--danger); font-weight: 600; margin-bottom: 0.4rem;">Target Account Verification</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+            <code id="hardDeleteEmailDisplay" style="color: var(--text); font-family: var(--font-mono); font-size: 0.85rem; word-break: break-all;"></code>
+            <button type="button" class="btn-secondary" style="font-size: 0.75rem; padding: 0.25rem 0.65rem; min-height: 28px; white-space: nowrap;" onclick="autofillHardDeleteConfirmation()"><i class="bi bi-input-cursor-text"></i> Auto Fill</button>
+          </div>
+        </div>
+        <div class="form-group" style="width: 100%; margin-bottom: 0.25rem;">
+          <label class="form-label" for="hardDeleteConfirmationInput" style="font-size: 12px; margin-bottom: 0.4rem; display: block; color: var(--text-dim);">Type or fill target email to confirm erasure:</label>
+          <input type="text" id="hardDeleteConfirmationInput" class="form-input" placeholder="Type target account email to confirm" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" style="width: 100%; box-sizing: border-box; font-family: var(--font-mono); font-size: 13px;">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('userHardDeleteModal')">Cancel</button>
+        <button class="btn-danger" onclick="submitHardDeleteUser()">Confirm Permanent Erasure</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 4: Forced Password Change Modal ────────────────── -->
+  <div id="forcedPasswordModal" class="modal-overlay" style="z-index: 200;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Initial Password Change Required</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Your account was provisioned with a temporary password. You must set a permanent secure password before accessing administrative tools.
+        </p>
+        <div id="forcedPasswordError" class="alert-box alert-error" style="display: none;"></div>
+        <div class="form-group">
+          <label class="form-label" for="forcedOldPass">Current Password</label>
+          <div style="position: relative;">
+            <input type="password" id="forcedOldPass" class="form-input" placeholder="••••••••••••" required autocomplete="current-password" style="padding-right: 2.75rem;">
+            <button type="button" onclick="togglePasswordVisibility('forcedOldPass', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-dim); cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; z-index: 5;">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="forcedNewPass">New Password (min 10 characters)</label>
+          <div style="position: relative;">
+            <input type="password" id="forcedNewPass" class="form-input" placeholder="At least 10 characters" required minlength="10" autocomplete="new-password" style="padding-right: 2.75rem;">
+            <button type="button" onclick="togglePasswordVisibility('forcedNewPass', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-dim); cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; z-index: 5;">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="forcedConfirmPass">Confirm New Password</label>
+          <div style="position: relative;">
+            <input type="password" id="forcedConfirmPass" class="form-input" placeholder="Confirm new password" required minlength="10" autocomplete="new-password" style="padding-right: 2.75rem;">
+            <button type="button" onclick="togglePasswordVisibility('forcedConfirmPass', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-dim); cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; z-index: 5;">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="submitForcedPasswordChange()">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 5: Passport Cryptographic Dossier ─────────────── -->
+  <div id="passportDossierModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 class="modal-title">Skill Passport Ledger Dossier</h3>
+        <button class="btn-modal-close" onclick="closeModal('passportDossierModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="passportDossierBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('passportDossierModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 6: Revoke Skill Passport ──────────────────────── -->
+  <div id="passportRevokeModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-rose);"><i class="bi bi-shield-x"></i> Revoke Candidate Skill Passport</h3>
+        <button class="btn-modal-close" onclick="closeModal('passportRevokeModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="revokePassportStudentId">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Revoking the Skill Passport for <strong id="revokePassportStudentNameDisplay" style="color: var(--text-primary);"></strong> will cause public verification URLs and QR scans to immediately return a <strong>"REVOKED"</strong> status banner.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="revokePassportReasonInput">Revocation Justification</label>
+          <textarea id="revokePassportReasonInput" class="form-input" style="height: 90px; resize: vertical;" placeholder="e.g. Tampered test telemetry; unauthorized assessment proctoring breach."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('passportRevokeModal')">Cancel</button>
+        <button class="btn-danger" onclick="submitRevokePassport()">Confirm Revocation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 7: Reinstate Skill Passport (SUPER_ADMIN) ─────── -->
+  <div id="passportReinstateModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-emerald);"><i class="bi bi-shield-check"></i> Reinstate Skill Passport</h3>
+        <button class="btn-modal-close" onclick="closeModal('passportReinstateModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="reinstatePassportStudentId">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Reinstating credential for <strong id="reinstatePassportStudentNameDisplay" style="color: var(--text-primary);"></strong> will restore full "VERIFIED" status and clear public alerts.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="reinstatePassportReasonInput">Reinstatement Notes (Optional)</label>
+          <input type="text" id="reinstatePassportReasonInput" class="form-input" placeholder="e.g. Candidate submitted appeal; re-evaluation passed.">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('passportReinstateModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitReinstatePassport()">Confirm Reinstatement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 8: Add Video Masterclass ──────────────────────── -->
+  <div id="addVideoModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Curated Masterclass</h3>
+        <button class="btn-modal-close" onclick="closeModal('addVideoModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="addVideoSkill">Target Skill Competency</label>
+          <input type="text" id="addVideoSkill" class="form-input" placeholder="e.g. react, python, docker, machine-learning" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addVideoUrl">YouTube Video URL</label>
+          <input type="url" id="addVideoUrl" class="form-input" placeholder="https://www.youtube.com/watch?v=..." required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addVideoTitle">Masterclass Title</label>
+          <input type="text" id="addVideoTitle" class="form-input" placeholder="e.g. Full React 2026 Developer Bootcamp" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addVideoChannel">Channel / Educator</label>
+          <input type="text" id="addVideoChannel" class="form-input" placeholder="e.g. freeCodeCamp.org" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="addVideoDuration">Duration Tier</label>
+            <select id="addVideoDuration" class="form-input">
+              <option value="short">Short (&lt; 30 min)</option>
+              <option value="medium" selected>Medium (30-120 min)</option>
+              <option value="long">Long (Full Course)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addVideoLanguage">Language</label>
+            <select id="addVideoLanguage" class="form-input">
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Bilingual">Bilingual</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addVideoInstructor">Instructor Name (Optional)</label>
+          <input type="text" id="addVideoInstructor" class="form-input" placeholder="e.g. Maximilian Schwarzmüller">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addVideoModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitAddVideo()">Save Masterclass</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 9: Delete Video Modal ─────────────────────────── -->
+  <div id="deleteVideoModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--accent-rose);">Remove Masterclass</h3>
+        <button class="btn-modal-close" onclick="closeModal('deleteVideoModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="deleteVideoSkillName">
+        <input type="hidden" id="deleteVideoId">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Are you sure you want to disable or remove <strong id="deleteVideoTitleDisplay" style="color: var(--text-primary);"></strong> from the Focus Video Chamber?
+        </p>
+        <div style="margin-top: 1rem;">
+          <label style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="checkbox" id="deleteVideoPermanentCheckbox"> Permanently purge record (SUPER_ADMIN only)
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('deleteVideoModal')">Cancel</button>
+        <button class="btn-danger" onclick="submitDeleteVideo()">Confirm Removal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 10: Add Employer Modal ────────────────────────── -->
+  <div id="addEmployerModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Industrial Radar Employer</h3>
+        <button class="btn-modal-close" onclick="closeModal('addEmployerModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="addEmpName">Company Name</label>
+            <input type="text" id="addEmpName" class="form-input" placeholder="e.g. Crompton Greaves Consumer Electricals" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpCluster">Industrial Cluster</label>
+            <input type="text" id="addEmpCluster" class="form-input" placeholder="e.g. MIDC Jalgaon Phase II" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpCity">City</label>
+            <input type="text" id="addEmpCity" class="form-input" placeholder="e.g. Jalgaon" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpState">State</label>
+            <input type="text" id="addEmpState" class="form-input" value="Maharashtra" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpLat">Latitude (-90 to 90)</label>
+            <input type="number" step="0.0001" id="addEmpLat" class="form-input" placeholder="21.0123" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpLng">Longitude (-180 to 180)</label>
+            <input type="number" step="0.0001" id="addEmpLng" class="form-input" placeholder="75.5678" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpClusterGroup">Regional Corridor</label>
+            <select id="addEmpClusterGroup" class="form-input">
+              <option value="khandesh">Khandesh (Jalgaon & Bhusawal)</option>
+              <option value="marathwada">Marathwada & Nashik</option>
+              <option value="pune_mumbai">Pune & Mumbai</option>
+              <option value="bengaluru">Bengaluru Hub</option>
+              <option value="ncr">NCR (Delhi, Gurgaon, Noida)</option>
+              <option value="hyderabad">Hyderabad Cyberabad</option>
+              <option value="gujarat">Gujarat Corridor</option>
+              <option value="pan_india">Pan-India Network</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addEmpOpenings">Active Openings Count</label>
+            <input type="number" id="addEmpOpenings" class="form-input" value="5" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addEmpIndustry">Industry Sector & Operations</label>
+          <input type="text" id="addEmpIndustry" class="form-input" placeholder="e.g. Precision Electrical Appliances & Automation" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addEmpWebsite">Website URL</label>
+          <input type="url" id="addEmpWebsite" class="form-input" placeholder="https://www.company.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addEmpRoles">Top Roles (Comma-separated)</label>
+          <input type="text" id="addEmpRoles" class="form-input" placeholder="Embedded Firmware Trainee, PLC Technician, QA Inspector">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addEmpSkills">Required Skills (Comma-separated)</label>
+          <input type="text" id="addEmpSkills" class="form-input" placeholder="C++, PLC Siemens, Circuit Design, Testing">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addEmployerModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitAddEmployer()">Save Employer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 11: Edit Employer Modal ───────────────────────── -->
+  <div id="editEmployerModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Industrial Radar Employer</h3>
+        <button class="btn-modal-close" onclick="closeModal('editEmployerModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editEmpId">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label" for="editEmpName">Company Name</label>
+            <input type="text" id="editEmpName" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpCluster">Industrial Cluster</label>
+            <input type="text" id="editEmpCluster" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpCity">City</label>
+            <input type="text" id="editEmpCity" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpState">State</label>
+            <input type="text" id="editEmpState" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpLat">Latitude</label>
+            <input type="number" step="0.0001" id="editEmpLat" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpLng">Longitude</label>
+            <input type="number" step="0.0001" id="editEmpLng" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpClusterGroup">Regional Corridor</label>
+            <select id="editEmpClusterGroup" class="form-input">
+              <option value="khandesh">Khandesh (Jalgaon & Bhusawal)</option>
+              <option value="marathwada">Marathwada & Nashik</option>
+              <option value="pune_mumbai">Pune & Mumbai</option>
+              <option value="bengaluru">Bengaluru Hub</option>
+              <option value="ncr">NCR (Delhi, Gurgaon, Noida)</option>
+              <option value="hyderabad">Hyderabad Cyberabad</option>
+              <option value="gujarat">Gujarat Corridor</option>
+              <option value="pan_india">Pan-India Network</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEmpOpenings">Openings Count</label>
+            <input type="number" id="editEmpOpenings" class="form-input" min="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editEmpIndustry">Industry Sector</label>
+          <input type="text" id="editEmpIndustry" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editEmpWebsite">Website</label>
+          <input type="url" id="editEmpWebsite" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editEmpRoles">Top Roles</label>
+          <input type="text" id="editEmpRoles" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editEmpSkills">Required Skills</label>
+          <input type="text" id="editEmpSkills" class="form-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('editEmployerModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitEditEmployer()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 12: Roadmap Detail Modal ──────────────────────── -->
+  <div id="roadmapDetailModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 class="modal-title">Roadmap Curriculum & Milestone Tasks</h3>
+        <button class="btn-modal-close" onclick="closeModal('roadmapDetailModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="roadmapDetailBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('roadmapDetailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 13: Update Roadmap Status Modal ────────────────── -->
+  <div id="updateRoadmapStatusModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Update Roadmap Lifecycle Status</h3>
+        <button class="btn-modal-close" onclick="closeModal('updateRoadmapStatusModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="updateRoadmapId">
+        <div class="form-group">
+          <label class="form-label" for="updateRoadmapStatusSelect">Status</label>
+          <select id="updateRoadmapStatusSelect" class="form-input">
+            <option value="active">Active (Ongoing)</option>
+            <option value="paused">Paused</option>
+            <option value="completed">Completed</option>
+            <option value="flagged">Flagged for Audit</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="updateRoadmapReasonInput">Flag / Status Reason (Optional)</label>
+          <input type="text" id="updateRoadmapReasonInput" class="form-input" placeholder="e.g. Assessment strikes review pending">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('updateRoadmapStatusModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitUpdateRoadmapStatus()">Save Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 14: Audit Record Details Modal ─────────────────── -->
+  <!-- ── MODAL: Assignment Side-by-Side Review Cockpit ── -->
+  <div id="assignmentReviewModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 1200px; width: 95vw;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="bi bi-file-earmark-diff-fill" style="color: var(--accent-indigo);"></i> Collegiate Assignment Inspection & Review Cockpit</h3>
+        <button class="modal-close" onclick="closeModal('assignmentReviewModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="assignmentReviewModalContent">
+        <!-- Injected dynamically by assignmentsView.js -->
+      </div>
+    </div>
+  </div>
+
+  <div id="auditDetailsModal" class="modal-overlay">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <h3 id="auditDetailsTitle" class="modal-title">Audit Record Details</h3>
+        <button class="btn-modal-close" onclick="closeModal('auditDetailsModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="auditDetailsContent">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('auditDetailsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL 15: Create Administrator Modal (SUPER_ADMIN) ──── -->
+  <div id="createAdminModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Provision Administrator Account</h3>
+        <button class="btn-modal-close" onclick="closeModal('createAdminModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="createAdminError" class="alert-box alert-error"></div>
+
+        <div id="createAdminFormBox">
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            A cryptographically secure one-time temporary password will be generated. The user will be required to choose a new password on their first login.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="newAdminName">Full Name</label>
+            <input type="text" id="newAdminName" class="form-input" placeholder="e.g. Maya Deshmukh" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newAdminEmail">Corporate Email Address</label>
+            <input type="email" id="newAdminEmail" class="form-input" placeholder="e.g. maya@disheera.site" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newAdminRole">Assigned Access Role</label>
+            <select id="newAdminRole" class="form-input">
+              <option value="MODERATOR">MODERATOR (Read-only + Dry-run Simulation)</option>
+              <option value="ADMIN" selected>ADMIN (Full Operational Mutations)</option>
+              <option value="SUPER_ADMIN">SUPER_ADMIN (Personnel & System Control)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="createAdminSuccessBox" style="display: none;">
+          <div class="alert-box alert-success" style="display: block; margin-bottom: 1rem;">
+            <strong>Administrator Account Provisioned!</strong>
+            <div id="tempAdminSummary" style="margin-top: 0.25rem; font-size: 0.82rem;"></div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--accent-amber); font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <i class="bi bi-shield-lock-fill"></i> IMPORTANT: One-Time Temporary Password
+          </p>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Copy this temporary password and provide it securely to the administrator. It will NEVER be stored in plain text or shown again.
+          </p>
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <input type="text" id="tempPasswordDisplay" class="form-input" style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-emerald);" readonly>
+            <button class="btn-action" onclick="copyTemporaryPassword()"><i class="bi bi-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('createAdminModal')">Close</button>
+        <button id="btnCreateAdminSubmit" class="btn-primary" onclick="submitCreateAdmin()">Generate & Provision</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- ── MODAL: Platform Maintenance Mode Screen Preview ── -->
+  <div id="maintenancePreviewModal" class="modal-overlay">
+    <div class="modal-dialog modal-large" style="max-width: 680px;">
+      <div class="modal-header" style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div style="width: 28px; height: 28px; border-radius: 6px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+            <i class="bi bi-eye-fill"></i>
+          </div>
+          <h3 class="modal-title" style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0;">Public Maintenance Downtime Preview</h3>
+        </div>
+        <button class="btn-modal-close" onclick="closeModal('maintenancePreviewModal')">&times;</button>
+      </div>
+
+      <div class="modal-body" style="background: #f8fafc; padding: 1.75rem;">
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 10px 25px -5px rgba(15,23,42,0.08); padding: 2rem 1.75rem; text-align: center;">
+          <!-- Logo -->
+          <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: #2563eb; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800; font-size: 1.3rem;">
+              D
+            </div>
+            <span style="font-size: 1.2rem; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">Disheera</span>
+          </div>
+
+          <!-- Pulsing Maintenance Badge -->
+          <div style="display: inline-flex; align-items: center; gap: 0.45rem; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.78rem; font-weight: 600; margin-bottom: 1rem;">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></span>
+            Scheduled Maintenance in Progress
+          </div>
+
+          <!-- Title -->
+          <h2 id="prevMaintTitle" style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin: 0 0 0.75rem 0; letter-spacing: -0.5px;">
+            Platform Scheduled Maintenance
+          </h2>
+
+          <!-- Message -->
+          <p id="prevMaintMessage" style="font-size: 0.92rem; color: #475569; line-height: 1.6; max-width: 520px; margin: 0 auto 1.5rem auto;">
+            We are currently performing routine upgrades, performance tuning, and bug fixing. We will be back online shortly.
+          </p>
+
+          <!-- Time Window Container -->
+          <div id="prevMaintScheduleBox" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="display: flex; flex-direction: column; align-items: center;">
+              <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #64748b; letter-spacing: 0.5px;">Window</span>
+              <span id="prevMaintTimeWindow" style="font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-top: 0.2rem;">2:00 PM - 4:00 PM IST</span>
+            </div>
+            <div style="width: 1px; background: #e2e8f0;"></div>
+            <div style="display: flex; flex-direction: column; align-items: center;">
+              <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #64748b; letter-spacing: 0.5px;">Duration</span>
+              <span id="prevMaintDuration" style="font-size: 0.9rem; font-weight: 700; color: #2563eb; margin-top: 0.2rem;">Approx. 1-2 hours</span>
+            </div>
+          </div>
+
+          <!-- Data Safety & Auto Refresh Pill -->
+          <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.76rem; font-weight: 600; padding: 0.3rem 0.65rem; border-radius: 6px;">
+              <i class="bi bi-shield-check"></i> Student Progress & Data 100% Safe
+            </span>
+            <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 0.76rem; font-weight: 600; padding: 0.3rem 0.65rem; border-radius: 6px;">
+              <i class="bi bi-arrow-repeat"></i> Auto-reloading every 20s
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.8rem; color: #64748b;">
+          This is an exact interactive preview of what visitors see.
+        </span>
+        <button class="btn-secondary" onclick="closeModal('maintenancePreviewModal')">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin-api.js"></script>
+  <script src="js/admin-auth.js"></script>
+  <script src="js/modules/passportsView.js"></script>
+  <script src="js/modules/contentView.js"></script>
+  <script src="js/modules/radarView.js"></script>
+  <script src="js/modules/roadmapsView.js"></script>
+  <script src="js/modules/auditView.js"></script>
+  <script src="js/modules/adminsView.js"></script>
+  <script src="js/modules/alertsView.js"></script>
+  <script src="js/modules/systemView.js"></script>
+  <script src="js/modules/pilotDashboardView.js"></script>
+  <script src="js/modules/callsView.js"></script>
+  <script>
+    // ── Application State ──────────────────────────────────────────
+    let activeView = 'dashboard';
+    let userCurrentPage = 1;
+    let userTotalPages = 1;
+    let recruiterCurrentPage = 1;
+    let recruiterTotalPages = 1;
+    let userSearchTimeout = null;
+    let recruiterSearchTimeout = null;
+
+    // ── Lifecycle Initialization ─────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Authenticate admin session
+      const admin = await initAdminAuthSession();
+      if (!admin || admin.mustChangePassword) return;
+
+      // 2. Load initial dashboard data (only if password change is not required)
+      loadDashboardStats();
+    });
+
+    // ── View Switching ───────────────────────────────────────────
+    function switchView(viewName) {
+      activeView = viewName;
+
+      // Update sidebar nav highlights
+      document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(`'${viewName}'`)) {
+          link.classList.add('active');
+        }
+      });
+
+      // Update content panels
+      document.querySelectorAll('.content-view').forEach(view => view.classList.remove('active'));
+      const activeEl = document.getElementById(`view-${viewName}`);
+      if (activeEl) activeEl.classList.add('active');
+
+      // Update heading text and load view data
+      const heading = document.getElementById('pageHeading');
+      if (viewName === 'dashboard') {
+        heading.textContent = 'Executive Overview';
+        loadDashboardStats();
+      } else if (viewName === 'users') {
+        heading.textContent = 'User & Student Directory';
+        loadUsers(userCurrentPage);
+      } else if (viewName === 'recruiters') {
+        heading.textContent = 'Corporate Recruiter Vetting';
+        loadRecruiters(recruiterCurrentPage);
+      } else if (viewName === 'passports') {
+        heading.textContent = 'Skill Passport Cryptographic Ledger';
+        if (typeof loadPassports === 'function') loadPassports(1);
+      } else if (viewName === 'content') {
+        heading.textContent = 'Curated Video Masterclasses';
+        if (typeof loadVideos === 'function') loadVideos(1);
+      } else if (viewName === 'radar') {
+        heading.textContent = 'Industrial Proximity Radar Hubs';
+        if (typeof loadEmployers === 'function') loadEmployers(1);
+      } else if (viewName === 'roadmaps') {
+        heading.textContent = 'Roadmap Progression & Telemetry';
+        if (typeof loadRoadmaps === 'function') loadRoadmaps(1);
+        if (typeof loadAnomalies === 'function') loadAnomalies();
+      } else if (viewName === 'assignments') {
+        heading.textContent = 'Collegiate Weekly Assignments Cockpit';
+        if (typeof loadAdminAssignments === 'function') loadAdminAssignments(1);
+      } else if (viewName === 'pilot') {
+        heading.textContent = 'GHRCEM Pilot Cohort Telemetry & Placement Roster';
+        if (typeof loadPilotCohort === 'function') loadPilotCohort();
+      } else if (viewName === 'calls') {
+        heading.textContent = 'Voice Support Cockpit & Call Telemetry';
+        if (typeof loadCallLogs === 'function') loadCallLogs(1);
+      } else if (viewName === 'audit') {
+        heading.textContent = 'Audit Logs & Security History';
+        if (typeof loadAuditActionsFilter === 'function') loadAuditActionsFilter();
+        if (typeof loadAuditLogs === 'function') loadAuditLogs(1);
+      } else if (viewName === 'admins') {
+        heading.textContent = 'Administrative Personnel & RBAC';
+        if (typeof loadAdmins === 'function') loadAdmins();
+      } else if (viewName === 'alerts') {
+        heading.textContent = 'WhatsApp & Multi-Channel Broadcast Center';
+        if (typeof refreshAlertRecipientCount === 'function') refreshAlertRecipientCount();
+        if (typeof loadAlertHistory === 'function') loadAlertHistory();
+      } else if (viewName === 'system') {
+        heading.textContent = 'System Telemetry & Operational Health';
+        if (typeof loadSystemHealth === 'function') loadSystemHealth();
+      }
+    }
+
+    function refreshCurrentView() {
+      switchView(activeView);
+      showToast('Data refreshed.', 'info');
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.remove('active');
+    }
+
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+
+    let hasAnimatedKpi = false;
+    function animateKpiValue(id, target, duration = 600) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const finalVal = parseInt(target, 10) || 0;
+      if (!hasAnimatedKpi && finalVal > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const start = performance.now();
+        function update(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(ease * finalVal).toLocaleString();
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            el.textContent = finalVal.toLocaleString();
+          }
+        }
+        requestAnimationFrame(update);
+      } else {
+        el.textContent = finalVal.toLocaleString();
+      }
+    }
+
+    // ── Dashboard Overview ───────────────────────────────────────
+    async function loadDashboardStats() {
+      try {
+        const res = await adminFetch('/api/admin/dashboard/stats');
+        if (res.success && res.stats) {
+          window.adminCachedStats = res.stats;
+          const s = res.stats;
+          animateKpiValue('kpiTotalUsers', s.totalUsers || 0);
+          animateKpiValue('kpiDailySignups', s.dailySignups || 0);
+          animateKpiValue('kpiActiveRoadmaps', s.activeRoadmaps || 0);
+          animateKpiValue('kpiTotalRecruiters', s.totalRecruiters || 0);
+          animateKpiValue('kpiPendingRecruiters', s.pendingRecruiters || 0);
+          animateKpiValue('kpiJobOpenings', s.totalJobOpenings || 0);
+          animateKpiValue('kpiTotalAttempts', s.totalAttempts || 0);
+          hasAnimatedKpi = true;
+
+          if (res.systemHealth) {
+            document.getElementById('kpiSystemDetails').textContent = 
+              `Uptime: ${Math.floor(res.systemHealth.uptimeSeconds / 60)}m · RAM: ${res.systemHealth.memoryRssMb}MB`;
+          }
+
+          // Render recent audit logs
+          renderRecentAuditLogs(res.recentActivity || []);
+        }
+      } catch (error) {
+        showToast(error.message || 'Failed to load stats', 'error');
+      }
+    }
+
+    function renderRecentAuditLogs(logs) {
+      const tbody = document.getElementById('recentAuditTableBody');
+      if (!tbody) return;
+
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2.5rem;"><i class="bi bi-inbox" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem; opacity: 0.4;"></i>No recent administrative activity recorded.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => {
+        const adminEmail = l.adminEmail || 'admin';
+        const adminName = adminEmail.split('@')[0];
+        const initials = getUserInitials(adminName);
+        const targetId = l.targetId || '—';
+        const shortId = targetId.length > 14 ? (targetId.slice(0, 6) + '...' + targetId.slice(-4)) : targetId;
+        const relTime = getRelativeTime(l.createdAt);
+
+        return `
+          <tr>
+            <td>
+              <div class="audit-time-cell">
+                <span class="audit-date">${escapeHtml(formatDate(l.createdAt))}</span>
+                ${relTime ? `<span class="audit-relative-time">${escapeHtml(relTime)}</span>` : ''}
+              </div>
+            </td>
+            <td>
+              <div class="audit-admin-cell">
+                <div class="audit-admin-avatar">${escapeHtml(initials)}</div>
+                <span class="audit-admin-email" title="${escapeHtml(adminEmail)}">${escapeHtml(adminEmail)}</span>
+              </div>
+            </td>
+            <td>${getActionBadgeHtml(l.action)}</td>
+            <td><span class="badge badge-target-type">${escapeHtml(l.targetType || 'SYSTEM')}</span></td>
+            <td>
+              ${targetId !== '—' ? `
+                <button type="button" class="target-id-pill" onclick="copyTextToClipboard('${escapeHtml(targetId)}', 'Target ID copied to clipboard')" title="Click to copy full ID: ${escapeHtml(targetId)}">
+                  <i class="bi bi-hash"></i>
+                  <span>${escapeHtml(shortId)}</span>
+                  <i class="bi bi-copy copy-icon"></i>
+                </button>
+              ` : `<span style="color: var(--text-muted);">—</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getActionBadgeHtml(action) {
+      const act = String(action || 'UNKNOWN');
+      let icon = 'bi-activity';
+      let badgeClass = 'badge-cyan';
+      let label = act;
+
+      if (act.includes('DELETE')) {
+        icon = 'bi-trash3-fill';
+        badgeClass = 'badge-rose';
+        label = act.replace(/_/g, ' ');
+      } else if (act.includes('SUSPEND') || act.includes('REJECT') || act.includes('REVOKE')) {
+        icon = 'bi-shield-x';
+        badgeClass = 'badge-rose';
+        label = act.replace(/_/g, ' ');
+      } else if (act.includes('APPROVE') || act.includes('UNSUSPEND') || act.includes('REINSTATE')) {
+        icon = 'bi-shield-check';
+        badgeClass = 'badge-emerald';
+        label = act.replace(/_/g, ' ');
+      } else if (act.includes('LOGIN') || act.includes('AUTH')) {
+        icon = 'bi-box-arrow-in-right';
+        badgeClass = 'badge-emerald';
+        label = act.replace(/_/g, ' ');
+      } else if (act.includes('CREATE') || act.includes('POST')) {
+        icon = 'bi-plus-circle-fill';
+        badgeClass = 'badge-indigo';
+        label = act.replace(/_/g, ' ');
+      } else if (act.includes('UPDATE') || act.includes('EDIT')) {
+        icon = 'bi-pencil-square';
+        badgeClass = 'badge-amber';
+        label = act.replace(/_/g, ' ');
+      }
+
+      return `<span class="badge ${badgeClass}"><i class="bi ${icon}"></i> ${escapeHtml(label)}</span>`;
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || 'Copied to clipboard', 'info');
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      try {
+        const temp = document.createElement('input');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg || 'Copied to clipboard', 'info');
+      } catch (err) {
+        showToast('Failed to copy', 'warning');
+      }
+    }
+
+
+    // ── Users Management ─────────────────────────────────────────
+    const avatarPalettes = ['avatar-teal', 'avatar-indigo', 'avatar-purple', 'avatar-amber', 'avatar-rose'];
+    function getUserAvatarClass(idOrName) {
+      let hash = 0;
+      const str = String(idOrName || 'U');
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return avatarPalettes[Math.abs(hash) % avatarPalettes.length];
+    }
+
+    function getUserInitials(name) {
+      if (!name) return 'U';
+      const parts = name.trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return name.slice(0, 2).toUpperCase();
+    }
+
+    function getStreamBadgeHtml(stream) {
+      const s = (stream || 'General').toLowerCase();
+      let icon = 'bi-compass';
+      if (s.includes('eng')) icon = 'bi-code-slash';
+      else if (s.includes('med')) icon = 'bi-heart-pulse-fill';
+      else if (s.includes('comm') || s.includes('biz') || s.includes('manag')) icon = 'bi-graph-up-arrow';
+      else if (s.includes('art') || s.includes('desig')) icon = 'bi-palette-fill';
+      else if (s.includes('sci')) icon = 'bi-radioactive';
+      
+      return `<span class="badge-stream"><i class="bi ${icon}"></i> ${escapeHtml(stream || 'General')}</span>`;
+    }
+
+    function getRelativeTime(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffSec = Math.floor(diffMs / 1000);
+      const diffMin = Math.floor(diffSec / 60);
+      const diffHours = Math.floor(diffMin / 60);
+      const diffDays = Math.floor(diffHours / 24);
+
+      if (diffDays === 0) {
+        if (diffHours === 0) {
+          if (diffMin <= 1) return 'Just now';
+          return `${diffMin}m ago`;
+        }
+        return `${diffHours}h ago`;
+      }
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 30) return `${diffDays}d ago`;
+      if (diffDays < 365) return `${Math.floor(diffDays / 30)}mo ago`;
+      return `${Math.floor(diffDays / 365)}y ago`;
+    }
+
+    function updateUserDirectoryStats(res) {
+      const stats = window.adminCachedStats || {};
+      const total = (res && res.pagination && res.pagination.total !== undefined) ? res.pagination.total : (stats.totalUsers || 0);
+      const totalRecruiters = stats.totalRecruiters || 0;
+      const activeStudents = Math.max(0, total - totalRecruiters);
+
+      let suspendedCount = 0;
+      if (res && res.users && Array.isArray(res.users)) {
+        suspendedCount = res.users.filter(u => u.isSuspended).length;
+      }
+
+      const elTotal = document.getElementById('dirStatTotal');
+      const elStudents = document.getElementById('dirStatActiveStudents');
+      const elRecruiters = document.getElementById('dirStatRecruiters');
+      const elStanding = document.getElementById('dirStatStanding');
+      const elStandingMeta = document.getElementById('dirStatStandingMeta');
+
+      if (elTotal) elTotal.textContent = total.toLocaleString();
+      if (elStudents) elStudents.textContent = activeStudents.toLocaleString();
+      if (elRecruiters) elRecruiters.textContent = totalRecruiters.toLocaleString();
+      if (elStanding) {
+        if (suspendedCount > 0) {
+          const rate = Math.max(80, Math.round(((res.users.length - suspendedCount) / Math.max(res.users.length, 1)) * 100));
+          elStanding.textContent = `${rate}%`;
+          if (elStandingMeta) elStandingMeta.textContent = `${suspendedCount} flagged/suspended`;
+        } else {
+          elStanding.textContent = '100%';
+          if (elStandingMeta) elStandingMeta.textContent = '0 suspended';
+        }
+      }
+    }
+
+    function exportUsersCsv() {
+      if (!window.cachedAdminUsers || window.cachedAdminUsers.length === 0) {
+        showToast('No user data loaded to export.', 'warning');
+        return;
+      }
+      const headers = ['ID', 'Name', 'Email', 'Phone', 'Role', 'Stream', 'Verified', 'Suspended', 'Joined Date'];
+      const rows = window.cachedAdminUsers.map(u => [
+        `"${u.id || ''}"`,
+        `"${(u.name || '').replace(/"/g, '""')}"`,
+        `"${(u.email || '').replace(/"/g, '""')}"`,
+        `"${(u.phone || '').replace(/"/g, '""')}"`,
+        `"${u.role || ''}"`,
+        `"${u.primaryStream || 'General'}"`,
+        u.isVerified ? 'YES' : 'NO',
+        u.isSuspended ? 'YES' : 'NO',
+        `"${u.createdAt || ''}"`
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `disheera_users_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('User directory exported to CSV successfully.', 'success');
+    }
+
+    function resetUserFilters() {
+      document.getElementById('userSearchInput').value = '';
+      document.getElementById('userRoleFilter').value = 'all';
+      document.getElementById('userStreamFilter').value = 'all';
+      document.getElementById('userStatusFilter').value = 'all';
+      loadUsers(1);
+      showToast('Directory filters reset.', 'info');
+    }
+
+    function debounceUserSearch() {
+      if (userSearchTimeout) clearTimeout(userSearchTimeout);
+      userSearchTimeout = setTimeout(() => {
+        loadUsers(1);
+      }, 350);
+    }
+
+    async function loadUsers(page = 1) {
+      userCurrentPage = page;
+      const search = document.getElementById('userSearchInput').value.trim();
+      const role = document.getElementById('userRoleFilter').value;
+      const stream = document.getElementById('userStreamFilter').value;
+      const status = document.getElementById('userStatusFilter').value;
+
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: '12',
+        role,
+        stream,
+        status,
+        search
+      });
+
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">Fetching user directory...</td></tr>';
+
+      try {
+        const res = await adminFetch(`/api/admin/users?${params.toString()}`);
+        if (res.success) {
+          userTotalPages = res.pagination.totalPages || 1;
+          document.getElementById('userPaginationText').textContent = 
+            `Showing ${(page - 1) * 12 + (res.users.length > 0 ? 1 : 0)}-${(page - 1) * 12 + res.users.length} of ${res.pagination.total} users`;
+          document.getElementById('userCurrentPage').textContent = `${page} / ${userTotalPages}`;
+          document.getElementById('btnUserPrev').disabled = (page <= 1);
+          document.getElementById('btnUserNext').disabled = (page >= userTotalPages);
+
+          window.cachedAdminUsers = res.users;
+          updateUserDirectoryStats(res);
+          renderUsersTable(res.users);
+        }
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 2rem;">${escapeHtml(error.message)}</td></tr>`;
+      }
+    }
+
+    function changeUserPage(delta) {
+      const newPage = userCurrentPage + delta;
+      if (newPage >= 1 && newPage <= userTotalPages) {
+        loadUsers(newPage);
+      }
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('usersTableBody');
+      if (!users || users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">No matching user records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const initials = getUserInitials(u.name);
+        const avatarClass = getUserAvatarClass(u.id || u.name);
+
+        const statusBadge = u.isSuspended
+          ? `<span class="badge badge-rose"><i class="bi bi-slash-circle-fill"></i> Suspended</span>`
+          : `<span class="badge badge-emerald"><i class="bi bi-check-circle-fill"></i> Active</span>`;
+        
+        const verifiedBadge = u.isVerified
+          ? `<span class="badge badge-cyan" title="Verified Account"><i class="bi bi-patch-check-fill"></i> Verified</span>`
+          : `<span class="badge badge-muted"><i class="bi bi-clock"></i> Unverified</span>`;
+
+        const roleBadge = u.role === 'recruiter'
+          ? `<span class="badge-role-recruiter"><i class="bi bi-building"></i> Recruiter</span>`
+          : `<span class="badge-role-student"><i class="bi bi-mortarboard-fill"></i> Student</span>`;
+
+        const streamBadge = getStreamBadgeHtml(u.primaryStream);
+
+        const relTime = getRelativeTime(u.createdAt);
+        const isSuperAdmin = (currentAdmin && currentAdmin.role === 'SUPER_ADMIN');
+
+        const phoneHtml = u.phone
+          ? `<span class="user-meta-phone" title="Phone number"><i class="bi bi-telephone-fill"></i> ${escapeHtml(u.phone)}</span>`
+          : '';
+
+        return `
+          <tr>
+            <td>
+              <div class="user-profile-cell">
+                <div class="user-avatar-circle ${avatarClass}">
+                  ${escapeHtml(initials)}
+                </div>
+                <div class="user-profile-meta">
+                  <div class="user-profile-name">
+                    ${escapeHtml(u.name)}
+                  </div>
+                  <div class="user-meta-sub">${escapeHtml(u.email)}</div>
+                  ${phoneHtml}
+                </div>
+              </div>
+            </td>
+            <td>${roleBadge}</td>
+            <td>${streamBadge}</td>
+            <td>
+              <div class="status-badges-cell">
+                ${statusBadge}
+                ${verifiedBadge}
+              </div>
+            </td>
+            <td>
+              <div class="date-cell">
+                <span class="date-primary">${escapeHtml(formatDate(u.createdAt))}</span>
+                ${relTime ? `<span class="date-relative">${escapeHtml(relTime)}</span>` : ''}
+              </div>
+            </td>
+            <td style="text-align: right;">
+              <div class="btn-action-group" style="justify-content: flex-end;">
+                <button class="btn-action btn-dossier" onclick="openUserDossier('${escapeHtml(u.id)}')" title="View complete administrative user dossier">
+                  <i class="bi bi-person-lines-fill"></i> Dossier
+                </button>
+                <button class="btn-action ${u.isSuspended ? 'btn-approve' : 'btn-suspend'}" onclick="confirmToggleSuspend('${escapeHtml(u.id)}', '${escapeHtml(u.email)}', ${!u.isSuspended})" title="${u.isSuspended ? 'Reinstate user' : 'Suspend user access'}">
+                  <i class="bi ${u.isSuspended ? 'bi-arrow-clockwise' : 'bi-slash-circle'}"></i> ${u.isSuspended ? 'Reinstate' : 'Suspend'}
+                </button>
+                ${isSuperAdmin ? `
+                  <button class="btn-action btn-deactivate" onclick="confirmSoftDeleteUser('${escapeHtml(u.id)}', '${escapeHtml(u.email)}')" title="Soft deactivate user profile">
+                    <i class="bi bi-shield-x"></i> Deactivate
+                  </button>
+                  <button class="btn-action btn-delete" onclick="openHardDeleteModal('${escapeHtml(u.id)}', '${escapeHtml(u.email)}')" title="Hard delete permanently from database">
+                    <i class="bi bi-trash3-fill"></i> Hard Delete
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ── User State Changing Actions (Requires Confirm Modal) ──────
+    function confirmToggleSuspend(userId, email, newSuspendState) {
+      openConfirmModal({
+        title: newSuspendState ? 'Suspend User Account' : 'Unsuspend User Account',
+        message: newSuspendState
+          ? `Are you sure you want to suspend account ${email}? The user will be blocked from accessing protected resources.`
+          : `Are you sure you want to reinstate account ${email}?`,
+        confirmText: newSuspendState ? 'Suspend Account' : 'Reinstate Account',
+        isDanger: newSuspendState,
+        onConfirm: async () => {
+          try {
+            const res = await adminFetch(`/api/admin/users/${userId}/suspend`, {
+              method: 'PATCH',
+              body: JSON.stringify({ isSuspended: newSuspendState, reason: newSuspendState ? 'Administrative suspension via panel' : '' })
+            });
+            if (res.success) {
+              showToast(res.message, 'success');
+              loadUsers(userCurrentPage);
+            }
+          } catch (e) {
+            showToast(e.message || 'Failed to update suspension status', 'error');
+          }
+        }
+      });
+    }
+
+    function confirmSoftDeleteUser(userId, email) {
+      openConfirmModal({
+        title: 'Deactivate User Account (Soft Delete)',
+        message: `Are you sure you want to soft-delete/deactivate account ${email}? The user will be blocked and anonymized, but historical records will remain intact.`,
+        confirmText: 'Deactivate User',
+        isDanger: true,
+        onConfirm: async () => {
+          try {
+            const res = await adminFetch(`/api/admin/users/${userId}`, {
+              method: 'DELETE'
+            });
+            if (res.success) {
+              showToast(res.message, 'success');
+              loadUsers(userCurrentPage);
+            }
+          } catch (e) {
+            showToast(e.message || 'Failed to deactivate user', 'error');
+          }
+        }
+      });
+    }
+
+    function openHardDeleteModal(userId, email) {
+      document.getElementById('hardDeleteUserId').value = userId;
+      document.getElementById('hardDeleteTargetEmail').value = email;
+      document.getElementById('hardDeleteEmailDisplay').textContent = email;
+      document.getElementById('hardDeleteConfirmationInput').value = '';
+      document.getElementById('userHardDeleteModal').classList.add('active');
+    }
+
+    function autofillHardDeleteConfirmation() {
+      const target = document.getElementById('hardDeleteTargetEmail').value;
+      const input = document.getElementById('hardDeleteConfirmationInput');
+      if (input && target) {
+        input.value = target;
+        input.focus();
+      }
+    }
+
+    async function submitHardDeleteUser() {
+      const userId = document.getElementById('hardDeleteUserId').value;
+      const targetEmail = document.getElementById('hardDeleteTargetEmail').value;
+      const typedEmail = document.getElementById('hardDeleteConfirmationInput').value.trim();
+
+      if (!typedEmail || typedEmail.toLowerCase() !== targetEmail.toLowerCase()) {
+        showToast('Typed confirmation email does not match target user email.', 'error');
+        return;
+      }
+
+      try {
+        const res = await adminFetch(`/api/admin/users/${userId}/hard-delete`, {
+          method: 'POST',
+          body: JSON.stringify({ confirmationEmail: typedEmail })
+        });
+        if (res.success) {
+          showToast(res.message, 'success');
+          closeModal('userHardDeleteModal');
+          loadUsers(userCurrentPage);
+        }
+      } catch (e) {
+        showToast(e.message || 'Failed to permanently delete user', 'error');
+      }
+    }
+
+    async function openUserDossier(userId) {
+      const container = document.getElementById('userDossierContent');
+      container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading student dossier...</div>';
+      document.getElementById('userDossierModal').classList.add('active');
+
+      try {
+        const res = await adminFetch(`/api/admin/users/${userId}`);
+        if (res.success && res.user) {
+          const u = res.user;
+          container.innerHTML = `
+            <div class="dossier-grid">
+              <div class="dossier-card">
+                <div class="dossier-card-title">Personal & Academic Profile</div>
+                <div class="dossier-item"><span class="dossier-key">Full Name</span><span class="dossier-val">${escapeHtml(u.name)}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Email</span><span class="dossier-val">${escapeHtml(u.email)}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Phone</span><span class="dossier-val">${escapeHtml(u.phone || 'None')}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Stream</span><span class="dossier-val">${escapeHtml(u.primaryStream)}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Verified</span><span class="dossier-val">${u.isVerified ? '<span style="color: var(--accent-emerald); font-weight: 600;"><i class="bi bi-check-circle-fill"></i> Yes</span>' : '<span style="color: var(--text-dim);">No</span>'}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Profile Complete</span><span class="dossier-val">${u.profileCompleted ? '<span style="color: var(--accent-emerald); font-weight: 600;"><i class="bi bi-check-circle-fill"></i> Yes</span>' : '<span style="color: var(--text-dim);">No</span>'}</span></div>
+              </div>
+
+              <div class="dossier-card">
+                <div class="dossier-card-title">Telemetry & Status</div>
+                <div class="dossier-item"><span class="dossier-key">Account Status</span><span class="dossier-val">${u.isSuspended ? '<span class="badge badge-rose"><i class="bi bi-shield-x"></i> Suspended</span>' : '<span class="badge badge-emerald"><i class="bi bi-check-circle-fill"></i> Active</span>'}</span></div>
+                ${u.isSuspended ? `<div class="dossier-item"><span class="dossier-key">Reason</span><span class="dossier-val">${escapeHtml(u.suspensionReason || '—')}</span></div>` : ''}
+                <div class="dossier-item"><span class="dossier-key">Registered</span><span class="dossier-val">${escapeHtml(formatDate(u.createdAt))}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Roadmaps Generated</span><span class="dossier-val">${u.roadmaps ? u.roadmaps.length : 0}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Assessments Taken</span><span class="dossier-val">${u.attempts ? u.attempts.length : 0}</span></div>
+                <div class="dossier-item"><span class="dossier-key">Job Applications</span><span class="dossier-val">${u.applicationsCount || 0}</span></div>
+              </div>
+            </div>
+
+            <!-- Roadmaps List -->
+            <div style="margin-bottom: 1.5rem;">
+              <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem;">Career Roadmaps (${u.roadmaps ? u.roadmaps.length : 0})</h4>
+              ${u.roadmaps && u.roadmaps.length > 0 ? `
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>Career Track</th><th>Status</th><th>Progress</th><th>Tasks Done</th><th>Started</th></tr></thead>
+                    <tbody>
+                      ${u.roadmaps.map(r => `
+                        <tr>
+                          <td><strong>${escapeHtml(r.career ? r.career.title : r.careerId)}</strong></td>
+                          <td><span class="badge ${r.status === 'active' ? 'badge-cyan' : 'badge-emerald'}">${escapeHtml(r.status)}</span></td>
+                          <td>${Math.round(r.progressPercentage || 0)}%</td>
+                          <td>${r.completedTasks} / ${r.totalTasks}</td>
+                          <td>${escapeHtml(formatDate(r.startedAt))}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p style="font-size: 0.8rem; color: var(--text-muted);">No career tracks generated yet.</p>'}
+            </div>
+
+            <!-- Recent Attempts -->
+            <div>
+              <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem;">Recent Test Attempts (${u.attempts ? u.attempts.length : 0})</h4>
+              ${u.attempts && u.attempts.length > 0 ? `
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>Type</th><th>Skill / Topic</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+                    <tbody>
+                      ${u.attempts.map(a => `
+                        <tr>
+                          <td><span class="badge badge-muted">${escapeHtml(a.type)}</span></td>
+                          <td>${escapeHtml(a.skill || 'Weekly Milestone')}</td>
+                          <td>${a.score} / ${a.total} (${Math.round(a.percent)}%)</td>
+                          <td><span class="badge ${a.passed ? 'badge-emerald' : 'badge-rose'}">${a.passed ? 'PASSED' : 'FAILED'}</span></td>
+                          <td>${escapeHtml(formatDate(a.createdAt))}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p style="font-size: 0.8rem; color: var(--text-muted);">No assessment records on file.</p>'}
+            </div>
+          `;
+        }
+      } catch (error) {
+        container.innerHTML = `<div style="color: var(--accent-rose); padding: 2rem; text-align: center;">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    // ── Recruiters Vetting ───────────────────────────────────────
+    function debounceRecruiterSearch() {
+      if (recruiterSearchTimeout) clearTimeout(recruiterSearchTimeout);
+      recruiterSearchTimeout = setTimeout(() => {
+        loadRecruiters(1);
+      }, 350);
+    }
+
+    async function loadRecruiters(page = 1) {
+      recruiterCurrentPage = page;
+      const search = document.getElementById('recruiterSearchInput').value.trim();
+      const status = document.getElementById('recruiterStatusFilter').value;
+
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: '12',
+        status,
+        search
+      });
+
+      const tbody = document.getElementById('recruitersTableBody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading recruiter applications...</td></tr>';
+
+      try {
+        const res = await adminFetch(`/api/admin/recruiters?${params.toString()}`);
+        if (res.success) {
+          recruiterTotalPages = res.pagination.totalPages || 1;
+          document.getElementById('recruiterPaginationText').textContent = 
+            `Showing ${(page - 1) * 12 + (res.recruiters.length > 0 ? 1 : 0)}-${(page - 1) * 12 + res.recruiters.length} of ${res.pagination.total} recruiters`;
+          document.getElementById('recruiterCurrentPage').textContent = `${page} / ${recruiterTotalPages}`;
+          document.getElementById('btnRecruiterPrev').disabled = (page <= 1);
+          document.getElementById('btnRecruiterNext').disabled = (page >= recruiterTotalPages);
+
+          renderRecruitersTable(res.recruiters);
+        }
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-rose);">${escapeHtml(error.message)}</td></tr>`;
+      }
+    }
+
+    function changeRecruiterPage(delta) {
+      const newPage = recruiterCurrentPage + delta;
+      if (newPage >= 1 && newPage <= recruiterTotalPages) {
+        loadRecruiters(newPage);
+      }
+    }
+
+    function renderRecruitersTable(recruiters) {
+      const tbody = document.getElementById('recruitersTableBody');
+      if (!recruiters || recruiters.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No recruiter accounts matching criteria.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = recruiters.map(r => {
+        let badge = '<span class="badge badge-amber"><i class="bi bi-clock-history"></i> Pending</span>';
+        if (r.verificationStatus === 'verified') {
+          badge = '<span class="badge badge-emerald"><i class="bi bi-patch-check-fill"></i> Verified</span>';
+        } else if (r.verificationStatus === 'rejected') {
+          badge = '<span class="badge badge-rose"><i class="bi bi-x-circle-fill"></i> Rejected</span>';
+        }
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 600;">${escapeHtml(r.companyName)}</div>
+              <div class="user-meta-sub">${escapeHtml(r.name)} (${escapeHtml(r.designation)})</div>
+            </td>
+            <td>${escapeHtml(r.email)}</td>
+            <td>
+              ${r.website ? `<a href="${escapeHtml(r.website)}" target="_blank" style="color: var(--primary-cyan); text-decoration: none;">${escapeHtml(r.website)}</a>` : '—'}
+            </td>
+            <td>${badge}</td>
+            <td>${r.jobOpeningsCount || 0}</td>
+            <td style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(formatDate(r.createdAt))}</td>
+            <td style="text-align: right;">
+              <div class="btn-action-group" style="justify-content: flex-end;">
+                ${r.verificationStatus !== 'verified' ? `
+                  <button class="btn-action btn-approve" onclick="confirmApproveRecruiter('${escapeHtml(r.id)}', '${escapeHtml(r.companyName)}')">
+                    Approve
+                  </button>
+                ` : ''}
+                ${r.verificationStatus !== 'rejected' ? `
+                  <button class="btn-action btn-reject" onclick="openRejectRecruiterModal('${escapeHtml(r.id)}')">
+                    Reject
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ── Recruiter Verification Actions ───────────────────────────
+    function confirmApproveRecruiter(recruiterId, companyName) {
+      openConfirmModal({
+        title: 'Approve Corporate Recruiter',
+        message: `Are you sure you want to approve ${companyName}? This will issue a verified corporate badge and enable direct job postings.`,
+        confirmText: 'Approve & Issue Badge',
+        isDanger: false,
+        onConfirm: async () => {
+          try {
+            const res = await adminFetch(`/api/admin/recruiters/${recruiterId}/approve`, {
+              method: 'POST'
+            });
+            if (res.success) {
+              showToast(res.message, 'success');
+              loadRecruiters(recruiterCurrentPage);
+            }
+          } catch (e) {
+            showToast(e.message || 'Failed to approve recruiter', 'error');
+          }
+        }
+      });
+    }
+
+    function openRejectRecruiterModal(recruiterId) {
+      document.getElementById('rejectRecruiterId').value = recruiterId;
+      document.getElementById('rejectReasonInput').value = '';
+      document.getElementById('recruiterRejectModal').classList.add('active');
+    }
+
+    async function submitRecruiterReject() {
+      const recruiterId = document.getElementById('rejectRecruiterId').value;
+      const reason = document.getElementById('rejectReasonInput').value.trim();
+
+      try {
+        const res = await adminFetch(`/api/admin/recruiters/${recruiterId}/reject`, {
+          method: 'POST',
+          body: JSON.stringify({ reason })
+        });
+        if (res.success) {
+          showToast(res.message, 'success');
+          closeModal('recruiterRejectModal');
+          loadRecruiters(recruiterCurrentPage);
+        }
+      } catch (e) {
+        showToast(e.message || 'Failed to reject recruiter', 'error');
+      }
+    }
+
+
+
+    // ── Forced Password Change Handler ───────────────────────────
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+      }
+    }
+
+    async function submitForcedPasswordChange() {
+      const oldPass = document.getElementById('forcedOldPass').value;
+      const newPass = document.getElementById('forcedNewPass').value;
+      const confirmPass = document.getElementById('forcedConfirmPass').value;
+      const errBox = document.getElementById('forcedPasswordError');
+
+      if (!oldPass || !newPass || !confirmPass) {
+        errBox.textContent = 'All fields are required.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      if (newPass.length < 10) {
+        errBox.textContent = 'New password must be at least 10 characters.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        errBox.textContent = 'Passwords do not match.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      try {
+        errBox.style.display = 'none';
+        const res = await adminFetch('/api/admin/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword: oldPass, oldPassword: oldPass, newPassword: newPass, confirmPassword: confirmPass })
+        });
+        if (res.success) {
+          showToast('Password updated! Resuming session.', 'success');
+          closeModal('forcedPasswordModal');
+          if (typeof currentAdmin !== 'undefined' && currentAdmin) {
+            currentAdmin.mustChangePassword = false;
+          }
+          if (window.adminCurrentProfile) {
+            window.adminCurrentProfile.mustChangePassword = false;
+          }
+          loadDashboardStats();
+        }
+      } catch (e) {
+        errBox.textContent = e.message || 'Failed to update password.';
+        errBox.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

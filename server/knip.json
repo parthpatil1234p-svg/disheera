@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "lambda.js",
+    "scripts/*.js",
+    "tests/*.js",
+    "loadtest/*.js"
+  ],
+  "ignoreDependencies": [
+    "mongoose",
+    "@aws-amplifygen3/adapter-nodejs",
+    "k6"
+  ]
+}

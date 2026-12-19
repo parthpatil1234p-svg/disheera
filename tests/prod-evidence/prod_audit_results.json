@@ -1,0 +1,41 @@
+{
+  "backendHealthy": true,
+  "clientRoutesTested": 22,
+  "clientOverflowErrors": 0,
+  "clientBrokenImages": 0,
+  "clientConsoleErrors": 0,
+  "adminIsolatedOnClient": true,
+  "featuresVerified": {
+    "quizSyncPassed": true,
+    "subModalVisible": true,
+    "waModalVisible": true,
+    "sprintUnlockPassed": true,
+    "recruiterPostPassed": true,
+    "tpoNaacModalPassed": true,
+    "studentBlockedFromRecruiter": true,
+    "testerCanAccessRecruiter": true,
+    "codeChamberVisible": true,
+    "strike1Visible": true
+  },
+  "adminPortal": {
+    "loginDesktop": {
+      "overflow": false,
+      "h1Text": "Disheera Command Center",
+      "brokenImages": 0,
+      "totalImages": 1,
+      "bodyBg": "rgb(247, 249, 253)",
+      "consoleErrorsCount": 0,
+      "consoleErrors": []
+    },
+    "loginMobile": {
+      "overflow": false,
+      "h1Text": "Disheera Command Center",
+      "brokenImages": 0,
+      "totalImages": 1,
+      "bodyBg": "rgb(247, 249, 253)",
+      "consoleErrorsCount": 0,
+      "consoleErrors": []
+    },
+    "modalsPresentInIndex": 18
+  }
+}

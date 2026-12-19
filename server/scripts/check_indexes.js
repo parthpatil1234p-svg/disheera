@@ -3,17 +3,10 @@
  * Licensed under the GNU Affero General Public License v3.0 or later.
  * See the LICENSE file for details.
  */
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
-const { Client } = require('pg');
+const { connectPgClient } = require('./_pgScriptHelper');
 
 async function main() {
-  const directUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  const client = new Client({
-    connectionString: directUrl,
-    ssl: { rejectUnauthorized: process.env.DB_SSL_STRICT !== 'false' }
-  });
-  await client.connect();
+  const client = await connectPgClient();
 
   const query = `
     SELECT

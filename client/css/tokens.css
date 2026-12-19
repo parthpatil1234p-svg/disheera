@@ -1,472 +1,214 @@
-/*
- * Copyright (C) 2026 Disheera Technologies Inc.
- * Licensed under the GNU Affero General Public License v3.0 or later.
- * See the LICENSE file for details.
- */
 /* ==========================================================================
-   Disheera — EduTech Modern Design Tokens (tokens.css)
-   Clean Modern Light Theme · Indigo, Blue & Cyan Accents
-   Disheera · Enterprise Edition
+   Disheera™ — Canonical Design Tokens (Ink & Signal)
+   Aligned to DESIGN.md §2, §3 & §6 (Light-only shipping + opt-in dark tokens)
    ========================================================================== */
 
 @font-face {
-  font-family: 'Inter';
-  font-style: normal;
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-400.woff2") format("woff2");
   font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/inter-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Inter';
   font-style: normal;
-  font-weight: 600;
   font-display: swap;
-  src: url('../fonts/inter-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("../assets/fonts/outfit-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("../assets/fonts/outfit-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
-  /* ------------------------------------------------------------------------
-     1. Primary Surfaces & Backgrounds (Clean, Trustworthy, Light)
-     ------------------------------------------------------------------------ */
-  --color-background: #F7F9FD;        /* Main page canvas */
-  --color-surface: #FFFFFF;           /* Card and panel background */
-  --color-surface-muted: #F1F4FA;     /* Subtle section fills, table headers */
-  --color-surface-blue: #EFF6FF;      /* Soft blue badge / card tint */
-  --color-surface-indigo: #EEF2FF;    /* Soft indigo highlight tint */
-  --color-surface-cyan: #ECFEFF;      /* Soft cyan accent tint */
+  color-scheme: light;
 
-  /* Legacy & Internal Surface Aliases */
-  --bg-darkest: #F1F5F9;
-  --bg-page: var(--color-background);
-  --bg-surface: var(--color-surface);
-  --bg-surface-elevated: #FFFFFF;
-  --bg-surface-subtle: var(--color-surface-muted);
+  /* ── Canonical DESIGN.md Surfaces ── */
+  --dh-canvas:        #F8FAFC;
+  --dh-surface:       #FFFFFF;
+  --dh-surface-2:     #F1F5F9;
+  --dh-overlay:       rgba(11, 18, 32, 0.48);
 
-  /* Clean Translucent Glass Overlays (Light mode subtle blur) */
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-bg-card: rgba(255, 255, 255, 0.95);
-  --glass-bg-hover: #FFFFFF;
-  --glass-blur: blur(12px);
-  --glass-border: #E2E8F0;
-  --glass-border-hover: #CBD5E1;
+  /* Backward-compatible surface aliases */
+  --dh-bg:             var(--dh-canvas);
+  --dh-bg-subtle:      #EEF2F9;
+  --dh-surface-raised: var(--dh-surface);
+  --dh-surface-inset:  var(--dh-surface-2);
+  --dh-surface-hover:  #F4F7FC;
 
-  /* ------------------------------------------------------------------------
-     2. Primary Clean Modern Blue Palette (Standard Normal UI)
-     ------------------------------------------------------------------------ */
-  --color-primary-900: #0F1A35;
-  --color-primary-800: #1E3A8A;
-  --color-primary-700: #1D4FD0;
-  --color-primary-600: #2563EB;
-  --color-primary-500: #3B82F6;
+  /* ── Borders (always 1px) ── */
+  --dh-border:        #E2E8F0;
+  --dh-border-strong: #CBD5E1;
+  --dh-border-subtle: #E8EDF5;
 
-  --color-indigo-900: #1E293B;
-  --color-indigo-800: #1E40AF;
-  --color-indigo-700: #1D4ED8;
-  --color-indigo-600: #2563EB;
-  --color-indigo-500: #3B82F6;
+  /* ── Ink / Text (WCAG AA+) ── */
+  --dh-ink:           #0B1220;
+  --dh-ink-2:         #334155;
+  --dh-ink-3:         #5B6B80;
+  --dh-ink-disabled:  #94A3B8;
 
-  /* Accent Colors (Natural Blue & Slate) */
-  --color-cyan-700: #0369A1;
-  --color-cyan-600: #0284C7;
-  --color-cyan-500: #0EA5E9;
-  --color-cyan-400: #38BDF8;
-  --color-cyan-300: #7DD3FC;
+  --dh-text:           var(--dh-ink);
+  --dh-text-secondary: var(--dh-ink-2);
+  --dh-text-muted:     var(--dh-ink-3);
+  --dh-text-subtle:    var(--dh-ink-disabled);
+  --dh-text-on-accent: #FFFFFF;
 
-  /* Semantic Status Colors (Clean & Standard) */
-  --color-success: #16A36A;
-  --color-success-bg: #ECFDF5;
-  --color-warning: #D98A0B;
-  --color-warning-bg: #FFFBEB;
-  --color-danger: #DC4B4B;
-  --color-danger-bg: #FEF2F2;
-  --color-info: #2563EB;
-  --color-info-bg: #EFF6FF;
+  /* ── Brand / Signal ── */
+  --dh-primary:       #2563EB;
+  --dh-primary-solid: #2563EB;
+  --dh-primary-hover: #1D4ED8;
+  --dh-primary-active:#1E40AF;
+  --dh-primary-soft:  #EAF1FF;
+  --dh-primary-border:#B9CCFA;
+  --dh-primary-fg:    #FFFFFF;
+  --dh-primary-text:  #1D4ED8;
+  --dh-sky:           #0EA5E9;
 
-  /* Legacy Palette Aliases */
-  --cyan: var(--color-cyan-600);
-  --cyan-glow: transparent;
-  --teal: #0D9488;
-  --teal-glow: transparent;
-  --blue: var(--color-primary-600);
-  --indigo: var(--color-primary-600);
-  --violet: #2563EB;
-  --violet-glow: transparent;
-  --emerald: var(--color-success);
-  --emerald-glow: transparent;
-  --amber: var(--color-warning);
-  --amber-glow: transparent;
-  --rose: var(--color-danger);
-  --rose-glow: transparent;
+  /* ── Semantic Pairs ── */
+  --dh-success:       #10B981;
+  --dh-success-text:  #047857;
+  --dh-success-soft:  #E7F8F1;
+  --dh-verified:      var(--dh-success-text);
+  --dh-verified-fill: var(--dh-success);
+  --dh-verified-soft: var(--dh-success-soft);
+  --dh-verified-border:#A9DFC8;
 
-  /* ------------------------------------------------------------------------
-     3. High-Contrast Accessible Typography Colors
-     ------------------------------------------------------------------------ */
-  --color-text-primary: #0F1A35;       /* Clean Dark Slate for headings */
-  --color-text-secondary: #334155;    /* Clear Slate for body text */
-  --color-text-muted: #5B6783;         /* Captions and secondary labels */
-  --color-text-disabled: #64748B;     /* Disabled text */
-  --color-border: #E3E8F2;             /* Clean light border */
+  --dh-warning:       #F59E0B;
+  --dh-warning-text:  #92400E;
+  --dh-warning-soft:  #FEF3C7;
+  --dh-warn:          var(--dh-warning-text);
+  --dh-warn-fill:     var(--dh-warning);
+  --dh-warn-soft:     var(--dh-warning-soft);
+  --dh-warn-border:   #F2D29C;
 
-  /* Legacy Typography Aliases */
-  --text-primary: var(--color-text-primary);
-  --text-secondary: var(--color-text-secondary);
-  --text-muted: var(--color-text-muted);
-  --text-dim: var(--color-text-disabled);
-  --text-accent: var(--color-primary-600);
+  --dh-danger:        #DC2626;
+  --dh-danger-fill:   #DC2626;
+  --dh-danger-soft:   #FEE2E2;
+  --dh-danger-border: #F5B8B2;
 
-  /* ------------------------------------------------------------------------
-     4. Clean Normal UI Gradients (Subtle & Natural)
-     ------------------------------------------------------------------------ */
-  --gradient-primary: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  --gradient-secondary: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-accent: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
-  --gradient-hero-title: linear-gradient(135deg, #0F172A 40%, #2563EB 100%);
-  --gradient-card-border: #E2E8F0;
-  --gradient-glow-cyan: none;
-  --gradient-glow-violet: none;
+  --dh-ring:          #2563EB;
+  --dh-focus-ring:    #2563EB;
 
-  /* ------------------------------------------------------------------------
-     5. Crisp Borders & Subtle Professional Shadows
-     ------------------------------------------------------------------------ */
-  --line: var(--color-border);
-  --line-strong: #CBD5E1;
-  --line-highlight: #BFDBFE;
-  
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
-  --shadow-lg: 0 8px 12px rgba(15, 23, 42, 0.08);
-  --shadow-glow-cyan: none;
-  --shadow-glow-violet: none;
+  /* ── Data Viz Heatmap ── */
+  --dh-heat-0: #EEF2F9;
+  --dh-heat-1: #D3E0FB;
+  --dh-heat-2: #9DBBF6;
+  --dh-heat-3: #5A8BEE;
+  --dh-heat-4: #2563EB;
+  --dh-heat-empty: #FFFFFF;
 
-  /* ------------------------------------------------------------------------
-     6. Modern Sleek Typography Stacks & Scale (Issue 1 Heuristic)
-     ------------------------------------------------------------------------ */
-  --font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-code: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
-  --font-serif: var(--font-heading);
+  /* ── Code / QR ── */
+  --dh-code-bg: #0F1A2E;
+  --dh-code-text: #E6EDF8;
+  --dh-code-muted: #8FA2BF;
+  --dh-code-border: #1E2C47;
+  --dh-qr-surface: #FFFFFF;
 
-  /* Standard 8-Tier Modular Type Scale (Minimizes distinct font sizes < 10) */
-  --font-size-xs: 0.75rem;    /* 12px: Badges, timestamps, small tags */
-  --font-size-sm: 0.875rem;   /* 14px: Secondary captions, table data, sub-labels */
-  --font-size-base: 1rem;     /* 16px: Standard body copy, inputs, primary buttons */
-  --font-size-lg: 1.25rem;    /* 20px */
-  --font-size-xl: 1.5rem;     /* 24px */
-  --font-size-2xl: 2rem;      /* 32px */
-  --font-size-3xl: 3rem;      /* 48px */
-  --font-size-display: 3rem;  /* 48px */
+  /* ── Elevation (2 levels only) ── */
+  --dh-shadow-1: 0 1px 2px rgba(11, 18, 32, .06);
+  --dh-shadow-2: 0 4px 16px rgba(11, 18, 32, .08);
+  --dh-shadow-pop: var(--dh-shadow-2);
+  --dh-shadow-bar: 0 1px 0 var(--dh-border);
+  --dh-header-glass: rgba(255, 255, 255, 0.94);
 
-  /* ------------------------------------------------------------------------
-     7. Spacing & Geometric Radii (Issue 3 Heuristic - 4 Core System Radii)
-     ------------------------------------------------------------------------ */
-  --radius-xs: 8px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;                  /* Cards, modals, containers: 16px */
-  --radius-pill: 9999px;              /* Segmented tabs, search bars, pills: 9999px */
+  /* ── Typography ── */
+  --dh-font-display: "Outfit", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --dh-font-sans:    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --dh-font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --container-max-width: 90vw;
-  --container-narrow-width: 85vw;
+  /* ── Radius ── */
+  --dh-r-sm: 6px;
+  --dh-r-md: 10px;
+  --dh-r-lg: 14px;
+  --dh-r-control: 10px;
+  --dh-r-card: 14px;
+  --dh-r-sheet: 16px;
+  --dh-r-pill: 999px;
 
-  --transition-fast: 0.18s cubic-bezier(0.2, 0, 0, 1);
-  --transition-normal: 0.28s cubic-bezier(0.2, 0, 0, 1);
-  --transition-smooth: 0.4s cubic-bezier(0.2, 0, 0, 1);
+  /* ── Motion ── */
+  --dh-ease-out:    cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dh-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dh-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dh-dur-instant: 90ms;
+  --dh-dur-fast:    120ms;
+  --dh-dur-base:    200ms;
+  --dh-dur-slow:    320ms;
+  --dh-dur-reveal:  600ms;
+  --dh-dur-gauge:   600ms;
 
-  /* ------------------------------------------------------------------------
-     8. Backward-Compatibility Aliases
-     ------------------------------------------------------------------------ */
-  --ink: var(--color-text-primary);
-  --paper: var(--color-background);
-  --surface: var(--color-surface);
-  --navy: var(--color-indigo-600);
-  --navy-dark: var(--color-indigo-800);
-  --leaf: var(--color-success);
-  --leaf-subtle: var(--color-success-bg);
-  --gold: var(--color-warning);
-  --gold-subtle: var(--color-warning-bg);
-  --coral: var(--color-danger);
-  --coral-subtle: var(--color-danger-bg);
-  --navy-subtle: var(--color-surface-indigo);
-  --teal-subtle: var(--color-surface-cyan);
-
-  /* Shared cross-app tokens */
-  --bg: var(--color-background);
-  --surface: var(--color-surface);
-  --surface-2: var(--color-surface-muted);
-  --border: var(--color-border);
-  --text: var(--color-text-primary);
-  --text-dim: var(--color-text-muted);
-  --primary: var(--color-primary-600);
-  --primary-hover: #1D4FD0;
-  --primary-soft: rgba(37, 99, 235, 0.10);
-  --success: var(--color-success);
-  --warning: var(--color-warning);
-  --danger: var(--color-danger);
-
-  /* Shared spacing scale */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-12: 48px;
-  --space-16: 64px;
+  /* ── Layout ── */
+  --dh-container: 1200px;
+  --dh-container-wide: 1360px;
 }
 
-html {
-  font-size: 16px;
-}
-
-html,
-body {
-  font-family: var(--font-body);
-}
-
-body {
-  color: var(--text-dim);
-  line-height: 1.55;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  color: var(--text);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-h1 { font-size: clamp(32px, 4vw, 48px); }
-h2 { font-size: clamp(24px, 3vw, 32px); }
-h3 { font-size: 24px; }
-h4 { font-size: 20px; }
-
-button,
-.btn,
-.cp-btn-primary,
-.cp-btn-outline,
-[role="button"] {
-  min-height: 44px !important;
-  border-radius: var(--radius-sm);
-}
-
-button.btn,
-a.btn,
-.navbar-toggler,
-.nav-user-pill,
-.nav-btn-logout,
-.notch-mobile-toggle {
-  min-width: 44px;
-  flex-shrink: 0;
-}
-
-.form-select-sm,
-.form-control-sm {
-  height: auto !important;
-  min-height: 44px !important;
-}
-
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
-select,
-textarea {
-  min-height: 44px !important;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  background-color: var(--surface);
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 3px solid var(--primary) !important;
-  outline-offset: 2px;
-}
-
-.card,
-.dashboard-profile-card,
-.readiness-hero-card,
-.active-route-card,
-.journey-canvas-card,
-.modal-content,
-.auth-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-primary,
-.cp-btn-primary,
-.btn-profile-primary {
-  color: #FFFFFF;
-  background-color: #2563EB !important;
-  background-image: var(--gradient-primary) !important;
-  border-color: var(--primary) !important;
-}
-
-.btn-primary:hover,
-.cp-btn-primary:hover,
-.btn-profile-primary:hover {
-  color: #FFFFFF;
-  background-color: #1D4ED8 !important;
-  border-color: var(--primary-hover) !important;
-}
-
-.btn-outline-primary,
-.cp-btn-outline,
-.btn-profile-secondary {
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.table,
-table {
-  --bs-table-border-color: var(--border);
-  color: var(--text-dim);
-}
-
-.table thead th,
-table thead th {
-  color: var(--text);
-  background-color: var(--surface-2);
-}
-
-.nav-tabs .nav-link,
-.nav-pills .nav-link {
-  min-height: 44px;
-  color: var(--text-dim);
-  border-radius: var(--radius-sm);
-}
-
-.navbar-brand,
-.nav-user-pill,
-.profile-resume-pill,
-.portal-badge,
-.cross-search-btn,
-.gh-repo-link,
-.gh-repo-title,
-.dashboard-profile-card a.badge {
-  min-height: 44px;
-  align-items: center;
-}
-
-.task-checkbox-input {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-}
-
-.task-checkbox-row {
-  min-height: 44px;
-}
-
-@media (max-width: 575.98px) {
-  .dashboard-profile-card {
-    padding: 16px !important;
-  }
-
-  .dashboard-profile-card > .row > *,
-  .dashboard-profile-card .row > .col-xl-6 {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .dashboard-profile-card .row > .col-xl-6:first-child {
-    align-items: flex-start !important;
-  }
-
-  .dashboard-profile-card .row > .col-xl-6:first-child > div:last-child {
-    min-width: 0;
-    flex: 1 1 180px;
-  }
-
-  .dashboard-profile-card .profile-meta-line {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-  }
-
-  .dashboard-profile-card .profile-meta-item {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .dashboard-profile-card #profileStatusBar {
-    align-items: flex-start !important;
-  }
-
-  .dashboard-profile-card .status-segmented-control {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 100%;
-    align-items: stretch;
-    gap: 4px;
-    padding: 4px;
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
-  }
-
-  .dashboard-profile-card .status-toggle-btn {
-    flex: 1 1 96px;
-    width: auto;
-    min-height: 44px;
-    border-radius: var(--radius-sm);
-  }
-
-  .dashboard-profile-card .status-toggle-btn.active {
-    color: var(--primary);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .dashboard-profile-card .row > .col-xl-6:last-child {
-    justify-content: flex-start !important;
-  }
-
-  .dashboard-profile-card .row > .col-xl-6:last-child > .btn,
-  .dashboard-profile-card .row > .col-xl-6:last-child > a.btn {
-    min-height: 44px;
-  }
-}
-
-.nav-pills .nav-link.active,
-.nav-tabs .nav-link.active {
-  color: #FFFFFF;
-  background-color: var(--primary);
-  border-color: var(--primary);
-}
-
-/* Landing page pricing panels: use token radii instead of missing legacy aliases. */
-.pricing-card {
-  border-radius: var(--radius-lg, 16px) !important;
-}
-
-.popular-badge {
-  border-radius: 999px !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Opt-in dark tokens (not active without an explicit toggle) */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --dh-canvas: #0B1220;
+  --dh-surface: #111A2E;
+  --dh-surface-2: #16213A;
+  --dh-bg: var(--dh-canvas);
+  --dh-bg-subtle: #0E1626;
+  --dh-surface-raised: #16233A;
+  --dh-surface-inset: #0C1422;
+  --dh-surface-hover: #16223A;
+  --dh-border: #25324D;
+  --dh-border-strong: #33425F;
+  --dh-border-subtle: #1A2740;
+  --dh-ink: #F1F5F9;
+  --dh-ink-2: #CBD5E1;
+  --dh-ink-3: #94A3B8;
+  --dh-text: var(--dh-ink);
+  --dh-text-secondary: var(--dh-ink-2);
+  --dh-text-muted: var(--dh-ink-3);
+  --dh-primary: #6EA0FF;
+  --dh-primary-hover: #8BB4FF;
+  --dh-primary-fg: #0B1220;
+  --dh-primary-soft: #172647;
+  --dh-success-text: #4ADE9E;
+  --dh-warning-text: #FBBF24;
+  --dh-danger: #F87171;
+  --dh-ring: #8BB4FF;
+  --dh-shadow-1: none;
+  --dh-shadow-2: 0 1px 0 rgba(0, 0, 0, .5);
 }

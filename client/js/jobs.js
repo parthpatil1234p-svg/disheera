@@ -127,15 +127,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     emptyOpenings.classList.add('d-none');
     openingsGrid.innerHTML = '';
 
+    const isAuthed = Boolean(window.Auth && typeof window.Auth.isAuthenticated === 'function' && window.Auth.isAuthenticated());
+
     openings.forEach((job) => {
-      const score = job.matchScore || 75;
-      const isHighMatch = score >= 80;
+      const hasScore = isAuthed && typeof job.matchScore === 'number' && !isNaN(job.matchScore);
+      const score = hasScore ? Math.round(job.matchScore) : null;
+      const isHighMatch = hasScore && score >= 80;
       const matchClass = isHighMatch ? 'match-badge-high' : 'match-badge-med';
 
-      const logoUrl = job.companyLogo || `https://www.google.com/s2/favicons?domain=${job.company?.domain || 'company.com'}&sz=128`;
-      const salaryText = job.salaryRange?.isDisclosed
+      const initials = String(job.companyName || 'D')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w.charAt(0).toUpperCase())
+        .join('') || 'D';
+      const logoStr = String(job.companyLogo || '');
+      const localLogo = logoStr && !logoStr.includes('gstatic.com') && !logoStr.includes('google.com/s2/favicons') ? logoStr : '';
+      const avatarHtml = localLogo
+        ? `<img src="${escapeHtml(localLogo)}" alt="${escapeHtml(job.companyName)}" class="company-logo-img" onerror="this.outerHTML='<span class=&quot;dh-avatar&quot; aria-hidden=&quot;true&quot;>${escapeHtml(initials)}</span>'" />`
+        : `<span class="dh-avatar" aria-hidden="true">${escapeHtml(initials)}</span>`;
+
+      const salaryText = job.salaryRange?.isDisclosed && job.salaryRange.min && job.salaryRange.max
         ? `₹${(job.salaryRange.min / 100000).toFixed(1)}L - ₹${(job.salaryRange.max / 100000).toFixed(1)}L / yr`
-        : 'Competitive CTC';
+        : 'Not disclosed';
 
       const skillsHtml = (job.requiredSkills || [])
         .map((s) => {
@@ -149,28 +163,32 @@ document.addEventListener('DOMContentLoaded', async () => {
         })
         .join('');
 
+      const matchBlockHtml = hasScore
+        ? `<div class="match-badge-large ${matchClass} tabular-nums">
+             <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+             <span>${score}%</span>
+           </div>`
+        : `<a href="login.html?redirect=jobs" class="small fw-semibold text-primary text-decoration-none text-nowrap">
+             Sign in to see match
+           </a>`;
+
       const col = document.createElement('div');
       col.className = 'col-lg-6';
       col.innerHTML = `
         <div class="job-card-direct h-100">
           <div>
-            <!-- Top Row: Company & Match Badge -->
-            <div class="d-flex align-items-start justify-content-between mb-3">
-              <div class="d-flex align-items-center gap-2.5">
-                <div class="company-logo-box">
-                  <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(job.companyName)}" class="company-logo-img" onerror="this.src='assets/logo.svg'" />
-                </div>
-                <div>
-                  <h3 class="h6 fw-bold text-ink mb-0">${escapeHtml(job.companyName)}</h3>
-                  <div class="verified-employer-pill mt-0.5">
-                    <i class="bi bi-patch-check-fill"></i> Verified Enterprise
-                  </div>
+            <!-- Top Row: Company & Match -->
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2.5 min-w-0 flex-grow-1">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <h3 class="h6 fw-bold text-ink mb-0 text-truncate">${escapeHtml(job.companyName)}</h3>
+                  <span class="small text-secondary">${escapeHtml(job.industry || 'Partner Employer')}</span>
                 </div>
               </div>
 
-              <div class="match-badge-large ${matchClass}">
-                <i class="bi bi-lightning-charge-fill"></i>
-                <span>${score}%</span>
+              <div class="flex-shrink-0">
+                ${matchBlockHtml}
               </div>
             </div>
 

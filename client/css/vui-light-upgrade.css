@@ -12,21 +12,21 @@
 }
 
 :root {
-  --vui-canvas: #F8FAFC;
-  --vui-surface: #FFFFFF;
-  --vui-muted: #F1F5F9;
-  --vui-border: #E2E8F0;
-  --vui-border-strong: #CBD5E1;
-  --vui-ink: #0F172A;
-  --vui-body: #334155;
-  --vui-caption: #475569;
-  --vui-primary: #2563EB;
-  --vui-primary-hover: #1D4ED8;
-  --vui-primary-soft: #EFF6FF;
-  --vui-emerald: #059669;
-  --vui-emerald-soft: #ECFDF5;
-  --vui-shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
-  --vui-shadow-md: 0 18px 36px -14px rgba(15, 23, 42, 0.1);
+  --vui-canvas: var(--dh-canvas, #F8FAFC);
+  --vui-surface: var(--dh-surface, #FFFFFF);
+  --vui-muted: var(--dh-surface-2, #F1F5F9);
+  --vui-border: var(--dh-border, #E2E8F0);
+  --vui-border-strong: var(--dh-border-strong, #CBD5E1);
+  --vui-ink: var(--dh-ink, #0B1220);
+  --vui-body: var(--dh-ink-2, #334155);
+  --vui-caption: var(--dh-ink-3, #5B6B80);
+  --vui-primary: var(--dh-primary, #2563EB);
+  --vui-primary-hover: var(--dh-primary-hover, #1D4ED8);
+  --vui-primary-soft: var(--dh-primary-soft, #EAF1FF);
+  --vui-emerald: var(--dh-success-text, #047857);
+  --vui-emerald-soft: var(--dh-success-soft, #E7F8F1);
+  --vui-shadow-sm: var(--dh-shadow-1, 0 1px 2px rgba(11, 18, 32, .06));
+  --vui-shadow-md: var(--dh-shadow-2, 0 4px 16px rgba(11, 18, 32, .08));
 }
 
 html, body {
@@ -42,15 +42,12 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: -0.02em;
 }
 
-/* ── 1. Unified Light Ambient Rays Hero Tint (VengeanceUI Animated Rays - Light) ── */
+/* ── 1. Clean Light Surface Banner ── */
 .vui-rays-bg,
 .legal-hero,
 .chamber-banner-card {
   position: relative;
-  background-color: #FFFFFF;
-  background-image:
-    radial-gradient(60% 90% at 15% 0%, rgba(37, 99, 235, 0.07) 0%, transparent 65%),
-    radial-gradient(50% 80% at 88% 10%, rgba(14, 165, 233, 0.055) 0%, transparent 65%);
+  background-color: var(--dh-surface, #FFFFFF);
 }
 
 /* ── 2. Unified Homepage-Matched Floating Pill Navbar (.cp-navbar-notch & subpage headers) ── */
@@ -75,16 +72,14 @@ h1, h2, h3, h4, h5, h6,
 
 .cp-navbar-notch .notch-nav-island {
   pointer-events: auto;
-  max-width: 1400px !important;
+  max-width: 1360px !important;
   width: 100% !important;
-  min-height: 74px !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  border: 1px solid #E2E8F0 !important;
+  min-height: 64px !important;
+  background: var(--dh-surface, #FFFFFF) !important;
+  border: 1px solid var(--dh-border, #E2E8F0) !important;
   border-radius: 9999px !important;
-  padding: 0.5rem 1.35rem !important;
-  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08) !important;
+  padding: 0.4rem 1.25rem !important;
+  box-shadow: var(--dh-shadow-1, 0 1px 2px rgba(11, 18, 32, .06)) !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -141,17 +136,23 @@ h1, h2, h3, h4, h5, h6,
 
 .cp-navbar-notch .notch-nav-links,
 .vui-pill-header .vui-nav-track {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 2px !important;
   padding: 4px !important;
-  background: rgba(241, 244, 250, 0.85) !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  background: var(--dh-surface-2, #F1F5F9) !important;
+  border: 1px solid var(--dh-border, #E2E8F0) !important;
   border-radius: 9999px !important;
   margin: 0 !important;
   list-style: none;
   min-width: 0;
   flex-shrink: 1;
+}
+@media (min-width: 992px) {
+  .cp-navbar-notch .notch-nav-links,
+  .vui-pill-header .vui-nav-track {
+    display: flex;
+  }
 }
 
 html body nav.cp-navbar-notch .container .notch-nav-island .notch-nav-links .notch-nav-link,
@@ -297,20 +298,20 @@ body.recruiter-portal-page > main.container {
 /* Normalize primary pill/CTA buttons */
 .cp-btn-primary,
 .btn.cp-btn-primary {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  border: 1px solid #1D4ED8;
+  background: var(--dh-primary, #2563EB);
+  border: 1px solid var(--dh-primary, #2563EB);
   color: #FFFFFF !important;
   font-weight: 600;
-  border-radius: 12px;
-  box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.4);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  border-radius: var(--dh-r-md, 10px);
+  box-shadow: var(--dh-shadow-1, 0 1px 2px rgba(11, 18, 32, .06));
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
 }
 
 .cp-btn-primary:hover,
 .btn.cp-btn-primary:hover {
+  background: var(--dh-primary-hover, #1D4ED8);
+  border-color: var(--dh-primary-hover, #1D4ED8);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45);
-  filter: brightness(1.03);
   color: #FFFFFF !important;
 }
 
@@ -388,39 +389,11 @@ body.recruiter-portal-page > main.container {
   opacity: 1;
 }
 
-/* ── 4. 21st.dev Light BorderBeam Accent ── */
+/* ── 4. Clean Surface Border Framing (no spinning conic glow) ── */
 .vui-border-beam {
   position: relative;
-  border-radius: 20px;
-}
-
-@supports (background: conic-gradient(from 0deg, red, blue)) {
-  .vui-border-beam::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: conic-gradient(
-      from var(--vui-beam-angle, 0deg),
-      transparent 0deg 260deg,
-      rgba(37, 99, 235, 0.55) 310deg,
-      rgba(56, 189, 248, 0.65) 340deg,
-      transparent 360deg
-    );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    animation: vui-beam-spin 7s linear infinite;
-    opacity: 0.72;
-  }
-}
-
-@keyframes vui-beam-spin {
-  to {
-    --vui-beam-angle: 360deg;
-  }
+  border-radius: var(--dh-r-lg, 14px);
+  border: 1px solid var(--dh-border, #E2E8F0);
 }
 
 /* ── 5. Light-Theme Tabs & Sliding Indicator Polish ── */
@@ -482,130 +455,212 @@ body.recruiter-portal-page > main.container {
   border: 1px solid #E2E8F0 !important;
 }
 
-/* ── 7. GlassDock Quick Portal Switcher (Placed cleanly in page bottom flow, zero overlap) ── */
-.vui-dock-section {
-  width: 100%;
-  padding: 0.9rem 1rem;
-  background: #F1F5F9;
-  border-top: 1px solid var(--vui-border);
+/* ── 7. Canonical Ink & Signal UI Primitives (DESIGN.md §4-§6) ── */
+:focus-visible {
+  outline: 2px solid var(--dh-ring, #2563EB);
+  outline-offset: 2px;
 }
 
-.vui-glass-dock {
-  max-width: 1360px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--vui-border);
-  border-radius: 9999px;
-  padding: 0.4rem 0.75rem;
-  box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08);
+.vui-counter,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.vui-dock-brand {
+/* Single chevron select (fixes double select arrows) */
+select.dh-select,
+select.form-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background: var(--dh-surface, #FFFFFF) url("../assets/icons/chevron-down.svg") no-repeat right 12px center / 16px 16px !important;
+  padding-right: 40px !important;
+  min-height: 44px !important;
+  line-height: 1.25 !important;
+}
+select.dh-select::-ms-expand {
+  display: none !important;
+}
+select.form-select::-ms-expand {
+  display: none !important;
+}
+select.dh-select::picker-icon {
+  display: none !important;
+}
+select.form-select::picker-icon {
+  display: none !important;
+}
+
+/* Initials avatar replacing external gstatic favicons */
+.dh-avatar {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--vui-ink);
-  padding-left: 0.35rem;
-}
-
-.vui-dock-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.vui-dock-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  padding: 0.34rem 0.65rem;
-  min-height: 0 !important;
-  line-height: 1.25;
-  border-radius: 9999px;
-  font-size: 0.74rem;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--dh-r-md, 10px);
+  background: var(--dh-primary-soft, #EAF1FF);
+  color: var(--dh-primary, #2563EB);
   font-weight: 600;
-  color: var(--vui-body);
-  background: #F8FAFC;
-  border: 1px solid var(--vui-border);
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--dh-border, #E2E8F0);
+}
+
+/* Skeleton loader */
+@keyframes dh-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.dh-skeleton {
+  background: linear-gradient(90deg, var(--dh-surface-2, #F1F5F9) 25%, #E9EEF5 50%, var(--dh-surface-2, #F1F5F9) 75%);
+  background-size: 200% 100%;
+  animation: dh-shimmer 1400ms linear infinite;
+  border-radius: var(--dh-r-sm, 6px);
+}
+
+/* Scrollable category chips without visible scrollbar */
+.dh-chip-rail,
+.skill-filter-tabs,
+.category-filter-bar {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  justify-content: flex-start !important;
+  max-width: 100%;
+}
+.dh-chip-rail::-webkit-scrollbar,
+.skill-filter-tabs::-webkit-scrollbar,
+.category-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent bento-grid and drawer overflow on mobile 390px */
+@media (max-width: 991.98px) {
+  .vui-bento-grid,
+  .vui-bento-card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  header.vui-pill-header,
+  .notch-mobile-collapse {
+    z-index: 1065 !important;
+  }
+  .notch-mobile-collapse {
+    position: relative !important;
+    background-color: var(--dh-surface, #FFFFFF) !important;
+  }
+}
+
+/* Unified header chrome caps & mobile drawer */
+@media (max-width: 991.98px) {
+  .dh-brand-subtitle {
+    display: none !important;
+  }
+  .vui-pill-header,
+  .cp-navbar-notch {
+    padding-top: 0.35rem !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  .vui-pill-header > nav > div,
+  .vui-pill-header > div {
+    min-height: 56px !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .dh-cta-label-full {
+    display: none !important;
+  }
+  .dh-cta-label-short {
+    display: inline !important;
+  }
+}
+@media (min-width: 480px) {
+  .dh-cta-label-short {
+    display: none !important;
+  }
+}
+
+/* Mobile drawer panel */
+.dh-mobile-drawer-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: var(--dh-overlay, rgba(11, 18, 32, 0.48)) !important;
+  z-index: 1999 !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dh-dur-base, 200ms) var(--dh-ease-out, ease), visibility 0s linear var(--dh-dur-base, 200ms);
+}
+.dh-mobile-drawer-backdrop.is-open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: opacity var(--dh-dur-base, 200ms) var(--dh-ease-out, ease), visibility 0s linear 0s;
+}
+.dh-mobile-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: min(88vw, 360px) !important;
+  background: var(--dh-surface, #FFFFFF) !important;
+  border-left: 1px solid var(--dh-border, #E2E8F0) !important;
+  box-shadow: var(--dh-shadow-2, 0 4px 16px rgba(11, 18, 32, .08)) !important;
+  z-index: 2000 !important;
+  visibility: hidden;
+  transform: translateX(100%) !important;
+  transition: transform var(--dh-dur-slow, 320ms) var(--dh-ease-out, ease), visibility 0s linear var(--dh-dur-slow, 320ms);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.dh-mobile-drawer.is-open {
+  visibility: visible !important;
+  transform: translateX(0) !important;
+  transition: transform var(--dh-dur-slow, 320ms) var(--dh-ease-out, ease), visibility 0s linear 0s;
+}
+.dh-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.875rem;
+  border-radius: var(--dh-r-md, 10px);
+  color: var(--dh-ink-2, #334155);
   text-decoration: none;
-  transition: all 0.18s ease;
-  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+}
+.dh-drawer-link:hover {
+  background: var(--dh-surface-2, #F1F5F9);
+  color: var(--dh-ink, #0B1220);
+}
+.dh-drawer-link.active {
+  background: var(--dh-primary-soft, #EAF1FF);
+  color: var(--dh-primary, #2563EB);
+  font-weight: 600;
+  border-left-color: var(--dh-primary, #2563EB);
 }
 
-.vui-dock-pill:hover {
-  background: var(--vui-primary-soft);
-  border-color: #BFDBFE;
-  color: var(--vui-primary);
-  transform: translateY(-1px);
-}
-
-.vui-dock-pill.is-current,
-.vui-dock-pill.is-current:hover,
-.vui-dock-pill.is-current:visited {
-  background: var(--vui-primary) !important;
-  border-color: var(--vui-primary) !important;
-  color: #FFFFFF !important;
-}
-
-.vui-dock-pill.is-current i,
-.vui-dock-pill.is-current span {
-  color: #FFFFFF !important;
-}
-
-@media (min-width: 1200px) {
-  .vui-glass-dock {
-    max-width: 1380px;
-    flex-wrap: nowrap;
-  }
-  .vui-dock-links {
-    flex-wrap: nowrap;
-    gap: 0.26rem;
-  }
-  .vui-dock-pill {
-    padding: 0.32rem 0.58rem;
-    font-size: 0.72rem;
-  }
-}
-
-@media (max-width: 639.98px) {
-  .vui-glass-dock {
-    border-radius: 16px;
-    padding: 0.65rem;
-    justify-content: center;
-  }
-  .vui-dock-links {
-    justify-content: center;
-  }
-}
-
-/* ── 8. VengeanceUI AnimatedButton (.vui-shine-btn) ── */
+/* ── 8. Primary Action Button Transition (no sweep slop) ── */
 .vui-shine-btn {
   position: relative;
-  overflow: hidden;
-  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s ease !important;
-}
-.vui-shine-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-110%) skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  transition: transform 0.65s ease;
-  pointer-events: none;
-}
-.vui-shine-btn:hover::after {
-  transform: translateX(120%) skewX(-20deg);
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease !important;
 }
 .vui-shine-btn:active {
-  transform: scale(0.98) !important;
+  transform: translateY(1px) !important;
+}
+
+/* Enforce WCAG AA muted text contrast */
+.text-muted {
+  color: var(--dh-ink-3, #5B6B80) !important;
 }
 
 /* ── 9. VengeanceUI HighlightGrid (Light Theme Port) ── */
@@ -964,10 +1019,11 @@ textarea:focus-visible {
   .recommendation-card,
   .cp-btn-primary,
   .cp-btn-outline,
-  .vui-dock-pill,
+  .dh-skeleton,
   .vui-hg-slider,
   .vui-bento-card {
     transition: none !important;
+    animation: none !important;
   }
 }
 

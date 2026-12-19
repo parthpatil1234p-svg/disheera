@@ -323,18 +323,48 @@
           </ul>
 
           <!-- User / Auth Profile -->
-          <div class="notch-auth-cluster">
+          <div class="notch-auth-cluster d-flex align-items-center gap-2">
             <div id="authNavActions" class="d-flex align-items-center gap-2">
               <a href="login.html" class="btn btn-sm btn-outline-secondary">Log In</a>
               <a href="register.html" class="btn btn-sm cp-btn-primary">Sign Up</a>
             </div>
+            <button
+              type="button"
+              data-dh-drawer-target="quizMobileDrawer"
+              aria-controls="quizMobileDrawer"
+              aria-expanded="false"
+              aria-label="Open navigation menu"
+              class="d-lg-none btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              style="width: 44px; height: 44px;"
+            >
+              <i class="bi bi-list fs-5" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
       </div>
     </nav>
 
+    <div id="quizMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+    <aside id="quizMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+      <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-line">
+        <span class="fw-bold text-ink">Disheera</span>
+        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="d-flex flex-column gap-1" aria-label="Mobile Links">
+        <a class="dh-drawer-link" href="index.html"><i class="bi bi-house" aria-hidden="true"></i> Home</a>
+        <a class="dh-drawer-link" href="dashboard.html"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+        <a class="dh-drawer-link active" href="quiz.html"><i class="bi bi-patch-check" aria-hidden="true"></i> Skill Check</a>
+        <a class="dh-drawer-link" href="recommendations.html"><i class="bi bi-compass" aria-hidden="true"></i> Recommendations</a>
+        <a class="dh-drawer-link" href="roadmap.html"><i class="bi bi-signpost-split" aria-hidden="true"></i> Roadmap</a>
+        <a class="dh-drawer-link" href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i> Verified Jobs</a>
+      </nav>
+    </aside>
+    <script defer src="js/dh-drawer.js"></script>
+
     <!-- Main Content -->
-    <main class="quiz-page-container" style="padding-top: 7.25rem !important;">
+    <main class="quiz-page-container" style="padding-top: 5.5rem !important;">
       <div class="container">
         <!-- Title Banner -->
         <div class="text-center mb-4" id="quizHeroBanner" style="max-width: 780px; margin: 0 auto;">
@@ -362,7 +392,7 @@
           <div id="quizAlertContainer" class="w-100 mb-3"></div>
 
           <!-- Universal 94-Skill Search & Filter Hub -->
-          <div class="card p-3 p-md-4 mb-4 border border-line bg-surface-muted rounded-3 shadow-xs vui-glow-card vui-border-beam">
+          <div class="card p-3 p-md-4 mb-4 border border-line bg-surface-muted rounded-3 shadow-xs">
           <!-- Live Search Bar & Stats Header -->
           <div class="row g-2 align-items-center mb-3">
             <div class="col-lg-7 col-md-12">
@@ -372,8 +402,8 @@
                 <button class="btn btn-outline-secondary d-none" type="button" id="btnQuizClearSearch">
                   <i class="bi bi-x-lg"></i>
                 </button>
-                <button class="btn cp-btn-primary vui-shine-btn" type="button" id="btnCustomSkillGo">
-                  <i class="bi bi-lightning-charge-fill me-1"></i> Quiz Skill
+                <button class="btn cp-btn-primary text-nowrap" type="button" id="btnCustomSkillGo">
+                  <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i> Start
                 </button>
               </div>
             </div>

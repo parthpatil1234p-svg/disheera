@@ -3,49 +3,14 @@
  * Licensed under the GNU Affero General Public License v3.0 or later.
  * See the LICENSE file for details.
  */
-const fs = require('fs');
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
-const { Client } = require('pg');
+const { connectPgClient, runSqlMigrationFile } = require('./_pgScriptHelper');
 
 async function main() {
   console.log('=== DISHEERA: EXECUTING RLS INITPLAN OPTIMIZATION & POLICY DEDUPLICATION ===');
-  const directUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
-  if (!directUrl) {
-    throw new Error('Neither DIRECT_URL nor DATABASE_URL found in environment.');
-  }
-
-  const client = new Client({
-    connectionString: directUrl,
-    ssl: { rejectUnauthorized: process.env.DB_SSL_STRICT !== 'false' }
-  });
-
-  await client.connect();
+  const client = await connectPgClient();
   console.log('✅ Connected to database.');
 
-  const migrationPath = path.join(__dirname, '../prisma/migrations/20261018_optimize_rls_initplan_and_deduplicate/migration.sql');
-  const rawSql = fs.readFileSync(migrationPath, 'utf8');
-
-  // Strip line comments
-  const cleanSql = rawSql
-    .split('\n')
-    .filter(line => !line.trim().startsWith('--'))
-    .join('\n');
-
-  const statements = cleanSql
-    .split(';')
-    .map(s => s.trim())
-    .filter(s => s.length > 0);
-
-  console.log(`Executing ${statements.length} SQL statements...`);
-  let count = 0;
-  for (const stmt of statements) {
-    count++;
-    const summary = stmt.replace(/\s+/g, ' ').substring(0, 80);
-    process.stdout.write(`[${count}/${statements.length}] ${summary}... `);
-    await client.query(stmt);
-    console.log('✅ OK');
-  }
+  await runSqlMigrationFile(client, '../prisma/migrations/20261018_optimize_rls_initplan_and_deduplicate/migration.sql');
 
   console.log('\n=== 1. AUDITING FOR MULTIPLE PERMISSIVE POLICIES ===');
   const dupesRes = await client.query(`

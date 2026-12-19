@@ -1,0 +1,1115 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — EduTech Component Design System (components.css)
+   Clean Modern Aesthetics · Indigo, Blue & Cyan Accents
+   Disheera · Enterprise Edition
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Buttons (Primary, Secondary, Outline, Danger)
+   -------------------------------------------------------------------------- */
+.btn,
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 0.7rem 1.4rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn:hover,
+.cp-btn:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.btn:active,
+.cp-btn:active {
+  transform: translateY(0);
+}
+
+.btn:disabled,
+.btn.disabled,
+.cp-btn:disabled,
+.cp-btn-outline:disabled {
+  color: #64748B !important;
+  opacity: 0.7;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+/* Dedicated Locked Route Button State */
+.cp-btn-locked,
+.btn-locked-route {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #475569 !important;
+  font-weight: 600 !important;
+  cursor: not-allowed !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  pointer-events: none;
+}
+
+.cp-btn-locked i,
+.btn-locked-route i {
+  color: #64748B !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Primary Button (Indigo / Blue) */
+.btn-primary,
+.cp-btn-primary,
+.btn-navy {
+  background: var(--color-indigo-600);
+  border-color: var(--color-indigo-600);
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.cp-btn-primary:hover,
+.cp-btn-primary:focus,
+.btn-navy:hover,
+.btn-navy:focus {
+  background: var(--color-indigo-700);
+  border-color: var(--color-indigo-700);
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+}
+
+/* Secondary / Outline Button (White Background + Indigo Border) */
+.btn-outline-primary,
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-navy,
+.cp-btn-outline {
+  background: #FFFFFF;
+  border: 1px solid #C7D2FE;
+  color: var(--color-indigo-700) !important;
+  font-weight: 600;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-secondary:hover,
+.btn-outline-secondary:hover,
+.btn-outline-navy:hover,
+.cp-btn-outline:hover,
+.cp-btn-outline:focus {
+  background: var(--color-surface-indigo);
+  border-color: var(--color-indigo-500);
+  color: var(--color-indigo-800) !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+}
+
+/* Teal / Accent Button */
+.btn-teal,
+.cp-btn-teal,
+.btn-info {
+  background: var(--color-cyan-600);
+  border-color: var(--color-cyan-600);
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(8, 145, 178, 0.25);
+  font-weight: 600;
+}
+
+.btn-teal:hover,
+.btn-teal:focus,
+.cp-btn-teal:hover,
+.cp-btn-teal:focus {
+  background: var(--color-cyan-700);
+  border-color: var(--color-cyan-700);
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(8, 145, 178, 0.35);
+}
+
+/* Danger Button (Destructive Actions) */
+.btn-outline-danger {
+  background: #FFFFFF;
+  border: 1px solid #FECACA;
+  color: var(--color-danger) !important;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger);
+  color: #991B1B !important;
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #FFFFFF !important;
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  background: #B91C1C;
+  border-color: #B91C1C;
+}
+
+/* Sizing */
+.btn-lg {
+  padding: 0.8rem 1.65rem;
+  font-size: 1.05rem;
+  border-radius: 10px;
+}
+
+.btn-sm {
+  padding: 0.42rem 0.95rem;
+  font-size: 0.85rem;
+  border-radius: 7px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Clean Cards & Panels (White Surface + Subtle Border & Elevation)
+   -------------------------------------------------------------------------- */
+.card,
+.cp-card,
+.glass-card {
+  background: #FFFFFF !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-md) !important;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover,
+.cp-card:hover,
+.glass-card:hover {
+  border-color: #CBD5E1 !important;
+  box-shadow: var(--shadow-lg) !important;
+  transform: translateY(-2px);
+}
+
+.card-header {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--color-border);
+  padding: 1.25rem 1.5rem;
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. Accessible Status Badges & Skill Indicators
+   -------------------------------------------------------------------------- */
+.badge,
+.atlas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge-matched,
+.badge-success {
+  background: var(--color-success-bg);
+  color: var(--color-success) !important;
+  border-color: #BBF7D0;
+}
+
+.badge-weak,
+.badge-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning) !important;
+  border-color: #FDE68A;
+}
+
+.badge-missing,
+.badge-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger) !important;
+  border-color: #FECACA;
+}
+
+.badge-navy,
+.badge-primary {
+  background: var(--color-surface-indigo);
+  color: var(--color-indigo-700) !important;
+  border-color: #C7D2FE;
+}
+
+.badge-teal,
+.badge-info {
+  background: var(--color-surface-blue);
+  color: var(--color-info) !important;
+  border-color: #BAE6FD;
+}
+
+.badge.bg-light,
+.badge-secondary,
+.badge-muted {
+  background: var(--color-surface-muted) !important;
+  color: var(--color-text-secondary) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+/* Gold / Amber Badge (Self-Rated, In-Progress, Pending Verification) */
+.badge-gold {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border: 1px solid #FCD34D !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  padding: 0.28rem 0.65rem !important;
+  border-radius: var(--radius-pill) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.3rem !important;
+}
+
+/* Leaf / Emerald Badge (Verified, High Proficiency, Unlocked) */
+.badge-leaf {
+  background: #DCFCE7 !important;
+  color: #166534 !important;
+  border: 1px solid #86EFAC !important;
+  font-weight: 700 !important;
+  font-size: 0.8125rem !important;
+  padding: 0.28rem 0.65rem !important;
+  border-radius: var(--radius-pill) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.3rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Form Controls & Inputs (Clean White Background + Accessible Contrast)
+   -------------------------------------------------------------------------- */
+.form-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.form-control {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  background-repeat: no-repeat !important;
+  background-size: 0px 0px !important;
+  border: 1px solid #CBD5E1 !important;
+  color: var(--color-text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 0.65rem 1rem !important;
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+  transition: all var(--transition-fast);
+}
+
+.form-select {
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: var(--color-text-primary) !important;
+  -webkit-text-fill-color: var(--color-text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 0.65rem 2rem 0.65rem 1rem !important;
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+  transition: all var(--transition-fast);
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748B' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 16px 12px !important;
+}
+
+.form-control-sm {
+  padding: 0.35rem 0.75rem !important;
+  font-size: 0.85rem !important;
+  min-height: 34px !important;
+  line-height: 1.4 !important;
+}
+
+.form-select-sm {
+  padding: 0.35rem 1.8rem 0.35rem 0.7rem !important;
+  font-size: 0.85rem !important;
+  min-height: 34px !important;
+  line-height: 1.4 !important;
+  background-position: right 0.6rem center !important;
+  background-size: 13px 10px !important;
+}
+
+/* Skill Assessment Proficiency Dropdown inside Cards */
+.skill-proficiency-select {
+  width: 114px !important;
+  min-width: 106px !important;
+  max-width: 118px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0.2rem 1.5rem 0.2rem 0.55rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--color-text-primary) !important;
+  -webkit-text-fill-color: var(--color-text-primary) !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 6px !important;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234F46E5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.45rem center !important;
+  background-size: 11px 8px !important;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-proficiency-select:focus {
+  border-color: var(--color-indigo-600) !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15) !important;
+  color: var(--color-text-primary) !important;
+  -webkit-text-fill-color: var(--color-text-primary) !important;
+  background-color: #FFFFFF !important;
+}
+
+.skill-proficiency-select:disabled {
+  opacity: 0.6 !important;
+  color: var(--color-text-muted) !important;
+  -webkit-text-fill-color: var(--color-text-muted) !important;
+  background-color: var(--color-surface-muted) !important;
+  border-color: var(--color-border) !important;
+  cursor: not-allowed;
+}
+
+.skill-proficiency-select option,
+.form-select option {
+  background-color: #FFFFFF !important;
+  color: var(--color-text-primary) !important;
+  -webkit-text-fill-color: var(--color-text-primary) !important;
+  font-size: 0.9rem !important;
+  padding: 6px 10px !important;
+}
+
+.form-control::placeholder {
+  color: var(--color-text-disabled) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #FFFFFF !important;
+  border-color: var(--color-indigo-600) !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15) !important;
+  outline: none !important;
+  color: var(--color-text-primary) !important;
+}
+
+.form-label {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary) !important;
+  margin-bottom: 0.4rem;
+}
+
+.form-check-label {
+  color: var(--color-text-secondary) !important;
+}
+
+.form-text {
+  color: var(--color-text-muted) !important;
+  font-size: 0.825rem;
+  margin-top: 0.35rem;
+}
+
+.input-group-text {
+  background-color: var(--color-surface-muted) !important;
+  border: 1px solid #CBD5E1 !important;
+  color: var(--color-text-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Modals & Dialogs
+   -------------------------------------------------------------------------- */
+.modal-content {
+  background: #FFFFFF !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 10px 12px rgba(15, 23, 42, 0.12) !important;
+  color: var(--color-text-secondary);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: 1.25rem 1.5rem;
+  background: #FFFFFF;
+}
+
+.modal-title {
+  font-family: var(--font-heading);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--color-border) !important;
+  padding: 1.25rem 1.5rem;
+  background: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   6. Progress Bars & Meters
+   -------------------------------------------------------------------------- */
+.progress {
+  background-color: var(--color-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: var(--gradient-primary) !important;
+  box-shadow: none;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   7. Alerts (Semantic Pastel Backgrounds & High Contrast)
+   -------------------------------------------------------------------------- */
+.alert {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.alert-danger {
+  border-color: #FECACA;
+  background: var(--color-danger-bg);
+  color: #991B1B;
+}
+
+.alert-success {
+  border-color: #BBF7D0;
+  background: var(--color-success-bg);
+  color: #166534;
+}
+
+.alert-warning {
+  border-color: #FDE68A;
+  background: var(--color-warning-bg);
+  color: #92400E;
+}
+
+.alert-info {
+  border-color: #BAE6FD;
+  background: var(--color-info-bg);
+  color: #075985;
+}
+
+/* --------------------------------------------------------------------------
+   8. Tech Pill Tags
+   -------------------------------------------------------------------------- */
+.cp-tag,
+.career-tag {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.65rem;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  display: inline-block;
+  transition: all var(--transition-fast);
+}
+
+.cp-tag:hover,
+.career-tag:hover {
+  background: var(--color-surface-indigo);
+  border-color: #C7D2FE;
+  color: var(--color-indigo-700);
+}
+
+/* --------------------------------------------------------------------------
+   9. AI Career Fit Brief & Market Telemetry Card
+   -------------------------------------------------------------------------- */
+.ai-brief-card {
+  background: var(--color-surface-indigo);
+  border: 1px solid #C7D2FE;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+}
+
+.ai-brief-card:hover {
+  border-color: var(--color-indigo-500);
+  box-shadow: var(--shadow-md);
+}
+
+.badge-ai-pulse {
+  background: #FFFFFF;
+  color: var(--color-indigo-700);
+  border: 1px solid #C7D2FE;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ai-brief-text {
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.ai-brief-tip {
+  line-height: 1.5;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--color-warning);
+}
+
+.ai-bottleneck-box {
+  background: var(--color-danger-bg);
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-sm);
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   10. Live Job Market Cards
+   -------------------------------------------------------------------------- */
+.job-item-card {
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  transition: all var(--transition-fast);
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.job-item-card:hover {
+  border-color: #CBD5E1;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.job-company-tag {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.job-salary-badge {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 1px solid #BBF7D0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+.job-remote-badge {
+  background: var(--color-surface-blue);
+  color: var(--color-info);
+  border: 1px solid #BAE6FD;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   11. One-Time Code (OTP) Verification Card & Inputs
+   -------------------------------------------------------------------------- */
+.otp-input-wrapper {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+.otp-digit-field {
+  width: 48px;
+  height: 56px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: #FFFFFF !important;
+  background-image: none !important;
+  background-color: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.otp-digit-field:focus {
+  outline: none;
+  border-color: var(--color-indigo-600);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+@media (max-width: 440px) {
+  .otp-input-wrapper {
+    gap: 0.35rem;
+  }
+  .otp-digit-field {
+    width: 38px;
+    height: 48px;
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .otp-input-wrapper {
+    gap: 0.22rem;
+  }
+  .otp-digit-field {
+    width: 32px;
+    height: 42px;
+    font-size: 1.05rem;
+    border-width: 1px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Social Auth Buttons (Google & GitHub)
+   -------------------------------------------------------------------------- */
+.btn-google {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: var(--color-text-primary) !important;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.btn-google:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  transform: translateY(-1px);
+  color: var(--color-text-primary) !important;
+}
+
+.btn-google:active {
+  transform: translateY(0);
+}
+
+.google-icon-animated {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.btn-github {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: var(--color-text-primary) !important;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.btn-github:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  transform: translateY(-1px);
+  color: var(--color-text-primary) !important;
+}
+
+.btn-github:active {
+  transform: translateY(0);
+}
+
+.social-auth-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* GitHub Study Lab Card in Dashboard */
+.github-study-card {
+  background: #FFFFFF !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.github-study-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--gradient-primary);
+}
+
+/* Individual Repo Card */
+.repo-card-study {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: var(--radius-md, 8px);
+  padding: 1.15rem;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.repo-card-study:hover {
+  background: #FFFFFF;
+  border-color: #3B82F6;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 12px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+}
+
+/* Code Verified Skill Badge */
+.badge-code-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--color-surface-indigo);
+  color: var(--color-indigo-700);
+  border: 1px solid #C7D2FE;
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.2s ease;
+}
+
+.badge-code-verified.status-connected {
+  background: #ECFDF5 !important;
+  color: #065F46 !important;
+  border: 1px solid #10B981 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+.badge-code-verified.status-disconnected {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  border: 1px solid #CBD5E1 !important;
+  font-weight: 600 !important;
+}
+
+/* Language Distribution Bar */
+.lang-distribution-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-border);
+  margin: 0.5rem 0 1rem 0;
+}
+
+.lang-segment {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.25rem 0;
+  color: var(--color-text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.auth-divider span {
+  padding: 0 0.85rem;
+  font-size: 0.75rem;
+  font-family: var(--font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+
+/* --------------------------------------------------------------------------
+   32. Trust Strip & Institutional Marquee Pills (Disheera 2.0 Design System)
+   -------------------------------------------------------------------------- */
+.trust-strip-section {
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 1.5rem 0;
+}
+
+.trust-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  padding: 0.5rem 1.15rem;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+}
+
+.trust-badge-pill:hover {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   33. Linear / Apple-Grade Bento Grid System (Screen-2 Modernization)
+   -------------------------------------------------------------------------- */
+.bento-section {
+  background: #F8FAFC;
+  padding: 5rem 0;
+}
+
+.bento-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.bento-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 12px -4px rgba(15, 23, 42, 0.1);
+  border-color: #CBD5E1;
+}
+
+.bento-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.bento-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.bento-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+}
+
+.bento-desc {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.55;
+  margin-bottom: 1.25rem;
+}
+
+/* Code Grounding Terminal Box */
+.bento-code-box {
+  background: #0F172A;
+  color: #E2E8F0;
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  border: 1px solid #1E293B;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.bento-code-prompt {
+  color: #38BDF8;
+}
+
+.bento-code-success {
+  color: #4ADE80;
+}
+
+/* Proctor Timer Box */
+.bento-timer-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 1.15rem;
+  text-align: center;
+}
+
+.bento-timer-digits {
+  font-family: var(--font-mono);
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.03em;
+}
+
+/* Mini 16:9 Verified Credential Preview */
+.bento-cert-preview {
+  background: linear-gradient(135deg, #FFFDF8 0%, #F9F6F0 100%);
+  border: 1.5px solid #E2D5BE;
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(180, 140, 80, 0.08);
+}
+
+/* WhatsApp Mobile Push Card */
+.bento-whatsapp-card {
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.bento-wa-header {
+  background: #128C7E;
+  color: #FFFFFF;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bento-wa-body {
+  background: #ECE5DD;
+  padding: 0.85rem;
+}
+
+.bento-wa-bubble {
+  background: #FFFFFF;
+  border-radius: 8px;
+  border-top-left-radius: 2px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  color: #0F172A;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   34. Problem vs Solution Comparative Matrix (Screen-2 Modernization)
+   -------------------------------------------------------------------------- */
+.comparison-matrix-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.comparison-col-header-trad {
+  background: #FEF2F2;
+  color: #991B1B;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid #FEE2E2;
+}
+
+.comparison-col-header-disheera {
+  background: #EFF6FF;
+  color: #1E40AF;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid #DBEAFE;
+}
+
+.comparison-item {
+  padding: 1.1rem 1.75rem;
+  border-bottom: 1px solid #F1F5F9;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.comparison-item:last-child {
+  border-bottom: none;
+}
+
+.comparison-item-trad {
+  color: #64748B;
+  background: #FFFFFF;
+}
+
+.comparison-item-disheera {
+  color: #0F172A;
+  font-weight: 500;
+  background: #FAFCFF;
+}

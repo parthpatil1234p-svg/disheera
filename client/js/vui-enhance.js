@@ -290,101 +290,10 @@
     });
   }
 
-  // 3. Inject Light-Theme GlassDock Portal Bar cleanly into Footer flow (skip exam lock pages)
-  function initQuickDock() {
-    var path = (window.location.pathname || '').toLowerCase();
-    // Skip active proctored/exam or minimal error/checkout surfaces where distraction is unwanted
-    if (
-      path.indexOf('assessment') !== -1 ||
-      path.indexOf('razorpay-checkout') !== -1 ||
-      document.getElementById('vui-role-dock')
-    ) {
-      return;
-    }
-
-    var currentFile = path.split('/').pop() || 'index.html';
-    if (currentFile === '') currentFile = 'index.html';
-    if (currentFile.indexOf('.html') === -1) currentFile += '.html';
-
-    // Respect stored role cleanly without exposing unauthorized shortcuts to students/recruiters
-    var userRole = null;
-    try {
-      var rawUser = localStorage.getItem((window.CONFIG && window.CONFIG.USER_KEY) || 'careerpath_user');
-      if (rawUser) {
-        var parsed = JSON.parse(rawUser);
-        userRole = parsed && parsed.role ? String(parsed.role).toLowerCase() : null;
-      }
-    } catch (_) {}
-
-    var items = [
-      { href: 'index.html', label: 'Home', icon: 'bi-house-door' },
-      { href: 'quiz.html', label: 'Skill Check', icon: 'bi-patch-check' },
-      { href: 'jobs.html', label: 'Verified Jobs', icon: 'bi-briefcase' },
-      { href: 'verify.html', label: 'Verify ID', icon: 'bi-shield-check' },
-    ];
-
-    if (userRole === 'recruiter') {
-      items.push({ href: 'recruiter-dashboard.html', label: 'Recruiter Portal', icon: 'bi-building' });
-    } else if (userRole === 'college_tpo') {
-      items.push({ href: 'tpo-dashboard.html', label: 'Campus TPO', icon: 'bi-mortarboard' });
-    } else if (userRole === 'admin' || userRole === 'tester') {
-      items.push({ href: 'dashboard.html', label: 'Student', icon: 'bi-grid-1x2' });
-      items.push({ href: 'recruiter-dashboard.html', label: 'Recruiter', icon: 'bi-building' });
-      items.push({ href: 'tpo-dashboard.html', label: 'Campus TPO', icon: 'bi-mortarboard' });
-    } else {
-      items.push({ href: 'dashboard.html', label: 'Student Portal', icon: 'bi-grid-1x2' });
-      if (!userRole) {
-        items.push({ href: 'recruiter-dashboard.html', label: 'Recruiters', icon: 'bi-building' });
-        items.push({ href: 'tpo-login.html', label: 'Campus TPO', icon: 'bi-mortarboard' });
-      }
-    }
-    items.push({ href: 'support.html', label: 'Support', icon: 'bi-life-preserver' });
-
-    var section = document.createElement('section');
-    section.id = 'vui-role-dock';
-    section.className = 'vui-dock-section';
-    section.setAttribute('aria-label', 'Platform Quick Navigation');
-
-    var linksHtml = items
-      .map(function (it) {
-        var isCurrent = currentFile === it.href ? ' is-current' : '';
-        return (
-          '<a class="vui-dock-pill' +
-          isCurrent +
-          '" href="' +
-          it.href +
-          '">' +
-          '<i class="bi ' +
-          it.icon +
-          '"></i><span>' +
-          it.label +
-          '</span></a>'
-        );
-      })
-      .join('');
-
-    section.innerHTML =
-      '<div class="vui-glass-dock">' +
-      '<div class="vui-dock-brand"><i class="bi bi-compass-fill text-primary"></i><span>Disheera OS</span></div>' +
-      '<div class="vui-dock-links">' +
-      linksHtml +
-      '<button type="button" class="vui-dock-pill" onclick="window.vuiOpenCommandPalette && window.vuiOpenCommandPalette()" title="Command Search (Ctrl+K)"><i class="bi bi-command"></i><span>Ctrl+K</span></button>' +
-      '</div>' +
-      '</div>';
-
-    var footer = document.querySelector('footer');
-    if (footer && footer.parentNode) {
-      footer.parentNode.insertBefore(section, footer);
-    } else if (document.body) {
-      document.body.appendChild(section);
-    }
-  }
-
   function boot() {
     initCounters();
     initHighlightGrids();
     initCommandPalette();
-    initQuickDock();
   }
 
   if (document.readyState === 'loading') {

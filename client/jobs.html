@@ -302,52 +302,21 @@
     </nav>
 
     <!-- Main Container -->
-    <main class="container pt-5 mt-4 pb-5">
+    <main class="container pt-5 mt-3 pb-5">
       <!-- Page Header -->
-      <div class="row align-items-center mb-4 mt-2">
+      <div class="row align-items-center mb-3 mt-1">
         <div class="col-md-8">
-          <h1 class="display-6 fw-bold text-ink mb-1" style="font-size: 2rem;">
-            Verified Job Board &amp; Talent Radar
+          <h1 class="display-6 fw-bold text-ink mb-1" style="font-size: 1.85rem;">
+            Open Roles
           </h1>
-          <p class="text-muted small mb-0">
-            Apply directly to vetted employers with your verified skills and Skill Passport.
+          <p class="text-secondary small mb-0">
+            Apply directly to verified employers with your Skill Passport.
           </p>
         </div>
         <div class="col-md-4 text-md-end mt-3 mt-md-0">
-          <a href="register.html?role=recruiter" class="btn btn-outline-success btn-sm py-2 px-3 fw-semibold" style="color: #047857; border-color: #047857; min-height: 40px; display: inline-flex; align-items: center;">
-            <i class="bi bi-building-add me-1"></i> Are you a Recruiter? Post Jobs
+          <a href="register.html?role=recruiter" class="btn cp-btn-outline btn-sm py-2 px-3 fw-semibold" style="min-height: 40px; display: inline-flex; align-items: center;">
+            <i class="bi bi-building-add me-1" aria-hidden="true"></i> Post Jobs as a Recruiter
           </a>
-        </div>
-      </div>
-
-      <!-- 21st.dev Hiring Telemetry Bento Strip -->
-      <div class="vui-bento-grid mb-4">
-        <div class="vui-bento-card py-3 px-3.5">
-          <div class="d-flex align-items-center gap-2.5">
-            <span class="vui-bento-icon"><i class="bi bi-building-check"></i></span>
-            <div>
-              <div class="fw-bold text-ink small">Verified Employers</div>
-              <div class="text-muted" style="font-size: 0.76rem;">Every employer domain is checked before job posting.</div>
-            </div>
-          </div>
-        </div>
-        <div class="vui-bento-card py-3 px-3.5">
-          <div class="d-flex align-items-center gap-2.5">
-            <span class="vui-bento-icon"><i class="bi bi-radar"></i></span>
-            <div>
-              <div class="fw-bold text-ink small">Industrial Proximity Radar</div>
-              <div class="text-muted" style="font-size: 0.76rem;">Explore nearby engineering hubs and regional campus drives.</div>
-            </div>
-          </div>
-        </div>
-        <div class="vui-bento-card py-3 px-3.5">
-          <div class="d-flex align-items-center gap-2.5">
-            <span class="vui-bento-icon"><i class="bi bi-patch-check"></i></span>
-            <div>
-              <div class="fw-bold text-ink small">Skill Passport Boost</div>
-              <div class="text-muted" style="font-size: 0.76rem;">Verified skills rank your 1-click applications 3x higher.</div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -420,7 +389,7 @@
               </div>
             </div>
             <div class="col-6 col-md-3">
-              <select class="form-select form-select-sm" id="filterCareerSlug" data-mcp-param="careerSlug">
+              <select class="form-select form-select-sm dh-select" id="filterCareerSlug" data-mcp-param="careerSlug" aria-label="Filter by Career Track">
                 <option value="">All Career Tracks</option>
                 <option value="front-end-developer">Front-End Developer</option>
                 <option value="back-end-developer">Back-End Developer</option>
@@ -432,7 +401,7 @@
               </select>
             </div>
             <div class="col-6 col-md-2">
-              <select class="form-select form-select-sm" id="filterWorkplace" data-mcp-param="workplace">
+              <select class="form-select form-select-sm dh-select" id="filterWorkplace" data-mcp-param="workplace" aria-label="Filter by Workplace">
                 <option value="">All Workplaces</option>
                 <option value="remote">Remote Only</option>
                 <option value="hybrid">Hybrid</option>
@@ -529,7 +498,7 @@
                   <button type="button" class="btn btn-outline-teal btn-sm rounded-pill px-3 py-1.5 fw-semibold" id="btnRefreshGps">
                     <i class="bi bi-geo-alt-fill me-1 text-danger"></i> <span id="btnGpsText">Detect my location</span>
                   </button>
-                  <select class="form-select form-select-sm rounded-pill border-line px-3 py-1.5 fw-semibold" id="filterRadarCluster" style="min-width: 220px;">
+                  <select class="form-select form-select-sm dh-select rounded-pill border-line px-3 py-1.5 fw-semibold" id="filterRadarCluster" style="min-width: 220px;" aria-label="Filter by region">
                     <option value="all">All regions</option>
                     <option value="khandesh" selected>Khandesh &amp; MIDC (Jalgaon &amp; Bhusawal)</option>
                     <option value="marathwada">Marathwada (Aurangabad &amp; Shendra AURIC)</option>

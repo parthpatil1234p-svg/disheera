@@ -15,23 +15,12 @@ const AUDIT_PAGE_LIMIT = 20;
 
 /**
  * Returns consistent badge color class based on audit action semantics
+ * (reuses shared helper exposed by admin-api.js when loaded)
  */
-function getActionBadgeClass(action) {
-  const act = String(action || '').toUpperCase();
-  if (act.includes('DELETE') || act.includes('SUSPEND') || act.includes('REJECT') || act.includes('REVOKE') || act.includes('FAIL') || act.includes('BLOCK')) {
-    return 'badge-rose';
-  }
-  if (act.includes('APPROVE') || act.includes('UNSUSPEND') || act.includes('REINSTATE') || act.includes('LOGIN') || act.includes('AUTH') || act.includes('SUCCESS') || act.includes('ENABLE')) {
-    return 'badge-emerald';
-  }
-  if (act.includes('UPDATE') || act.includes('EDIT') || act.includes('MAINTENANCE') || act.includes('RESET') || act.includes('CONFIG') || act.includes('WARN')) {
-    return 'badge-amber';
-  }
-  if (act.includes('CREATE') || act.includes('POST') || act.includes('REGISTER') || act.includes('INVITE') || act.includes('ADD') || act.includes('SEED')) {
-    return 'badge-indigo';
-  }
-  return 'badge-cyan';
-}
+const getActionBadgeClass =
+  typeof window.getActionBadgeClass === 'function'
+    ? window.getActionBadgeClass
+    : () => 'badge-cyan';
 
 /**
  * Returns contextual icon class for audit action

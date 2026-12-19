@@ -16,6 +16,7 @@
  */
 
 const { prisma } = require('../config/prisma');
+const { parsePagination } = require('../utils/controllerHelpers');
 const { generateEvaluationSheetPdf, notifyStudentEvaluation } = require('../services/assignmentFeedbackService');
 
 /**
@@ -24,9 +25,7 @@ const { generateEvaluationSheetPdf, notifyStudentEvaluation } = require('../serv
  */
 async function listAssignments(req, res, next) {
   try {
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 15));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = parsePagination(req.query);
 
     const { status, weekNumber, search, careerId } = req.query;
 

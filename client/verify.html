@@ -220,68 +220,109 @@
 </head>
 
   <body class="verify-page d-flex flex-column">
-    <!-- Top Floating Pill Navigation (Homepage Matched) -->
-    <header class="vui-pill-header sticky-top pt-3 px-3" style="z-index: 1040;">
-      <div class="mx-auto bg-white bg-opacity-95 border border-line rounded-pill shadow-sm px-3 px-md-4 d-flex align-items-center justify-content-between gap-2 flex-nowrap" style="max-width: 1400px; min-height: 74px; backdrop-filter: blur(18px);">
-        <a href="index.html" class="d-flex align-items-center text-decoration-none text-dark gap-2.5 flex-shrink-0">
-          <img src="assets/logo.svg" alt="Disheera" width="36" height="36" style="object-fit: contain;" />
+    <!-- Top Floating Pill Navigation (Unified Chrome Budget) -->
+    <header class="vui-pill-header sticky-top pt-2 pt-lg-3 px-2 px-md-4" style="z-index: 1040;">
+      <div class="mx-auto bg-white border border-line rounded-pill shadow-sm px-3 px-md-4 d-flex align-items-center justify-content-between gap-2 flex-nowrap" style="max-width: 1200px; min-height: 56px;">
+        <a href="index.html" class="d-flex align-items-center text-decoration-none text-dark gap-2 flex-shrink-0">
+          <img src="assets/logo.svg" alt="Disheera" width="32" height="32" style="object-fit: contain;" />
           <div class="d-flex flex-column lh-1">
-            <span class="fs-5 fw-bold text-ink" style="font-family: 'Outfit', sans-serif; letter-spacing: -0.02em;">Disheera</span>
-            <span class="text-secondary text-uppercase fw-semibold" style="font-size: 0.62rem; letter-spacing: 0.08em;">Public Registry</span>
+            <span class="fs-5 fw-bold text-ink text-nowrap" style="font-family: 'Outfit', sans-serif; letter-spacing: -0.02em;">Disheera</span>
+            <span class="dh-brand-subtitle text-secondary text-uppercase fw-semibold text-nowrap" style="font-size: 0.62rem; letter-spacing: 0.08em;">Public Registry</span>
           </div>
         </a>
 
-        <!-- Lookup Search Form in Header (WebMCP Annotated) -->
-        <form id="verifySearchForm" class="d-flex align-items-center gap-2 m-0 flex-grow-1 flex-sm-grow-0 justify-content-end" style="max-width: 360px; min-width: 0;" data-mcp-action="verify_credential" data-mcp-description="Cryptographically verify milestone certificate by identifier" data-mcp-params='{"certificateId": "#inputCertId", "targetUrl": "/verify.html", "method": "GET"}'>
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-line text-secondary font-mono d-none d-sm-inline-flex rounded-start-pill ps-3">ID:</span>
+        <nav class="d-none d-lg-flex align-items-center vui-nav-track flex-nowrap" aria-label="Primary Navigation">
+          <a class="text-decoration-none" href="index.html">Home</a>
+          <a class="text-decoration-none" href="quiz.html">Skill Check</a>
+          <a class="text-decoration-none" href="jobs.html">Verified Jobs</a>
+          <a class="active text-decoration-none" href="verify.html" aria-current="page">Verify ID</a>
+        </nav>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <a href="login.html" class="btn cp-btn-primary btn-sm rounded-pill px-3 fw-semibold text-nowrap d-inline-flex align-items-center" style="min-height: 40px;">Sign In</a>
+          <button
+            type="button"
+            data-dh-drawer-target="verifyMobileDrawer"
+            aria-controls="verifyMobileDrawer"
+            aria-expanded="false"
+            aria-label="Open navigation menu"
+            class="d-lg-none btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+            style="width: 44px; height: 44px;"
+          >
+            <i class="bi bi-list fs-5" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="verifyMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+    <aside id="verifyMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+      <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-line">
+        <span class="fw-bold text-ink">Disheera</span>
+        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="d-flex flex-column gap-1" aria-label="Mobile Links">
+        <a class="dh-drawer-link" href="index.html"><i class="bi bi-house" aria-hidden="true"></i> Home</a>
+        <a class="dh-drawer-link" href="quiz.html"><i class="bi bi-patch-check" aria-hidden="true"></i> Skill Check</a>
+        <a class="dh-drawer-link" href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i> Verified Jobs</a>
+        <a class="dh-drawer-link active" href="verify.html"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify ID</a>
+        <a class="dh-drawer-link" href="login.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In</a>
+      </nav>
+    </aside>
+
+    <!-- Main Verification Body -->
+    <main class="container py-3 py-md-4 flex-grow-1">
+      <section id="verifyIdleState" class="text-center py-3 py-md-4" role="status" aria-live="polite">
+        <div class="card p-4 mx-auto verify-lookup-card border-line" style="max-width: 640px;">
+          <div class="mb-3" aria-hidden="true">
+            <i class="bi bi-search text-primary display-4"></i>
+          </div>
+          <h1 class="h4 fw-bold text-ink mb-2">Verify a Credential</h1>
+          <p class="text-secondary small mb-3">Enter a certificate or passport ID below to verify its authenticity.</p>
+          <form id="verifySearchForm" class="d-flex flex-column flex-sm-row align-items-stretch gap-2 m-0" data-mcp-action="verify_credential" data-mcp-description="Cryptographically verify milestone certificate by identifier" data-mcp-params='{"certificateId": "#inputCertId", "targetUrl": "/verify.html", "method": "GET"}'>
             <input
               type="text"
               id="inputCertId"
-              class="form-control form-control-sm bg-white text-ink border-line font-mono py-2"
+              inputmode="text"
+              autocapitalize="characters"
+              autocomplete="off"
+              aria-label="Credential ID"
+              class="form-control bg-white text-ink border-line font-mono flex-grow-1"
+              style="min-width: 160px; min-height: 44px; font-size: 16px;"
               placeholder="Credential ID"
               required
               data-mcp-param="certificateId"
             />
-            <button class="btn cp-btn-primary btn-sm fw-semibold text-nowrap px-3 rounded-end-pill" type="submit" data-mcp-trigger="verify_credential">
-              <i class="bi bi-search me-1"></i> <span class="d-none d-sm-inline">Verify</span>
+            <button class="btn cp-btn-primary fw-semibold text-nowrap px-4" style="min-height: 44px;" type="submit" data-mcp-trigger="verify_credential">
+              <i class="bi bi-search me-1" aria-hidden="true"></i> Verify
             </button>
-          </div>
-        </form>
-      </div>
-    </header>
-
-    <!-- Main Verification Body -->
-    <main class="container py-4 py-md-5 flex-grow-1">
-      <section id="verifyIdleState" class="text-center py-5" role="status" aria-live="polite">
-        <div class="card p-4 mx-auto verify-lookup-card border-line vui-border-beam vui-glow-card">
-          <div class="mb-3" aria-hidden="true">
-            <i class="bi bi-search text-primary display-4"></i>
-          </div>
-          <h2 class="h4 fw-bold text-ink mb-2">Verify a Credential</h2>
-          <p class="text-secondary small mb-0">Enter a certificate or passport ID in the lookup bar above to check its authenticity.</p>
+          </form>
         </div>
 
-        <div class="vui-bento-grid mt-4 text-start mx-auto" style="max-width: 960px;">
-          <div class="vui-bento-card">
-            <span class="vui-bento-icon"><i class="bi bi-fingerprint"></i></span>
-            <div>
-              <h3 class="h6 fw-bold text-ink mb-1">Tamper-Proof Seal</h3>
-              <p class="text-secondary small mb-0">Unique signature tying candidate identity to issue date and role.</p>
+        <div class="card mt-3 mx-auto text-start border-line" style="max-width: 640px;">
+          <div class="divide-y divide-border-whisper">
+            <div class="p-3 px-4 d-flex align-items-start gap-3 border-bottom border-line">
+              <i class="bi bi-fingerprint text-primary fs-5 mt-0.5" aria-hidden="true"></i>
+              <div>
+                <h3 class="h6 fw-semibold text-ink mb-0.5">Signed Record</h3>
+                <p class="text-secondary small mb-0">Verifies holder identity, issue date, and role against the ledger.</p>
+              </div>
             </div>
-          </div>
-          <div class="vui-bento-card">
-            <span class="vui-bento-icon"><i class="bi bi-github"></i></span>
-            <div>
-              <h3 class="h6 fw-bold text-ink mb-1">Verified Projects</h3>
-              <p class="text-secondary small mb-0">GitHub commits and code structure reviewed for originality.</p>
+            <div class="p-3 px-4 d-flex align-items-start gap-3 border-bottom border-line">
+              <i class="bi bi-github text-primary fs-5 mt-0.5" aria-hidden="true"></i>
+              <div>
+                <h3 class="h6 fw-semibold text-ink mb-0.5">Verified Projects</h3>
+                <p class="text-secondary small mb-0">GitHub commits and code structure reviewed for originality.</p>
+              </div>
             </div>
-          </div>
-          <div class="vui-bento-card">
-            <span class="vui-bento-icon"><i class="bi bi-shield-check"></i></span>
-            <div>
-              <h3 class="h6 fw-bold text-ink mb-1">Proctored Assessments</h3>
-              <p class="text-secondary small mb-0">Scores backed by timed skill checks and live debugging tasks.</p>
+            <div class="p-3 px-4 d-flex align-items-start gap-3">
+              <i class="bi bi-shield-check text-primary fs-5 mt-0.5" aria-hidden="true"></i>
+              <div>
+                <h3 class="h6 fw-semibold text-ink mb-0.5">Proctored Assessments</h3>
+                <p class="text-secondary small mb-0">Scores backed by timed skill checks and debugging tasks.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -632,7 +673,9 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Verification Controller -->
-    <script src="js/verify.js?v=3.9"></script>
+    <script src="js/cert-print.js?v=1.0"></script>
+  <script src="js/verify.js?v=3.9"></script>
     <script defer src="js/vui-enhance.js"></script>
+  <script defer src="js/dh-drawer.js"></script>
   </body>
 </html>

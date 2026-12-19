@@ -15,6 +15,7 @@ const Skill = require('../models/Skill');
 const { cacheManager } = require('../utils/cacheManager');
 const regionalCareersData = require('../data/regionalCareersData');
 const regionalCompaniesData = require('../data/regionalCompaniesData');
+const radarEmployerStore = require('../data/radarEmployerStore');
 
 // ── getCareers ─────────────────────────────────────────────────
 /**
@@ -211,7 +212,8 @@ const getRegionalCompanies = async (req, res, next) => {
       state,
       verifiedOnly: verifiedOnly === 'true',
       hiringFresher: hiringFresher === 'true',
-      search
+      search,
+      sourceCompanies: radarEmployerStore.getAllEmployers(false)
     });
 
     // Detect nearest cluster name from the closest employer

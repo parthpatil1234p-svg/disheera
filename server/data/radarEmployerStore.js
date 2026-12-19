@@ -153,54 +153,7 @@ function upsertEmployer(employerData) {
 
   // Asynchronously persist to PostgreSQL when table is available
   if (isTableAvailable && prisma && prisma.radarEmployer) {
-    prisma.radarEmployer.upsert({
-      where: { id: merged.id },
-      create: {
-        id: merged.id,
-        name: merged.name,
-        cluster: merged.cluster,
-        clusterGroup: merged.clusterGroup,
-        city: merged.city,
-        state: merged.state,
-        latitude: merged.latitude,
-        longitude: merged.longitude,
-        distanceKm: merged.distanceKm,
-        industry: merged.industry,
-        website: merged.website,
-        openingsCount: merged.openingsCount,
-        topRoles: merged.topRoles,
-        requiredSkills: merged.requiredSkills,
-        verifiedPartner: merged.verifiedPartner,
-        hiringFresher: merged.hiringFresher,
-        internshipOffered: merged.internshipOffered,
-        campusDriveActive: merged.campusDriveActive,
-        isBaseEmployer: merged.isBaseEmployer,
-        isActive: merged.isActive,
-        addedBy: merged.addedBy,
-        updatedBy: merged.updatedBy
-      },
-      update: {
-        name: merged.name,
-        cluster: merged.cluster,
-        clusterGroup: merged.clusterGroup,
-        city: merged.city,
-        state: merged.state,
-        latitude: merged.latitude,
-        longitude: merged.longitude,
-        distanceKm: merged.distanceKm,
-        industry: merged.industry,
-        website: merged.website,
-        openingsCount: merged.openingsCount,
-        topRoles: merged.topRoles,
-        requiredSkills: merged.requiredSkills,
-        verifiedPartner: merged.verifiedPartner,
-        hiringFresher: merged.hiringFresher,
-        internshipOffered: merged.internshipOffered,
-        campusDriveActive: merged.campusDriveActive,
-        isActive: merged.isActive,
-        updatedBy: merged.updatedBy
-      }
-    }).catch(err => {
+    persistEmployerUpsert(merged).catch(() => {
       // Non-fatal if table pending migration
     });
   }
@@ -256,61 +209,51 @@ async function getEmployerByIdAsync(id) {
   return getEmployerById(id);
 }
 
+function buildEmployerUpsertArgs(emp) {
+  const shared = {
+    name: emp.name,
+    cluster: emp.cluster,
+    clusterGroup: emp.clusterGroup,
+    city: emp.city,
+    state: emp.state,
+    latitude: emp.latitude,
+    longitude: emp.longitude,
+    distanceKm: emp.distanceKm,
+    industry: emp.industry,
+    website: emp.website,
+    openingsCount: emp.openingsCount,
+    topRoles: emp.topRoles,
+    requiredSkills: emp.requiredSkills,
+    verifiedPartner: emp.verifiedPartner,
+    hiringFresher: emp.hiringFresher,
+    internshipOffered: emp.internshipOffered,
+    campusDriveActive: emp.campusDriveActive,
+    isActive: emp.isActive,
+    updatedBy: emp.updatedBy
+  };
+  return {
+    where: { id: emp.id },
+    create: { ...shared, id: emp.id, isBaseEmployer: emp.isBaseEmployer, addedBy: emp.addedBy },
+    update: shared
+  };
+}
+
+function persistEmployerUpsert(emp) {
+  return prisma.radarEmployer.upsert(buildEmployerUpsertArgs(emp));
+}
+
 async function upsertEmployerAsync(employerData) {
   const result = upsertEmployer(employerData);
   if (isTableAvailable && prisma && prisma.radarEmployer) {
     try {
-      await prisma.radarEmployer.upsert({
-        where: { id: result.id },
-        create: {
-          id: result.id,
-          name: result.name,
-          cluster: result.cluster,
-          clusterGroup: result.clusterGroup,
-          city: result.city,
-          state: result.state,
-          latitude: result.latitude,
-          longitude: result.longitude,
-          distanceKm: result.distanceKm,
-          industry: result.industry,
-          website: result.website,
-          openingsCount: result.openingsCount,
-          topRoles: result.topRoles,
-          requiredSkills: result.requiredSkills,
-          verifiedPartner: result.verifiedPartner,
-          hiringFresher: result.hiringFresher,
-          internshipOffered: result.internshipOffered,
-          campusDriveActive: result.campusDriveActive,
-          isBaseEmployer: result.isBaseEmployer,
-          isActive: result.isActive,
-          addedBy: result.addedBy,
-          updatedBy: result.updatedBy
-        },
-        update: {
-          name: result.name,
-          cluster: result.cluster,
-          clusterGroup: result.clusterGroup,
-          city: result.city,
-          state: result.state,
-          latitude: result.latitude,
-          longitude: result.longitude,
-          distanceKm: result.distanceKm,
-          industry: result.industry,
-          website: result.website,
-          openingsCount: result.openingsCount,
-          topRoles: result.topRoles,
-          requiredSkills: result.requiredSkills,
-          verifiedPartner: result.verifiedPartner,
-          hiringFresher: result.hiringFresher,
-          internshipOffered: result.internshipOffered,
-          campusDriveActive: result.campusDriveActive,
-          isActive: result.isActive,
-          updatedBy: result.updatedBy
-        }
-      });
+      await persistEmployerUpsert(result);
     } catch (_) {}
   }
   return result;
+}
+
+if (typeof baseCompanies.setCompanySourceProvider === 'function') {
+  baseCompanies.setCompanySourceProvider(() => getAllEmployers(false));
 }
 
 module.exports = {

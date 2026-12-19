@@ -1,0 +1,62 @@
+/*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/* ==========================================================================
+   Disheera — EduTech Radial Button (radial-glow-button.css)
+   Clean Indigo & Blue Primary CTA Micro-interaction
+   ========================================================================== */
+
+.rg-button-wrapper {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.rg-button,
+a.rg-button {
+  --transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 175px;
+  min-height: 48px;
+  padding: 0.8rem 1.8rem;
+  border: 1px solid var(--color-indigo-600);
+  border-radius: 12px;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #FFFFFF !important;
+  background: var(--gradient-primary);
+  cursor: pointer;
+  text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+  overflow: hidden;
+  user-select: none;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.rg-button:hover,
+a.rg-button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #4338CA 0%, #1D4ED8 100%);
+  box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
+}
+
+.rg-button:active,
+a.rg-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+}
+
+.rg-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

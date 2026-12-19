@@ -411,7 +411,7 @@
       document.body.appendChild(backdrop);
     }
 
-    _showStrike1Modal(details) {
+    _renderStrikeModal(level, details) {
       const backdrop = document.getElementById('antiCheatModalBackdrop');
       const card = document.getElementById('antiCheatModalCard');
       const icon = document.getElementById('antiCheatModalIcon');
@@ -423,102 +423,97 @@
       if (!backdrop || !card) return;
 
       const p1 = (this.strikePenalties && this.strikePenalties[0]) || 10;
-      const p1Text = p1 >= 60 ? `-${Math.round(p1 / 60)}:00 (${Math.round(p1 / 60)} MINS)` : `-${p1}s`;
       const p2 = (this.strikePenalties && this.strikePenalties[1]) || 10;
-      const p2Text = p2 >= 60 ? `-${Math.round(p2 / 60)}:00` : `-${p2}s`;
+      const fmtPenalty = (sec) => sec >= 60 ? `-${Math.round(sec / 60)}:00 (${Math.round(sec / 60)} MINS)` : `-${sec}s`;
+      const isSecond = level === 2;
+      const p2Short = p2 >= 60 ? `-${Math.round(p2 / 60)}:00` : `-${p2}s`;
+      const totalP = p1 + p2;
+      const totalPText = totalP >= 60 ? `-${Math.round(totalP / 60)} MINS TOTAL` : `-${totalP}s TOTAL`;
 
-      card.style.borderColor = '#F59E0B';
-      icon.innerHTML = '<span style="color: #F59E0B;">⚠️</span>';
-      title.innerHTML = '<span style="color: #D97706;">Strike 1 of 3: Cheating Violation Logged</span>';
+      const cfg = isSecond
+        ? {
+            border: '#EF4444',
+            emoji: '<span style="color: #DC2626;">🚨</span>',
+            title: '<span style="color: #DC2626;">Strike 2 of 3: CRITICAL FINAL WARNING!</span>',
+            badgeBg: '#FEE2E2',
+            badgeColor: '#B91C1C',
+            badgeBorder: '#FECACA',
+            badgeText: `⚡ ${fmtPenalty(p2)} PENALTY DEDUCTED (${totalPText})`,
+            bodyHtml: `Second proctoring violation recorded!<br><strong style="color: #991B1B;">ONE MORE VIOLATION WILL IMMEDIATELY DISQUALIFY YOU WITH 0% AND 24H LOCKOUT.</strong>`,
+            defaultReason: 'Unfocused browser window or tab switch',
+            extraBg: '#FEE2E2',
+            extraColor: '#991B1B',
+            extraWeight: 700,
+            extraText: '🛑 STRIKE 2/3: Stay on this screen. Do not switch tabs or open DevTools.',
+            btnId: 'btnAcknowledgeStrike2',
+            btnBg: '#DC2626',
+            btnWeight: 800,
+            btnLabel: 'Acknowledge Final Chance',
+          }
+        : {
+            border: '#F59E0B',
+            emoji: '<span style="color: #F59E0B;">⚠️</span>',
+            title: '<span style="color: #D97706;">Strike 1 of 3: Cheating Violation Logged</span>',
+            badgeBg: '#FEF3C7',
+            badgeColor: '#B45309',
+            badgeBorder: '#FDE68A',
+            badgeText: `⚡ ${fmtPenalty(p1)} PENALTY DEDUCTED FROM TIMER`,
+            bodyHtml: 'The proctoring system detected an unauthorized focus loss or tab switch.',
+            defaultReason: 'Tab switch or window blur',
+            extraBg: '#FEF3C7',
+            extraColor: '#92400E',
+            extraWeight: 600,
+            extraText: `⚠️ <strong>2 Strikes Remaining.</strong> Next violation triggers a critical final warning and another ${p2Short} penalty!`,
+            btnId: 'btnAcknowledgeStrike1',
+            btnBg: '#D97706',
+            btnWeight: 700,
+            btnLabel: 'I Acknowledge & Resume Focus',
+          };
+
+      card.style.borderColor = cfg.border;
+      icon.innerHTML = cfg.emoji;
+      title.innerHTML = cfg.title;
       desc.innerHTML = `
         <div style="margin-bottom: 8px;">
-          <span style="display: inline-block; background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 0.82rem;">
-            ⚡ ${p1Text} PENALTY DEDUCTED FROM TIMER
+          <span style="display: inline-block; background: ${cfg.badgeBg}; color: ${cfg.badgeColor}; border: 1px solid ${cfg.badgeBorder}; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 0.82rem;">
+            ${cfg.badgeText}
           </span>
         </div>
-        The proctoring system detected an unauthorized focus loss or tab switch.<br>
-        <span style="font-size: 0.85rem; color: #64748B;">Reason: ${details || 'Tab switch or window blur'}</span>
+        ${cfg.bodyHtml}<br>
+        <span style="font-size: 0.85rem; color: #64748B;">Reason: ${details || cfg.defaultReason}</span>
       `;
       extra.innerHTML = `
-        <div style="background: #FEF3C7; color: #92400E; padding: 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;">
-          ⚠️ <strong>2 Strikes Remaining.</strong> Next violation triggers a critical final warning and another ${p2Text} penalty!
+        <div style="background: ${cfg.extraBg}; color: ${cfg.extraColor}; padding: 12px; border-radius: 8px; font-size: 0.88rem; font-weight: ${cfg.extraWeight};">
+          ${cfg.extraText}
         </div>
       `;
       actions.innerHTML = `
-        <button id="btnAcknowledgeStrike1" style="
-          background: #D97706;
+        <button id="${cfg.btnId}" style="
+          background: ${cfg.btnBg};
           color: #FFFFFF;
           border: none;
           padding: 10px 24px;
           border-radius: 8px;
-          font-weight: 700;
+          font-weight: ${cfg.btnWeight};
           font-size: 0.95rem;
           cursor: pointer;
-        ">I Acknowledge & Resume Focus</button>
+        ">${cfg.btnLabel}</button>
       `;
 
       backdrop.style.display = 'flex';
 
-      document.getElementById('btnAcknowledgeStrike1')?.addEventListener('click', async () => {
+      document.getElementById(cfg.btnId)?.addEventListener('click', async () => {
         backdrop.style.display = 'none';
         await this.requestFullscreen();
       });
     }
 
+    _showStrike1Modal(details) {
+      return this._renderStrikeModal(1, details);
+    }
+
     _showStrike2Modal(details) {
-      const backdrop = document.getElementById('antiCheatModalBackdrop');
-      const card = document.getElementById('antiCheatModalCard');
-      const icon = document.getElementById('antiCheatModalIcon');
-      const title = document.getElementById('antiCheatModalTitle');
-      const desc = document.getElementById('antiCheatModalDesc');
-      const extra = document.getElementById('antiCheatModalExtra');
-      const actions = document.getElementById('antiCheatModalActions');
-
-      if (!backdrop || !card) return;
-
-      const p1 = (this.strikePenalties && this.strikePenalties[0]) || 10;
-      const p2 = (this.strikePenalties && this.strikePenalties[1]) || 10;
-      const p2Text = p2 >= 60 ? `-${Math.round(p2 / 60)}:00 (${Math.round(p2 / 60)} MINS)` : `-${p2}s`;
-      const totalP = p1 + p2;
-      const totalPText = totalP >= 60 ? `-${Math.round(totalP / 60)} MINS TOTAL` : `-${totalP}s TOTAL`;
-
-      card.style.borderColor = '#EF4444';
-      icon.innerHTML = '<span style="color: #DC2626;">🚨</span>';
-      title.innerHTML = '<span style="color: #DC2626;">Strike 2 of 3: CRITICAL FINAL WARNING!</span>';
-      desc.innerHTML = `
-        <div style="margin-bottom: 8px;">
-          <span style="display: inline-block; background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 0.82rem;">
-            ⚡ ${p2Text} PENALTY DEDUCTED (${totalPText})
-          </span>
-        </div>
-        Second proctoring violation recorded!<br>
-        <strong style="color: #991B1B;">ONE MORE VIOLATION WILL IMMEDIATELY DISQUALIFY YOU WITH 0% AND 24H LOCKOUT.</strong><br>
-        <span style="font-size: 0.85rem; color: #64748B;">Reason: ${details || 'Unfocused browser window or tab switch'}</span>
-      `;
-      extra.innerHTML = `
-        <div style="background: #FEE2E2; color: #991B1B; padding: 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 700;">
-          🛑 STRIKE 2/3: Stay on this screen. Do not switch tabs or open DevTools.
-        </div>
-      `;
-      actions.innerHTML = `
-        <button id="btnAcknowledgeStrike2" style="
-          background: #DC2626;
-          color: #FFFFFF;
-          border: none;
-          padding: 10px 24px;
-          border-radius: 8px;
-          font-weight: 800;
-          font-size: 0.95rem;
-          cursor: pointer;
-        ">Acknowledge Final Chance</button>
-      `;
-
-      backdrop.style.display = 'flex';
-
-      document.getElementById('btnAcknowledgeStrike2')?.addEventListener('click', async () => {
-        backdrop.style.display = 'none';
-        await this.requestFullscreen();
-      });
+      return this._renderStrikeModal(2, details);
     }
 
     _showLockoutModal(reason) {

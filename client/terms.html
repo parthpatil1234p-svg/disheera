@@ -1,268 +1,78 @@
 <!DOCTYPE html>
-<!--
-  Copyright (C) 2026 Disheera Technologies Inc.
-  Licensed under the GNU Affero General Public License v3.0 or later.
-  See the LICENSE file for details.
--->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Terms of Service for Disheera: Legally binding terms, acceptable use, anti-cheating enforcement, deterministic 60/25/15 algorithmic model, and student IP protection."
-    />
-
-    <!-- Canonical URL (Technical SEO) -->
+    <title>Terms of Service — Disheera</title>
+    <meta name="description" content="Terms of Service for Disheera: acceptable use, anti-cheating enforcement, 60/25/15 algorithmic scoring, and IP ownership." />
     <link rel="canonical" href="https://disheera.site/terms" />
-    <meta name="theme-color" content="#2563EB" />
-    <title>Terms of Service &bull; Disheera</title>
-
-    <!-- Favicon & PWA Manifest -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="site.webmanifest" />
-
-    <!-- Google Fonts: Inter & Outfit -->
-
-
-
-
-    <!-- Bootstrap 5 CSS -->
-    <link rel="stylesheet" href="css/bootstrap.min.css" />
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
-    <!-- Custom Theme Stylesheet -->
-    <link rel="stylesheet" href="css/style.min.css?v=4.2" />
-
-    <style>
-      .legal-hero {
-        padding: 7rem 0 3rem;
-        background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 60%);
-        border-bottom: 1px solid var(--color-border);
-      }
-      @media (max-width: 768px) {
-        .legal-hero {
-          padding: 5.5rem 0 2rem;
-        }
-      }
-      .legal-sidebar {
-        position: sticky;
-        top: 90px;
-        max-height: calc(100vh - 110px);
-        overflow-y: auto;
-      }
-      .legal-nav-link {
-        display: block;
-        padding: 0.5rem 0.85rem;
-        color: var(--color-text-secondary);
-        font-size: 0.88rem;
-        font-weight: 500;
-        text-decoration: none;
-        border-radius: var(--radius-xs);
-        border-left: 2px solid transparent;
-        transition: all var(--transition-fast);
-      }
-      .legal-nav-link:hover {
-        color: var(--color-indigo-600);
-        background: var(--color-surface-muted);
-        border-left-color: var(--color-indigo-500);
-      }
-      .legal-section-card {
-        background: #FFFFFF;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        padding: 2.25rem;
-        margin-bottom: 2rem;
-        box-shadow: var(--shadow-sm);
-        scroll-margin-top: 100px;
-      }
-      .legal-highlight-box {
-        background: var(--color-surface-indigo);
-        border: 1px solid #C7D2FE;
-        border-radius: var(--radius-sm);
-        padding: 1.25rem 1.5rem;
-      }
-      .legal-table {
-        font-size: 0.88rem;
-      }
-      .legal-table th {
-        background: var(--color-surface-muted);
-        color: var(--color-text-primary);
-        font-weight: 600;
-      }
-      .formula-box {
-        background: #EFF6FF;
-        color: #1E3A8A;
-        font-family: 'Inter', monospace;
-        border: 1px solid #BFDBFE;
-        border-radius: var(--radius-sm);
-        padding: 1rem 1.25rem;
-        font-size: 0.95rem;
-        font-weight: 600;
-        border-left: 4px solid var(--color-indigo-600);
-      }
-      .grievance-card {
-        background: #FFFFFF;
-        color: #0F172A;
-        border: 1px solid #E2E8F0;
-        border-radius: var(--radius-md);
-        padding: 2rem;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      }
-    </style>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/vui-light-upgrade.css" />
-</head>
-
+    <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/outfit-600.woff2" as="font" type="font/woff2" crossorigin />
+    <script>(function(){try{var t=localStorage.getItem('dh-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages/legal.css" />
+  </head>
   <body>
-    <!-- ============================================================
-         VENGEANCE UI NOTCH NAVBAR
-         ============================================================ -->
-    <nav class="cp-navbar-notch" id="mainNavbar">
-      <div class="container">
-        <div class="notch-nav-island">
-          <!-- Brand / Logo -->
-          <a class="navbar-brand d-flex align-items-center" href="index.html">
-            <div class="brand-icon">
-              <img src="assets/logo.svg" alt="Disheera Logo" class="brand-logo-img" width="40" height="40" />
-            </div>
-            <span class="brand-name">Dishe<span class="brand-accent">era</span></span>
-          </a>
-
-          <!-- Desktop Center Links -->
-          <ul class="notch-nav-links d-none d-lg-flex mb-0 ps-0">
-            <li><a class="notch-nav-link" href="index.html#how-it-works">Platform</a></li>
-            <li><a class="notch-nav-link" href="index.html#solutions">Solutions</a></li>
-            <li><a class="notch-nav-link text-primary fw-semibold" href="recruiter-dashboard.html"><i class="bi bi-buildings-fill me-1"></i>For Recruiters</a></li>
-            <li><a class="notch-nav-link" href="privacy.html">Privacy</a></li>
-            <li><a class="notch-nav-link active" href="terms.html">Terms</a></li>
-            <li><a class="notch-nav-link" href="security.html">Security</a></li>
-            <li><a class="notch-nav-link" href="support.html">Support</a></li>
-          </ul>
-
-          <!-- Actions & Mobile Toggle -->
-          <div class="d-flex align-items-center gap-2">
-            <div class="d-none d-sm-flex align-items-center gap-2" id="authNavActions">
-              <a class="btn cp-btn-outline btn-sm px-3" href="login.html">Log In</a>
-              <a class="btn cp-btn-primary btn-sm px-3 text-nowrap" href="assessment.html">
-                <i class="bi bi-lightning-charge-fill me-1 text-warning"></i>Start Free
-              </a>
-            </div>
-            <button
-              class="notch-mobile-toggle d-lg-none"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#notchMobileMenu"
-              aria-controls="notchMobileMenu"
-              aria-expanded="false"
-              aria-label="Toggle navigation"
-            >
-              <i class="bi bi-list fs-5"></i>
-            </button>
-          </div>
-
-          <!-- Mobile Dropdown Collapse -->
-          <div class="collapse notch-mobile-collapse" id="notchMobileMenu">
-            <ul class="notch-mobile-links mb-0 ps-0">
-              <li><a href="index.html"><i class="bi bi-house text-teal"></i> Home</a></li>
-              <li><a href="index.html#how-it-works"><i class="bi bi-gear-wide-connected text-teal"></i> Platform</a></li>
-              <li><a href="recruiter-dashboard.html"><i class="bi bi-buildings-fill text-primary"></i> For Recruiters</a></li>
-              <li><a href="privacy.html"><i class="bi bi-file-earmark-lock text-primary"></i> Privacy Policy</a></li>
-              <li><a href="terms.html" class="active"><i class="bi bi-file-earmark-text text-warning"></i> Terms of Service</a></li>
-              <li><a href="security.html"><i class="bi bi-shield-lock text-success"></i> Security Architecture</a></li>
-              <li><a href="support.html"><i class="bi bi-headset text-primary"></i> Support Desk</a></li>
-              <li class="pt-2 border-top border-line d-flex gap-2" id="notchMobileAuthActions">
-                <a class="btn cp-btn-outline btn-sm flex-grow-1 text-center" href="login.html">Log In</a>
-                <a class="btn cp-btn-primary btn-sm flex-grow-1 text-center" href="assessment.html">Start Free</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Header Section with Breadcrumbs -->
-    <header class="legal-hero">
-      <div class="container">
-        <!-- Breadcrumb Navigation -->
-        <nav aria-label="breadcrumb" class="mb-3">
-          <ol class="breadcrumb small mb-0">
-            <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted"><i class="bi bi-house me-1"></i>Home</a></li>
-            <li class="breadcrumb-item text-muted">Legal &amp; Governance</li>
-            <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Terms of Service</li>
-          </ol>
+    <header class="dh-landing-header">
+      <div class="dh-landing-header-inner">
+        <a href="index.html" class="dh-brand">
+          <img src="assets/logo.svg" alt="Disheera" width="28" height="28" class="dh-brand-mark" />
+          <span class="dh-brand-text">Disheera</span>
+        </a>
+        <nav class="dh-landing-nav" aria-label="Governance links">
+          <a href="index.html">Home</a>
+          <a href="verify.html">Verify</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="security.html">Security</a>
+          <a href="support.html">Support</a>
         </nav>
-
-        <p class="small text-muted mb-2">IT Act 2000 Compliant &bull; Version 2.4 &bull; Effective October 2026</p>
-
-        <h1 class="hero-title mb-2">
-          Terms of Service &amp; User Agreement
-        </h1>
-        <p class="hero-subtitle mb-3" style="max-width: 780px;">
-          The legal rules, academic integrity standards, anti-cheating protocols, algorithmic transparency guarantees, and intellectual property terms governing your access to Disheera.
-        </p>
-
-        <!-- Executive Summary Banner -->
-        <div class="legal-highlight-box d-flex align-items-start gap-3">
-          <i class="bi bi-shield-check text-primary fs-3 flex-shrink-0 mt-1"></i>
-          <div>
-            <div class="fw-bold text-ink mb-1">Our Core Commitment to Integrity &amp; Ownership</div>
-            <p class="small text-secondary mb-0">
-              Disheera is free for students. You retain 100% full intellectual property ownership of your submitted source code, repositories, and projects. In exchange, you commit to honest assessment completion, zero bot automation, and zero falsified telemetry. Career recommendations use the confirmed 60/25/15 matching model.
-            </p>
-          </div>
+        <div class="dh-landing-actions">
+          <button type="button" class="dh-btn dh-btn--ghost dh-btn--icon dh-btn--sm" data-theme-toggle aria-label="Switch theme">
+            <svg class="dh-icon dh-icon--sm" aria-hidden="true"><use href="assets/icons/lucide.svg#i-moon"></use></svg>
+          </button>
+          <a href="login.html" class="dh-btn dh-btn--secondary dh-btn--sm">Log in</a>
         </div>
       </div>
     </header>
 
-    <!-- Main Content Layout with Sidebar -->
-    <main class="container py-5">
-      <div class="row g-4 g-xl-5">
+    <section class="dh-legal-hero">
+      <div class="dh-container dh-stack dh-stack--sm">
+        <span class="dh-pill dh-pill--primary">Terms & Governance</span>
+        <h1 class="text-h1">Terms of Service</h1>
+        <p class="text-body dh-prose">Binding terms governing assessments, verifiable credentials, recruiter usage, and anti-cheat enforcement.</p>
+      </div>
+    </section>
 
-        <!-- Sticky Table of Contents Sidebar -->
-        <aside class="col-lg-3 d-none d-lg-block">
-          <div class="legal-sidebar">
-            <div class="fw-bold small text-uppercase text-muted tracking-wider mb-2">
-              <i class="bi bi-list-nested me-1"></i> Table of Contents
-            </div>
-            <nav class="nav flex-column">
-              <a class="legal-nav-link" href="#sec-acceptance">1. Acceptance &amp; Eligibility</a>
-              <a class="legal-nav-link" href="#sec-roles">2. User Roles &amp; Responsibilities</a>
-              <a class="legal-nav-link" href="#sec-anti-cheat">3. Anti-Cheating &amp; Exam Proctoring</a>
-              <a class="legal-nav-link" href="#sec-algorithm">4. Algorithmic Transparency (60/25/15)</a>
-              <a class="legal-nav-link" href="#sec-disclaimer">5. Career Guidance Disclaimer</a>
-              <a class="legal-nav-link" href="#sec-ip">6. Student Intellectual Property</a>
-              <a class="legal-nav-link" href="#sec-invariants">7. System Invariants &amp; Rate Limits</a>
-              <a class="legal-nav-link" href="#sec-byok">8. Client-Side BYOK Policy</a>
-              <a class="legal-nav-link" href="#sec-suspension">9. Suspension &amp; Termination</a>
-              <a class="legal-nav-link" href="#sec-liability">10. Limitation of Liability</a>
-              <a class="legal-nav-link" href="#sec-jurisdiction">11. Governing Law &amp; Jurisdiction</a>
-              <a class="legal-nav-link" href="#sec-contact">12. Grievance &amp; Contact Desk</a>
-            </nav>
+    <main class="dh-container dh-legal-grid">
+      <aside aria-label="Table of contents">
+        <nav class="dh-legal-toc dh-card dh-card--compact">
+          <div class="text-micro text-muted mb-2">Contents</div>
+          <a href="#sec-acceptance">1. Acceptance &amp; Eligibility</a>
+          <a href="#sec-roles">2. User Roles &amp; Responsibilities</a>
+          <a href="#sec-anti-cheat">3. Anti-Cheating &amp; Exam Proctoring</a>
+          <a href="#sec-algorithm">4. Algorithmic Transparency (60/25/15)</a>
+          <a href="#sec-disclaimer">5. Career Guidance Disclaimer</a>
+          <a href="#sec-ip">6. Student Intellectual Property</a>
+          <a href="#sec-invariants">7. System Invariants &amp; Rate Limits</a>
+          <a href="#sec-byok">8. Client-Side BYOK Policy</a>
+          <a href="#sec-suspension">9. Suspension &amp; Termination</a>
+          <a href="#sec-liability">10. Limitation of Liability</a>
+          <a href="#sec-jurisdiction">11. Governing Law &amp; Jurisdiction</a>
+          <a href="#sec-contact">12. Grievance &amp; Contact Desk</a>
+        </nav>
+      </aside>
 
-            <div class="card p-3 border-line bg-surface-muted mt-4">
-              <div class="small fw-bold text-ink mb-1">
-                <i class="bi bi-shield-fill-check text-primary me-1"></i> Need Legal Support?
-              </div>
-              <p class="small text-muted mb-2">
-                Have questions regarding institutional onboarding or corporate recruiting compliance?
-              </p>
-              <a href="mailto:support@disheera.site" class="btn btn-outline-primary btn-sm w-100 mb-2">
-                <i class="bi bi-envelope me-1"></i> Contact Legal Desk
-              </a>
-              <a href="https://wa.me/917499085045" target="_blank" class="btn btn-outline-success btn-sm w-100">
-                <i class="bi bi-whatsapp me-1"></i> WhatsApp: 7499085045
-              </a>
-              <div class="text-center mt-1" style="font-size: 0.72rem; color: #64748B;">WhatsApp Chat Only (No Calls)</div>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Main Terms Content -->
-        <div class="col-lg-9">
+      <article class="dh-legal-content">
+        
 
           <!-- Section 1: Acceptance & Eligibility -->
-          <article class="legal-section-card" id="sec-acceptance">
+          <article class="dh-legal-section" id="sec-acceptance">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 1</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Acceptance of Terms &amp; Eligibility</h2>
@@ -282,7 +92,7 @@
               <li class="mb-2"><strong>Corporate Authority:</strong> If registering as a Recruiter or Enterprise Partner, you possess verified authority to represent your organization, hold a corporate domain email address, and accept billing and recruitment liability on behalf of your entity.</li>
             </ul>
             <div class="alert alert-warning d-flex align-items-center gap-2 mb-0" role="alert">
-              <i class="bi bi-exclamation-triangle-fill flex-shrink-0 fs-5"></i>
+              
               <span class="small">
                 If you do not agree unconditionally to all provisions contained in these Terms, you must immediately terminate use of Disheera and discontinue all account registration workflows.
               </span>
@@ -290,7 +100,7 @@
           </article>
 
           <!-- Section 2: User Roles & Responsibilities -->
-          <article class="legal-section-card" id="sec-roles">
+          <article class="dh-legal-section" id="sec-roles">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 2</span>
               <h2 class="h4 mb-0 fw-bold text-ink">User Roles &amp; Account Responsibilities</h2>
@@ -299,7 +109,7 @@
               Disheera enforces strict Role-Based Access Control (RBAC) across distinct user tiers to maintain operational integrity, data privacy, and institutional trust:
             </p>
             <div class="table-responsive mb-3">
-              <table class="table table-bordered legal-table align-middle">
+              <div class="dh-table-wrap"><table class="dh-table">
                 <thead>
                   <tr>
                     <th>Role Tier</th>
@@ -309,22 +119,22 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="fw-bold text-primary"><i class="bi bi-mortarboard me-1"></i>Student Candidate</td>
+                    <td class="fw-bold text-primary">Student Candidate</td>
                     <td>Free career assessment, 4-week roadmap generation, video chamber learning, milestone testing, cryptographic certificate generation, and verified radar listing.</td>
                     <td>Valid individual email, phone verification, and declared degree program (e.g. BCA, B.Tech CS/IT).</td>
                   </tr>
                   <tr>
-                    <td class="fw-bold text-teal"><i class="bi bi-buildings me-1"></i>Corporate Recruiter</td>
+                    <td class="fw-bold text-teal">Corporate Recruiter</td>
                     <td>Talent radar search, candidate profile review, verified skill scorecard inspection, candidate direct messaging, and verified job postings.</td>
                     <td>Strict 4-tier anti-fraud clearance (corporate domain email, DNS MX verification, HTTP domain live probe, and email OTP). Webmail (Gmail/Yahoo) strictly prohibited.</td>
                   </tr>
                   <tr>
-                    <td class="fw-bold text-indigo"><i class="bi bi-award me-1"></i>Institutional TPO</td>
+                    <td class="fw-bold text-indigo">Institutional TPO</td>
                     <td>Batch cohort dashboard, student readiness KPI tracking, syllabus alignment audits, and placement acceleration telemetry.</td>
                     <td>Accredited university or college domain (.ac.in, .edu.in, or official institutional letterhead).</td>
                   </tr>
                 </tbody>
-              </table>
+              </table></div>
             </div>
             <p class="text-secondary leading-relaxed mb-0">
               <strong>Account Security:</strong> You are solely responsible for safeguarding your authentication credentials, session tokens, and passwords. You agree not to disclose your password to any third party or allow multiple individuals to share a single account. Notify us immediately at <code>support@disheera.site</code> (or WhatsApp: <a href="https://wa.me/917499085045" target="_blank" class="text-primary text-decoration-underline">+91 74990 85045</a>) if you suspect unauthorized access.
@@ -332,7 +142,7 @@
           </article>
 
           <!-- Section 3: Anti-Cheating & Exam Proctoring -->
-          <article class="legal-section-card" id="sec-anti-cheat">
+          <article class="dh-legal-section" id="sec-anti-cheat">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-danger text-white font-mono">Section 3</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Strict Anti-Cheating &amp; Exam Integrity Policy</h2>
@@ -357,19 +167,19 @@
             <div class="row g-3 mb-3">
               <div class="col-md-4">
                 <div class="p-3 border rounded bg-light text-center h-100">
-                  <div class="fw-bold text-primary mb-1"><i class="bi bi-clock-history me-1"></i>30-Min Server Clock</div>
+                  <div class="fw-bold text-primary mb-1">30-Min Server Clock</div>
                   <p class="small text-muted mb-0">The test countdown clock is synchronized with server-side timestamps. Client-side clock manipulation has zero effect.</p>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="p-3 border rounded bg-light text-center h-100">
-                  <div class="fw-bold text-warning mb-1"><i class="bi bi-eye-slash-fill me-1"></i>Tab Blur Tracking</div>
+                  <div class="fw-bold text-warning mb-1">Tab Blur Tracking</div>
                   <p class="small text-muted mb-0">Switching browser tabs, minimizing the window, or activating external software triggers an instant strike warning on screen.</p>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="p-3 border rounded bg-light text-center h-100">
-                  <div class="fw-bold text-danger mb-1"><i class="bi bi-slash-circle-fill me-1"></i>3rd Strike Disqualification</div>
+                  <div class="fw-bold text-danger mb-1">3rd Strike Disqualification</div>
                   <p class="small text-muted mb-0">Accumulating 3 strikes instantly locks the test session, records a failing grade (0%), and reports the infraction to the telemetry ledger.</p>
                 </div>
               </div>
@@ -381,7 +191,7 @@
           </article>
 
           <!-- Section 4: Algorithmic Transparency -->
-          <article class="legal-section-card" id="sec-algorithm">
+          <article class="dh-legal-section" id="sec-algorithm">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 4</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Algorithmic Transparency &amp; The 60/25/15 Mathematical Model</h2>
@@ -390,12 +200,12 @@
               Career matching methodology uses verified skill competencies, assignment code reviews, and proctored viva defenses (60/25/15 weighted model).
             </p>
 
-            <div class="formula-box mb-3 text-center">
+            <div class="dh-banner dh-banner--primary font-mono">
               Score = (0.60 &times; SkillsScore) + (0.25 &times; InterestsScore) + (0.15 &times; AcademicScore)
             </div>
 
             <div class="table-responsive mb-3">
-              <table class="table table-bordered legal-table align-middle">
+              <div class="dh-table-wrap"><table class="dh-table">
                 <thead>
                   <tr>
                     <th>Component</th>
@@ -424,7 +234,7 @@
                     <td>Linear weighting against target engineering role requisites.</td>
                   </tr>
                 </tbody>
-              </table>
+              </table></div>
             </div>
 
             <p class="text-secondary leading-relaxed mb-0">
@@ -433,7 +243,7 @@
           </article>
 
           <!-- Section 5: Career Guidance Disclaimer -->
-          <article class="legal-section-card" id="sec-disclaimer">
+          <article class="dh-legal-section" id="sec-disclaimer">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-warning text-dark font-mono">Section 5</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Career Guidance &amp; No Placement Guarantee Disclaimer</h2>
@@ -441,8 +251,8 @@
             <p class="text-secondary leading-relaxed">
               Disheera is an educational guidance technology platform, career diagnostic roadmap provider, and two-factor skill-verification infrastructure. <strong>It is NOT a recruitment agency, employment consultancy, or job broker.</strong>
             </p>
-            <div class="legal-highlight-box mb-3">
-              <h6 class="fw-bold text-ink mb-1"><i class="bi bi-info-circle-fill text-primary me-1"></i> Explicit Placement Disclaimer</h6>
+            <div class="dh-banner dh-banner--info">
+              <h6 class="fw-bold text-ink mb-1"> Explicit Placement Disclaimer</h6>
               <p class="small text-secondary mb-0 leading-relaxed">
                 Disheera does <strong>NOT guarantee, promise, warrant, or contract</strong> that use of the platform will result in job employment, recruitment offers, interview invitations, internship positions, or specific salary/CTC packages. Hiring decisions, assessment thresholds, and compensation packages rest exclusively and entirely within the independent discretion of third-party employer recruiters.
               </p>
@@ -453,7 +263,7 @@
           </article>
 
           <!-- Section 6: Student Intellectual Property -->
-          <article class="legal-section-card" id="sec-ip">
+          <article class="dh-legal-section" id="sec-ip">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-success text-white font-mono">Section 6</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Student Intellectual Property &amp; Code Ownership</h2>
@@ -470,7 +280,7 @@
           </article>
 
           <!-- Section 7: System Invariants & Rate Limits -->
-          <article class="legal-section-card" id="sec-invariants">
+          <article class="dh-legal-section" id="sec-invariants">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 7</span>
               <h2 class="h4 mb-0 fw-bold text-ink">System Invariants &amp; Abuse Prevention</h2>
@@ -486,7 +296,7 @@
           </article>
 
           <!-- Section 8: Client-Side BYOK Policy -->
-          <article class="legal-section-card" id="sec-byok">
+          <article class="dh-legal-section" id="sec-byok">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 8</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Client-Side BYOK (Bring Your Own Key) Terms</h2>
@@ -502,7 +312,7 @@
           </article>
 
           <!-- Section 9: Suspension & Termination -->
-          <article class="legal-section-card" id="sec-suspension">
+          <article class="dh-legal-section" id="sec-suspension">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 9</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Account Suspension &amp; Voluntary Termination</h2>
@@ -516,7 +326,7 @@
           </article>
 
           <!-- Section 10: Limitation of Liability -->
-          <article class="legal-section-card" id="sec-liability">
+          <article class="dh-legal-section" id="sec-liability">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 10</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Limitation of Liability &amp; Warranty Disclaimer</h2>
@@ -530,7 +340,7 @@
           </article>
 
           <!-- Section 11: Governing Law & Jurisdiction -->
-          <article class="legal-section-card" id="sec-jurisdiction">
+          <article class="dh-legal-section" id="sec-jurisdiction">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 11</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Governing Law, Jurisdiction &amp; Dispute Resolution</h2>
@@ -538,8 +348,8 @@
             <p class="text-secondary leading-relaxed">
               This Agreement, its interpretation, and any disputes or claims arising out of or related to your use of the Services shall be governed exclusively by and construed in accordance with the <strong>laws of the Republic of India</strong>, including the Information Technology Act 2000, IT Rules 2021, and the Indian Contract Act 1872, without regard to conflict of law principles.
             </p>
-            <div class="legal-highlight-box mb-3">
-              <div class="fw-bold text-ink mb-1"><i class="bi bi-geo-alt-fill text-primary me-1"></i> Exclusive Territorial Jurisdiction</div>
+            <div class="dh-banner dh-banner--info">
+              <div class="fw-bold text-ink mb-1"> Exclusive Territorial Jurisdiction</div>
               <p class="small text-secondary mb-0 leading-relaxed">
                 The courts of competent jurisdiction located in <strong>Jalgaon, Maharashtra, India</strong> shall have exclusive jurisdiction to settle any dispute, controversy, claim, or legal action arising out of or in connection with these Terms or the Services, without prejudice to the statutory jurisdiction of the <strong>Data Protection Board of India (DPBI)</strong> under Chapter V and the <strong>Telecom Disputes Settlement and Appellate Tribunal (TDSAT)</strong> under Section 29 of the DPDP Act 2023 for data protection matters.
               </p>
@@ -550,7 +360,7 @@
           </article>
 
           <!-- Section 12: Statutory Grievance & Contact -->
-          <article class="legal-section-card" id="sec-contact">
+          <article class="dh-legal-section" id="sec-contact">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="badge bg-primary text-white font-mono">Section 12</span>
               <h2 class="h4 mb-0 fw-bold text-ink">Statutory Grievance Redressal &amp; Official Contact (DPDP Act Sec 8(10) &amp; Sec 13)</h2>
@@ -559,53 +369,53 @@
               In accordance with Section 8(10) and Section 13 of <strong>The Digital Personal Data Protection Act, 2023 (<a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-underline">Act No. 22 of 2023</a>)</strong>, the Information Technology Act 2000, and Rule 3(2) of the IT Rules 2021, the contact details of the designated <strong>Grievance Redressal Officer</strong> for Disheera are published below:
             </p>
 
-            <div class="grievance-card">
+            <div class="dh-banner dh-banner--info">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
                   <h3 class="h5 fw-bold text-ink mb-0">Parth Patil</h3>
                   <div class="text-primary small font-mono fw-semibold">Chief Technology Officer &amp; Designated Grievance Officer</div>
                 </div>
                 <span class="badge bg-primary text-white px-3 py-2 font-mono">
-                  <i class="bi bi-clock-history me-1"></i> 24-Hour SLA
+                   24-Hour SLA
                 </span>
               </div>
 
               <div class="row g-3 text-secondary small">
                 <div class="col-sm-6">
-                  <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Originating Institution</div>
+                  <div class="text-muted text-uppercase fw-semibold font-mono">Originating Institution</div>
                   <div class="text-ink fw-semibold">G.H. Raisoni College of Engineering and Management (GHRCEM)</div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Location &amp; Postal Address</div>
+                  <div class="text-muted text-uppercase fw-semibold font-mono">Location &amp; Postal Address</div>
                   <div class="text-ink fw-semibold">Gate No. 57, Shirsoli Road, Mohadi, Jalgaon, Maharashtra &ndash; 425002, India</div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Primary Official Grievance Email</div>
+                  <div class="text-muted text-uppercase fw-semibold font-mono">Primary Official Grievance Email</div>
                   <a href="mailto:support@disheera.site" class="text-primary text-decoration-none fw-semibold">support@disheera.site</a>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Official WhatsApp Support</div>
+                  <div class="text-muted text-uppercase fw-semibold font-mono">Official WhatsApp Support</div>
                   <div>
                     <a href="https://wa.me/917499085045" target="_blank" class="text-success text-decoration-none fw-semibold">
-                      <i class="bi bi-whatsapp me-1"></i>+91 74990 85045
+                      +91 74990 85045
                     </a>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1 font-mono" style="font-size: 0.7rem;">WhatsApp Chat Only</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-1 font-mono">WhatsApp Chat Only</span>
                   </div>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Official Inquiries Email</div>
+                  <div class="text-muted text-uppercase fw-semibold font-mono">Official Inquiries Email</div>
                   <a href="mailto:support@disheera.site" class="text-primary text-decoration-none fw-semibold">support@disheera.site</a>
                 </div>
                 <div class="col-sm-6">
-                  <div class="text-muted text-uppercase fw-semibold font-mono" style="font-size: 0.72rem;">Web Support Desk</div>
-                  <a href="support.html" class="text-primary text-decoration-none fw-semibold"><i class="bi bi-headset me-1"></i>Submit Web Ticket</a>
+                  <div class="text-muted text-uppercase fw-semibold font-mono">Web Support Desk</div>
+                  <a href="support.html" class="text-primary text-decoration-none fw-semibold">Submit Web Ticket</a>
                 </div>
               </div>
 
               <hr class="border-line my-3" />
 
               <div class="small text-muted mb-0">
-                <i class="bi bi-shield-check text-success me-1"></i>
+                
                 <strong>Statutory Grievance Redressal Mechanism:</strong> All formal complaints, legal notices, or terms violations will be acknowledged within <strong>twenty-four (24) hours</strong> and resolved expeditiously within <strong>fifteen (15) business days</strong> as stipulated by Indian statutory guidelines. Unresolved matters may be appealed to the Data Protection Board of India under Section 13(3) of the DPDP Act 2023.
               </div>
             </div>
@@ -613,94 +423,22 @@
             <!-- Inter-page Navigation Links -->
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 pt-3 border-top border-line">
               <a href="privacy.html" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-file-earmark-lock me-1"></i> Read Privacy Policy
+                 Read Privacy Policy
               </a>
               <a href="security.html" class="btn cp-btn-primary btn-sm">
-                <i class="bi bi-shield-lock me-1"></i> View Security Architecture
+                 View Security Architecture
               </a>
             </div>
           </article>
 
-        </div>
-      </div>
+        
+      </article>
     </main>
 
-    <!-- Standard Footer -->
-    <footer class="cp-footer atlas-footer">
-      <div class="container">
-        <div class="row g-4 justify-content-between">
-          <div class="col-lg-4">
-            <div class="footer-brand">
-              <div class="brand-compass p-1">
-                <img src="assets/logo.svg" alt="Disheera" class="brand-logo-img" width="38" height="38" />
-              </div>
-              <span class="brand-name">Dishe<span class="brand-accent">era</span></span>
-            </div>
-            <p class="small text-muted mb-2">
-              India's verifiable career navigation & skill-gap intelligence platform.
-            </p>
-            <div class="d-flex flex-wrap gap-1 mt-2">
-              <span class="badge bg-white border border-secondary border-opacity-25 text-secondary small">Disheera Technologies Inc.</span>
-              <span class="badge bg-white border border-secondary border-opacity-25 text-secondary small">IT Act 2000 Compliant</span>
-            </div>
-          </div>
-
-          <div class="col-6 col-md-3 col-lg-2 offset-lg-1">
-            <div class="footer-heading">Platform</div>
-            <ul class="footer-links">
-              <li><a href="roadmap.html">Career Route Map</a></li>
-              <li><a href="assessment.html">Skill Assessment</a></li>
-              <li><a href="roadmap.html">Proctored Roadmaps</a></li>
-              <li><a href="resume-builder.html">AI Resume Builder</a></li>
-              <li><a href="verify.html">SHA-256 Ledger</a></li>
-            </ul>
-          </div>
-
-          <div class="col-6 col-md-3 col-lg-2">
-            <div class="footer-heading">Solutions</div>
-            <ul class="footer-links">
-              <li><a href="index.html#solutions">For Students (Free)</a></li>
-              <li><a href="recruiter-dashboard.html">For Recruiters</a></li>
-              <li><a href="jobs.html">Verified Job Board</a></li>
-              <li><a href="index.html#pricing">Pricing &amp; Plans</a></li>
-            </ul>
-          </div>
-
-          <div class="col-sm-6 col-md-4 col-lg-3">
-            <div class="footer-heading">Trust &amp; Governance</div>
-            <ul class="footer-links">
-              <li><a href="verify.html"><i class="bi bi-shield-check text-success me-1"></i>Public Registry</a></li>
-              <li><a href="privacy.html"><i class="bi bi-file-earmark-lock me-1"></i>Privacy Policy</a></li>
-              <li><a href="terms.html" class="fw-bold text-primary"><i class="bi bi-file-earmark-text me-1"></i>Terms of Service</a></li>
-              <li><a href="security.html"><i class="bi bi-shield-lock me-1"></i>Security Architecture</a></li>
-              <li><a href="support.html"><i class="bi bi-headset me-1"></i>Support &amp; Grievance</a></li>
-              <li><a href="https://wa.me/917499085045" target="_blank" class="text-success"><i class="bi bi-whatsapp me-1"></i>WhatsApp: 7499085045</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-bottom d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 mt-4 pt-3 border-top border-line">
-          <div>
-            <p class="mb-1 small text-muted">
-              &copy; 2026 Disheera Technologies Inc. All rights reserved.
-            </p>
-            <p class="mb-0 small text-muted" style="font-size: 0.78rem;">
-              <span class="badge bg-success-subtle text-success me-1"><i class="bi bi-gift-fill me-1"></i>100% Free For Students</span>
-              Originated at GHRCEM, Jalgaon, Maharashtra, India.
-            </p>
-          </div>
-          <p class="mb-0 small text-muted text-md-end">
-            Student Portal &middot; Verified Talent Operating System
-          </p>
-        </div>
-      </div>
+    <footer class="dh-auth-footer text-xs text-muted">
+      &copy; 2026 Disheera Technologies Inc. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="security.html">Security</a> &middot; <a href="support.html">Support</a>
     </footer>
 
-    <!-- Bootstrap Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Authentication & Smart Logo State -->
-    <script src="js/config.js"></script>
-    <script src="js/auth.js?v=3.0"></script>
-    <script defer src="js/vui-enhance.js"></script>
+    <script src="js/dh-ui.js"></script>
   </body>
 </html>
