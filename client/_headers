@@ -5,6 +5,12 @@
   Permissions-Policy: camera=(), microphone=(self), geolocation=(self)
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';
 
+/
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com;
+
+/index.html
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com;
+
 /css/*
   Cache-Control: public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400
 

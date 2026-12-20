@@ -24,6 +24,7 @@
 
 const jwt  = require('jsonwebtoken');
 const User = require('../models/User');
+const { isTokenRevoked } = require('../utils/jwtRevocation');
 
 // ── protect ────────────────────────────────────────────────────
 const protect = async (req, res, next) => {
@@ -60,6 +61,14 @@ const protect = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: 'Invalid token. Please log in again.',
+      });
+    }
+
+    // 3b. Check distributed Redis revocation blocklist (logout / password reset)
+    if (await isTokenRevoked(token, decoded)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session has been revoked. Please log in again.',
       });
     }
 

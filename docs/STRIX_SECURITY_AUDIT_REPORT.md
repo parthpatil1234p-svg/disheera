@@ -17,7 +17,7 @@ An automated, autonomous red-team penetration test was performed against the ent
 ### Target Surfaces Audited:
 | Component | Endpoint / URL | Hosting Provider | Scope |
 | :--- | :--- | :--- | :--- |
-| **Frontend Web App** | `https://disheera.site` | Vercel Edge Network | Full DOM, CSP, Headers, Client Routing |
+| **Frontend Web App** | `https://disheera.site` | Cloudflare Pages | Full DOM, CSP, Headers, Client Routing |
 | **Backend API Gateway** | `https://api.disheera.site` | Render Cloud | REST Endpoints, Auth, AI, Uploads |
 | **Source Repository** | `https://github.com/parthpatil1234p-svg/disheera` | GitHub | Codebase, Dependencies, Schemas |
 

@@ -820,14 +820,14 @@ async function generateLessonSearchPlan({ skillName = '', topic = '', taskDescri
 
   const sysPrompt = 'You are an expert curriculum designer teaching students step-by-step from Beginner to Intermediate level. Output strictly valid JSON with no markdown commentary.';
   const langInstruction = lang === 'hi'
-    ? 'concise 4 to 8 word YouTube search query specifically finding clear educational tutorials IN HINDI (include "in hindi" or "hindi", never write "shorts")'
-    : 'concise 4 to 8 word YouTube search query finding clear educational tutorials IN ENGLISH from beginner to intermediate on this exact weekly topic (never write "shorts")';
+    ? 'broad, popular 3 to 5 word YouTube search query finding clear educational tutorials IN HINDI (include "in hindi", never write "shorts" or obscure academic jargon)'
+    : 'broad, popular 3 to 5 word YouTube search query finding clear educational tutorials IN ENGLISH on this core skill (never write "shorts" or obscure academic jargon)';
   const usrPrompt = `Course: ${courseTitle || 'Career Roadmap'}
 Week: ${wkNum} (${levelLabel})
 Target Video Language: ${lang === 'hi' ? 'Hindi' : 'English'}
-Canonical Skill: ${skillName || 'General'}
-Weekly Task Topic: ${focusLabel}
-Task Description: ${taskDescription || 'Explain from beginner basics to intermediate real-world practice.'}
+Canonical Skill: ${cleanSearchTopic(skillName) || 'General'}
+Core Topic: ${cleanFocus}
+Task Context: ${cleanSearchTopic(taskDescription) || 'Beginner to intermediate practical tutorial.'}
 
 Return JSON strictly in this schema:
 {
@@ -1071,50 +1071,64 @@ async function searchYouTubeVideos(query, options = {}) {
     }
 
     const fetchLimit = hasTopicContext ? 10 : maxResults;
+    const mapYtItems = (items = []) => items
+      .filter((item) => item.id && item.id.videoId && !BROKEN_VIDEO_IDS.has(item.id.videoId))
+      .map((item) => {
+        const vid = item.id.videoId;
+        return {
+          videoId: vid,
+          title: decodeHtmlEntities(item.snippet.title),
+          channelTitle: decodeHtmlEntities(item.snippet.channelTitle || 'Verified Educator'),
+          channelId: item.snippet.channelId || '',
+          language,
+          snippetDescription: decodeHtmlEntities(item.snippet.description || ''),
+          thumbnailUrl:
+            item.snippet.thumbnails?.high?.url ||
+            item.snippet.thumbnails?.medium?.url ||
+            `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+          durationCategory: 'medium',
+          embedUrl: `https://www.youtube.com/embed/${vid}`,
+          watchUrl: `https://www.youtube.com/watch?v=${vid}`,
+          publishedAt: item.snippet.publishedAt ? new Date(item.snippet.publishedAt) : null,
+        };
+      });
+
+    const buildSearchUrl = (qStr, key) => {
+      const p = new URLSearchParams({
+        part: 'snippet',
+        q: qStr,
+        type: 'video',
+        videoEmbeddable: 'true',
+        order: 'relevance',
+        relevanceLanguage: language,
+        safeSearch: 'moderate',
+        maxResults: String(fetchLimit),
+        key,
+      });
+      if (!hasTopicContext) {
+        p.set('videoDuration', 'medium');
+      }
+      return `https://www.googleapis.com/youtube/v3/search?${p.toString()}`;
+    };
+
     for (const activeKey of availableKeys) {
       try {
-        const params = new URLSearchParams({
-          part: 'snippet',
-          q: lessonPlan.searchQuery,
-          type: 'video',
-          videoEmbeddable: 'true',
-          videoSyndicated: 'true',
-          order: 'relevance',
-          relevanceLanguage: language,
-          safeSearch: 'strict',
-          maxResults: String(fetchLimit),
-          key: activeKey,
-        });
-        if (!hasTopicContext) {
-          params.set('videoDuration', 'medium');
-        }
-
-        const response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
+        const response = await fetch(buildSearchUrl(lessonPlan.searchQuery, activeKey));
         if (response.ok) {
           const json = await response.json();
-          const items = json.items || [];
+          let rawCandidates = mapYtItems(json.items || []);
 
-          const rawCandidates = items
-            .filter((item) => item.id && item.id.videoId && !BROKEN_VIDEO_IDS.has(item.id.videoId))
-            .map((item) => {
-              const vid = item.id.videoId;
-              return {
-                videoId: vid,
-                title: decodeHtmlEntities(item.snippet.title),
-                channelTitle: decodeHtmlEntities(item.snippet.channelTitle || 'Verified Educator'),
-                channelId: item.snippet.channelId || '',
-                language,
-                snippetDescription: decodeHtmlEntities(item.snippet.description || ''),
-                thumbnailUrl:
-                  item.snippet.thumbnails?.high?.url ||
-                  item.snippet.thumbnails?.medium?.url ||
-                  `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
-                durationCategory: 'medium',
-                embedUrl: `https://www.youtube.com/embed/${vid}`,
-                watchUrl: `https://www.youtube.com/watch?v=${vid}`,
-                publishedAt: item.snippet.publishedAt ? new Date(item.snippet.publishedAt) : null,
-              };
-            });
+          if (rawCandidates.length === 0 && hasTopicContext) {
+            const broadSkill = cleanSearchTopic(skillName) || cleanSearchTopic(courseTitle) || cleanSearchTopic(topic || query);
+            const fallbackQ = `${broadSkill} ${language === 'hi' ? 'tutorial in hindi' : 'tutorial'}`.trim();
+            if (fallbackQ && fallbackQ.toLowerCase() !== lessonPlan.searchQuery.toLowerCase()) {
+              const fbRes = await fetch(buildSearchUrl(fallbackQ, activeKey));
+              if (fbRes.ok) {
+                const fbJson = await fbRes.json();
+                rawCandidates = mapYtItems(fbJson.items || []);
+              }
+            }
+          }
 
           if (rawCandidates.length > 0) {
             const parts = await assignAndAnnotateVideoParts(rawCandidates, {

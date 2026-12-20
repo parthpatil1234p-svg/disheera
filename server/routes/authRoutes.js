@@ -29,6 +29,7 @@ const {
   getGitHubConfig,
   forgotPassword,
   resetPassword,
+  logoutUser,
   checkPhoneAvailability,
 } = require('../controllers/authController');
 const { getMyProfile } = require('../controllers/userController');
@@ -53,6 +54,9 @@ router.post('/resend-otp', otpRateLimiter, resendOtp);
 
 // POST /api/auth/login
 router.post('/login', validateLogin, loginUser);
+
+// POST /api/auth/logout - Revoke active Bearer JWT in shared Redis blocklist
+router.post('/logout', logoutUser);
 
 // POST /api/auth/forgot-password (request password reset OTP & 1-click token — max 3 attempts per 30 mins per IP)
 router.post('/forgot-password', passwordResetRateLimiter, forgotPassword);

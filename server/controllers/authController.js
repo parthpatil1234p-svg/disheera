@@ -19,8 +19,10 @@
  */
 
 const crypto        = require('crypto');
+const jwt           = require('jsonwebtoken');
 const User          = require('../models/User');
 const generateToken = require('../utils/generateToken');
+const { revokeToken, revokeAllUserTokens } = require('../utils/jwtRevocation');
 const { sendOtpEmail, sendPasswordResetEmail, isEmailConfigured: isEmailServiceConfigured } = require('../services/emailService');
 const whatsappService = require('../services/whatsappService');
 const { exchangeOAuthCode, fetchGitHubData, analyzeGitHubRepos } = require('../services/githubService');
@@ -1424,6 +1426,7 @@ const connectGitHub = async (req, res, next) => {
     }
 
     await user.save();
+    await revokeAllUserTokens(user.id || user._id);
 
     return res.status(200).json({
       success: true,
@@ -1682,10 +1685,40 @@ const resetPassword = async (req, res, next) => {
       resetFailedAttempts: 0,
     };
     await user.save();
+    await revokeAllUserTokens(user.id || user._id);
 
     return res.status(200).json({
       success: true,
       message: 'Your password has been reset successfully! You can now log in with your new password.',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+    // ── logoutUser ────────────────────────────────────────────────
+    /**
+     * POST /api/auth/logout
+     * Revokes the active Bearer JWT in distributed Upstash Redis across all nodes.
+     */
+const logoutUser = async (req, res, next) => {
+  try {
+    let token = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
+    } else if (req.query && req.query.token) {
+      token = req.query.token;
+    }
+
+    if (token) {
+      const decoded = jwt.decode(token);
+      await revokeToken(token, decoded && decoded.exp);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Logged out successfully.',
     });
   } catch (error) {
     next(error);
@@ -1774,5 +1807,6 @@ module.exports = {
   isDisposableEmail,
   forgotPassword,
   resetPassword,
+  logoutUser,
   checkPhoneAvailability,
 };

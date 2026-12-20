@@ -298,6 +298,18 @@ const Auth = {
    * Logs out the user by clearing localStorage and redirecting to login.html
    */
   logout() {
+    const token = this.getToken();
+    if (token && typeof fetch === 'function') {
+      try {
+        const base = window.CONFIG?.getApiBase?.('/auth/logout', 'POST') || window.CONFIG?.API_BASE_URL || 'http://localhost:5000/api';
+        fetch(`${base}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          keepalive: true,
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    window.API?.clearCache?.();
     this.removeToken();
     localStorage.removeItem(window.CONFIG?.USER_KEY || 'careerpath_user');
     window.location.href = 'login.html';

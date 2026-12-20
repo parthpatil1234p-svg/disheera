@@ -44,9 +44,14 @@ jobs:
           cd server
           npm test
 
+      - name: Run Unified CI Integrity & Curriculum Gate
+        run: |
+          npm run test:ci
+
       - name: Verify Client Pages & Production Assets
         run: |
           test -f client/index.html
+          test -f client/css/index-tailwind.css
           test -f client/login.html
           test -f client/register.html
           test -f client/assessment.html

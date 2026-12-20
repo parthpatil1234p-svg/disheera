@@ -13,7 +13,7 @@ const loginContent = fs.readFileSync(loginPath, 'utf8');
 
 const expectedLoginIds = [
   'mainNav',
-  'notchMobileMenu',
+  'loginMobileDrawer',
   'alertContainer',
   'btnGoogleAuth',
   'loginForm',
@@ -34,7 +34,7 @@ const regContent = fs.readFileSync(regPath, 'utf8');
 
 const expectedRegIds = [
   'mainNav',
-  'notchMobileMenu',
+  'registerMobileDrawer',
   'registerStep1',
   'tabStudentRole',
   'tabRecruiterRole',
