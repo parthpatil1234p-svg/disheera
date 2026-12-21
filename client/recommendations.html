@@ -254,6 +254,18 @@
     <!-- Main Content -->
     <main class="container pt-5 mt-5 pb-5">
 
+      <!-- View Switcher: Career Matches (default) vs. ITCL Coding Basics -->
+      <div id="recTabsBar" class="d-flex align-items-center gap-2 mb-3 flex-wrap" role="tablist" aria-label="Recommendations Views">
+        <button type="button" id="tabCareerMatches" role="tab" aria-selected="true" class="btn btn-primary btn-sm rounded-pill px-3">
+          <i class="bi bi-compass me-1"></i>Career Matches
+        </button>
+        <button type="button" id="tabItclBasics" role="tab" aria-selected="false" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+          <i class="bi bi-code-square me-1"></i>ITCL &middot; Coding Basics
+          <span id="itclTabStatusBadge" class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle ms-1">4 wks</span>
+        </button>
+      </div>
+
+      <div id="recCareerMatchesPane">
       <!-- ============================================================
            STITCH TOP DIAGNOSTIC HEADER & SYNTHESIS PANEL (SCREEN 6)
            ============================================================ -->
@@ -457,7 +469,62 @@
         <!-- Injected Cards via recommendations.js -->
       </div>
 
+      </div><!-- /recCareerMatchesPane -->
+
+      <!-- ITCL (Introduction to Coding Languages) Tab Pane -->
+      <section id="recItclPane" class="d-none" aria-label="ITCL Coding Basics">
+        <div class="rounded-2xl bg-surface-pure shadow-sm p-4 border border-whisper mb-4">
+          <h2 class="h4 fw-bold text-on-background mb-1">ITCL &mdash; Introduction to Coding Languages</h2>
+          <p class="text-slate-body small mb-0">A focused 4-week foundation covering variables, control flow, functions, data structures, debugging, and Git with dedicated bilingual (English/Hindi) lessons. Complete all 4 weeks or score <strong>70%+</strong> on the 10-question conceptual quiz to unlock coding roadmaps.</p>
+        </div>
+        <div id="itclContentBody"></div>
+      </section>
+
     </main>
+
+    <!-- ITCL Smart Router Modal -->
+    <div class="modal fade" id="itclGateModal" tabindex="-1" aria-labelledby="itclGateModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border" style="background:#FFFFFF;border-color:#E2E8F0;border-radius:16px;">
+          <div class="modal-header border-bottom" style="border-color:#E2E8F0;">
+            <h5 class="modal-title fw-bold text-slate-900" id="itclGateModalLabel">Coding-Basics Check</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-slate-700 mb-3">Before starting <strong id="itclGateCareerName">this coding track</strong>, do you need a quick refresher on coding language basics (variables, loops, functions, data structures)?</p>
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="btn btn-primary text-start p-3 rounded-3" id="btnItclYesBasics">
+                <div class="fw-bold"><i class="bi bi-book me-2"></i>Yes, teach me basics in ITCL</div>
+                <div class="small opacity-75">Open the 4-week curated coding-basics plan (EN/HI videos)</div>
+              </button>
+              <button type="button" class="btn btn-outline-primary text-start p-3 rounded-3" id="btnItclNoQuiz">
+                <div class="fw-bold"><i class="bi bi-shield-check me-2"></i>No, I know the basics &mdash; take 10-Q Quiz</div>
+                <div class="small text-slate-600">12 min timed conceptual check &middot; 70% pass unlocks immediately</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITCL 10-Q Verification Quiz Modal -->
+    <div class="modal fade" id="itclQuizModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="itclQuizModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border" style="background:#FFFFFF;border-color:#E2E8F0;border-radius:16px;">
+          <div class="modal-header border-bottom" style="border-color:#E2E8F0;">
+            <div>
+              <h5 class="modal-title fw-bold text-slate-900" id="itclQuizModalLabel">ITCL Coding-Basics Verification</h5>
+              <div class="small text-slate-600">10 conceptual questions &middot; 70% pass threshold &middot; No compiler needed</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" id="itclQuizTimer">12:00</span>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+          </div>
+          <div class="modal-body p-4" id="itclQuizBody"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Modal for Step 4 Roadmap Generation Duration Selection -->
     <div class="modal fade" id="roadmapDurationModal" tabindex="-1" aria-labelledby="roadmapModalLabel" aria-hidden="true">
@@ -952,6 +1019,8 @@
     <script src="js/skill-guides.js?v=2.2"></script>
     <script src="js/tech-logos.js?v=3.3.0"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/anti-cheat-lock.js?v=20261221"></script>
+    <script src="js/itcl.js?v=20261221b"></script>
     <script src="js/recommendations.js?v=2.5.0"></script>
     <script src="js/chat.js?v=20261220"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>

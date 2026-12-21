@@ -98,6 +98,7 @@ const careerRoutes = require('./routes/careerRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const recommendationRoutes = require('./routes/recommendationRoutes');
 const roadmapRoutes = require('./routes/roadmapRoutes');
+const itclRoutes = require('./routes/itclRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const jobRoutes = require('./routes/jobRoutes');
@@ -626,6 +627,7 @@ app.use('/api/recommendations', recommendationRoutes);
 
 // Roadmap generation, tasks & progress (Step 4)
 app.use('/api/roadmaps', roadmapRoutes);
+app.use('/api/itcl', itclRoutes);
 
 // Unified student dashboard (Step 4)
 app.use('/api/dashboard', dashboardRoutes);

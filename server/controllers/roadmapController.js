@@ -19,6 +19,7 @@ const User = require('../models/User');
 const { prisma } = require('../config/prisma');
 const { generateRecommendations } = require('../services/recommendationService');
 const { generateRoadmapTasks, calculateRoadmapProgress, syncUserGraduation, getWeekMetadataForCareer } = require('../services/roadmapService');
+const { isCodingTrackSlug, isItclExemptUser } = require('../data/itclCurriculum');
 const {
   startWeeklyTest,
   saveWeeklyTestAnswer,
@@ -212,6 +213,26 @@ const generateRoadmap = async (req, res, next) => {
 
     const email = (user.email || '').toLowerCase();
     const isAdmin = Boolean(user.role === 'admin' || user.isAdmin);
+
+    // Check ITCL Coding-Basics Verification Gate (coding tracks only; exempts non-coding, admin, demo)
+    if (isCodingTrackSlug(targetSlug) && !isItclExemptUser(user)) {
+      const ps = typeof user.profileStatus === 'string'
+        ? (() => { try { return JSON.parse(user.profileStatus || '{}'); } catch (_) { return {}; } })()
+        : (user.profileStatus || {});
+      if (ps.codingBasicsStatus !== 'verified') {
+        return res.status(403).json({
+          success: false,
+          code: 'ITCL_VERIFICATION_REQUIRED',
+          message: `Verify coding language basics or complete the 4-week ITCL track before starting "${selectedCareer.title}".`,
+          data: {
+            careerSlug: targetSlug,
+            careerTitle: selectedCareer.title,
+            codingBasicsStatus: ps.codingBasicsStatus || 'unverified',
+            itclWeakTopics: Array.isArray(ps.itclWeakTopics) ? ps.itclWeakTopics : [],
+          },
+        });
+      }
+    }
 
     // Check A: Duplicate Enrollment in same career track
     const alreadyEnrolled = activeRoadmaps.find(

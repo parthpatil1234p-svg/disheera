@@ -1512,7 +1512,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error('Roadmap generation error:', err);
         if (roadmapModal) roadmapModal.hide();
 
-        if (err.status === 409 || err.code === 'ACTIVE_ROUTE_IN_PROGRESS') {
+        if (err.status === 403 && err.code === 'ITCL_VERIFICATION_REQUIRED' && window.ITCL?.openGateModal) {
+          window.ITCL.openGateModal(
+            { careerSlug: selectedCareerSlug, careerTitle: err.data?.careerTitle || selectedCareerSlug },
+            () => btnConfirmGenerate.click()
+          );
+        } else if (err.status === 409 || err.code === 'ACTIVE_ROUTE_IN_PROGRESS') {
           showAlert(
             err.message || 'You already have an active career route in progress. Complete it first or abandon it before starting another track.',
             'warning'
