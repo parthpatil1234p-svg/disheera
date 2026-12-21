@@ -19,6 +19,19 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(String(token || '')).digest('hex').slice(0, 32);
 }
 
+async function persistRevocation(key, payload, ttlSec) {
+  // Populate L1 immediately
+  cacheManager.set(key, payload, ttlSec);
+  // Await L2 Redis write so logout/reset/suspend never returns 200 before Redis confirms
+  if (cacheManager.redisConnected && cacheManager.redis) {
+    try {
+      await cacheManager.redis.set(`disheera:${key}`, JSON.stringify(payload), 'EX', ttlSec);
+    } catch (err) {
+      console.warn('[JWTRevocation] Redis set warning:', err.message);
+    }
+  }
+}
+
 /**
  * Revoke a single JWT until its natural expiration.
  * @param {string} token
@@ -30,7 +43,7 @@ async function revokeToken(token, expUnixSec) {
   const remaining = expUnixSec && Number.isFinite(expUnixSec)
     ? Math.max(60, Math.min(DEFAULT_JWT_TTL_SEC, Math.ceil(expUnixSec - nowSec)))
     : DEFAULT_JWT_TTL_SEC;
-  cacheManager.set(`jwt:revoked:${hashToken(token)}`, { revokedAt: Date.now() }, remaining);
+  await persistRevocation(`jwt:revoked:${hashToken(token)}`, { revokedAt: Date.now() }, remaining);
   return true;
 }
 
@@ -41,7 +54,7 @@ async function revokeToken(token, expUnixSec) {
 async function revokeAllUserTokens(userId) {
   if (!userId) return false;
   const tsSec = Math.floor(Date.now() / 1000);
-  cacheManager.set(`jwt:user_revoked_before:${String(userId)}`, { tsSec }, DEFAULT_JWT_TTL_SEC);
+  await persistRevocation(`jwt:user_revoked_before:${String(userId)}`, { tsSec }, DEFAULT_JWT_TTL_SEC);
   return true;
 }
 
