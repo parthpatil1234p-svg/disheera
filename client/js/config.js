@@ -107,23 +107,17 @@
     const ep = String(endpoint || '').split('?')[0].toLowerCase();
     const verb = String(method || 'GET').toUpperCase();
 
+    // Strictly heavy/stateful/binary routes evaluated FIRST so sub-routes inside /tpo, /assignments, /admin stay protected
     const isHeavy =
       ep.includes('/socket.io') ||
-      ep.includes('/interview') ||
-      ep.includes('/viva') ||
-      ep.includes('/assignments') ||
       ep.includes('/resume') ||
       ep.includes('/projects') ||
       ep.includes('/whatsapp') ||
       ep.includes('/voice') ||
       ep.includes('/notes-pdf') ||
       ep.includes('/campus/export') ||
-      ep.includes('/create-order') ||
-      ep.includes('/verify-payment') ||
-      ep.includes('/payment') ||
-      ep.includes('/chat/message') ||
-      ep.includes('/admin') ||
-      ep.includes('/tpo') ||
+      ep.includes('/tpo/export') ||
+      ep.includes('/export') ||
       (['POST', 'PUT', 'PATCH', 'DELETE'].includes(verb) && (ep.includes('/upload') || ep.includes('/submit')));
 
     if (isHeavy) return 'heavy';
@@ -151,7 +145,7 @@
     };
 
     if (workloadClass === 'heavy') {
-      // Heavy, stateful, WebSocket, PDF/AI jobs always anchor on Render Persistent Worker first
+      // Heavy, stateful, WebSocket, PDF/export & multipart upload jobs anchor on Render Persistent Worker first
       return ['render', 'amplify', 'lambda'];
     }
     if (workloadClass === 'light') {
@@ -159,9 +153,10 @@
       const serverless = ['lambda', 'amplify'].sort((a, b) => score(a, a === 'lambda' ? 0 : 1) - score(b, b === 'lambda' ? 0 : 1));
       return [...serverless, 'render'];
     }
-    // Standard REST traffic (auth, dashboard, roadmaps, assessment) selects lowest-latency cloud node
-    return ['amplify', 'render', 'lambda'].sort((a, b) => {
-      const rank = { amplify: 0, render: 1, lambda: 2 };
+    // Standard REST traffic (auth, dashboard, roadmaps, admin, tpo, payment, chat, interview, viva)
+    // prefers serverless (Amplify -> Lambda) before Render so a Render suspension never blocks stateless APIs
+    return ['amplify', 'lambda', 'render'].sort((a, b) => {
+      const rank = { amplify: 0, lambda: 1, render: 2 };
       return score(a, rank[a]) - score(b, rank[b]);
     });
   }

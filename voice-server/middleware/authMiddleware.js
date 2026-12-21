@@ -119,6 +119,53 @@ async function verifyWithMainApi(token) {
   return { ok: false, error: lastAuthError, infraFailure: lastInfraFailure };
 }
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('FATAL: JWT_SECRET environment variable must be set in production on voice-server.');
+}
+
+async function checkUpstashRevocation(tokenKey, decoded) {
+  const restUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const restToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!restUrl || !restToken) return false;
+
+  const fetchKey = async (rawKey) => {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1200) : null;
+    try {
+      const resp = await fetch(`${restUrl}/get/${encodeURIComponent(rawKey)}`, {
+        headers: { Authorization: `Bearer ${restToken}` },
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      return data && data.result ? data.result : null;
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
+  // 1. Single-token logout revocation (exact key prefix written by cacheManager.set)
+  const tokHit = await fetchKey(`disheera:jwt:revoked:${tokenKey.slice(0, 32)}`);
+  if (tokHit) return true;
+
+  // 2. Per-user password-reset revocation (revokeAllUserTokens)
+  const uid = decoded && (decoded.id || decoded._id);
+  if (uid && decoded.iat) {
+    const userRaw = await fetchKey(`disheera:jwt:user_revoked_before:${String(uid)}`);
+    if (userRaw) {
+      try {
+        const parsed = typeof userRaw === 'string' ? JSON.parse(userRaw) : userRaw;
+        if (parsed && typeof parsed.tsSec === 'number' && decoded.iat <= parsed.tsSec) {
+          return true;
+        }
+      } catch (_) {}
+    }
+  }
+  return false;
+}
+
 async function protect(req, res, next) {
   try {
     let token = null;
@@ -138,6 +185,16 @@ async function protect(req, res, next) {
     }
 
     const tokenKey = hashToken(token);
+    const decodedUnverified = jwt.decode(token);
+
+    // Check shared Upstash Redis revocation blocklist BEFORE trusting local memory cache
+    if (await checkUpstashRevocation(tokenKey, decodedUnverified)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session has been revoked. Please log in again.',
+      });
+    }
+
     const cached = getCachedUser(tokenKey);
     if (cached) {
       req.user = cached;
@@ -145,20 +202,22 @@ async function protect(req, res, next) {
       return next();
     }
 
-    const secret = process.env.JWT_SECRET || 'disheera_jwt_secret_dev_key';
+    const secret = process.env.JWT_SECRET || '';
     let localDecoded = null;
 
-    try {
-      localDecoded = jwt.verify(token, secret);
-    } catch (jwtErr) {
-      if (jwtErr.name === 'TokenExpiredError') {
-        return res.status(401).json({
-          success: false,
-          message: 'Session expired. Please log in again.',
-        });
+    if (secret) {
+      try {
+        localDecoded = jwt.verify(token, secret);
+      } catch (jwtErr) {
+        if (jwtErr.name === 'TokenExpiredError') {
+          return res.status(401).json({
+            success: false,
+            message: 'Session expired. Please log in again.',
+          });
+        }
+        // If JsonWebTokenError (e.g. invalid signature from mismatched service secrets),
+        // delegate validation to Main Disheera API below.
       }
-      // If JsonWebTokenError (e.g. invalid signature from mismatched service secrets),
-      // delegate validation to Main Disheera API below.
     }
 
     // Fast path if local JWT already carries complete identity (e.g. direct service tests)

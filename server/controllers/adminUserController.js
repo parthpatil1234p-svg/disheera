@@ -12,6 +12,7 @@
 
 const { prisma } = require('../config/prisma');
 const { parsePagination } = require('../utils/controllerHelpers');
+const { revokeAllUserTokens } = require('../utils/jwtRevocation');
 
 /**
  * GET /api/admin/users
@@ -286,6 +287,10 @@ async function toggleSuspendUser(req, res) {
       select: { id: true, email: true, profileStatus: true }
     });
 
+    if (isSuspended) {
+      await revokeAllUserTokens(user.id);
+    }
+
     // Write audit trail
     await prisma.adminAuditLog.create({
       data: {
@@ -378,6 +383,8 @@ async function deleteUser(req, res) {
       },
       select: { id: true, email: true, name: true, profileStatus: true }
     });
+
+    await revokeAllUserTokens(user.id);
 
     // Write audit trail
     await prisma.adminAuditLog.create({
