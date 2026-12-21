@@ -308,7 +308,8 @@
       <!-- Quick Suggested Prompts Drawer -->
       <div class="cp-chat-suggestions" id="cpChatSuggestions">
         <div class="cp-suggestions-header">
-          <span class="cp-chat-suggestions-title"><i class="bi bi-stars"></i> Recommended Student Prompts:</span>
+          <span class="cp-chat-suggestions-title"><i class="bi bi-stars text-primary"></i> Quick Prompts</span>
+          <button type="button" class="cp-suggestions-hide-btn" id="cpHidePromptsBtn" aria-label="Hide quick prompts">Hide</button>
         </div>
         <div class="cp-suggestions-chips" id="cpSuggestionsChips">
           <!-- Populated based on activeTopic -->
@@ -325,7 +326,7 @@
             type="text"
             id="cpChatInput"
             class="cp-chat-input"
-            placeholder="Ask about roadmaps, coding doubts, interview prep, resumes..."
+            placeholder="Ask about roadmaps, coding, or interviews..."
             autocomplete="off"
             maxlength="600"
           />
@@ -334,8 +335,8 @@
           </button>
         </form>
         <div class="cp-chat-footer-telemetry">
-          <span><i class="bi bi-lightning-charge-fill text-warning"></i> Dual-Engine AI (Groq &amp; Gemini)</span>
-          <span>&middot; <i class="bi bi-shield-lock-fill text-success"></i> Student Privacy Protected</span>
+          <span><i class="bi bi-cpu text-primary me-1"></i>Groq &amp; Gemini</span>
+          <span><i class="bi bi-shield-check text-success me-1"></i>Private Student Session</span>
         </div>
       </div>
     `;
@@ -435,7 +436,7 @@
 
     if (ctx.isLoggedIn) {
       const courseStr = ctx.course ? ` (${ctx.course})` : '';
-      statusTextEl.innerHTML = 'Online · 🎓 <strong class="hdr-user-name"></strong><span class="hdr-course-name"></span>';
+      statusTextEl.innerHTML = 'Online &middot; <i class="bi bi-mortarboard text-primary me-1"></i><strong class="hdr-user-name"></strong><span class="hdr-course-name"></span>';
       statusTextEl.querySelector('.hdr-user-name').textContent = ctx.name;
       statusTextEl.querySelector('.hdr-course-name').textContent = courseStr;
     } else {
@@ -454,7 +455,8 @@
       btn.type = 'button';
       btn.className = 'cp-chat-chip';
       btn.setAttribute('data-prompt', item.prompt);
-      btn.textContent = item.label;
+      btn.innerHTML = `<span class="text-truncate"></span><i class="bi bi-arrow-up-right text-muted" style="font-size:0.72rem;flex-shrink:0;"></i>`;
+      btn.querySelector('span').textContent = item.label;
       container.appendChild(btn);
     });
   }
@@ -522,12 +524,19 @@
     // Toggle Quick Prompts Drawer
     togglePromptsBtn.addEventListener('click', () => {
       if (!suggestions) return;
-      const isVisible = suggestions.style.display === 'flex';
+      const isVisible = suggestions.style.display !== 'none';
       suggestions.style.display = isVisible ? 'none' : 'flex';
       if (!isVisible) {
         renderTopicSuggestions(activeTopic);
       }
     });
+
+    const hidePromptsBtn = document.getElementById('cpHidePromptsBtn');
+    if (hidePromptsBtn && suggestions) {
+      hidePromptsBtn.addEventListener('click', () => {
+        suggestions.style.display = 'none';
+      });
+    }
 
     // Form submit
     form.addEventListener('submit', (e) => {
@@ -652,15 +661,14 @@
         <span class="cp-meta-badge"><i class="bi bi-patch-check-fill text-primary"></i> Academic Advisor</span>
       </div>
       <div class="cp-chat-bubble">
-        <p class="mb-2 welcome-greeting-text"></p>
-        <p class="mb-2">I am your dedicated <strong>AI Career &amp; Academic Mentor</strong>. I can help you with:</p>
-        <div class="cp-welcome-features">
-          <div class="cp-welcome-item"><i class="bi bi-map text-primary"></i> Weekly Roadmap milestone execution</div>
-          <div class="cp-welcome-item"><i class="bi bi-cpu text-info"></i> In-demand skill gap elimination</div>
-          <div class="cp-welcome-item"><i class="bi bi-file-earmark-person text-success"></i> 90+ ATS Resume bullet optimization</div>
-          <div class="cp-welcome-item"><i class="bi bi-mic text-warning"></i> Technical &amp; HR Mock Interview prep</div>
+        <p class="mb-1 welcome-greeting-text"></p>
+        <p class="mb-2 text-muted" style="font-size:0.82rem;">Pick a topic above or ask anything about your track:</p>
+        <div class="cp-welcome-grid">
+          <div class="cp-welcome-pill"><i class="bi bi-map text-primary"></i> Weekly Roadmaps</div>
+          <div class="cp-welcome-pill"><i class="bi bi-cpu text-info"></i> Skill Gaps</div>
+          <div class="cp-welcome-pill"><i class="bi bi-file-earmark-check text-success"></i> 90+ ATS Resume</div>
+          <div class="cp-welcome-pill"><i class="bi bi-mic text-warning"></i> Mock Interviews</div>
         </div>
-        <p class="mt-2 mb-0 text-muted small">💡 Tap any topic above or choose a suggested question below to begin!</p>
       </div>
       <div class="cp-msg-footer">
         <span class="cp-chat-time"><i class="bi bi-clock me-1"></i>Just now</span>
@@ -669,10 +677,10 @@
     const greetingP = welcomeRow.querySelector('.welcome-greeting-text');
     if (greetingP) {
       if (ctx.isLoggedIn) {
-        greetingP.innerHTML = 'Welcome back, <strong class="welcome-user-name"></strong>! 👋';
+        greetingP.innerHTML = 'Hi <strong class="welcome-user-name"></strong>, ready to level up?';
         greetingP.querySelector('.welcome-user-name').textContent = ctx.name;
       } else {
-        greetingP.textContent = 'Welcome to Disheera! 👋';
+        greetingP.textContent = 'Welcome to Disheera Mentor.';
       }
     }
     container.appendChild(welcomeRow);
@@ -792,7 +800,7 @@
     const container = document.getElementById('cpChatMessages');
     if (container) {
       requestAnimationFrame(() => {
-        container.scrollTop = container.scrollHeight;
+        container.scrollTop = chatHistory.length === 0 ? 0 : container.scrollHeight;
       });
     }
   }

@@ -1421,6 +1421,7 @@ module.exports = {
   searchYouTubeVideos,
   resolveVideoForTask,
   resolveCuratedSync,
+  assignAndAnnotateVideoParts,
   normalizeSkillKey,
   normalizeVideoLanguage,
   isYoutubeQuotaExhausted,
