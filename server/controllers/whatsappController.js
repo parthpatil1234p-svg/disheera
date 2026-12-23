@@ -734,6 +734,15 @@ const verifyWebhook = (req, res) => {
   const token = req.query['hub.verify_token'];
   const challenge = req.query['hub.challenge'];
 
+  // Plain GET health/status check (browser visit or gateway ping without Meta handshake params)
+  if (!mode && !token && !challenge) {
+    return res.status(200).json({
+      status: 'ok',
+      service: 'Disheera WhatsApp Webhook',
+      message: 'Endpoint is active. Use POST for OpenWA/bridge events, or GET with hub.mode/hub.verify_token for Meta handshake.'
+    });
+  }
+
   const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'careerpath_ai_whatsapp_token_2026';
 
   if (mode === 'subscribe' && token === verifyToken) {
@@ -773,12 +782,36 @@ const handleIncomingWebhook = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid webhook signature' });
     }
   } else if (bridgeSecret) {
-    const provided = String(req.headers['x-webhook-secret'] || '').trim()
+    // Support both plaintext secret headers (x-webhook-secret / Bearer) and OpenWA HMAC-SHA256 signing headers
+    const plainProvided = String(req.headers['x-webhook-secret'] || '').trim()
       || (String(req.headers.authorization || '').startsWith('Bearer ') ? String(req.headers.authorization).slice(7).trim() : '');
-    const expectedBuf = Buffer.from(bridgeSecret, 'utf8');
-    const providedBuf = Buffer.from(provided, 'utf8');
-    if (!provided || expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
-      console.warn('⚠️ [WhatsApp Webhook] Rejected invalid OpenWA webhook secret');
+    const sigHeader = String(
+      req.headers['x-openwa-signature']
+      || req.headers['x-webhook-signature']
+      || req.headers['x-signature-256']
+      || req.headers['x-signature']
+      || ''
+    ).trim();
+
+    let authorized = false;
+
+    if (plainProvided) {
+      const expectedBuf = Buffer.from(bridgeSecret, 'utf8');
+      const providedBuf = Buffer.from(plainProvided, 'utf8');
+      authorized = expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf);
+    }
+
+    if (!authorized && sigHeader) {
+      const rawBody = req.rawBody || JSON.stringify(req.body || {});
+      const computedHex = crypto.createHmac('sha256', bridgeSecret).update(rawBody).digest('hex');
+      const providedHex = sigHeader.replace(/^sha256=/i, '').trim();
+      const expectedBuf = Buffer.from(computedHex, 'utf8');
+      const providedBuf = Buffer.from(providedHex, 'utf8');
+      authorized = expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf);
+    }
+
+    if (!authorized) {
+      console.warn('⚠️ [WhatsApp Webhook] Rejected invalid OpenWA webhook secret/signature');
       return res.status(401).json({ success: false, message: 'Unauthorized webhook caller' });
     }
   } else if (process.env.NODE_ENV === 'production') {
