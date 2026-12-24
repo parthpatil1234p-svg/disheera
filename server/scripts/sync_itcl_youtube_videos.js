@@ -18,6 +18,7 @@
  *   node scripts/sync_itcl_youtube_videos.js
  */
 
+const crypto = require('crypto');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
@@ -135,13 +136,14 @@ async function fetchYoutubeCandidates(query, language, keys, excludeIds) {
           language: lang,
         });
 
-        const finalVideos = (parts.length > 0 ? parts : candidates).slice(0, 3);
+        const rawVideos = (parts.length > 0 ? parts : candidates).slice(0, 3);
+        const finalVideos = JSON.parse(JSON.stringify(rawVideos));
         for (const v of finalVideos) existingCareerVideoIds.add(v.videoId);
 
         await prisma.youtubeCache.upsert({
           where: { queryKey: key },
           update: { skillName: lesson.skillName, videos: finalVideos, source: `itcl_youtube_${lang}`, createdAt: new Date() },
-          create: { queryKey: key, skillName: lesson.skillName, videos: finalVideos, source: `itcl_youtube_${lang}` },
+          create: { id: crypto.randomBytes(12).toString('hex'), queryKey: key, skillName: lesson.skillName, videos: finalVideos, source: `itcl_youtube_${lang}` },
         });
         populated++;
         console.log(`✅ [${lang.toUpperCase()}] W${wk.weekNumber} ${lesson.title} -> "${finalVideos[0].title.slice(0, 50)}" (${finalVideos.length} parts)`);

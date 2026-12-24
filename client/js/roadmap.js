@@ -222,6 +222,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   // 3. Fetch active roadmap
+  const isItclRoadmap = (r) => {
+    if (!r) return false;
+    const slug = String(r.career?.slug || r.careerSnapshot?.slug || '').toLowerCase();
+    return Boolean(r.careerSnapshot?.isItcl || r.career?.isItcl || slug.startsWith('itcl-'));
+  };
+
   const loadRoadmap = async (targetRoadmapId = null) => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -233,16 +239,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       loadingState.classList.add('d-none');
 
       if (res.success && res.data?.roadmap) {
-        currentRoadmap = res.data.roadmap;
-        currentTasks = res.data.tasks || [];
-        currentWeeks = res.data.weeks || [];
-        allActiveRoadmaps = res.data.activeRoadmaps || [];
-        allCompletedRoadmaps = res.data.completedRoadmaps || [];
+        // Keep ITCL roadmaps isolated in their own dedicated ITCL tab, never mixed into My Active Plan
+        const rawActive = res.data.activeRoadmaps || [];
+        allActiveRoadmaps = rawActive.filter((r) => !isItclRoadmap(r));
+        allCompletedRoadmaps = (res.data.completedRoadmaps || []).filter((r) => !isItclRoadmap(r));
         preferredVideoLanguage = res.data.preferredVideoLanguage || null;
         effectiveVideoLanguage = res.data.effectiveVideoLanguage || preferredVideoLanguage || 'en';
+
+        if (isItclRoadmap(res.data.roadmap) && allActiveRoadmaps.length > 0 && !targetRoadmapId) {
+          const firstMainId = allActiveRoadmaps[0]._id || allActiveRoadmaps[0].id;
+          return loadRoadmap(firstMainId);
+        }
+
+        currentRoadmap = isItclRoadmap(res.data.roadmap) ? null : res.data.roadmap;
+        currentTasks = currentRoadmap ? (res.data.tasks || []) : [];
+        currentWeeks = currentRoadmap ? (res.data.weeks || []) : [];
         syncLanguageUi();
         renderTrackSwitcher();
-        renderRoadmap();
+        if (currentRoadmap) renderRoadmap();
+        if (urlParams.get('tab') === 'itcl' && typeof window.switchToItclTab === 'function') {
+          window.switchToItclTab();
+        }
 
         if (!window.Auth?.isAdmin() && !preferredVideoLanguage && !sessionStorage.getItem('disheeraLangPromptShown')) {
           sessionStorage.setItem('disheeraLangPromptShown', '1');
@@ -711,7 +728,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <span class="text-teal small fw-semibold text-uppercase font-mono" style="font-size: 0.72rem;">
                           ${escapeHtml(task.type)}
                         </span>
-                        <span class="text-secondary small fw-semibold" style="font-size: 0.72rem;">
+                        <span class="text-secondary small fw-semibold text-capitalize" style="font-size: 0.72rem;">
                           ${escapeHtml(task.priority)}
                         </span>
                         <span class="text-secondary small font-mono" style="font-size: 0.72rem;">
@@ -1454,7 +1471,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (evalData.isJobReady) {
         if (jobReadyBadge) {
           jobReadyBadge.className = 'font-mono small fw-bold text-success';
-          jobReadyBadge.innerHTML = '<i class="bi bi-fire me-1"></i> 🔥 JOB READY CERTIFIED';
+          jobReadyBadge.innerHTML = '<i class="bi bi-patch-check-fill me-1"></i>Job Ready Certified';
         }
         if (summaryText) {
           summaryText.innerHTML = '<strong class="text-success">Congratulations!</strong> You have passed all 4 industry benchmark criteria and qualify for job placement consideration.';
@@ -1462,7 +1479,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else {
         if (jobReadyBadge) {
           jobReadyBadge.className = 'font-mono small fw-bold text-warning-emphasis';
-          jobReadyBadge.innerHTML = '<i class="bi bi-lock-fill me-1"></i> 🔒 JOB READY IN PROGRESS';
+          jobReadyBadge.innerHTML = '<i class="bi bi-clock-history me-1"></i>In Progress';
         }
         if (summaryText) {
           summaryText.textContent = 'To achieve official Job Ready status, satisfy all 4 criteria below:';
@@ -1752,22 +1769,195 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const personalViewEl = document.getElementById('personalRoadmapView');
   const explorerViewEl = document.getElementById('developerExplorerView');
+  const itclViewEl = document.getElementById('itclRoadmapView');
   const btnViewPersonal = document.getElementById('btnViewPersonalRoadmap');
   const btnViewExplorer = document.getElementById('btnViewDeveloperExplorer');
+  const btnViewItcl = document.getElementById('btnViewItclRoadmap');
   const btnExploreEmpty = document.getElementById('btnExploreRoadmapsEmpty');
 
+  let itclTabLang = 'en';
+  const loadItclRoadmapTab = async () => {
+    const container = document.getElementById('itclRoadmapContent');
+    if (!container) return;
+    container.innerHTML = `<div class="card p-5 text-center border border-whisper bg-white rounded-xl"><div class="spinner-border spinner-border-sm text-primary mx-auto mb-2"></div><div class="small text-secondary">Loading your ITCL coding-basics roadmap...</div></div>`;
+    try {
+      const res = await window.API.get(`/itcl/status?lang=${itclTabLang}`, { auth: true });
+      const d = res?.data;
+      if (!res?.success || !d) {
+        container.innerHTML = `<div class="alert alert-warning">Unable to load ITCL roadmap.</div>`;
+        return;
+      }
+      const formatInlineCode = (raw) =>
+        escapeHtml(raw).replace(/`([^`]+)`/g, '<code class="px-1 rounded" style="background:#F1F5F9;color:#0F172A;font-size:0.88em;">$1</code>');
+
+      const chosenObj = (d.languages || []).find((l) => l.id === d.itclLanguage) || null;
+      const langTitle = chosenObj ? `${chosenObj.name} Fundamentals` : 'Coding Basics';
+      const totalWeeklyHours = (d.weeks || []).reduce((sum, w) => sum + Number(w.estimatedHours || 10), 0);
+      const completedCount = (d.weeks || []).filter((w) => w.completed).length;
+      const headerHtml = `
+        <div class="card p-4 mb-4 border bg-white shadow-sm rounded-xl" style="border-color:#E2E8F0;">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1 small font-mono">
+                <span class="fw-bold text-primary text-uppercase" style="font-size:0.72rem;letter-spacing:0.04em;">
+                  Foundation Track &middot; 4 Weeks
+                </span>
+                <span class="text-secondary">&middot; ${totalWeeklyHours}h total &middot; ${completedCount}/4 modules done &middot; 40.0 marks</span>
+              </div>
+              <h2 class="h3 fw-bold text-on-background mb-1">ITCL: ${escapeHtml(langTitle)}</h2>
+              <p class="text-secondary small mb-0">Rigorous CS foundations isolated from your main career tracks: lectures, formal labs, loop-invariant &amp; complexity problem sets, grading rubrics, and viva checkpoints.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <div class="btn-group btn-group-sm" role="group" aria-label="ITCL Video Language">
+                <button type="button" class="btn ${itclTabLang === 'en' ? 'btn-primary' : 'btn-outline-secondary'}" data-rtab-vlang="en">English</button>
+                <button type="button" class="btn ${itclTabLang === 'hi' ? 'btn-primary' : 'btn-outline-secondary'}" data-rtab-vlang="hi">Hindi</button>
+              </div>
+              <a href="recommendations.html" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Change Language</a>
+            </div>
+          </div>
+          ${!d.itclLanguage ? `<div class="alert alert-info mt-3 mb-0 small">You haven't picked a coding language yet. Choose <strong>${escapeHtml((d.languages || []).map((l) => l.name).join(', '))}</strong> below to start your 4-week ITCL roadmap:
+            <div class="d-flex flex-wrap gap-2 mt-2">${(d.languages || []).map((l) => `<button type="button" class="btn btn-sm btn-primary" data-rtab-enroll="${escapeHtml(l.id)}">Start ${escapeHtml(l.name)}</button>`).join('')}</div>
+          </div>` : ''}
+        </div>`;
+
+      const weeksHtml = (d.weeks || []).map((wk) => {
+        const lessons = (wk.lessons || []).map((l) => {
+          const docLink = l.docRef?.url
+            ? `<a href="${escapeHtml(l.docRef.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light border" style="font-size:0.76rem;border-color:#CBD5E1;color:#334155;"><i class="bi bi-book me-1"></i>${escapeHtml(l.docRef.source || 'Docs')}</a>`
+            : '';
+          const vid = l.comingSoon || !l.videos?.length
+            ? `<span class="small text-secondary" style="font-size:0.78rem;"><i class="bi bi-clock me-1"></i>Video coming soon</span>`
+            : `<a href="${escapeHtml(l.videos[0].watchUrl || `https://www.youtube.com/watch?v=${l.videos[0].videoId}`)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary"><i class="bi bi-play-fill me-1"></i>Watch Lesson</a>`;
+          const deliverableHtml = l.deliverable
+            ? `<div class="small mt-2 px-2 py-1 rounded" style="background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;"><i class="bi bi-check2-square text-primary me-1"></i><strong>Deliverable:</strong> ${formatInlineCode(l.deliverable)}</div>`
+            : '';
+          return `
+            <div class="p-3 rounded-3 border bg-white" style="border-color:#E2E8F0;">
+              <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div class="flex-grow-1" style="min-width:240px;">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                    <div class="fw-semibold text-on-background">${l.order}. ${escapeHtml(l.title)}</div>
+                    <span class="small font-mono text-secondary flex-shrink-0"><i class="bi bi-clock me-1"></i>${Number(l.estimatedHours || 3)}h</span>
+                  </div>
+                  ${l.needsReview ? '<div class="small fw-semibold text-warning-emphasis mb-1">Recommended review</div>' : ''}
+                  <div class="small text-secondary">${formatInlineCode(l.description)}</div>
+                  ${deliverableHtml}
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">${docLink}${vid}</div>
+              </div>
+            </div>`;
+        }).join('');
+
+        const ps = wk.assignment;
+        const assignmentHtml = ps ? `
+          <div class="mt-3 p-3 rounded-3 border" style="background:#F8FAFC;border-color:#CBD5E1;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div class="fw-bold text-on-background d-flex align-items-center flex-wrap gap-2">
+                <i class="bi bi-file-earmark-text text-primary"></i>
+                <span>${escapeHtml(ps.title)}</span>
+              </div>
+              <span class="small font-mono fw-semibold text-primary">${escapeHtml(ps.code || 'PS')} &middot; ${Number(ps.marks || 10).toFixed(1)} Marks</span>
+            </div>
+            <div class="row g-2 small">
+              <div class="col-md-6">
+                <div class="p-2 h-100 rounded border bg-white" style="border-color:#E2E8F0;color:#334155;">
+                  <div class="fw-semibold text-primary mb-1">Part A &middot; Theory &amp; Proof</div>
+                  <div>${formatInlineCode(ps.partA)}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="p-2 h-100 rounded border bg-white" style="border-color:#E2E8F0;color:#334155;">
+                  <div class="fw-semibold text-success mb-1">Part B &middot; Implementation Lab</div>
+                  <div>${formatInlineCode(ps.partB)}</div>
+                </div>
+              </div>
+            </div>
+            <details class="mt-2 small">
+              <summary class="fw-semibold text-primary" style="cursor:pointer;">View Grading Rubric &amp; Professor Viva Checkpoint</summary>
+              <div class="mt-2 p-2 rounded border bg-white" style="border-color:#E2E8F0;">
+                <div class="fw-semibold text-on-background mb-1">Grading Rubric (10.0 Marks)</div>
+                <ul class="mb-2 ps-3 text-secondary">
+                  ${(ps.rubric || []).map((r) => `<li>${formatInlineCode(r)}</li>`).join('')}
+                </ul>
+                <div class="p-2 rounded" style="background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;">
+                  <i class="bi bi-chat-left-quote-fill me-1"></i><strong>Viva Checkpoint:</strong> ${formatInlineCode(ps.vivaPrompt || '')}
+                </div>
+              </div>
+            </details>
+          </div>` : '';
+
+        return `
+          <div class="card border bg-white shadow-sm mb-3 rounded-xl" style="border-color:#E2E8F0;">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div>
+                  <div class="small fw-semibold text-primary text-uppercase font-mono" style="font-size:0.72rem;letter-spacing:0.04em;">
+                    ${escapeHtml(wk.moduleTag || `Module ${wk.weekNumber}`)} &middot; ${Number(wk.estimatedHours || 10)}h
+                  </div>
+                  <h3 class="h6 fw-bold text-on-background mb-1">Week ${wk.weekNumber}: ${escapeHtml(wk.title)}</h3>
+                  <div class="small text-secondary">${escapeHtml(wk.learningObjective || wk.focus)}</div>
+                </div>
+                ${wk.completed
+                  ? `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Completed</span>`
+                  : `<button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0" data-rtab-complete="${wk.weekNumber}">Mark Week ${wk.weekNumber} Complete</button>`}
+              </div>
+              <div class="d-flex flex-column gap-2">${lessons}</div>
+              ${assignmentHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      container.innerHTML = headerHtml + weeksHtml;
+
+      container.querySelectorAll('[data-rtab-vlang]').forEach((b) => {
+        b.addEventListener('click', () => {
+          itclTabLang = b.getAttribute('data-rtab-vlang') === 'hi' ? 'hi' : 'en';
+          loadItclRoadmapTab();
+        });
+      });
+      container.querySelectorAll('[data-rtab-complete]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          await window.API.post('/itcl/complete-week', { weekNumber: Number(b.getAttribute('data-rtab-complete')) }, { auth: true });
+          loadItclRoadmapTab();
+        });
+      });
+      container.querySelectorAll('[data-rtab-enroll]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          await window.API.post('/itcl/enroll', { language: b.getAttribute('data-rtab-enroll'), videoLanguage: itclTabLang }, { auth: true });
+          loadItclRoadmapTab();
+        });
+      });
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message || 'Failed to load ITCL roadmap.')}</div>`;
+    }
+  };
+
+  const setActiveModeBtn = (activeBtn) => {
+    [btnViewPersonal, btnViewExplorer, btnViewItcl].forEach((btn) => {
+      if (!btn) return;
+      const isAct = btn === activeBtn;
+      btn.classList.toggle('active', isAct);
+      btn.classList.toggle('text-white', isAct);
+      btn.classList.toggle('text-secondary', !isAct);
+    });
+  };
+
   const switchRoadmapView = (targetView) => {
-    if (targetView === 'explorer') {
+    if (targetView === 'itcl') {
       if (personalViewEl) personalViewEl.classList.add('d-none');
+      if (explorerViewEl) explorerViewEl.classList.add('d-none');
+      if (itclViewEl) itclViewEl.classList.remove('d-none');
+      setActiveModeBtn(btnViewItcl);
+      if (emptyState) emptyState.classList.add('d-none');
+      if (content) content.classList.remove('d-none');
+      loadItclRoadmapTab();
+    } else if (targetView === 'explorer') {
+      if (personalViewEl) personalViewEl.classList.add('d-none');
+      if (itclViewEl) itclViewEl.classList.add('d-none');
       if (explorerViewEl) explorerViewEl.classList.remove('d-none');
-      if (btnViewPersonal) {
-        btnViewPersonal.classList.remove('active', 'text-white');
-        btnViewPersonal.classList.add('text-secondary');
-      }
-      if (btnViewExplorer) {
-        btnViewExplorer.classList.add('active', 'text-white');
-        btnViewExplorer.classList.remove('text-secondary');
-      }
+      setActiveModeBtn(btnViewExplorer);
       if (emptyState) emptyState.classList.add('d-none');
       if (content) content.classList.remove('d-none');
 
@@ -1777,27 +1967,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     } else {
       if (explorerViewEl) explorerViewEl.classList.add('d-none');
+      if (itclViewEl) itclViewEl.classList.add('d-none');
       if (personalViewEl) personalViewEl.classList.remove('d-none');
-      if (btnViewPersonal) {
-        btnViewPersonal.classList.add('active', 'text-white');
-        btnViewPersonal.classList.remove('text-secondary');
-      }
-      if (btnViewExplorer) {
-        btnViewExplorer.classList.remove('active', 'text-white');
-        btnViewExplorer.classList.add('text-secondary');
-      }
+      setActiveModeBtn(btnViewPersonal);
       if (!currentRoadmap && emptyState) {
         emptyState.classList.remove('d-none');
         if (content) content.classList.add('d-none');
       }
     }
   };
+  window.switchToItclTab = () => switchRoadmapView('itcl');
 
   if (btnViewPersonal) {
     btnViewPersonal.addEventListener('click', () => switchRoadmapView('personal'));
   }
   if (btnViewExplorer) {
     btnViewExplorer.addEventListener('click', () => switchRoadmapView('explorer'));
+  }
+  if (btnViewItcl) {
+    btnViewItcl.addEventListener('click', () => switchRoadmapView('itcl'));
   }
   if (btnExploreEmpty) {
     btnExploreEmpty.addEventListener('click', () => switchRoadmapView('explorer'));

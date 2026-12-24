@@ -322,14 +322,14 @@
                 <i class="bi bi-diagram-3-fill me-1 text-primary"></i> Interactive Developer Roadmaps
                 <span class="text-primary ms-1 font-mono small fw-semibold d-none d-md-inline-block">roadmap.sh</span>
               </button>
+              <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold text-secondary" id="btnViewItclRoadmap" data-target-view="itcl">
+                <i class="bi bi-code-square me-1 text-primary"></i> ITCL &middot; Coding Basics
+              </button>
             </div>
             <div class="d-flex align-items-center gap-2 me-2">
               <button type="button" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1.5 px-3 py-1 fw-semibold rounded-pill" style="color: #92400E; border-color: #D97706; background-color: #FFFBEB;" onclick="window.leaderboardView && window.leaderboardView.open()" title="National Merit Leaderboard & Top 3 Podium">
                 <i class="bi bi-trophy-fill" style="color: #B45309;"></i> <span>Leaderboard &amp; Rewards</span>
               </button>
-              <span class="text-secondary font-mono d-none d-lg-inline-flex align-items-center gap-1 small fw-semibold" style="font-size: 0.75rem;">
-                <i class="bi bi-patch-check-fill text-success"></i> Industry Standard 2026
-              </span>
             </div>
           </div>
         </div>
@@ -598,7 +598,7 @@
                       <span class="text-emerald-700 fw-semibold small font-monospace" id="routeCompletionPercentBadge">0% Mastered</span>
                     </div>
                     <div class="small text-slate-caption font-monospace" id="routeOverallMilestonesTelemetry">
-                      <i class="bi bi-shield-check text-success me-1"></i>Verified on-chain
+                      <i class="bi bi-cloud-check text-primary me-1"></i>Progress synced
                     </div>
                   </div>
                   <div class="progress route-track-progress" style="height: 8px;">
@@ -820,6 +820,13 @@
           </div> <!-- end row g-4 -->
 
         </div> <!-- end #personalRoadmapView -->
+
+        <!-- ============================================================
+             DEDICATED ITCL CODING-BASICS ROADMAP TAB (SEPARATE FROM MAIN PLAN)
+             ============================================================ -->
+        <div id="itclRoadmapView" class="d-none">
+          <div id="itclRoadmapContent"></div>
+        </div>
 
         <!-- ============================================================
              DEVELOPER ROADMAP EXPLORER (nilbuild/developer-roadmap standards)
@@ -1494,8 +1501,8 @@
     <script src="js/project-verifier.js"></script>
     <script src="js/modules/assignmentModal.js"></script>
     <script src="js/modules/leaderboardView.js"></script>
-    <script src="js/roadmap.js?v=3.4.0"></script>
-    <script src="js/chat.js?v=20261220"></script>
+    <script src="js/roadmap.js?v=20261224"></script>
+    <script src="js/chat.js?v=20261221"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
   </body>
 </html>

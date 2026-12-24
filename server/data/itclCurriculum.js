@@ -58,143 +58,310 @@ function isItclExemptUser(user) {
 const ITCL_WEEKS = [
   {
     weekNumber: 1,
+    moduleTag: 'Module I · Foundations of Computation',
+    weekTheme: 'Memory Models, Type Systems & Loop Invariants',
     title: 'Variables, Data Types & Control Flow',
-    focus: 'Mental model of memory, primitive types, conditionals, and loops in any language.',
+    focus: 'Formal mental model of memory binding, static vs. dynamic typing, Boolean algebra, and provably terminating loops.',
+    learningObjective: 'Trace variable binding and expression evaluation on paper, prove basic loop termination, and eliminate off-by-one/branch bugs across any language.',
+    estimatedHours: 10,
     topics: ['variables-types', 'conditionals', 'loops'],
     lessons: [
       {
         order: 1,
+        format: 'Lecture',
         topicTag: 'variables-types',
-        title: 'How Variables, Memory & Data Types Work Across Languages',
+        title: 'Lecture: Memory Binding, Primitive Types & Static vs. Dynamic Type Systems',
         skillName: 'programming-basics',
-        description: 'Understand integers, floats, strings, booleans, null/undefined, and static vs. dynamic typing.',
+        estimatedHours: 3,
+        description: 'Understand value vs. reference binding, integers/IEEE-754 floats, strings, booleans, nullability, implicit coercion traps, and strong vs. weak typing.',
+        deliverable: 'Draw a stack-frame memory trace table for 5 type-conversion and aliasing expressions.',
+        docRef: {
+          title: 'MDN: Data Structures & Type Coercion Model',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures',
+          source: 'MDN Web Docs',
+        },
         searchQueryEn: 'variables and data types explained for beginners',
         searchQueryHi: 'variables and data types programming basics in hindi',
       },
       {
         order: 2,
+        format: 'Lab',
         topicTag: 'conditionals',
-        title: 'Boolean Logic, Truth Tables & Conditional Branching',
+        title: 'Lab: Boolean Algebra, De Morgan Laws & Short-Circuit Control Paths',
         skillName: 'programming-basics',
-        description: 'Master AND/OR/NOT operators, short-circuit evaluation, and clean if/else/switch control paths.',
+        estimatedHours: 3,
+        description: 'Construct truth tables, simplify nested conditions using De Morgan laws, and guard null/bounds dereferences with short-circuit evaluation.',
+        deliverable: 'Refactor 3 deeply nested if-else blocks into flat guard clauses with 100% branch coverage.',
+        docRef: {
+          title: 'Python Docs: Compound Conditions & Control Flow',
+          url: 'https://docs.python.org/3/tutorial/controlflow.html',
+          source: 'Python Official Docs',
+        },
         searchQueryEn: 'if else boolean logic programming tutorial beginners',
         searchQueryHi: 'if else conditional statements logic in hindi',
       },
       {
         order: 3,
+        format: 'Lab',
         topicTag: 'loops',
-        title: 'Iteration Patterns: For, While & Loop Termination Safety',
+        title: 'Lab: Loop Invariants, Variant Functions & Termination Proofs',
         skillName: 'programming-basics',
-        description: 'Learn counted loops, sentinel loops, break/continue, and avoiding infinite or off-by-one bugs.',
+        estimatedHours: 4,
+        description: 'Design counted and sentinel loops with explicit invariants, strictly decreasing variants, and boundary verification for empty/single-element inputs.',
+        deliverable: 'Implement 3 iterative algorithms (prefix max, digit reversal, binary-range halving) with written loop invariants.',
+        docRef: {
+          title: 'Harvard CS50 / Intro CS: Loops & Invariants',
+          url: 'https://cs50.harvard.edu/',
+          source: 'CS50 Reference',
+        },
         searchQueryEn: 'for while loops programming explained beginners',
         searchQueryHi: 'loops for while programming basics in hindi',
       },
     ],
+    assignment: {
+      code: 'PS-01',
+      title: 'Problem Set 1: Type Safety, Truth Tables & Loop Invariants',
+      marks: 10,
+      partA: '4.0 Marks · Written Trace & Proof: Simplify two Boolean expressions using De Morgan laws, construct their truth tables, and state the loop invariant + termination variant for an integer GCD/Euclid loop.',
+      partB: '6.0 Marks · Implementation Lab: Build a console input-classifier & statistics engine handling empty input, negative numbers, floating-point precision checks, and invalid tokens with zero uncaught errors.',
+      rubric: [
+        'Correctness & invariant rigor (4 pts)',
+        'Boundary & invalid-input handling (3 pts)',
+        'Code clarity & variable naming (2 pts)',
+        'Written dry-run trace table (1 pt)',
+      ],
+      vivaPrompt: 'Why can `0.1 + 0.2 == 0.3` evaluate to false in IEEE-754 floating-point arithmetic, and how do you compare floats safely?',
+    },
   },
   {
     weekNumber: 2,
+    moduleTag: 'Module II · Abstraction & Recursion',
+    weekTheme: 'Functional Decomposition, Call-Stack Frames & Induction',
     title: 'Functions, Scope & Modular Thinking',
-    focus: 'Breaking problems into reusable functions with clear inputs, outputs, and variable scope.',
+    focus: 'Designing pure, composable functions, tracing activation records on the call stack, and reasoning inductively about recursion.',
+    learningObjective: 'Decompose a multi-step problem into pure helper functions, trace recursive stack frames accurately, and prevent stack-overflow or aliasing side effects.',
+    estimatedHours: 11,
     topics: ['functions', 'scope', 'recursion-basics'],
     lessons: [
       {
         order: 1,
+        format: 'Lecture',
         topicTag: 'functions',
-        title: 'Functions, Parameters, Return Values & Pure Logic',
+        title: 'Lecture: Pure Functions, Pre/Post-Conditions & Parameter Passing',
         skillName: 'programming-basics',
-        description: 'Contrast printing vs. returning values, default parameters, and single-responsibility functions.',
+        estimatedHours: 3,
+        description: 'Contrast side-effecting I/O (print) vs. value-returning pure functions, pass-by-value vs. reference semantics, and single-responsibility contracts.',
+        deliverable: 'Write function signatures with explicit pre-conditions, post-conditions, and 3 unit assertions each.',
+        docRef: {
+          title: 'Python Docs: Defining Functions & Contracts',
+          url: 'https://docs.python.org/3/tutorial/controlflow.html#defining-functions',
+          source: 'Python Official Docs',
+        },
         searchQueryEn: 'functions parameters return values programming beginners',
         searchQueryHi: 'functions parameters return value programming in hindi',
       },
       {
         order: 2,
+        format: 'Lab',
         topicTag: 'scope',
-        title: 'Local vs. Global Scope, Call Stack & Lifetime',
+        title: 'Lab: Lexical Scope, Shadowing & Call-Stack Activation Records',
         skillName: 'programming-basics',
-        description: 'Trace how variables live inside blocks/functions and how nested calls sit on the stack.',
+        estimatedHours: 4,
+        description: 'Trace local/global/block scope chains, variable shadowing hazards, and how each nested call pushes and pops an activation record on the stack.',
+        deliverable: 'Produce an accurate frame-by-frame call-stack diagram for a 4-deep nested call trace.',
+        docRef: {
+          title: 'MDN: Call Stack Execution Model',
+          url: 'https://developer.mozilla.org/en-US/docs/Glossary/Call_stack',
+          source: 'MDN Web Docs',
+        },
         searchQueryEn: 'variable scope call stack programming explained',
         searchQueryHi: 'variable scope local global call stack in hindi',
       },
       {
         order: 3,
+        format: 'Lab',
         topicTag: 'recursion-basics',
-        title: 'Base Cases, Recursion Mental Model & Decomposition',
+        title: 'Lab: Structural Recursion, Base Cases & Mathematical Induction',
         skillName: 'programming-basics',
-        description: 'Understand when a problem shrinks into itself and why every recursive function needs a base case.',
+        estimatedHours: 4,
+        description: 'Formulate recurrence relations, verify base cases against decreasing input measures, and compare recursive clarity vs. iterative stack space.',
+        deliverable: 'Implement recursive + iterative versions of factorial, power-by-squaring, and palindrome check.',
+        docRef: {
+          title: 'MIT OCW 6.0001: Recursion & Decomposition',
+          url: 'https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/',
+          source: 'MIT OpenCourseWare',
+        },
         searchQueryEn: 'recursion explained simply with examples beginners',
         searchQueryHi: 'recursion basics explained simply in hindi',
       },
     ],
+    assignment: {
+      code: 'PS-02',
+      title: 'Problem Set 2: Modular Decomposition & Recursive Call-Stack Analysis',
+      marks: 10,
+      partA: '4.0 Marks · Written Analysis: Draw the complete call-stack tree for `fastPow(2, 10)`, write its recurrence relation, and explain the exact condition that triggers a stack overflow.',
+      partB: '6.0 Marks · Implementation Lab: Build a pure-function text & number toolkit (gcd, fastPow, flatten/sum digits, recursive palindrome) with zero global mutable state and automated assertions.',
+      rubric: [
+        'Pure function boundaries & zero hidden globals (3 pts)',
+        'Accurate recursion base case & complexity note (3 pts)',
+        'Call-stack diagram accuracy (2 pts)',
+        'Edge-case assertions (n=0, negative, empty) (2 pts)',
+      ],
+      vivaPrompt: 'In terms of stack frames, what is the exact difference between an iterative loop and a non-tail-recursive function computing the same sum from 1 to n?',
+    },
   },
   {
     weekNumber: 3,
+    moduleTag: 'Module III · Data Structures & Asymptotics',
+    weekTheme: 'Contiguous Memory, Hashing & Big-O Growth Bounds',
     title: 'Core Data Structures & Complexity Intuition',
-    focus: 'Choosing between arrays, hash maps, stacks, and queues using practical Big-O intuition.',
+    focus: 'Selecting arrays, hash maps, stacks, and queues using formal time/space trade-offs and Big-O asymptotic reasoning.',
+    learningObjective: 'Analyze nested loops and lookup operations using Big-O/Space notation, and refactor O(n²) brute-force code into O(n) hash-map solutions.',
+    estimatedHours: 12,
     topics: ['arrays-lists', 'hash-maps', 'complexity-basics'],
     lessons: [
       {
         order: 1,
+        format: 'Lecture',
         topicTag: 'arrays-lists',
-        title: 'Arrays & Lists: Indexing, Traversal & Mutation',
+        title: 'Lecture: Contiguous Arrays, Dynamic Resizing & Cache Locality',
         skillName: 'data-structures-basics',
-        description: 'Why index lookup is instant while inserting at the front shifts elements.',
+        estimatedHours: 4,
+        description: 'Derive why random access is O(1), front-insertion is O(n), and amortized append in dynamic arrays remains O(1).',
+        deliverable: 'Annotate time/space cost of insert, delete, search, and slice operations on a fixed vs. dynamic array.',
+        docRef: {
+          title: 'cppreference / CS Notes: Contiguous Sequence Complexity',
+          url: 'https://en.wikipedia.org/wiki/Dynamic_array',
+          source: 'CS Reference',
+        },
         searchQueryEn: 'arrays and lists data structures beginners explained',
         searchQueryHi: 'arrays data structure basics explained in hindi',
       },
       {
         order: 2,
+        format: 'Lab',
         topicTag: 'hash-maps',
-        title: 'Key-Value Dictionaries & Hash Maps for Fast Lookups',
+        title: 'Lab: Hash Tables, Collision Intuition & O(1) Frequency Indexing',
         skillName: 'data-structures-basics',
-        description: 'Replace slow nested scans with constant-time key lookups and frequency counting.',
+        estimatedHours: 4,
+        description: 'Replace linear scans with key-value hashing to solve Two-Sum, frequency counts, and duplicate detection in single-pass O(n) time.',
+        deliverable: 'Benchmark an O(n²) nested-loop solution vs. an O(n) hash-map refactor on 10,000+ inputs.',
+        docRef: {
+          title: 'MDN: Map / Hash Table Lookup Semantics',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+          source: 'MDN Web Docs',
+        },
         searchQueryEn: 'hash map dictionary explained for beginners',
         searchQueryHi: 'hash map dictionary key value tutorial in hindi',
       },
       {
         order: 3,
+        format: 'Lab',
         topicTag: 'complexity-basics',
-        title: 'Big-O Intuition: O(1), O(n), O(n²) Without Heavy Math',
+        title: 'Lab: Asymptotic Analysis — O(1), O(log n), O(n), O(n log n), O(n²)',
         skillName: 'data-structures-basics',
-        description: 'Spot slow loops early by reasoning about how work grows as input size doubles.',
+        estimatedHours: 4,
+        description: 'Count dominant operations step-by-step, drop lower-order terms rigorously, and reason about auxiliary space vs. input size.',
+        deliverable: 'Complete a 6-snippet complexity proof sheet with exact step-count bounds and space usage.',
+        docRef: {
+          title: 'Big-O Cheat Sheet: Time & Space Complexity',
+          url: 'https://www.bigocheatsheet.com/',
+          source: 'Big-O Reference',
+        },
         searchQueryEn: 'big o notation explained simply for beginners',
         searchQueryHi: 'time complexity big o notation beginners in hindi',
       },
     ],
+    assignment: {
+      code: 'PS-03',
+      title: 'Problem Set 3: Asymptotic Proofs & O(n²) → O(n) Hash Refactor',
+      marks: 10,
+      partA: '4.0 Marks · Complexity Proof: Derive Big-O time and auxiliary space for 4 provided code snippets (single pass, triangular nested loop, binary halving, hash-map pass) showing step counts.',
+      partB: '6.0 Marks · Implementation Lab: Solve Two-Sum (indices), Top-K Frequent Words, and Anagram Grouping using hash maps — document measured runtime vs. brute force for N = 5,000 and N = 20,000.',
+      rubric: [
+        'Tight Big-O time & space derivations (4 pts)',
+        'Correct O(n) hash-map implementations (4 pts)',
+        'Empirical timing comparison table (2 pts)',
+      ],
+      vivaPrompt: 'A hash map gives O(1) average lookup. Under what exact condition does lookup degrade to O(n), and how do production libraries mitigate it?',
+    },
   },
   {
     weekNumber: 4,
+    moduleTag: 'Module IV · Verification, Debugging & SCM',
+    weekTheme: 'Systematic Fault Isolation, Defensive Contracts & Git DAG',
     title: 'Problem Solving, Debugging & Git Fundamentals',
-    focus: 'Turning requirements into working logic, reading stack traces, and tracking code safely.',
+    focus: 'Moving from ad-hoc guessing to reproducible minimal cases, defensive error handling, and clean version-control history.',
+    learningObjective: 'Diagnose runtime failures from stack traces, harden code with explicit input validation, and manage work cleanly using Git branches and atomic commits.',
+    estimatedHours: 10,
     topics: ['debugging', 'error-handling', 'git-basics'],
     lessons: [
       {
         order: 1,
+        format: 'Lecture',
         topicTag: 'debugging',
-        title: 'Reading Stack Traces, Dry Runs & Binary-Search Debugging',
+        title: 'Lecture: Stack-Trace Reading, Minimal Reproducers & Binary-Search Debugging',
         skillName: 'problem-solving',
-        description: 'Isolate bugs systematically instead of guessing or making random edits.',
+        estimatedHours: 3,
+        description: 'Apply scientific hypothesis testing: isolate the smallest failing input, trace frame-by-frame, and bisect logic faults systematically.',
+        deliverable: 'Write a 3-bug post-mortem log: symptom, minimal reproducer, root cause, and regression assertion.',
+        docRef: {
+          title: 'MIT Missing Semester: Debugging & Profiling',
+          url: 'https://missing.csail.mit.edu/2020/debugging-profiling/',
+          source: 'MIT CSAIL',
+        },
         searchQueryEn: 'how to debug code read stack traces beginners',
         searchQueryHi: 'how to debug code stack trace beginners in hindi',
       },
       {
         order: 2,
+        format: 'Lab',
         topicTag: 'error-handling',
-        title: 'Input Validation, Edge Cases & Defensive Thinking',
+        title: 'Lab: Defensive Contracts, Exceptions & Boundary Test Design',
         skillName: 'problem-solving',
-        description: 'Handle empty inputs, boundary values, division by zero, and unexpected types gracefully.',
+        estimatedHours: 3,
+        description: 'Fail loudly with actionable error messages on invalid preconditions rather than swallowing exceptions or returning silent wrong answers.',
+        deliverable: 'Write a boundary test matrix (empty, null, max-int, divide-by-zero, malformed string) with passing assertions.',
+        docRef: {
+          title: 'Python Docs: Errors and Exceptions',
+          url: 'https://docs.python.org/3/tutorial/errors.html',
+          source: 'Python Official Docs',
+        },
         searchQueryEn: 'edge cases error handling try catch programming beginners',
         searchQueryHi: 'error handling try catch edge cases in hindi',
       },
       {
         order: 3,
+        format: 'Lab',
         topicTag: 'git-basics',
-        title: 'Git Mental Model: Commits, Branches & Reverting Safely',
+        title: 'Lab: Git Directed Acyclic Graph (DAG), Atomic Commits & Safe Reverts',
         skillName: 'git-basics',
-        description: 'Save checkpoints, experiment on branches, and understand working tree vs. staging vs. history.',
+        estimatedHours: 4,
+        description: 'Understand working tree, staging index, commit hashes, feature branches, non-destructive reverts, and clean diff hygiene.',
+        deliverable: 'Create a mini repo with 1 feature branch, 3 atomic conventional commits, a clean merge, and a reverted commit.',
+        docRef: {
+          title: 'Pro Git Book: Branching & Commit Internals',
+          url: 'https://git-scm.com/book/en/v2',
+          source: 'Git Official Book',
+        },
         searchQueryEn: 'git basics commits branches tutorial for beginners',
         searchQueryHi: 'git basics commit branch tutorial in hindi',
       },
     ],
+    assignment: {
+      code: 'PS-04',
+      title: 'Problem Set 4: Fault Post-Mortem, Defensive Testing & Git Capstone',
+      marks: 10,
+      partA: '4.0 Marks · Debugging & Contract Audit: Analyze two buggy stack traces, identify the exact line/root cause, and list 6 adversarial edge-case inputs that break naive implementations.',
+      partB: '6.0 Marks · Capstone Mini-Project: Package your Week 1–3 utilities into one clean Git repository with input validation, automated test script, clear README, and at least 4 atomic commits on a branch.',
+      rubric: [
+        'Root-cause accuracy in post-mortem (3 pts)',
+        'Defensive validation & zero swallowed errors (3 pts)',
+        'Automated test pass & edge-case coverage (2 pts)',
+        'Git DAG hygiene (atomic commits + branch) (2 pts)',
+      ],
+      vivaPrompt: 'Why is `git revert` preferred over `git reset --hard` on a shared branch, and what happens to the commit graph in each case?',
+    },
   },
 ];
 
@@ -321,6 +488,101 @@ const ITCL_QUESTION_BANK = [
   },
 ];
 
+const ITCL_LANGUAGES = [
+  {
+    id: 'python',
+    name: 'Python',
+    tagline: 'Clean syntax, fastest path to logic & AI/Data.',
+    icon: 'bi-filetype-py',
+    bestFor: 'Beginners, Data Science, AI/ML, Backend',
+    searchTerm: 'Python',
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    tagline: 'Runs in every browser and on Node.js servers.',
+    icon: 'bi-filetype-js',
+    bestFor: 'Front-End, Full-Stack, Web Apps',
+    searchTerm: 'JavaScript',
+  },
+  {
+    id: 'typescript',
+    name: 'TypeScript',
+    tagline: 'Typed JavaScript standard for scalable web & APIs.',
+    icon: 'bi-filetype-tsx',
+    bestFor: 'Full-Stack, React/Next.js, Enterprise Web',
+    searchTerm: 'TypeScript',
+  },
+  {
+    id: 'java',
+    name: 'Java',
+    tagline: 'Strong typing, OOP foundations & enterprise scale.',
+    icon: 'bi-cup-hot',
+    bestFor: 'Backend, Android, Placement DSA',
+    searchTerm: 'Java',
+  },
+  {
+    id: 'cpp',
+    name: 'C++',
+    tagline: 'Memory control, speed & competitive programming.',
+    icon: 'bi-braces',
+    bestFor: 'DSA, Systems, Game Dev, Embedded',
+    searchTerm: 'C++',
+  },
+  {
+    id: 'go',
+    name: 'Go',
+    tagline: 'Fast, simple concurrency built for cloud-native systems.',
+    icon: 'bi-cloud-arrow-up',
+    bestFor: 'Cloud, DevOps, Microservices, APIs',
+    searchTerm: 'Golang',
+  },
+  {
+    id: 'rust',
+    name: 'Rust',
+    tagline: 'Memory safety without a garbage collector.',
+    icon: 'bi-gear-wide-connected',
+    bestFor: 'Systems, Security, WebAssembly, Infra',
+    searchTerm: 'Rust',
+  },
+  {
+    id: 'kotlin',
+    name: 'Kotlin',
+    tagline: 'Concise, null-safe modern JVM & Android standard.',
+    icon: 'bi-phone',
+    bestFor: 'Android, Mobile Apps, JVM Backend',
+    searchTerm: 'Kotlin',
+  },
+];
+
+function normalizeItclLanguage(lang) {
+  const clean = String(lang || '').toLowerCase().trim();
+  return ITCL_LANGUAGES.find((l) => l.id === clean) || null;
+}
+
+function buildItclWeeksForLanguage(langId) {
+  const lang = normalizeItclLanguage(langId);
+  if (!lang) return ITCL_WEEKS;
+  return ITCL_WEEKS.map((wk) => ({
+    ...wk,
+    title: `${lang.name}: ${wk.title}`,
+    assignment: wk.assignment
+      ? {
+          ...wk.assignment,
+          title: `${wk.assignment.title} (${lang.name})`,
+          partB: wk.assignment.partB,
+        }
+      : null,
+    lessons: wk.lessons.map((l) => ({
+      ...l,
+      title: `${l.title} (${lang.name})`,
+      description: l.description,
+      searchQueryEn: `${lang.searchTerm} ${l.searchQueryEn}`,
+      searchQueryHi: `${lang.searchTerm} ${l.searchQueryHi}`,
+    })),
+  }));
+}
+
 function slugPart(str = '', maxLen = 48) {
   return String(str || '')
     .toLowerCase()
@@ -329,9 +591,11 @@ function slugPart(str = '', maxLen = 48) {
     .slice(0, maxLen) || 'lesson';
 }
 
-function buildItclCacheKey(language, weekNumber, title) {
+function buildItclCacheKey(language, weekNumber, title, codingLang = '') {
   const lang = String(language || 'en').toLowerCase() === 'hi' ? 'hi' : 'en';
-  return `itcl:${lang}:w${Number(weekNumber) || 1}:${slugPart(title)}`;
+  const cLang = normalizeItclLanguage(codingLang);
+  const prefix = cLang ? `itcl:${cLang.id}:${lang}` : `itcl:${lang}`;
+  return `${prefix}:w${Number(weekNumber) || 1}:${slugPart(title)}`;
 }
 
 module.exports = {
@@ -340,9 +604,12 @@ module.exports = {
   ITCL_PASS_PERCENT,
   ITCL_COOLDOWN_HOURS,
   ITCL_QUIZ_DURATION_MINUTES,
+  ITCL_LANGUAGES,
   ITCL_WEEKS,
   ITCL_QUESTION_BANK,
   isCodingTrackSlug,
   isItclExemptUser,
+  normalizeItclLanguage,
+  buildItclWeeksForLanguage,
   buildItclCacheKey,
 };

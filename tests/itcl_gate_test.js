@@ -12,7 +12,10 @@ const path = require('path');
 const {
   isCodingTrackSlug,
   isItclExemptUser,
+  normalizeItclLanguage,
+  buildItclWeeksForLanguage,
   buildItclCacheKey,
+  ITCL_LANGUAGES,
   ITCL_WEEKS,
   ITCL_QUESTION_BANK,
   ITCL_PASS_PERCENT,
@@ -85,6 +88,23 @@ const recHtml = fs.readFileSync(path.join(__dirname, '../client/recommendations.
 for (const id of ['recTabsBar', 'tabCareerMatches', 'tabItclBasics', 'recCareerMatchesPane', 'recItclPane', 'itclGateModal', 'itclQuizModal', 'itclQuizTimer']) {
   assert(recHtml.includes(`id="${id}"`), `Missing #${id} in recommendations.html`);
 }
+
+// 7. Language selection & personalized ITCL roadmap weeks
+assert.strictEqual(ITCL_LANGUAGES.length, 8);
+assert.strictEqual(normalizeItclLanguage('python').name, 'Python');
+assert.strictEqual(normalizeItclLanguage('typescript').name, 'TypeScript');
+assert.strictEqual(normalizeItclLanguage('go').name, 'Go');
+assert.strictEqual(normalizeItclLanguage('rust').name, 'Rust');
+assert.strictEqual(normalizeItclLanguage('kotlin').name, 'Kotlin');
+assert.strictEqual(normalizeItclLanguage('cobol'), null);
+const pyWeeks = buildItclWeeksForLanguage('python');
+assert.strictEqual(pyWeeks.length, 4);
+assert(pyWeeks[0].title.includes('Python'));
+assert(pyWeeks[0].lessons[0].title.includes('(Python)'));
+const pyKey = buildItclCacheKey('en', 1, pyWeeks[0].lessons[0].title, 'python');
+assert(pyKey.startsWith('itcl:python:en:w1:'), `Unexpected Python ITCL key: ${pyKey}`);
+const rustKey = buildItclCacheKey('en', 1, buildItclWeeksForLanguage('rust')[0].lessons[0].title, 'rust');
+assert(rustKey.startsWith('itcl:rust:en:w1:'), `Unexpected Rust ITCL key: ${rustKey}`);
 
 console.log('SUCCESS: All ITCL gate, cooldown, curriculum, cache-key, and UI DOM assertions passed!');
 process.exit(0);

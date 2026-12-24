@@ -2648,7 +2648,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const jobs = res.data.jobs || [];
       const careerTitle = res.data.careerTitle || dashboardData?.activeRoadmap?.career?.title || 'Software Engineer';
-      if (badge) badge.textContent = `${jobs.length} Positions Analyzed`;
+      if (badge) badge.textContent = `${jobs.length} ${jobs.length === 1 ? 'Position' : 'Positions'} Analyzed`;
 
       // Configure Multi-Portal Hub Links
       const portals = res.data.portals || {

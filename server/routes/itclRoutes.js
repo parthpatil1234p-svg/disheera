@@ -14,6 +14,7 @@ const { protect, requireStudent } = require('../middleware/authMiddleware');
 const {
   getItclStatus,
   selectItclPath,
+  enrollItclRoadmap,
   completeItclWeek,
   startItclQuiz,
   submitItclQuiz,
@@ -23,6 +24,7 @@ router.use(protect, requireStudent);
 
 router.get('/status', getItclStatus);
 router.post('/select-path', selectItclPath);
+router.post('/enroll', enrollItclRoadmap);
 router.post('/complete-week', completeItclWeek);
 router.post('/quiz/start', startItclQuiz);
 router.post('/quiz/submit', submitItclQuiz);

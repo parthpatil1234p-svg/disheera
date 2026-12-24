@@ -252,7 +252,6 @@
     trigger.innerHTML = `
       <span class="trigger-icon"><i class="bi bi-robot"></i></span>
       <span class="trigger-label">AI Mentor</span>
-      <span class="trigger-badge"><span class="badge-dot"></span>ONLINE</span>
     `;
     document.body.appendChild(trigger);
 

@@ -14,6 +14,7 @@
   let pendingEnrollment = null; // { careerSlug, durationWeeks, onPass }
   let activeQuiz = null; // { attemptId, deadlineMs, questions, answers, timerId, violations }
   let activeLang = 'en';
+  let selectedCodingLang = '';
   let lastStatus = null;
 
   function esc(str) {
@@ -59,12 +60,16 @@
     body.innerHTML = `<div class="text-center py-5 text-slate-600"><div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>Loading ITCL coding-basics curriculum...</div>`;
 
     try {
-      const res = await window.API.get('/itcl/status', { auth: true });
+      const qCoding = selectedCodingLang ? `&codingLanguage=${encodeURIComponent(selectedCodingLang)}` : '';
+      const res = await window.API.get(`/itcl/status?lang=${activeLang}${qCoding}`, { auth: true });
       if (!res || !res.success || !res.data) {
         body.innerHTML = `<div class="alert alert-warning mb-0">Unable to load ITCL status. Please sign in and retry.</div>`;
         return;
       }
       lastStatus = res.data;
+      if (!selectedCodingLang && res.data.itclLanguage) {
+        selectedCodingLang = res.data.itclLanguage;
+      }
       renderItclStatus(res.data);
     } catch (err) {
       body.innerHTML = `<div class="alert alert-danger mb-0">${esc(err.message || 'Failed to load ITCL track.')}</div>`;
@@ -119,12 +124,57 @@
            </button>
          </div>`;
 
-    const langNote = `
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <div class="small text-slate-600 fw-semibold">
-          <i class="bi bi-translate text-primary me-1"></i>Lessons auto-use your learning language: <strong class="text-slate-900">${data.language === 'hi' ? 'Hindi (HI)' : 'English (EN)'}</strong>
+    const languages = Array.isArray(data.languages) ? data.languages : [];
+    const activeCodingObj = languages.find((l) => l.id === selectedCodingLang) || null;
+    const activeRoadmapCta = data.itclRoadmapId
+      ? `<a href="roadmap.html?tab=itcl" class="btn btn-sm btn-success"><i class="bi bi-signpost-split me-1"></i>Open ${esc(data.itclLanguage ? data.itclLanguage.toUpperCase() : 'ITCL')} Tab</a>`
+      : '';
+
+    const langSelectorHtml = `
+      <div class="card border shadow-sm mb-4" style="border-color:#BFDBFE;background:#FFFFFF;border-radius:14px;">
+        <div class="card-body p-3 p-sm-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <div class="fw-bold text-slate-900">Step 1: Choose Your Coding Language</div>
+              <div class="small text-slate-600">Select the language you want to learn first. We'll build a 4-week ITCL roadmap and add it straight to your Active Roadmaps.</div>
+            </div>
+            ${activeRoadmapCta}
+          </div>
+          <div class="row g-2 mb-3">
+            ${languages.map((l) => {
+              const isSel = l.id === selectedCodingLang;
+              return `
+                <div class="col-6 col-md-3">
+                  <button type="button" data-pick-coding-lang="${esc(l.id)}"
+                    class="w-100 h-100 text-start p-3 rounded-3 border ${isSel ? 'border-primary' : ''}"
+                    style="background:${isSel ? '#EFF6FF' : '#F8FAFC'};border-color:${isSel ? '#2563EB' : '#E2E8F0'};">
+                    <div class="fw-bold text-slate-900 d-flex align-items-center gap-2">
+                      <i class="bi ${esc(l.icon || 'bi-code-slash')} ${isSel ? 'text-primary' : 'text-slate-600'}"></i>
+                      <span>${esc(l.name)}</span>
+                    </div>
+                    <div class="small text-slate-600 mt-1" style="font-size:0.75rem;line-height:1.3;">${esc(l.bestFor)}</div>
+                  </button>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="small text-slate-600" id="itclLangEnrollHint">
+              ${activeCodingObj ? `Ready to create your <strong>4-week ${esc(activeCodingObj.name)}</strong> Active Roadmap.` : 'Select a language above to unlock your 4-week roadmap.'}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm px-4" id="btnEnrollItclRoadmap" ${selectedCodingLang ? '' : 'disabled'}>
+              <i class="bi bi-plus-circle me-1"></i>${selectedCodingLang ? `Start ${esc(activeCodingObj?.name || selectedCodingLang)} Roadmap` : 'Select a Language First'}
+            </button>
+          </div>
         </div>
-        <a href="roadmap.html" class="small text-primary text-decoration-none fw-medium">Change language in Active Roadmap &rarr;</a>
+      </div>`;
+
+    const langToggle = `
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="small text-slate-600 fw-semibold">Preview: 4-Week ${esc(activeCodingObj ? activeCodingObj.name : 'Coding Basics')} Syllabus (Dedicated Bilingual Videos)</div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="ITCL Video Language">
+          <button type="button" class="btn ${activeLang === 'en' ? 'btn-primary' : 'btn-outline-secondary'}" data-itcl-lang="en">English</button>
+          <button type="button" class="btn ${activeLang === 'hi' ? 'btn-primary' : 'btn-outline-secondary'}" data-itcl-lang="hi">Hindi</button>
+        </div>
       </div>`;
 
     const weeksHtml = (data.weeks || []).map((wk) => {
@@ -134,7 +184,7 @@
 
       const lessonsHtml = (wk.lessons || []).map((l) => {
         const videoBlock = l.comingSoon || !l.videos || l.videos.length === 0
-          ? `<span class="badge bg-light text-secondary border"><i class="bi bi-clock me-1"></i>Video Coming Soon</span>`
+          ? `<span class="small text-secondary"><i class="bi bi-clock me-1"></i>Video coming soon</span>`
           : l.videos.slice(0, 2).map((v, i) => `
               <a href="${esc(v.watchUrl || `https://www.youtube.com/watch?v=${v.videoId}`)}" target="_blank" rel="noopener noreferrer"
                  class="btn btn-sm btn-light border text-start text-truncate" style="max-width:260px;">
@@ -144,10 +194,10 @@
         return `
           <div class="p-3 rounded-3 border bg-white ${l.needsReview ? 'border-warning' : ''}" style="${l.needsReview ? 'background:#FFFBEB;' : 'border-color:#E2E8F0;'}">
             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-              <div>
+              <div class="flex-grow-1" style="min-width:220px;">
                 <div class="fw-semibold text-slate-900" style="font-size:0.92rem;">
                   ${l.order}. ${esc(l.title)}
-                  ${l.needsReview ? '<span class="badge bg-warning text-dark ms-1">Needs Review</span>' : ''}
+                  ${l.needsReview ? '<span class="small fw-semibold text-warning-emphasis ms-1">(Review)</span>' : ''}
                 </div>
                 <div class="small text-slate-600 mt-1">${esc(l.description)}</div>
               </div>
@@ -156,24 +206,72 @@
           </div>`;
       }).join('');
 
+      const psHtml = wk.assignment
+        ? `<div class="mt-2 p-2 px-3 rounded-3 border small d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#F8FAFC;border-color:#CBD5E1;color:#334155;">
+             <div><i class="bi bi-file-earmark-text text-primary me-1"></i><strong>${esc(wk.assignment.code || 'PS')}:</strong> ${esc(wk.assignment.title)}</div>
+             <span class="font-mono fw-semibold text-primary">${Number(wk.assignment.marks || 10).toFixed(1)} Marks &middot; Parts A+B</span>
+           </div>`
+        : '';
+
       return `
         <div class="card border shadow-sm mb-3" style="border-color:#E2E8F0;border-radius:14px;">
           <div class="card-body p-3 p-sm-4">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <div>
+                <div class="small text-primary fw-semibold text-uppercase font-mono" style="font-size:0.7rem;">${esc(wk.moduleTag || `Module ${wk.weekNumber}`)} &middot; ${Number(wk.estimatedHours || 10)}h</div>
                 <div class="fw-bold text-slate-900">Week ${wk.weekNumber}: ${esc(wk.title)}
                   ${wk.needsReview ? '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-2">Recommended Focus</span>' : ''}
                 </div>
-                <div class="small text-slate-600">${esc(wk.focus)}</div>
+                <div class="small text-slate-600">${esc(wk.learningObjective || wk.focus)}</div>
               </div>
               ${doneBtn}
             </div>
             <div class="d-flex flex-column gap-2">${lessonsHtml}</div>
+            ${psHtml}
           </div>
         </div>`;
     }).join('');
 
-    body.innerHTML = statusBanner + weakHtml + langNote + weeksHtml;
+    body.innerHTML = statusBanner + weakHtml + langSelectorHtml + langToggle + weeksHtml;
+
+    body.querySelectorAll('[data-pick-coding-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCodingLang = btn.getAttribute('data-pick-coding-lang') || '';
+        loadItclStatus();
+      });
+    });
+
+    const enrollBtn = document.getElementById('btnEnrollItclRoadmap');
+    if (enrollBtn) {
+      enrollBtn.addEventListener('click', async () => {
+        if (!selectedCodingLang) return;
+        const origLabel = enrollBtn.innerHTML;
+        enrollBtn.disabled = true;
+        enrollBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Adding to Active Roadmaps...';
+        try {
+          const r = await window.API.post('/itcl/enroll', { language: selectedCodingLang, videoLanguage: activeLang }, { auth: true });
+          if (r && r.success) {
+            window.API?.invalidateUserCache?.();
+            window.location.href = 'roadmap.html?tab=itcl';
+            return;
+          }
+          alert(r?.message || 'Could not create ITCL roadmap.');
+          enrollBtn.disabled = false;
+          enrollBtn.innerHTML = origLabel;
+        } catch (err) {
+          alert(err.message || 'Could not create ITCL roadmap.');
+          enrollBtn.disabled = false;
+          enrollBtn.innerHTML = origLabel;
+        }
+      });
+    }
+
+    body.querySelectorAll('[data-itcl-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLang = btn.getAttribute('data-itcl-lang') === 'hi' ? 'hi' : 'en';
+        loadItclStatus();
+      });
+    });
 
     body.querySelectorAll('[data-complete-week]').forEach((btn) => {
       btn.addEventListener('click', async () => {

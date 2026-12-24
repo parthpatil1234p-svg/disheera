@@ -14,14 +14,18 @@ const crypto = require('crypto');
 const User = require('../models/User');
 const Attempt = require('../models/Attempt');
 const YoutubeCache = require('../models/YoutubeCache');
-const { normalizeVideoLanguage } = require('../services/youtubeService');
+const { prisma } = require('../config/prisma');
+const { normalizeVideoLanguage, applyResolvedVideoToTask } = require('../services/youtubeService');
 const {
   ITCL_PASS_PERCENT,
   ITCL_COOLDOWN_HOURS,
   ITCL_QUIZ_DURATION_MINUTES,
+  ITCL_LANGUAGES,
   ITCL_WEEKS,
   ITCL_QUESTION_BANK,
   isItclExemptUser,
+  normalizeItclLanguage,
+  buildItclWeeksForLanguage,
   buildItclCacheKey,
 } = require('../data/itclCurriculum');
 
@@ -50,6 +54,8 @@ function getItclState(user) {
     codingBasicsStatus: status,
     isVerified: status === 'verified' || exempt,
     exempt,
+    itclLanguage: ps.itclLanguage || null,
+    itclRoadmapId: ps.itclRoadmapId || null,
     itclVerifiedAt: ps.itclVerifiedAt || null,
     itclAttemptId: ps.itclAttemptId || null,
     itclWeakTopics: weakTopics,
@@ -59,7 +65,27 @@ function getItclState(user) {
     allWeeksDone,
     passPercent: ITCL_PASS_PERCENT,
     quizDurationMinutes: ITCL_QUIZ_DURATION_MINUTES,
+    languages: ITCL_LANGUAGES,
   };
+}
+
+function findBaseItclTitle(weekNumber, lessonOrder, fallbackTitle) {
+  const baseWk = ITCL_WEEKS.find((w) => w.weekNumber === Number(weekNumber));
+  const baseLesson = baseWk?.lessons?.find((l) => l.order === Number(lessonOrder));
+  return baseLesson?.title || fallbackTitle;
+}
+
+function getItclCacheCandidates(videoLang, weekNumber, lesson, codingLang) {
+  const baseTitle = findBaseItclTitle(weekNumber, lesson.order, lesson.title);
+  const candidates = [];
+  if (codingLang) {
+    candidates.push(buildItclCacheKey(videoLang, weekNumber, lesson.title, codingLang));
+  }
+  const baseKey = buildItclCacheKey(videoLang, weekNumber, baseTitle, '');
+  if (!candidates.includes(baseKey)) {
+    candidates.push(baseKey);
+  }
+  return candidates;
 }
 
 /**
@@ -73,19 +99,21 @@ async function getItclStatus(req, res, next) {
     }
     const ps = parseProfileStatus(user);
     const lang = normalizeVideoLanguage(req.query.lang || ps.preferredVideoLanguage || 'en');
+    const codingLang = normalizeItclLanguage(req.query.codingLanguage || ps.itclLanguage)?.id || '';
     const state = getItclState(user);
+    const activeWeeks = codingLang ? buildItclWeeksForLanguage(codingLang) : ITCL_WEEKS;
 
-    // Fetch ONLY dedicated `itcl:` YoutubeCache records (never career-track `lesson:` cache)
+    // Fetch ONLY dedicated `itcl:` YoutubeCache records (language-specific with base `itcl:<lang>:w<n>:...` fallback)
     const keys = [];
-    for (const wk of ITCL_WEEKS) {
+    for (const wk of activeWeeks) {
       for (const lesson of wk.lessons) {
-        keys.push(buildItclCacheKey(lang, wk.weekNumber, lesson.title));
+        keys.push(...getItclCacheCandidates(lang, wk.weekNumber, lesson, codingLang));
       }
     }
 
     let cacheMap = new Map();
     try {
-      const rows = await YoutubeCache.find({ queryKey: { $in: keys } });
+      const rows = await YoutubeCache.find({ queryKey: { $in: [...new Set(keys)] } });
       for (const row of rows || []) {
         if (row && row.queryKey && row.queryKey.startsWith('itcl:') && Array.isArray(row.videos) && row.videos.length > 0) {
           cacheMap.set(row.queryKey, row);
@@ -95,23 +123,32 @@ async function getItclStatus(req, res, next) {
       // Gracefully return Coming Soon if cache lookup fails
     }
 
-    const weeks = ITCL_WEEKS.map((wk) => {
+    const weeks = activeWeeks.map((wk) => {
       const hasWeak = wk.topics.some((t) => state.itclWeakTopics.includes(t));
       return {
         weekNumber: wk.weekNumber,
+        moduleTag: wk.moduleTag || `Module ${wk.weekNumber}`,
+        weekTheme: wk.weekTheme || wk.title,
         title: wk.title,
         focus: wk.focus,
+        learningObjective: wk.learningObjective || wk.focus,
+        estimatedHours: wk.estimatedHours || 10,
         topics: wk.topics,
         completed: state.itclCompletedWeeks.includes(wk.weekNumber),
         needsReview: hasWeak,
+        assignment: wk.assignment || null,
         lessons: wk.lessons.map((lesson) => {
-          const cacheKey = buildItclCacheKey(lang, wk.weekNumber, lesson.title);
-          const hit = cacheMap.get(cacheKey);
+          const candidates = getItclCacheCandidates(lang, wk.weekNumber, lesson, codingLang);
+          const hit = candidates.map((k) => cacheMap.get(k)).find(Boolean) || null;
           return {
             order: lesson.order,
+            format: lesson.format || 'Lecture',
+            estimatedHours: lesson.estimatedHours || 3,
             topicTag: lesson.topicTag,
             title: lesson.title,
             description: lesson.description,
+            deliverable: lesson.deliverable || '',
+            docRef: lesson.docRef || null,
             needsReview: state.itclWeakTopics.includes(lesson.topicTag),
             language: lang,
             comingSoon: !hit,
@@ -332,9 +369,195 @@ async function submitItclQuiz(req, res, next) {
   }
 }
 
+/**
+ * POST /api/itcl/enroll
+ * Body: { language: <ITCL_LANGUAGES id>, videoLanguage?: 'en'|'hi' }
+ * Creates a real 4-week Active Roadmap tailored to the student's chosen coding language
+ * so it appears directly inside roadmap.html ("ITCL · Coding Basics").
+ */
+async function enrollItclRoadmap(req, res, next) {
+  try {
+    const langObj = normalizeItclLanguage(req.body?.language);
+    if (!langObj) {
+      const validList = ITCL_LANGUAGES.map((l) => l.id).join(', ');
+      return res.status(400).json({
+        success: false,
+        message: `Please select a valid coding language (${validList}).`,
+      });
+    }
+
+    const userId = String(req.user._id || req.user.id);
+    const user = await User.findById(userId).select('-password');
+    if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+
+    const ps = parseProfileStatus(user);
+    const videoLang = normalizeVideoLanguage(req.body?.videoLanguage || ps.preferredVideoLanguage || 'en');
+
+    // Ensure hidden canonical ITCL Career row exists (active: false so it never pollutes 60/25/15 matches)
+    const itclCareer = await prisma.career.upsert({
+      where: { slug: 'itcl-coding-basics' },
+      update: {},
+      create: {
+        id: 'itcl-coding-basics-career',
+        slug: 'itcl-coding-basics',
+        title: 'ITCL — Coding Language Basics',
+        shortDescription: '4-week foundational coding-language track unlocked before coding career roadmaps.',
+        longDescription: 'Structured 4-week foundation covering variables, control flow, functions, data structures, debugging, and Git.',
+        category: 'foundation',
+        icon: 'bi-code-square',
+        color: '#2563EB',
+        active: false,
+        requiredSkills: [],
+        interestTags: ['programming', 'fundamentals'],
+        educationPreferences: ['any'],
+      },
+    });
+
+    // Replace any previous active ITCL roadmap cleanly (keeps student's main career roadmap intact)
+    const existingActive = await prisma.roadmap.findMany({
+      where: { userId, status: 'active', careerId: itclCareer.id },
+      select: { id: true },
+    });
+    if (existingActive.length > 0) {
+      await prisma.roadmap.updateMany({
+        where: { id: { in: existingActive.map((r) => r.id) } },
+        data: { status: 'abandoned', abandonedAt: new Date() },
+      });
+    }
+
+    const weeks = buildItclWeeksForLanguage(langObj.id);
+    const cacheKeys = [];
+    for (const wk of weeks) {
+      for (const l of wk.lessons) {
+        cacheKeys.push(...getItclCacheCandidates(videoLang, wk.weekNumber, l, langObj.id));
+      }
+    }
+    const cacheRows = await prisma.youtubeCache.findMany({
+      where: { queryKey: { in: [...new Set(cacheKeys)] } },
+      select: { queryKey: true, source: true, videos: true },
+    }).catch(() => []);
+    const cacheMap = new Map();
+    for (const row of cacheRows) {
+      if (row.queryKey?.startsWith('itcl:') && Array.isArray(row.videos) && row.videos.length > 0) {
+        cacheMap.set(row.queryKey, row);
+      }
+    }
+
+    const roadmapId = crypto.randomBytes(12).toString('hex');
+    const totalTasks = weeks.reduce((sum, w) => sum + w.lessons.length, 0);
+
+    await prisma.roadmap.create({
+      data: {
+        id: roadmapId,
+        userId,
+        careerId: itclCareer.id,
+        durationWeeks: 4,
+        status: 'active',
+        totalTasks,
+        completedTasks: 0,
+        progressPercentage: 0,
+        careerSnapshot: {
+          slug: `itcl-${langObj.id}`,
+          title: `ITCL: ${langObj.name} Fundamentals`,
+          category: 'foundation',
+          isItcl: true,
+          codingLanguage: langObj.id,
+          codingLanguageName: langObj.name,
+        },
+        generatedFrom: {
+          source: 'itcl_language_selector',
+          codingLanguage: langObj.id,
+          videoLanguage: videoLang,
+        },
+      },
+    });
+
+    const taskPayloads = [];
+    for (const wk of weeks) {
+      for (const lesson of wk.lessons) {
+        const candidates = getItclCacheCandidates(videoLang, wk.weekNumber, lesson, langObj.id);
+        const hit = candidates.map((k) => cacheMap.get(k)).find(Boolean) || null;
+        const taskObj = {
+          title: lesson.title,
+          skillName: lesson.skillName,
+          description: lesson.description,
+          isVideoTask: false,
+          resource: {},
+        };
+        if (hit) {
+          applyResolvedVideoToTask(taskObj, {
+            video: hit.videos[0],
+            parts: hit.videos.slice(0, 3),
+            alternatives: hit.videos.slice(3),
+            language: videoLang,
+            comingSoon: false,
+            lessonOverview: lesson.description,
+            source: hit.source,
+          });
+        } else {
+          applyResolvedVideoToTask(taskObj, {
+            comingSoon: true,
+            language: videoLang,
+            comingSoonReason: 'quota_exceeded',
+            lessonOverview: lesson.description,
+          });
+        }
+        taskPayloads.push({
+          id: crypto.randomBytes(12).toString('hex'),
+          roadmapId,
+          weekNumber: wk.weekNumber,
+          order: lesson.order,
+          title: taskObj.title,
+          description: taskObj.description,
+          skillName: taskObj.skillName,
+          type: lesson.format === 'Lab' ? 'practice' : 'learn',
+          priority: 'high',
+          estimatedHours: Number(lesson.estimatedHours) || 3,
+          isVideoTask: Boolean(taskObj.isVideoTask),
+          completed: false,
+          resource: {
+            ...(taskObj.resource || {}),
+            moduleTag: wk.moduleTag || '',
+            format: lesson.format || 'Lecture',
+            deliverable: lesson.deliverable || '',
+            docRef: lesson.docRef || null,
+            assignmentCode: wk.assignment?.code || null,
+          },
+        });
+      }
+    }
+
+    await prisma.roadmapTask.createMany({ data: taskPayloads });
+
+    ps.itclLanguage = langObj.id;
+    ps.itclRoadmapId = roadmapId;
+    if (ps.codingBasicsStatus !== 'verified') {
+      ps.codingBasicsStatus = 'learning_itcl';
+    }
+    user.profileStatus = ps;
+    await user.save();
+
+    return res.status(201).json({
+      success: true,
+      message: `${langObj.name} ITCL 4-week roadmap added to your Active Roadmaps!`,
+      data: {
+        roadmapId,
+        codingLanguage: langObj.id,
+        codingLanguageName: langObj.name,
+        careerTitle: `ITCL: ${langObj.name} Fundamentals`,
+        totalTasks,
+        state: getItclState(user),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getItclStatus,
   selectItclPath,
+  enrollItclRoadmap,
   completeItclWeek,
   startItclQuiz,
   submitItclQuiz,
