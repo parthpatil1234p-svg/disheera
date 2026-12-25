@@ -488,6 +488,7 @@ const Auth = {
         `;
       }
 
+      const shortDisplayName = (String(name || '').trim().split(/\s+/)[0] || name);
       authActions.innerHTML = `
         <div class="nav-profile-group d-flex align-items-center gap-2 text-nowrap">
           ${portalSwitcherHtml}
@@ -495,7 +496,7 @@ const Auth = {
              class="nav-user-pill ${isRecruiter ? 'nav-user-pill-recruiter' : ''} d-none d-md-inline-flex align-items-center gap-2"
              title="${isRecruiter ? 'Recruiter Account' : 'Student Account'}: ${escapeHtml(name)} · Click to open ${isRecruiter ? 'Recruiter Portal' : 'Student Dashboard'}">
             <span class="nav-avatar-circle">${escapeHtml(initials)}</span>
-            <span class="nav-user-name">${escapeHtml(name)}</span>
+            <span class="nav-user-name">${escapeHtml(shortDisplayName)}</span>
           </a>
           <button id="logoutBtn" class="nav-btn-logout" onclick="Auth.logout()" title="Sign Out" aria-label="Sign Out">
             <i class="bi bi-box-arrow-right"></i>

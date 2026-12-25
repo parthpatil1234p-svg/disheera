@@ -269,7 +269,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
       } else {
-        emptyState.classList.remove('d-none');
+        if (urlParams.get('tab') === 'itcl' && typeof window.switchToItclTab === 'function') {
+          window.switchToItclTab();
+        } else {
+          emptyState.classList.remove('d-none');
+        }
       }
     } catch (err) {
       loadingState.classList.add('d-none');
@@ -3250,6 +3254,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  if (new URLSearchParams(window.location.search).get('tab') === 'itcl') {
+    loadingState?.classList.add('d-none');
+    switchRoadmapView('itcl');
+  }
   loadRoadmap();
 });
 

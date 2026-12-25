@@ -212,3 +212,92 @@
   --dh-shadow-1: none;
   --dh-shadow-2: 0 1px 0 rgba(0, 0, 0, .5);
 }
+
+/* ==========================================================================
+   Canonical Shared Site Footer (matches Home page / index.html)
+   Light-theme Ink & Signal palette
+   ========================================================================== */
+.dh-site-footer {
+  width: 100%;
+  background: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
+  margin-top: 3rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.dh-site-footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4.75rem;
+}
+.dh-site-footer-top {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid #E2E8F0;
+}
+.dh-site-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: #0F172A;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+.dh-site-footer-brand:hover {
+  color: #2563EB;
+}
+.dh-site-footer-brand img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.dh-site-footer-tagline {
+  margin: 0.5rem 0 0;
+  max-width: 420px;
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.dh-site-footer-bottom {
+  padding-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.dh-site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.35rem;
+}
+.dh-site-footer-links a {
+  color: #475569;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.dh-site-footer-links a:hover {
+  color: #0F172A;
+}
+.dh-site-footer .dh-site-footer-links a.dh-footer-whatsapp {
+  color: #059669 !important;
+  font-weight: 600 !important;
+}
+.dh-site-footer .dh-site-footer-links a.dh-footer-whatsapp:hover {
+  color: #047857 !important;
+}
+.dh-site-footer-copy {
+  color: #475569;
+  font-size: 0.78rem;
+  margin-left: auto;
+}
+@media (max-width: 767.98px) {
+  .dh-site-footer-inner {
+    padding: 2rem 1rem 5.5rem;
+  }
+  .dh-site-footer-copy {
+    margin-left: 0;
+  }
+}
