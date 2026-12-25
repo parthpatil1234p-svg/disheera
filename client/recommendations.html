@@ -469,6 +469,26 @@
         <!-- Injected Cards via recommendations.js -->
       </div>
 
+      <!-- View All Courses by Stream Toggle & Catalog -->
+      <div class="mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 p-sm-4 bg-white border rounded-xl shadow-sm" style="border-color:#E2E8F0 !important;">
+        <div>
+          <div class="fw-bold" style="color:#0F172A;font-size:1rem;">Explore the Full Course Catalog</div>
+          <div class="small" style="color:#475569;">Browse every Disheera career roadmap organized by its stream (AI &amp; Data, Engineering, Cloud, Product, Design, Growth).</div>
+        </div>
+        <button type="button" id="btnToggleAllCoursesByStream" class="btn btn-primary px-4 py-2 fw-semibold" aria-expanded="false" aria-controls="allCoursesByStreamSection">
+          <i class="bi bi-grid-3x3-gap me-1"></i> View All Courses by Stream
+        </button>
+      </div>
+
+      <section id="allCoursesByStreamSection" class="d-none mt-4 p-3 p-sm-4 rounded-xl border" style="background:#F8FAFC;border-color:#E2E8F0 !important;" aria-label="All Courses by Stream">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0" style="color:#0F172A;">All Courses by Stream</h2>
+          <span id="allCoursesSummaryText" class="small font-mono" style="color:#475569;"></span>
+        </div>
+        <div id="allCoursesStreamPills" class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter courses by stream"></div>
+        <div id="allCoursesByStreamGrid"></div>
+      </section>
+
       </div><!-- /recCareerMatchesPane -->
 
       <!-- ITCL (Introduction to Coding Languages) Tab Pane -->
@@ -1024,8 +1044,9 @@
     <script src="js/tech-logos.js?v=3.3.0"></script>
     <script src="js/i18n.js"></script>
     <script src="js/anti-cheat-lock.js?v=20261221"></script>
-    <script src="js/itcl.js?v=20261221f"></script>
-    <script src="js/recommendations.js?v=2.5.0"></script>
+    <script src="js/itcl.js?v=20261225b"></script>
+    <script src="js/recommendations.js?v=2.5.3"></script>
+    <script src="js/recommendations-all-courses.js?v=20261225c"></script>
     <script src="js/chat.js?v=20261221"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
   </body>

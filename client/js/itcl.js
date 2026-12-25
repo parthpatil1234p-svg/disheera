@@ -17,6 +17,15 @@
   let selectedCodingLang = '';
   let lastStatus = null;
 
+  function decodeEntities(str) {
+    return String(str || '')
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+  }
+
   function esc(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -159,10 +168,10 @@
           </div>
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="small text-slate-600" id="itclLangEnrollHint">
-              ${activeCodingObj ? `Ready to create your <strong>4-week ${esc(activeCodingObj.name)}</strong> Active Roadmap.` : 'Select a language above to unlock your 4-week roadmap.'}
+              ${activeCodingObj ? `Click below to open your <strong>4-week ${esc(activeCodingObj.name)} syllabus</strong> inside the Roadmap ITCL tab.` : 'Select a language above to open its 4-week roadmap syllabus.'}
             </div>
             <button type="button" class="btn btn-primary btn-sm px-4" id="btnEnrollItclRoadmap" ${selectedCodingLang ? '' : 'disabled'}>
-              <i class="bi bi-plus-circle me-1"></i>${selectedCodingLang ? `Start ${esc(activeCodingObj?.name || selectedCodingLang)} Roadmap` : 'Select a Language First'}
+              <i class="bi bi-arrow-right-circle me-1"></i>${selectedCodingLang ? `Start ${esc(activeCodingObj?.name || selectedCodingLang)} Roadmap` : 'Select a Language First'}
             </button>
           </div>
         </div>
@@ -185,15 +194,19 @@
       const lessonsHtml = (wk.lessons || []).map((l) => {
         const videoBlock = l.comingSoon || !l.videos || l.videos.length === 0
           ? `<span class="small text-secondary"><i class="bi bi-clock me-1"></i>Video coming soon</span>`
-          : l.videos.slice(0, 2).map((v, i) => `
+          : l.videos.slice(0, 2).map((v, i) => {
+              const cleanTitle = decodeEntities(v.title || 'Watch Lesson');
+              return `
               <a href="${esc(v.watchUrl || `https://www.youtube.com/watch?v=${v.videoId}`)}" target="_blank" rel="noopener noreferrer"
-                 class="btn btn-sm btn-light border text-start text-truncate" style="max-width:260px;">
-                <i class="bi bi-play-circle-fill text-primary me-1"></i>Part ${i + 1}: ${esc(v.title || 'Watch Lesson')}
-              </a>`).join('');
+                 title="${esc(cleanTitle)}"
+                 class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 flex-shrink-0" style="border-color:#CBD5E1;color:#0F172A;white-space:nowrap;">
+                <i class="bi bi-play-circle-fill text-primary"></i><span>Part ${i + 1} &middot; Watch</span>
+              </a>`;
+            }).join('');
 
         return `
           <div class="p-3 rounded-3 border bg-white ${l.needsReview ? 'border-warning' : ''}" style="${l.needsReview ? 'background:#FFFBEB;' : 'border-color:#E2E8F0;'}">
-            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
               <div class="flex-grow-1" style="min-width:220px;">
                 <div class="fw-semibold text-slate-900" style="font-size:0.92rem;">
                   ${l.order}. ${esc(l.title)}
@@ -201,7 +214,7 @@
                 </div>
                 <div class="small text-slate-600 mt-1">${esc(l.description)}</div>
               </div>
-              <div class="d-flex flex-wrap gap-2 mt-1">${videoBlock}</div>
+              <div class="d-flex flex-wrap gap-2 flex-shrink-0">${videoBlock}</div>
             </div>
           </div>`;
       }).join('');
@@ -232,7 +245,8 @@
         </div>`;
     }).join('');
 
-    body.innerHTML = statusBanner + weakHtml + langSelectorHtml + langToggle + weeksHtml;
+    // Syllabus lives exclusively in roadmap.html?tab=itcl after the student selects a language
+    body.innerHTML = statusBanner + weakHtml + langSelectorHtml;
 
     body.querySelectorAll('[data-pick-coding-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -247,7 +261,7 @@
         if (!selectedCodingLang) return;
         const origLabel = enrollBtn.innerHTML;
         enrollBtn.disabled = true;
-        enrollBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Adding to Active Roadmaps...';
+        enrollBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Opening ITCL Roadmap...';
         try {
           const r = await window.API.post('/itcl/enroll', { language: selectedCodingLang, videoLanguage: activeLang }, { auth: true });
           if (r && r.success) {

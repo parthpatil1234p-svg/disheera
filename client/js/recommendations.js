@@ -946,7 +946,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         routeStatusBadge = `<span class="text-success small fw-bold font-mono"><i class="bi bi-patch-check-fill me-1"></i> CREDENTIAL VERIFIED · 100% MASTERED</span>`;
       } else if (userActiveRoadmaps.length === 1 && !window.Auth?.isAdmin()) {
         if (isRelatedForSecondTrack) {
-          routeStatusBadge = `<span class="text-teal small fw-bold font-mono"><i class="bi bi-link-45deg me-1"></i> RELATED TRACK (2nd Slot Open)</span>`;
+          routeStatusBadge = `<span class="text-primary small fw-medium">2nd Slot Open</span>`;
         } else {
           routeStatusBadge = `<span class="text-secondary small fw-semibold font-mono"><i class="bi bi-lock-fill me-1"></i> UNRELATED TRACK</span>`;
         }
@@ -961,21 +961,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         <!-- Header: Top Match Badge / Rank & Title -->
         <div class="row align-items-center mb-4 g-3">
           <div class="col-md-8">
-            <div class="d-flex align-items-center gap-2.5 mb-2 flex-wrap small">
+            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap small">
               ${
                 isGraduated
-                  ? `<span class="text-success fw-bold font-mono"><i class="bi bi-mortarboard-fill me-1 text-warning"></i> GRADUATED CAREER ROUTE</span>`
+                  ? `<span class="text-success fw-semibold">Graduated</span>`
                   : isTopRank
-                  ? `<span class="text-primary fw-bold text-uppercase font-mono">★ BEST ROUTE FOR NOW</span>`
-                  : `<span class="text-secondary fw-bold text-uppercase font-mono">ROUTE #${rank}</span>`
+                  ? `<span class="text-primary fw-semibold">Top Match</span>`
+                  : `<span class="text-secondary fw-semibold">Match #${rank}</span>`
               }
-              ${routeStatusBadge ? `<span aria-hidden="true" class="text-muted">&middot;</span> ${routeStatusBadge}` : ''}
               <span aria-hidden="true" class="text-muted">&middot;</span>
               ${domainBadgeHtml}
-              <span aria-hidden="true" class="text-muted">&middot;</span>
-              <span class="text-secondary text-capitalize fw-medium">
-                ${escapeHtml(career.category)}
-              </span>
+              ${routeStatusBadge ? `<span aria-hidden="true" class="text-muted">&middot;</span> ${routeStatusBadge}` : ''}
             </div>
             <h2 class="h3 fw-bold text-ink mb-2 d-flex align-items-center gap-2">
               <i class="bi ${career.icon || 'bi-signpost-2-fill'} text-teal"></i>
@@ -987,10 +983,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="mt-3 d-flex align-items-center gap-2 flex-wrap">
               <div class="d-inline-flex align-items-center gap-2 small">
                 <i class="bi bi-shield-check text-primary"></i>
-                <span class="fw-semibold text-ink">Future-Proof:</span>
-                <span class="font-mono fw-bold ${fpMetrics.score >= 88 ? 'text-success' : 'text-primary'}">${fpMetrics.score}/100</span>
-                <span class="text-muted font-mono">&middot; ${fpMetrics.rating}</span>
-                <button type="button" class="btn btn-link p-0 text-primary ms-1 future-proof-info-btn" data-career-title="${escapeHtml(career.title)}" data-career-slug="${escapeHtml(career.slug || '')}" data-career-category="${escapeHtml(career.category || '')}" title="View Future-Proof Score formula & breakdown">
+                <span class="fw-semibold text-ink">Demand Outlook:</span>
+                <span class="text-muted">${escapeHtml(fpMetrics.rating)}</span>
+                <button type="button" class="btn btn-link p-0 text-primary ms-1 future-proof-info-btn" data-career-title="${escapeHtml(career.title)}" data-career-slug="${escapeHtml(career.slug || '')}" data-career-category="${escapeHtml(career.category || '')}" title="View methodology & breakdown">
                   <i class="bi bi-info-circle"></i>
                 </button>
               </div>
@@ -1011,78 +1006,75 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
 
-        <!-- Score Breakdown Meters -->
-        <div class="score-breakdown-box mb-4">
-          <div class="row g-3">
-            <!-- Skill Match (60%) -->
-            <div class="col-sm-4">
-              <div class="d-flex justify-content-between text-muted small mb-1">
-                <span><i class="bi bi-tools text-teal me-1"></i> Skills (60%)</span>
-                <span class="text-ink fw-bold font-mono">${scoreBreakdown.skillMatch}%</span>
+        <!-- Collapsible Card Details (hidden by default; toggled via View Details) -->
+        <div class="rec-card-details d-none" id="recCardDetails_${index}">
+
+        <!-- Score Breakdown Meters (isolated CSS grid — immune to .progress/.row overrides) -->
+        <div class="mb-4" style="padding:16px 20px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 28px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;margin-bottom:8px;">
+                <span style="color:#475569;font-weight:500;">Skills (60%)</span>
+                <span style="color:#0F172A;font-weight:700;">${scoreBreakdown.skillMatch}%</span>
               </div>
-              <div class="progress" style="height: 6px;">
-                <div class="progress-bar bg-info" role="progressbar" style="width: ${scoreBreakdown.skillMatch}%;" aria-valuenow="${scoreBreakdown.skillMatch}" aria-valuemin="0" aria-valuemax="100"></div>
+              <div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:${Math.max(0, Math.min(100, Number(scoreBreakdown.skillMatch) || 0))}%;background:#0EA5E9;border-radius:999px;"></div>
               </div>
             </div>
-
-            <!-- Interest Match (25%) -->
-            <div class="col-sm-4">
-              <div class="d-flex justify-content-between text-muted small mb-1">
-                <span><i class="bi bi-heart text-teal me-1"></i> Interests (25%)</span>
-                <span class="text-ink fw-bold font-mono">${scoreBreakdown.interestMatch}%</span>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;margin-bottom:8px;">
+                <span style="color:#475569;font-weight:500;">Interests (25%)</span>
+                <span style="color:#0F172A;font-weight:700;">${scoreBreakdown.interestMatch}%</span>
               </div>
-              <div class="progress" style="height: 6px;">
-                <div class="progress-bar bg-primary" role="progressbar" style="width: ${scoreBreakdown.interestMatch}%;" aria-valuenow="${scoreBreakdown.interestMatch}" aria-valuemin="0" aria-valuemax="100"></div>
+              <div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:${Math.max(0, Math.min(100, Number(scoreBreakdown.interestMatch) || 0))}%;background:#2563EB;border-radius:999px;"></div>
               </div>
             </div>
-
-            <!-- Education Match (15%) -->
-            <div class="col-sm-4">
-              <div class="d-flex justify-content-between text-muted small mb-1">
-                <span><i class="bi bi-mortarboard text-gold me-1"></i> Education (15%)</span>
-                <span class="text-ink fw-bold font-mono">${scoreBreakdown.educationMatch}%</span>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;margin-bottom:8px;">
+                <span style="color:#475569;font-weight:500;">Education (15%)</span>
+                <span style="color:#0F172A;font-weight:700;">${scoreBreakdown.educationMatch}%</span>
               </div>
-              <div class="progress" style="height: 6px;">
-                <div class="progress-bar bg-warning" role="progressbar" style="width: ${scoreBreakdown.educationMatch}%;" aria-valuenow="${scoreBreakdown.educationMatch}" aria-valuemin="0" aria-valuemax="100"></div>
+              <div style="width:100%;height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:${Math.max(0, Math.min(100, Number(scoreBreakdown.educationMatch) || 0))}%;background:#D97706;border-radius:999px;"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- AI-Powered Career Fit Brief & Market Telemetry -->
+        <!-- Career Summary & Market Snapshot -->
         ${aiBrief ? `
         <div class="ai-brief-card p-3 p-md-4 mb-4">
           <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
-              <span class="text-primary fw-bold font-mono small"><span class="pulse-dot me-1"></span> AI CAREER BRIEF</span>
-              <span class="text-muted fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">2026–27 INDUSTRY TELEMETRY</span>
+              <span class="text-primary fw-bold small text-uppercase" style="letter-spacing:0.04em;">Career Summary</span>
+              <span class="text-muted small">&middot; Market Snapshot</span>
             </div>
-            <div class="d-flex align-items-center gap-2 text-cyan fw-bold" style="font-size: 0.88rem;">
-              <i class="bi bi-cash-stack"></i> <strong>${escapeHtml(aiBrief.salaryRange)}</strong>
+            <div class="text-secondary fw-semibold small">
+              ${escapeHtml(aiBrief.salaryRange)} <span class="text-muted fw-normal">(est.)</span>
             </div>
           </div>
 
           <div class="row g-3">
             <div class="col-md-7">
               <div class="ai-brief-text small mb-2">
-                <i class="bi bi-stars text-cyan me-1"></i>
-                <strong class="text-ink">Why You Fit:</strong> ${escapeHtml(aiBrief.whyYouFit)}
+                <strong class="text-ink">Why You Fit:</strong> ${escapeHtml(String(aiBrief.whyYouFit || '').replace(/\ba end-to-end\b/gi, 'an end-to-end'))}
               </div>
               ${aiBrief.actionableTip ? `
               <div class="ai-brief-tip small text-muted mt-2">
-                <strong class="text-ink"><i class="bi bi-lightbulb-fill text-gold me-1"></i>Actionable Pro-Tip:</strong> ${escapeHtml(aiBrief.actionableTip)}
+                <strong class="text-ink">Suggested Project:</strong> ${escapeHtml(String(aiBrief.actionableTip || '').replace(/\ba end-to-end\b/gi, 'an end-to-end'))}
               </div>` : ''}
             </div>
 
             <div class="col-md-5">
-              <div class="ai-bottleneck-box p-3">
-                <div class="text-rose fw-bold mb-1" style="font-size: 0.74rem; letter-spacing: 0.04em;">
-                  <i class="bi bi-exclamation-octagon-fill me-1"></i> KEY BOTTLENECK
+              <div class="p-3 rounded-3" style="background:#FFFBEB;border:1px solid #FDE68A;">
+                <div class="fw-bold mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em; color:#92400E;">
+                  FOCUS AREA
                 </div>
-                <div class="small text-secondary">${escapeHtml(aiBrief.keyBottleneck)}</div>
+                <div class="small" style="color:#475569;">${escapeHtml(aiBrief.keyBottleneck)}</div>
               </div>
-              <div class="mt-2 text-muted fw-medium" style="font-size: 0.74rem;">
-                <i class="bi bi-graph-up-arrow text-emerald me-1"></i> ${escapeHtml(aiBrief.hiringDemand)}
+              <div class="mt-2 text-muted small" style="font-size: 0.75rem;">
+                ${escapeHtml(aiBrief.hiringDemand)}
               </div>
             </div>
           </div>
@@ -1145,11 +1137,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                               tierBadge = `<span class="ms-1 text-muted fw-medium" style="font-size:0.68rem;">&middot; 70%</span>`;
                             }
 
-                            const sName = s.displayName || s.name;
+                            const sName = String(s.displayName || s.name || '').replace(/\s*\(.*?\)\s*/g, '').trim() || (s.displayName || s.name);
                             const logoHtml = window.TechLogos?.getLogoImg(sName, { size: 14, className: 'me-1' }) || '';
+                            const unconfirmedFlag = isUnconfirmed ? `<span class="ms-1 text-danger fw-medium" style="font-size:0.68rem;">&middot; Unconfirmed</span>` : '';
                             return `
                               <span class="border rounded px-2 py-1 text-xs fw-semibold" style="display:inline-flex; align-items:center; gap:5px; border-radius:6px !important; background-color:#ECFDF5; color:#065F46; border-color:#A7F3D0;" title="Proficiency: ${s.userProficiency} · Passport Tier: ${tier}">
-                                ${logoHtml || `<i class="bi ${verIcon} me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span> ${tierBadge}
+                                ${logoHtml || `<i class="bi ${verIcon} me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span>${unconfirmedFlag}
                               </span>
                             `;
                           })
@@ -1173,15 +1166,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                     weakSkills.length > 0
                       ? weakSkills
                           .map((s) => {
-                            const sName = s.displayName || s.name;
+                            const sName = String(s.displayName || s.name || '').replace(/\s*\(.*?\)\s*/g, '').trim() || (s.displayName || s.name);
                             const hasGaps = Array.isArray(s.quizGaps) && s.quizGaps.length > 0;
                             const gapTooltip = hasGaps ? ` · Reality-check focus areas: ${s.quizGaps.join(', ')}` : '';
-                            const isQuizVer = Boolean(s.isQuizVerified);
-                            const tierBadge = isQuizVer ? `<span class="ms-1 text-primary fw-medium" style="font-size:0.66rem;">&middot; Quiz</span>` : '';
                             const logoHtml = window.TechLogos?.getLogoImg(sName, { size: 14, className: 'me-1' }) || '';
                             return `
                               <span class="border rounded px-2 py-1 text-xs fw-semibold" style="display:inline-flex; align-items:center; gap:5px; border-radius:6px !important; background-color:#FFFBEB; color:#92400E; border-color:#FDE68A;" title="Current: ${s.userProficiency}, Required: ${s.requiredProficiency}${gapTooltip}">
-                                ${logoHtml || `<i class="bi bi-arrow-up-circle-fill text-warning me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span> ${tierBadge}
+                                ${logoHtml || `<i class="bi bi-arrow-up-circle-fill text-warning me-1"></i>`} <span class="skill-label-text" style="color:inherit;">${escapeHtml(sName)}</span>
                                 ${hasGaps ? '<span class="text-danger ms-1" style="font-size: 0.65rem; font-weight: 600;">· Focus: ' + escapeHtml(s.quizGaps[0]) + '</span>' : ''}
                               </span>
                             `;
@@ -1225,16 +1216,28 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
 
+        </div><!-- /recCardDetails_${index} -->
+
         <!-- Action Footer -->
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3 border-top">
           <div class="small ${isGraduated ? 'text-success fw-semibold' : 'text-muted'}">
             ${
               isGraduated
                 ? `<i class="bi bi-check-circle-fill me-1"></i> Completed & Verified Curriculum · All Milestones Passed`
-                : `<i class="bi bi-compass me-1 text-teal"></i> ${missingSkills.length + weakSkills.length} skills to strengthen for this career trajectory`
+                : `${missingSkills.length + weakSkills.length} skills to learn`
             }
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              class="btn cp-btn-outline btn-sm px-3 py-2 fw-semibold btn-toggle-rec-details"
+              data-target="recCardDetails_${index}"
+              aria-expanded="false"
+              aria-controls="recCardDetails_${index}"
+            >
+              <i class="bi bi-chevron-down text-primary me-1"></i>
+              <span>View Details</span>
+            </button>
             <button
               type="button"
               class="btn cp-btn-outline btn-sm px-3 py-2 fw-semibold what-if-btn"
@@ -1242,7 +1245,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               data-career-slug="${escapeHtml(career.slug)}"
             >
               <i class="bi bi-lightning-charge text-warning me-1"></i>
-              <span>What-If Simulator</span>
+              <span>What-If</span>
             </button>
             <button
               type="button"
@@ -1251,7 +1254,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               data-career-slug="${escapeHtml(career.slug)}"
             >
               <i class="bi bi-briefcase text-teal me-1"></i>
-              <span>Live Market Jobs</span>
+              <span>Live Jobs</span>
             </button>
             <a
               href="dashboard.html?action=mock-interview&role=${encodeURIComponent(career.title)}"
@@ -1259,7 +1262,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               title="Practice AI mock interview tailored for ${escapeHtml(career.title)}"
             >
               <i class="bi bi-mic-fill text-primary me-1"></i>
-              <span>Practice AI Mock Interview</span>
+              <span>Mock Interview</span>
             </a>
             ${
               isActiveThisCareer
@@ -1333,6 +1336,22 @@ document.addEventListener('DOMContentLoaded', async () => {
           const slug = fpBtn.getAttribute('data-career-slug');
           const cat = fpBtn.getAttribute('data-career-category');
           openFutureProofModal(title, slug, cat);
+        });
+      }
+
+      // Bind View Details / Hide Details toggle
+      const toggleDetailsBtn = card.querySelector('.btn-toggle-rec-details');
+      if (toggleDetailsBtn) {
+        toggleDetailsBtn.addEventListener('click', () => {
+          const targetId = toggleDetailsBtn.getAttribute('data-target');
+          const panel = targetId ? card.querySelector(`#${targetId}`) : null;
+          if (!panel) return;
+          const isHidden = panel.classList.toggle('d-none');
+          const expanded = !isHidden;
+          toggleDetailsBtn.setAttribute('aria-expanded', String(expanded));
+          toggleDetailsBtn.innerHTML = expanded
+            ? `<i class="bi bi-chevron-up text-primary me-1"></i><span>Hide Details</span>`
+            : `<i class="bi bi-chevron-down text-primary me-1"></i><span>View Details</span>`;
         });
       }
 

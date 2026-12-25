@@ -288,6 +288,16 @@
 .dh-site-footer .dh-site-footer-links a.dh-footer-whatsapp:hover {
   color: #047857 !important;
 }
+.min-w-0 {
+  min-width: 0 !important;
+}
+.roadmap-mode-switcher-card [data-target-view].active,
+.roadmap-mode-switcher-card [data-target-view].active i,
+.roadmap-mode-switcher-card [data-target-view].active span {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #2563EB !important;
+}
 .dh-site-footer-copy {
   color: #475569;
   font-size: 0.78rem;

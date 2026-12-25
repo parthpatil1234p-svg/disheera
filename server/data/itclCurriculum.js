@@ -21,6 +21,7 @@ const CODING_TRACK_SLUGS = new Set([
   'qa-automation-engineer',
   'data-scientist',
   'ai-ml-engineer',
+  'genai-engineer',
   'devops-cloud-engineer',
   'cybersecurity-analyst',
   'cloud-security-engineer',

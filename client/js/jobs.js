@@ -175,15 +175,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       const col = document.createElement('div');
       col.className = 'col-lg-6';
       col.innerHTML = `
-        <div class="job-card-direct h-100">
+        <div class="job-card-direct h-100" style="overflow:hidden;">
           <div>
             <!-- Top Row: Company & Match -->
             <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-              <div class="d-flex align-items-center gap-2.5 min-w-0 flex-grow-1">
+              <div class="d-flex align-items-center gap-2.5 flex-grow-1" style="min-width:0;max-width:100%;">
                 ${avatarHtml}
-                <div class="min-w-0">
-                  <h3 class="h6 fw-bold text-ink mb-0 text-truncate">${escapeHtml(job.companyName)}</h3>
-                  <span class="small text-secondary">${escapeHtml(job.industry || 'Partner Employer')}</span>
+                <div style="min-width:0;flex:1 1 auto;">
+                  <h3 class="h6 fw-bold text-ink mb-0 text-truncate" style="max-width:100%;">${escapeHtml(job.companyName)}</h3>
+                  <span class="small text-secondary d-block text-truncate">${escapeHtml(job.industry || 'Partner Employer')}</span>
                 </div>
               </div>
 

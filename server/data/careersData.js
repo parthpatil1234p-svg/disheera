@@ -162,6 +162,52 @@ const careersData = [
     ],
   },
 
+  // ── 25. Prompt Engineer ────────────────────────────────────
+  {
+    title: 'Prompt Engineer',
+    slug: 'prompt-engineer',
+    shortDescription: 'Design deterministic prompts, structured JSON contracts, evaluation harnesses, and injection-resistant LLM workflows.',
+    longDescription:
+      'Prompt Engineers bridge human intent and foundation model reliability. They master tokenization budgets, few-shot framing, Chain-of-Thought and ReAct reasoning, citation-enforced grounding, OWASP LLM01 injection defense, multilingual English/Hindi prompting, and automated CI evaluation harnesses to ship predictable AI features.',
+    category: 'ai',
+    icon: 'bi-chat-square-text-fill',
+    color: '#6366F1', // Indigo
+    educationPreferences: ['B.Tech', 'B.E.', 'BCA', 'MCA', 'B.Sc Computer Science', 'Artificial Intelligence', 'Data Science', 'Any Graduate'],
+    interestTags: ['artificial intelligence', 'writing', 'problem solving', 'product design', 'coding'],
+    requiredSkills: [
+      { skillName: 'prompt-engineering', importance: 'high', requiredProficiency: 'advanced' },
+      { skillName: 'generative-ai', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'llm-evaluation', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'structured-outputs', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'ai-safety', importance: 'medium', requiredProficiency: 'intermediate' },
+      { skillName: 'python', importance: 'low', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 26. Generative AI Engineer ─────────────────────────────
+  {
+    title: 'Generative AI Engineer',
+    slug: 'genai-engineer',
+    shortDescription: 'Build production GenAI apps with Hybrid RAG, vector databases, LangGraph agents, QLoRA fine-tuning, and LLMOps.',
+    longDescription:
+      'Generative AI Engineers turn foundation models into reliable, observable software systems. They implement Transformer attention fundamentals, dense embeddings, pgvector hybrid search with cross-encoder reranking, stateful multi-step agents, QLoRA adapter fine-tuning, inference quantization, multimodal vision/voice pipelines, and red-teamed guardrails.',
+    category: 'ai',
+    icon: 'bi-stars',
+    color: '#2563EB', // Royal Blue
+    educationPreferences: ['B.Tech', 'B.E.', 'BCA', 'MCA', 'B.Sc Computer Science', 'Data Science', 'Artificial Intelligence'],
+    interestTags: ['artificial intelligence', 'coding', 'problem solving', 'data analysis', 'app development'],
+    requiredSkills: [
+      { skillName: 'generative-ai', importance: 'high', requiredProficiency: 'advanced' },
+      { skillName: 'python', importance: 'high', requiredProficiency: 'advanced' },
+      { skillName: 'rag', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'vector-databases', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'ai-agents', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'fine-tuning', importance: 'medium', requiredProficiency: 'intermediate' },
+      { skillName: 'llm-ops', importance: 'medium', requiredProficiency: 'intermediate' },
+      { skillName: 'ai-safety', importance: 'medium', requiredProficiency: 'intermediate' },
+    ],
+  },
+
   // ── 7. DevOps & Cloud Engineer ─────────────────────────────
   {
     title: 'DevOps & Cloud Engineer',

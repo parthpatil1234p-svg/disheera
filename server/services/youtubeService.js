@@ -857,26 +857,36 @@ Return JSON strictly in this schema:
 
 async function assignAndAnnotateVideoParts(candidates, { skillName, topic, taskDescription, courseTitle, weekNumber, lessonPlan, language = 'en' }) {
   const lang = normalizeVideoLanguage(language);
+  const OFF_TOPIC_NOISE_RE = /\b(valorant|bgmi|pubg|free\s*fire|fortnite|minecraft|afk\s+ban|jio\s+family|recharge\s+kaise|mother[-\s]?in[-\s]?law|dinning\s+table|dining\s+table|hindi\s+vlog|page\s+borders?|dream\s+life|life['’]?s\s+direction|getonepercent|free\s+for\s+\d+\s+years|iphone\s+ipad\s+hack|8k\s+hdr|immunodiffusion|standard\s+curve|unknown\s+conc|झूठी\s+पहचान|सच्चा\s+बदला)\b/i;
   const filtered = (candidates || []).filter((v) => {
-    const t = (v.title || '').toLowerCase();
-    return v.videoId && !BROKEN_VIDEO_IDS.has(v.videoId) && !t.includes('#shorts') && !t.includes('#short') && !/\bshorts\b/i.test(t);
+    const t = String(v.title || '');
+    const tl = t.toLowerCase();
+    const combined = `${t} ${v.snippetDescription || ''}`;
+    return (
+      v.videoId &&
+      !BROKEN_VIDEO_IDS.has(v.videoId) &&
+      !tl.includes('#shorts') &&
+      !tl.includes('#short') &&
+      !/\bshorts\b/i.test(t) &&
+      !OFF_TOPIC_NOISE_RE.test(combined)
+    );
   });
-  const OTHER_REGIONAL_RE = /\b(in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+urdu|in\s+kannada|in\s+malayalam|telugu|tamil|kannada|malayalam)\b/i;
-  const HINDI_RE = /\b(in\s+hindi|hindi|hinglish)\b|\(hindi\)|हिंदी|हिन्दी|अध्याय/i;
+  const OTHER_REGIONAL_RE = /\b(in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+bangla|in\s+urdu|in\s+kannada|in\s+malayalam|in\s+punjabi|in\s+gujarati|in\s+odia|telugu|tamil|kannada|malayalam|bengali|bangla|marathi|punjabi|gujarati|odia|oriya|assamese|nasıl\s+yapılır|optimizasyon)\b/i;
+  const HINDI_RE = /\b(in\s+hindi|hindi|hinglish)\b|\(hindi\)|हिंदी|हिन्दी|अध्याय|में/i;
   let orderedFiltered = filtered;
   if (lang === 'hi') {
-    const cleanNonOther = filtered.filter((v) => !OTHER_REGIONAL_RE.test(v.title || ''));
+    const cleanNonOther = filtered.filter((v) => !OTHER_REGIONAL_RE.test(`${v.title || ''} ${v.snippetDescription || ''}`));
     const hindiMatches = cleanNonOther.filter((v) => HINDI_RE.test(`${v.title || ''} ${v.snippetDescription || ''}`));
     const remaining = cleanNonOther.filter((v) => !HINDI_RE.test(`${v.title || ''} ${v.snippetDescription || ''}`));
     orderedFiltered = hindiMatches.length > 0 ? [...hindiMatches, ...remaining] : cleanNonOther;
   } else {
-    const REG_LANG_RE = /\b(in\s+hindi|in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+urdu|in\s+kannada|in\s+malayalam|hindi)\b|\(hindi\)|हिंदी|हिन्दी/i;
-    const englishFirst = filtered.filter((v) => !REG_LANG_RE.test(v.title || ''));
-    orderedFiltered = englishFirst.length > 0
-      ? [...englishFirst, ...filtered.filter((v) => REG_LANG_RE.test(v.title || ''))]
+    const REG_LANG_RE = /\b(in\s+hindi|in\s+telugu|in\s+tamil|in\s+marathi|in\s+bengali|in\s+bangla|in\s+urdu|in\s+kannada|in\s+malayalam|in\s+punjabi|in\s+gujarati|hindi|hinglish|bangla|bengali|telugu|tamil|kannada|malayalam|nasıl\s+yapılır)\b|\(hindi\)|हिंदी|हिन्दी/i;
+    const englishOnly = filtered.filter((v) => !REG_LANG_RE.test(v.title || ''));
+    orderedFiltered = englishOnly.length > 0
+      ? englishOnly
       : filtered;
   }
-  const pool = orderedFiltered.length > 0 ? orderedFiltered : (candidates || []);
+  const pool = orderedFiltered;
   const topCandidates = pool.slice(0, 10);
   if (topCandidates.length === 0) return [];
 
@@ -894,18 +904,21 @@ async function assignAndAnnotateVideoParts(candidates, { skillName, topic, taskD
     snippet: (v.snippetDescription || '').slice(0, 140),
   }));
 
-  const sysPrompt = 'You are a senior technical instructor curating exact-topic tutorials for a student weekly lesson. Return ONLY valid JSON.';
-  const usrPrompt = `Select the best 2 or 3 DISTINCT videos from the candidates below to explain:
+  const sysPrompt = 'You are a strict senior technical instructor curating exact-topic tutorials for a student weekly lesson. Reject off-topic, clickbait, gaming, drama, salary-gossip, vlog, and wrong-language videos. Return ONLY valid JSON.';
+  const usrPrompt = `Select the best 1, 2, or 3 DISTINCT videos from the candidates below to teach:
 Course: ${courseTitle || 'Career Track'} | Week ${weekNumber || 1}
 Skill: ${skillName || 'Core'}
 Task Topic: ${topic || skillName}
 Task Goal: ${taskDescription || 'Learn and apply this weekly topic accurately.'}
+Required Audio Language: ${lang === 'hi' ? 'Hindi / Hinglish (or clear English technical fallback ONLY if directly on-topic; NEVER Bangla/Malayalam/Tamil/Telugu/Turkish)' : 'English ONLY (reject Hindi/regional-language videos)'}
 
 Candidates:
 ${JSON.stringify(compactCandidates)}
 
 Rules:
-- Choose up to 3 DISTINCT idx values ordered progressively from Beginner to Intermediate: [Part 1: Beginner Foundation & Concept, Part 2: Intermediate Walkthrough & Real Examples, Part 3: Applied Best Practices & Pitfalls]. If fewer than 3 candidates are truly relevant, return 2 or 1 instead of picking irrelevant videos.
+- STRICT RELEVANCE: Only select videos that genuinely teach "${topic || skillName}" (or a very closely related core prerequisite). NEVER pick lifestyle vlogs, gaming/Valorant clips, telecom recharges, dramas, motivational speeches, salary videos, or unrelated subjects (biology, chemistry, etc.).
+- If NO candidates are genuinely relevant, return { "selected": [] }.
+- Choose up to 3 DISTINCT idx values ordered progressively from Beginner to Intermediate: [Part 1: Beginner Foundation & Concept, Part 2: Intermediate Walkthrough & Real Examples, Part 3: Applied Best Practices & Pitfalls].
 - For each chosen part, write a clear, detailed 2-3 sentence beginner-to-intermediate explanation connecting the video to "${topic || skillName}" and 3 crisp actionable takeaways.
 
 Return JSON strictly:
@@ -948,8 +961,8 @@ Return JSON strictly:
     }
   }
 
-  // Deterministic fallback if AI unavailable or returned empty
-  if (parts.length === 0) {
+  // Only use deterministic fallback when AI itself failed to respond (not when AI intentionally rejected all candidates with [])
+  if (parts.length === 0 && !(aiRank && Array.isArray(aiRank.selected))) {
     const count = Math.min(3, topCandidates.length);
     for (let i = 0; i < count; i++) {
       const def = ROLE_DEFAULTS[i] || ROLE_DEFAULTS[ROLE_DEFAULTS.length - 1];

@@ -134,7 +134,7 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
-    <link rel="stylesheet" href="css/tokens.css?v=20261225">
+    <link rel="stylesheet" href="css/tokens.css?v=20261225b">
     <link rel="stylesheet" href="css/vui-light-upgrade.css?v=20261219" />
   </head>
 
@@ -201,11 +201,11 @@
     <!-- ============================================================
          STICKY TEMPLATE & ACTION BAR (Stitch Studio Control)
          ============================================================ -->
-    <header class="builder-header-bar sticky-top bg-white border-bottom shadow-sm py-1.5 px-3" style="top: 90px; margin-top: 90px; z-index: 1030; border-color: #E2E8F0 !important;">
-      <div class="d-flex flex-nowrap align-items-center justify-content-between gap-2 mx-auto overflow-x-auto" style="max-width: 1400px; scrollbar-width: none;">
+    <header class="builder-header-bar sticky-top bg-white border-bottom shadow-sm py-2 px-3" style="top: 84px; margin-top: 84px; z-index: 1030; border-color: #E2E8F0 !important;">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mx-auto" style="max-width: 1400px;">
         <!-- Template Selection Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto py-1" style="max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
-          <span class="text-slate-caption font-code-sm text-xs font-semibold uppercase tracking-wider hidden md:inline">Template:</span>
+        <div class="d-flex flex-wrap align-items-center gap-2 py-1" style="max-width: 100%; min-width: 0;">
+          <span class="text-slate-caption font-code-sm text-xs font-semibold uppercase tracking-wider d-none d-md-inline">Template:</span>
           <button class="template-pill-btn active px-3 py-1.5 rounded-lg font-body-sm-medium text-xs transition-all d-inline-flex align-items-center gap-1.5 whitespace-nowrap" data-template="student" id="tplStudentBtn" title="Optimized for freshers with education &amp; GitHub projects">
             <i class="bi bi-mortarboard text-primary"></i><span>Student / Fresher</span>
           </button>
@@ -221,7 +221,7 @@
         </div>
 
         <!-- Global Action Buttons -->
-        <div class="flex items-center gap-2 flex-nowrap flex-shrink-0">
+        <div class="d-flex flex-wrap align-items-center gap-2" style="max-width: 100%;">
           <button class="btn btn-outline-danger btn-sm rounded-xl d-flex align-items-center gap-1 px-3 py-1.5 text-xs font-semibold text-nowrap" style="color: #B91C1C; border-color: #B91C1C;" id="btnClearResume" title="Clear all fields and start fresh with an empty resume">
             <i class="bi bi-trash3"></i>
             <span>Start Blank</span>

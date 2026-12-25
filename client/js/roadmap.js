@@ -1836,18 +1836,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             ? `<div class="small mt-2 px-2 py-1 rounded" style="background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;"><i class="bi bi-check2-square text-primary me-1"></i><strong>Deliverable:</strong> ${formatInlineCode(l.deliverable)}</div>`
             : '';
           return `
-            <div class="p-3 rounded-3 border bg-white" style="border-color:#E2E8F0;">
-              <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                <div class="flex-grow-1" style="min-width:240px;">
+            <div class="p-3 rounded-3 border bg-white" style="border-color:#E2E8F0;overflow:hidden;">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                <div class="flex-grow-1 w-100" style="min-width:0;">
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                    <div class="fw-semibold text-on-background">${l.order}. ${escapeHtml(l.title)}</div>
+                    <div class="fw-semibold text-on-background" style="word-break:break-word;">${l.order}. ${escapeHtml(l.title)}</div>
                     <span class="small font-mono text-secondary flex-shrink-0"><i class="bi bi-clock me-1"></i>${Number(l.estimatedHours || 3)}h</span>
                   </div>
                   ${l.needsReview ? '<div class="small fw-semibold text-warning-emphasis mb-1">Recommended review</div>' : ''}
                   <div class="small text-secondary">${formatInlineCode(l.description)}</div>
                   ${deliverableHtml}
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">${docLink}${vid}</div>
+                <div class="d-flex flex-wrap align-items-center gap-2 flex-md-shrink-0">${docLink}${vid}</div>
               </div>
             </div>`;
         }).join('');

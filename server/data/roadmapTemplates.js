@@ -18,6 +18,7 @@ const dataAiCloudSecurityCurricula = require('./curricula/dataAiCloudSecurityCur
 const specializedTechCurricula = require('./curricula/specializedTechCurricula');
 const productFinanceBusinessCurricula = require('./curricula/productFinanceBusinessCurricula');
 const designGrowthCopyCurricula = require('./curricula/designGrowthCopyCurricula');
+const aiPromptGenAiCurricula = require('./curricula/aiPromptGenAiCurricula');
 
 const roadmapTemplates = {
   ...webEngineeringCurricula,
@@ -25,6 +26,7 @@ const roadmapTemplates = {
   ...specializedTechCurricula,
   ...productFinanceBusinessCurricula,
   ...designGrowthCopyCurricula,
+  ...aiPromptGenAiCurricula,
 };
 
 // Backwards-compatible legacy route/slug aliases
@@ -32,5 +34,7 @@ roadmapTemplates['ai-engineer'] = roadmapTemplates['ai-ml-engineer'];
 roadmapTemplates['devops-engineer'] = roadmapTemplates['devops-cloud-engineer'];
 roadmapTemplates['frontend-developer'] = roadmapTemplates['front-end-developer'];
 roadmapTemplates['fullstack-developer'] = roadmapTemplates['full-stack-developer'];
+roadmapTemplates['prompt-engineering'] = roadmapTemplates['prompt-engineer'];
+roadmapTemplates['generative-ai'] = roadmapTemplates['genai-engineer'];
 
 module.exports = roadmapTemplates;
