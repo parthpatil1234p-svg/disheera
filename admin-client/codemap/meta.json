@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-26T10:10:18.104Z",
+  "updatedAt": "2026-12-26T10:17:16.663Z",
   "git": {
-    "commit": "30ba068",
+    "commit": "7a0fd51",
     "branch": "main",
-    "lastMessage": "feat(admin): add Architecture Map & Hinglish explainer as separate page with codemap:sync script"
+    "lastMessage": "fix(admin): replace Show My Code footer with native Back to Admin Panel link"
   },
   "stats": {
     "files": 560,

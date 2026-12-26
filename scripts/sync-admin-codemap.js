@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -105,6 +106,36 @@ function injectAdminBackButton(html) {
 </head>`;
     out = out.includes('</head>') ? out.replace('</head>', styleSnippet) : out + styleSnippet;
   }
+
+  // 3. Recompute SHA-256 CSP hashes for all inline <style> and executable <script> tags
+  //    so the page's strict <meta http-equiv="Content-Security-Policy"> allows our edits.
+  const styleHashes = [];
+  for (const m of out.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
+    const hash = crypto.createHash('sha256').update(m[1], 'utf8').digest('base64');
+    styleHashes.push(`'sha256-${hash}'`);
+  }
+  const scriptHashes = [];
+  for (const m of out.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = m[1] || '';
+    if (/type\s*=\s*["']application\/json["']/i.test(attrs)) continue;
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    const hash = crypto.createHash('sha256').update(m[2], 'utf8').digest('base64');
+    scriptHashes.push(`'sha256-${hash}'`);
+  }
+
+  out = out.replace(
+    /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")([^"]+)(")/i,
+    (full, pre, content, post) => {
+      let updated = content;
+      if (scriptHashes.length) {
+        updated = updated.replace(/script-src\s+[^;]+/i, `script-src ${scriptHashes.join(' ')}`);
+      }
+      if (styleHashes.length) {
+        updated = updated.replace(/style-src\s+[^;]+/i, `style-src ${styleHashes.join(' ')}`);
+      }
+      return `${pre}${updated}${post}`;
+    }
+  );
 
   return out;
 }
