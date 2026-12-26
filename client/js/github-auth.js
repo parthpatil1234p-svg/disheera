@@ -262,10 +262,13 @@ window.GitHubAuth = (function () {
         isConnectOnly: Boolean(isConnectOnly),
         returnUrl: window.location.href,
         redirectUri,
+        state: oauthState,
         timestamp: Date.now()
       });
       sessionStorage.setItem('cp_gh_oauth_intent', intentPayload);
       localStorage.setItem('cp_gh_oauth_intent', intentPayload);
+      sessionStorage.setItem('cp_gh_oauth_state', oauthState);
+      localStorage.setItem('cp_gh_oauth_state', oauthState);
     } catch (err) {}
 
     const authUrl = redirectUri
@@ -465,31 +468,35 @@ window.GitHubAuth = (function () {
     modalEl.setAttribute('aria-labelledby', 'universalGitHubModalLabel');
     modalEl.setAttribute('aria-hidden', 'true');
 
+    const escAttr = (val) => String(val ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const safeCustomNotice = escAttr(customNotice);
+    const safeExistingGhUser = escAttr(existingGhUser);
+
     modalEl.innerHTML = `
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border border-secondary border-opacity-25 shadow-lg" style="background: #111827; color: #f9fafb; border-radius: 16px;">
-          <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
+        <div class="modal-content border" style="background: #FFFFFF; color: #0F172A; border-color: #E2E8F0 !important; border-radius: 16px; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12);">
+          <div class="modal-header border-bottom pb-3" style="background: #FFFFFF; border-color: #E2E8F0 !important;">
             <div class="d-flex align-items-center gap-2">
-              <div class="d-flex align-items-center justify-content-center bg-dark border border-secondary border-opacity-50 rounded-circle" style="width: 36px; height: 36px;">
-                <i class="bi bi-github text-white fs-5"></i>
+              <div class="d-flex align-items-center justify-content-center rounded-circle border" style="width: 36px; height: 36px; background: #F1F5F9; border-color: #E2E8F0 !important;">
+                <i class="bi bi-github fs-5" style="color: #0F172A;"></i>
               </div>
               <div>
-                <h3 class="modal-title h6 fw-bold mb-0 text-white" id="universalGitHubModalLabel">
+                <h3 class="modal-title h6 fw-bold mb-0" style="color: #0F172A;" id="universalGitHubModalLabel">
                   Connect GitHub Repositories
                 </h3>
-                <span class="font-mono text-secondary small" style="font-size: 0.72rem;">Live Public GitHub API · Auto-Detect Skills</span>
+                <span class="font-mono small" style="font-size: 0.72rem; color: #475569;">GitHub OAuth 2.0 &middot; Public Repo Skill Scan</span>
               </div>
             </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
 
-          <div class="modal-body py-3">
+          <div class="modal-body py-3" style="background: #F8FAFC;">
             ${
-              customNotice
+              safeCustomNotice
                 ? `
-              <div class="alert alert-warning py-2 px-3 small d-flex align-items-center gap-2 mb-3 bg-warning bg-opacity-10 border-warning border-opacity-25 text-warning">
+              <div class="alert alert-warning py-2 px-3 small d-flex align-items-center gap-2 mb-3" style="background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;">
                 <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                <div style="font-size: 0.82rem;">${customNotice}</div>
+                <div style="font-size: 0.82rem;">${safeCustomNotice}</div>
               </div>
             `
                 : ''
@@ -500,50 +507,52 @@ window.GitHubAuth = (function () {
                 type="button"
                 id="btnModalStartOAuth"
                 class="btn btn-primary w-100 py-2.5 px-3 d-flex align-items-center justify-content-center gap-2 shadow-sm fw-semibold"
+                style="background: #2563EB; border-color: #2563EB;"
               >
                 <i class="bi bi-shield-check fs-5"></i>
                 <span>Authorize with GitHub (1-Click OAuth)</span>
               </button>
-              <div class="text-center text-secondary small mt-1 font-mono" style="font-size: 0.72rem;">
-                Official GitHub OAuth verification
+              <div class="text-center small mt-1 font-mono" style="font-size: 0.72rem; color: #475569;">
+                Recommended &mdash; OAuth-verified skill credentials
               </div>
             </div>
 
             <div class="d-flex align-items-center my-3">
-              <hr class="flex-grow-1 border-secondary border-opacity-25 m-0">
-              <span class="px-2 text-secondary font-mono small text-uppercase" style="font-size: 0.70rem;">Or Enter GitHub Username</span>
-              <hr class="flex-grow-1 border-secondary border-opacity-25 m-0">
+              <hr class="flex-grow-1 m-0" style="border-color: #E2E8F0;">
+              <span class="px-2 font-mono small text-uppercase" style="font-size: 0.70rem; color: #475569;">Or Link Public Username</span>
+              <hr class="flex-grow-1 m-0" style="border-color: #E2E8F0;">
             </div>
 
             <div class="mb-3">
-              <label for="ghUsernameInputModal" class="form-label small text-secondary fw-semibold">
+              <label for="ghUsernameInputModal" class="form-label small fw-semibold" style="color: #334155;">
                 GitHub Username or Profile URL:
               </label>
               <div class="input-group">
-                <span class="input-group-text bg-dark text-secondary border-secondary border-opacity-50">@</span>
+                <span class="input-group-text" style="background: #F1F5F9; color: #475569; border-color: #CBD5E1;">@</span>
                 <input
                   type="text"
                   id="ghUsernameInputModal"
-                  class="form-control bg-dark text-white border-secondary border-opacity-50 font-mono"
-                  placeholder="e.g. torvalds or your-username"
-                  value="${existingGhUser}"
+                  class="form-control font-mono"
+                  style="background: #FFFFFF; color: #0F172A; border-color: #CBD5E1;"
+                  placeholder="e.g. your-username"
+                  value="${safeExistingGhUser}"
                   autocomplete="off"
                   spellcheck="false"
                 />
               </div>
-              <div class="form-text text-secondary small" style="font-size: 0.74rem;">
-                Instantly scans your public repositories and detects skills without requiring OAuth tokens.
+              <div class="form-text small" style="font-size: 0.74rem; color: #475569;">
+                Scans public repositories (marked as Username-Linked until OAuth-verified).
               </div>
             </div>
 
             <div id="ghModalAlertContainer"></div>
           </div>
 
-          <div class="modal-footer border-top border-secondary border-opacity-25 pt-2 pb-2">
+          <div class="modal-footer border-top pt-2 pb-2" style="background: #FFFFFF; border-color: #E2E8F0 !important;">
             <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
             <button type="button" id="btnConfirmModalUsername" class="btn btn-success btn-sm px-4 d-flex align-items-center gap-2">
               <i class="bi bi-arrow-repeat"></i>
-              <span>Scan & Link Repositories</span>
+              <span>Scan &amp; Link Repositories</span>
             </button>
           </div>
         </div>
@@ -683,13 +692,26 @@ window.GitHubAuth = (function () {
     closeAndCleanupModals();
 
     let intent = {};
+    let expectedState = '';
     try {
       intent = JSON.parse(sessionStorage.getItem('cp_gh_oauth_intent') || localStorage.getItem('cp_gh_oauth_intent') || '{}');
+      expectedState = sessionStorage.getItem('cp_gh_oauth_state') || localStorage.getItem('cp_gh_oauth_state') || intent.state || '';
     } catch (e) {}
     try {
       sessionStorage.removeItem('cp_gh_oauth_intent');
       localStorage.removeItem('cp_gh_oauth_intent');
+      sessionStorage.removeItem('cp_gh_oauth_state');
+      localStorage.removeItem('cp_gh_oauth_state');
     } catch (e) {}
+
+    // CSRF Protection: reject mismatched/forged OAuth callback state
+    if (!expectedState || !oauthState || oauthState !== expectedState) {
+      closeAndCleanupModals();
+      if (typeof window.showAlert === 'function') {
+        window.showAlert('GitHub authorization rejected (invalid or expired security state). Please try connecting again.', 'danger');
+      }
+      return;
+    }
 
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const redirectUri = intent.redirectUri || (isLocal ? (window.location.origin + window.location.pathname) : '');
@@ -727,10 +749,11 @@ window.GitHubAuth = (function () {
           const ghUser = response.data.user.githubProfile?.username || 'user';
           notify(`✓ Real-time GitHub authentication successful! Connected @${ghUser} with verified skills.`, 'success');
 
-          // If initiated from another page (e.g. dashboard.html), redirect back to it
-          if (intent.returnUrl && !window.location.href.includes(intent.returnUrl) && !intent.returnUrl.endsWith(window.location.pathname)) {
+          // If initiated from another page (e.g. dashboard.html), safely redirect back (prevent open redirect)
+          const safeReturnUrl = getSafeRedirectUrl(intent.returnUrl);
+          if (safeReturnUrl && !window.location.href.includes(safeReturnUrl)) {
             setTimeout(() => {
-              window.location.href = intent.returnUrl;
+              window.location.href = safeReturnUrl;
             }, 1200);
           }
         } else {

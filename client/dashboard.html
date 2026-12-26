@@ -195,7 +195,7 @@
 
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=20261225c">
+  <link rel="stylesheet" href="css/tokens.css?v=20261226">
   <link rel="stylesheet" href="css/vui-light-upgrade.css?v=20261225" />
 </head>
 
@@ -962,106 +962,68 @@
 
           <div class="col-lg-8">
 
-            <div class="active-route-card p-4 p-md-4 rounded-3 h-100 d-flex flex-column justify-content-between">
+            <div class="active-route-card p-4 rounded-3 h-100 d-flex flex-column justify-content-center" style="background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #2563EB;border-radius:16px !important;box-shadow:0 4px 16px -6px rgba(15,23,42,0.08);gap:1.25rem;">
 
               <div>
-
-                <div class="d-flex align-items-center gap-2 mb-2">
-
-                  <span class="text-teal font-monospace small fw-bold text-uppercase" style="letter-spacing: 0.5px;">
-
-                    Active Route
-
-                  </span>
-
-                  <span aria-hidden="true" class="text-muted">&middot;</span>
-
-                  <span class="text-secondary font-monospace small fw-semibold" id="activeRoadmapPace">
-
-                    8 Weeks
-
-                  </span>
-
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="font-monospace small fw-bold text-uppercase" style="color:#2563EB;letter-spacing:0.05em;font-size:0.74rem;">
+                      Active Route
+                    </span>
+                    <span aria-hidden="true" class="text-muted">&middot;</span>
+                    <span class="font-monospace small fw-semibold" style="color:#475569;font-size:0.76rem;" id="activeRoadmapPace">
+                      8 Weeks
+                    </span>
+                  </div>
+                  <span class="small fw-semibold font-monospace" style="color:#475569;font-size:0.76rem;" id="activeRouteProgressLabel">0% complete</span>
                 </div>
 
-                <h2 class="h3 fw-bold text-ink mb-2" id="activeCareerTitle">
-
+                <h2 class="h3 fw-bold mb-1" style="color:#0F172A;letter-spacing:-0.02em;" id="activeCareerTitle">
                   No Active Career Chosen Yet
-
                 </h2>
 
-                <p class="text-secondary text-md mb-4" id="activeCareerDesc">
-
+                <p class="small mb-3" style="color:#475569;line-height:1.5;max-width:60ch;" id="activeCareerDesc">
                   Complete your assessment and select a recommended career to generate a weekly learning plan.
-
                 </p>
 
+                <!-- Horizontal Progress Track (eliminates blank vertical gap) -->
+                <div style="width:100%;height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+                  <div id="activeRouteProgressFill" style="height:100%;width:0%;background:linear-gradient(90deg,#2563EB,#3B82F6);border-radius:999px;transition:width 0.45s ease;"></div>
+                </div>
               </div>
 
-
-
-              <!-- Stats & CTA -->
-
-              <div>
-
-                <div class="row g-3 mb-4">
-
-                  <div class="col-sm-4">
-
-                    <div class="stat-box-atlas">
-
-                      <div class="stat-label">Completion</div>
-
-                      <div class="stat-value text-teal" id="statPercentage">0%</div>
-
-                    </div>
-
+              <!-- Framed Stat Tiles -->
+              <div class="row g-3">
+                <div class="col-12 col-sm-4">
+                  <div class="h-100" style="padding:14px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">
+                    <div class="text-uppercase fw-semibold" style="color:#475569;font-size:0.7rem;letter-spacing:0.05em;margin-bottom:4px;">Completion</div>
+                    <div class="fw-bold" style="color:#2563EB;font-size:1.35rem;line-height:1.15;" id="statPercentage">0%</div>
                   </div>
-
-                  <div class="col-sm-4">
-
-                    <div class="stat-box-atlas">
-
-                      <div class="stat-label">Tasks Done</div>
-
-                      <div class="stat-value text-ink" id="statTasks">0 / 0</div>
-
-                    </div>
-
-                  </div>
-
-                  <div class="col-sm-4">
-
-                    <div class="stat-box-atlas">
-
-                      <div class="stat-label">Hours Left</div>
-
-                      <div class="stat-value text-gold" id="statHours">0 hrs</div>
-
-                    </div>
-
-                  </div>
-
                 </div>
 
-
-
-                <div class="d-flex align-items-center gap-3 flex-wrap">
-
-                  <a href="roadmap.html" class="btn cp-btn-primary vui-shine-btn btn-sm px-4 py-2 fw-semibold" id="btnGoToRoadmap">
-
-                    <i class="bi bi-map-fill me-1"></i> Open Full Roadmap
-
-                  </a>
-
-                  <a href="recommendations.html" class="btn btn-outline-secondary btn-sm px-3 py-2">
-
-                    <i class="bi bi-compass me-1"></i> Re-evaluate Matches
-
-                  </a>
-
+                <div class="col-12 col-sm-4">
+                  <div class="h-100" style="padding:14px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">
+                    <div class="text-uppercase fw-semibold" style="color:#475569;font-size:0.7rem;letter-spacing:0.05em;margin-bottom:4px;">Tasks Done</div>
+                    <div class="fw-bold" style="color:#0F172A;font-size:1.35rem;line-height:1.15;" id="statTasks">0 / 0</div>
+                  </div>
                 </div>
 
+                <div class="col-12 col-sm-4">
+                  <div class="h-100" style="padding:14px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;">
+                    <div class="text-uppercase fw-semibold" style="color:#475569;font-size:0.7rem;letter-spacing:0.05em;margin-bottom:4px;">Hours Left</div>
+                    <div class="fw-bold" style="color:#B45309;font-size:1.35rem;line-height:1.15;" id="statHours">0 hrs</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Action Bar -->
+              <div class="d-flex align-items-center gap-2 flex-wrap pt-3" style="border-top:1px solid #E2E8F0;">
+                <a href="roadmap.html" class="btn cp-btn-primary btn-sm px-4 py-2 fw-semibold" id="btnGoToRoadmap">
+                  <i class="bi bi-map-fill me-1"></i> Open Full Roadmap
+                </a>
+                <a href="recommendations.html" class="btn cp-btn-outline btn-sm px-3 py-2 fw-semibold" style="background:#FFFFFF;border-color:#CBD5E1;color:#334155;">
+                  <i class="bi bi-compass me-1"></i> Re-evaluate Matches
+                </a>
               </div>
 
             </div>
@@ -1158,7 +1120,7 @@
 
           </div>
 
-          <a href="roadmap.html" class="btn btn-navy btn-sm px-4 py-2 fw-semibold flex-shrink-0" id="nextActionBtn">
+          <a href="roadmap.html" class="btn cp-btn-primary btn-sm px-4 py-2 fw-semibold flex-shrink-0" style="background:#2563EB;border-color:#2563EB;color:#FFFFFF;" id="nextActionBtn">
 
             <span>Continue</span> <i class="bi bi-arrow-right ms-1"></i>
 
@@ -3312,7 +3274,7 @@
 
     <script src="js/api.js"></script>
 
-    <script src="js/github-auth.js"></script>
+    <script src="js/github-auth.js?v=20261226"></script>
 
     <script src="js/three-progress.js"></script>
 
@@ -3331,7 +3293,7 @@
     <script src="js/modules/leaderboardView.js"></script>
 
     <script src="js/cert-print.js?v=1.0"></script>
-  <script src="js/dashboard.js?v=3.9.1"></script>
+  <script src="js/dashboard.js?v=3.9.2"></script>
 
     <script src="js/chat.js?v=20261221"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>

@@ -34,6 +34,10 @@
           <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
           <span class="nav-label">User Directory</span>
         </a>
+        <a class="nav-link" onclick="switchView('gitusers')">
+          <span class="nav-icon"><i class="bi bi-github"></i></span>
+          <span class="nav-label">Git User</span>
+        </a>
         <a class="nav-link" onclick="switchView('recruiters')">
           <span class="nav-icon"><i class="bi bi-building-check"></i></span>
           <span class="nav-label">Recruiter Vetting</span>
@@ -389,6 +393,12 @@
                 <option value="science">Science</option>
               </select>
 
+              <select id="userAuthFilter" class="select-filter" onchange="loadUsers(1)">
+                <option value="all">All Auth Methods</option>
+                <option value="mail">user by mail</option>
+                <option value="oauth">auth user (OAuth)</option>
+              </select>
+
               <select id="userStatusFilter" class="select-filter" onchange="loadUsers(1)">
                 <option value="all">All Statuses</option>
                 <option value="active">Active Only</option>
@@ -412,6 +422,7 @@
                 <tr>
                   <th>User Profile</th>
                   <th>Role</th>
+                  <th>Auth Method</th>
                   <th>Stream</th>
                   <th>Status</th>
                   <th>Joined Date</th>
@@ -419,7 +430,7 @@
                 </tr>
               </thead>
               <tbody id="usersTableBody">
-                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading user records...</td></tr>
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading user records...</td></tr>
               </tbody>
             </table>
           </div>
@@ -430,6 +441,107 @@
               <button id="btnUserPrev" class="btn-page" onclick="changeUserPage(-1)">Previous</button>
               <span id="userCurrentPage" style="padding: 0 0.5rem; font-weight: 600;">1</span>
               <button id="btnUserNext" class="btn-page" onclick="changeUserPage(1)">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── VIEW 2B: Git User (GitHub Synced Accounts & Repos) ── -->
+      <section id="view-gitusers" class="content-view">
+        <div class="directory-stats-grid">
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper cyan">
+              <i class="bi bi-github"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Git Users</span>
+              <span class="dir-stat-value" id="gitStatTotal">--</span>
+              <span class="dir-stat-meta">Connected GitHub profiles</span>
+            </div>
+          </div>
+
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper emerald">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">OAuth Verified</span>
+              <span class="dir-stat-value" id="gitStatOAuth">--</span>
+              <span class="dir-stat-meta">1-Click token verified</span>
+            </div>
+          </div>
+
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper amber">
+              <i class="bi bi-link-45deg"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Username Linked</span>
+              <span class="dir-stat-value" id="gitStatLinked">--</span>
+              <span class="dir-stat-meta">Public handle linked</span>
+            </div>
+          </div>
+
+          <div class="dir-stat-card">
+            <div class="dir-stat-icon-wrapper violet">
+              <i class="bi bi-journal-code"></i>
+            </div>
+            <div class="dir-stat-info">
+              <span class="dir-stat-label">Repos Synced</span>
+              <span class="dir-stat-value" id="gitStatRepos">--</span>
+              <span class="dir-stat-meta">Total repositories indexed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title"><i class="bi bi-github" style="color: #0F172A;"></i> Git User — Synced GitHub Repositories</h3>
+              <div class="panel-subtitle">Users who connected GitHub OAuth or linked their GitHub handle for repository sync</div>
+            </div>
+            <div class="panel-filters">
+              <div class="search-box-wrapper">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" id="gitUserSearchInput" class="input-search" placeholder="Search name, email, or @handle..." onkeyup="debounceGitUserSearch()">
+              </div>
+
+              <select id="gitUserModeFilter" class="select-filter" onchange="loadGitUsers(1)">
+                <option value="all">All Sync Modes</option>
+                <option value="oauth">OAuth Verified Only</option>
+                <option value="linked">Username Linked Only</option>
+              </select>
+
+              <button class="btn-action btn-reset-filter" onclick="resetGitUserFilters()" title="Reset filters">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>GitHub Handle</th>
+                  <th>Sync Mode</th>
+                  <th>Repos Synced</th>
+                  <th>Top Languages</th>
+                  <th>Connected At</th>
+                </tr>
+              </thead>
+              <tbody id="gitUsersTableBody">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">Loading GitHub-synced users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-dock">
+            <span id="gitUserPaginationText">Showing 0 of 0 git users</span>
+            <div class="pagination-controls">
+              <button id="btnGitUserPrev" class="btn-page" onclick="changeGitUserPage(-1)">Previous</button>
+              <span id="gitUserCurrentPage" style="padding: 0 0.5rem; font-weight: 600;">1</span>
+              <button id="btnGitUserNext" class="btn-page" onclick="changeGitUserPage(1)">Next</button>
             </div>
           </div>
         </div>
@@ -2581,6 +2693,9 @@
       } else if (viewName === 'users') {
         heading.textContent = 'User & Student Directory';
         loadUsers(userCurrentPage);
+      } else if (viewName === 'gitusers') {
+        heading.textContent = 'Git User — Synced Repositories';
+        loadGitUsers(gitUserCurrentPage);
       } else if (viewName === 'recruiters') {
         heading.textContent = 'Corporate Recruiter Vetting';
         loadRecruiters(recruiterCurrentPage);
@@ -2890,13 +3005,15 @@
         showToast('No user data loaded to export.', 'warning');
         return;
       }
-      const headers = ['ID', 'Name', 'Email', 'Phone', 'Role', 'Stream', 'Verified', 'Suspended', 'Joined Date'];
+      const headers = ['ID', 'Name', 'Email', 'Phone', 'Role', 'Auth Method', 'Provider', 'Stream', 'Verified', 'Suspended', 'Joined Date'];
       const rows = window.cachedAdminUsers.map(u => [
         `"${u.id || ''}"`,
         `"${(u.name || '').replace(/"/g, '""')}"`,
         `"${(u.email || '').replace(/"/g, '""')}"`,
         `"${(u.phone || '').replace(/"/g, '""')}"`,
         `"${u.role || ''}"`,
+        `"${u.authLabel || 'user by mail'}"`,
+        `"${u.authProvider || 'local'}"`,
         `"${u.primaryStream || 'General'}"`,
         u.isVerified ? 'YES' : 'NO',
         u.isSuspended ? 'YES' : 'NO',
@@ -2918,6 +3035,8 @@
       document.getElementById('userSearchInput').value = '';
       document.getElementById('userRoleFilter').value = 'all';
       document.getElementById('userStreamFilter').value = 'all';
+      const authEl = document.getElementById('userAuthFilter');
+      if (authEl) authEl.value = 'all';
       document.getElementById('userStatusFilter').value = 'all';
       loadUsers(1);
       showToast('Directory filters reset.', 'info');
@@ -2935,6 +3054,8 @@
       const search = document.getElementById('userSearchInput').value.trim();
       const role = document.getElementById('userRoleFilter').value;
       const stream = document.getElementById('userStreamFilter').value;
+      const authEl = document.getElementById('userAuthFilter');
+      const authType = authEl ? authEl.value : 'all';
       const status = document.getElementById('userStatusFilter').value;
 
       const params = new URLSearchParams({
@@ -2942,12 +3063,13 @@
         limit: '12',
         role,
         stream,
+        authType,
         status,
         search
       });
 
       const tbody = document.getElementById('usersTableBody');
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">Fetching user directory...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">Fetching user directory...</td></tr>';
 
       try {
         const res = await adminFetch(`/api/admin/users?${params.toString()}`);
@@ -2964,7 +3086,7 @@
           renderUsersTable(res.users);
         }
       } catch (error) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 2rem;">${escapeHtml(error.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-rose); padding: 2rem;">${escapeHtml(error.message)}</td></tr>`;
       }
     }
 
@@ -2978,7 +3100,7 @@
     function renderUsersTable(users) {
       const tbody = document.getElementById('usersTableBody');
       if (!users || users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">No matching user records found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">No matching user records found.</td></tr>';
         return;
       }
 
@@ -2997,6 +3119,16 @@
         const roleBadge = u.role === 'recruiter'
           ? `<span class="badge-role-recruiter"><i class="bi bi-building"></i> Recruiter</span>`
           : `<span class="badge-role-student"><i class="bi bi-mortarboard-fill"></i> Student</span>`;
+
+        const isOAuth = u.authType === 'oauth' || (u.authProvider && u.authProvider !== 'local');
+        const providerRaw = String(u.authProvider || 'local').toLowerCase();
+        const providerIcon = providerRaw === 'google' ? 'bi-google' : (providerRaw === 'github' ? 'bi-github' : 'bi-shield-lock');
+        const authMethodBadge = isOAuth
+          ? `<div style="display:flex;flex-direction:column;gap:0.2rem;align-items:flex-start;">
+               <span class="badge badge-cyan"><i class="bi ${providerIcon}"></i> auth user</span>
+               <span style="font-size:0.7rem;color:#475569;text-transform:capitalize;">${escapeHtml(providerRaw)}</span>
+             </div>`
+          : `<span class="badge badge-muted"><i class="bi bi-envelope-fill"></i> user by mail</span>`;
 
         const streamBadge = getStreamBadgeHtml(u.primaryStream);
 
@@ -3024,6 +3156,7 @@
               </div>
             </td>
             <td>${roleBadge}</td>
+            <td>${authMethodBadge}</td>
             <td>${streamBadge}</td>
             <td>
               <div class="status-badges-cell">
@@ -3437,10 +3570,144 @@
       }
     }
 
+    // ── Git User (GitHub Synced Accounts & Repos) ────────────────
+    let gitUserCurrentPage = 1;
+    let gitUserTotalPages = 1;
+    let gitUserSearchTimeout = null;
+
+    function resetGitUserFilters() {
+      const s = document.getElementById('gitUserSearchInput');
+      const m = document.getElementById('gitUserModeFilter');
+      if (s) s.value = '';
+      if (m) m.value = 'all';
+      loadGitUsers(1);
+    }
+
+    function debounceGitUserSearch() {
+      if (gitUserSearchTimeout) clearTimeout(gitUserSearchTimeout);
+      gitUserSearchTimeout = setTimeout(() => loadGitUsers(1), 350);
+    }
+
+    function changeGitUserPage(delta) {
+      const next = gitUserCurrentPage + delta;
+      if (next >= 1 && next <= gitUserTotalPages) {
+        loadGitUsers(next);
+      }
+    }
+
+    async function loadGitUsers(page = 1) {
+      gitUserCurrentPage = page;
+      const search = (document.getElementById('gitUserSearchInput')?.value || '').trim();
+      const mode = document.getElementById('gitUserModeFilter')?.value || 'all';
+      const tbody = document.getElementById('gitUsersTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">Loading GitHub-synced users...</td></tr>';
+
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: '15',
+        mode,
+        search
+      });
+
+      try {
+        const res = await adminFetch(`/api/admin/users/git-users?${params.toString()}`);
+        if (res && res.success) {
+          const sum = res.summary || {};
+          const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+          setTxt('gitStatTotal', (sum.totalGitUsers ?? 0).toLocaleString());
+          setTxt('gitStatOAuth', (sum.oauthVerifiedCount ?? 0).toLocaleString());
+          setTxt('gitStatLinked', (sum.usernameLinkedCount ?? 0).toLocaleString());
+          setTxt('gitStatRepos', (sum.totalReposSynced ?? 0).toLocaleString());
+
+          const pag = res.pagination || { total: 0, page: 1, limit: 15, totalPages: 1 };
+          gitUserTotalPages = pag.totalPages || 1;
+          const start = pag.total > 0 ? (pag.page - 1) * pag.limit + 1 : 0;
+          const end = (pag.page - 1) * pag.limit + (res.gitUsers ? res.gitUsers.length : 0);
+          setTxt('gitUserPaginationText', `Showing ${start}-${end} of ${pag.total} git users`);
+          setTxt('gitUserCurrentPage', `${pag.page} / ${gitUserTotalPages}`);
+          const prevBtn = document.getElementById('btnGitUserPrev');
+          const nextBtn = document.getElementById('btnGitUserNext');
+          if (prevBtn) prevBtn.disabled = (pag.page <= 1);
+          if (nextBtn) nextBtn.disabled = (pag.page >= gitUserTotalPages);
+
+          renderGitUsersTable(res.gitUsers || []);
+        }
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 2rem;">${escapeHtml(error.message)}</td></tr>`;
+      }
+    }
+
+    function renderGitUsersTable(gitUsers) {
+      const tbody = document.getElementById('gitUsersTableBody');
+      if (!tbody) return;
+      if (!gitUsers || gitUsers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">No GitHub-synced users found yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = gitUsers.map(u => {
+        const initials = getUserInitials(u.name);
+        const avatarClass = getUserAvatarClass(u.id || u.name);
+        const safeUrl = (u.githubProfileUrl && /^https?:\/\//i.test(u.githubProfileUrl)) ? u.githubProfileUrl : '';
+        const handleHtml = u.githubUsername
+          ? (safeUrl
+              ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#2563EB;font-weight:600;text-decoration:none;"><i class="bi bi-github"></i> @${escapeHtml(u.githubUsername)}</a>`
+              : `<span style="font-weight:600;color:#0F172A;"><i class="bi bi-github"></i> @${escapeHtml(u.githubUsername)}</span>`)
+          : `<span style="color:#64748B;">Linked by ID</span>`;
+
+        const modeBadge = u.isOAuthVerified
+          ? `<span class="badge badge-emerald"><i class="bi bi-shield-check"></i> OAuth Verified</span>`
+          : `<span class="badge badge-amber"><i class="bi bi-link-45deg"></i> Username Linked</span>`;
+
+        const langHtml = (u.topLanguages && u.topLanguages.length > 0)
+          ? u.topLanguages.map(l => `<span class="badge badge-muted" style="margin:0.1rem 0.2rem 0.1rem 0;">${escapeHtml(l)}</span>`).join('')
+          : `<span style="color:#64748B;font-size:0.8rem;">—</span>`;
+
+        const repoLinks = (u.reposPreview && u.reposPreview.length > 0)
+          ? `<div style="margin-top:0.25rem;display:flex;flex-wrap:wrap;gap:0.25rem;">${u.reposPreview.slice(0, 3).map(r => {
+              const rUrl = (r.url && /^https?:\/\//i.test(r.url)) ? r.url : '';
+              return rUrl
+                ? `<a href="${escapeHtml(rUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem;color:#334155;background:#F1F5F9;border:1px solid #E2E8F0;padding:0.1rem 0.4rem;border-radius:6px;text-decoration:none;">${escapeHtml(r.name)}</a>`
+                : `<span style="font-size:0.72rem;color:#334155;background:#F1F5F9;border:1px solid #E2E8F0;padding:0.1rem 0.4rem;border-radius:6px;">${escapeHtml(r.name)}</span>`;
+            }).join('')}</div>`
+          : '';
+
+        return `
+          <tr>
+            <td>
+              <div class="user-profile-cell">
+                <div class="user-avatar-circle ${avatarClass}">${escapeHtml(initials)}</div>
+                <div class="user-profile-meta">
+                  <div class="user-profile-name">${escapeHtml(u.name || 'User')}</div>
+                  <div class="user-meta-sub">${escapeHtml(u.email || '')}</div>
+                </div>
+              </div>
+            </td>
+            <td>${handleHtml}</td>
+            <td>${modeBadge}</td>
+            <td>
+              <div style="font-weight:700;color:#0F172A;">${Number(u.syncedReposCount || u.reposCount || 0)} repos</div>
+              ${repoLinks}
+            </td>
+            <td>${langHtml}</td>
+            <td>
+              <div class="date-cell">
+                <span class="date-primary">${escapeHtml(formatDate(u.connectedAt))}</span>
+                <span class="date-relative">${escapeHtml(getRelativeTime(u.connectedAt) || '')}</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     // ── VengeanceUI Quick Jump Command Palette (Ctrl+K) ─────────
     const VUI_ADMIN_COMMANDS = [
       { id: 'dashboard', label: 'Executive Overview', group: 'Telemetry', icon: 'bi-grid-1x2-fill' },
       { id: 'users', label: 'User Directory', group: 'Accounts', icon: 'bi-people-fill' },
+      { id: 'gitusers', label: 'Git User (GitHub Repos)', group: 'Accounts', icon: 'bi-github' },
       { id: 'recruiters', label: 'Recruiter Vetting', group: 'Compliance', icon: 'bi-building-check' },
       { id: 'passports', label: 'Skill Passports', group: 'Ledger', icon: 'bi-patch-check-fill' },
       { id: 'content', label: 'Masterclasses & Content', group: 'Curriculum', icon: 'bi-play-btn-fill' },

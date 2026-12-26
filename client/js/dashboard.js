@@ -225,6 +225,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else {
           statPercentage.textContent = `${pct}%`;
         }
+        const progressFillEl = document.getElementById('activeRouteProgressFill');
+        const progressLblEl = document.getElementById('activeRouteProgressLabel');
+        if (progressFillEl) progressFillEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        if (progressLblEl) progressLblEl.textContent = `${pct}% complete`;
 
         const total = currentActive.totalTasksCount ?? currentActive.totalTasks ?? 0;
         const completed = currentActive.completedTasksCount ?? currentActive.completedTasks ?? 0;
@@ -234,8 +238,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         const remainingTasks = Math.max(0, total - completed);
         statHours.textContent = `~${remainingTasks * 2} hrs left`;
 
-        btnGoToRoadmap.href = `roadmap.html?id=${currentActive.id || currentActive._id}`;
-        btnGoToRoadmap.innerHTML = '<i class="bi bi-map-fill me-1"></i> Open Full Roadmap';
+        const isItclTrack = Boolean(
+          currentActive.careerSnapshot?.isItcl ||
+          /^itcl:/i.test(String(activeCareerTitle?.textContent || '').trim()) ||
+          String(currentActive.careerSnapshot?.slug || '').toLowerCase().startsWith('itcl-')
+        );
+        btnGoToRoadmap.href = isItclTrack
+          ? 'roadmap.html?tab=itcl'
+          : `roadmap.html?id=${currentActive.id || currentActive._id}`;
+        btnGoToRoadmap.innerHTML = isItclTrack
+          ? '<i class="bi bi-code-square me-1"></i> Open ITCL Tab'
+          : '<i class="bi bi-map-fill me-1"></i> Open Full Roadmap';
 
         // Initialize 3D Progress Orb
         if (window.initProgressOrb) {

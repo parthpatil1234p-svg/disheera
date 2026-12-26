@@ -13,6 +13,7 @@ const router = express.Router();
 const { verifyAdminAuth, requireAdminRole } = require('../middleware/adminAuthMiddleware');
 const {
   listUsers,
+  listGitUsers,
   getUserDetail,
   toggleSuspendUser,
   deleteUser,
@@ -23,7 +24,9 @@ const {
 router.use(verifyAdminAuth);
 
 // Read user lists & dossiers (MODERATOR and above)
+// NOTE: /git-users must be mounted BEFORE /:id so Express doesn't treat it as an ID param
 router.get('/', requireAdminRole('MODERATOR'), listUsers);
+router.get('/git-users', requireAdminRole('MODERATOR'), listGitUsers);
 router.get('/:id', requireAdminRole('MODERATOR'), getUserDetail);
 
 // Suspend / Unsuspend user (ADMIN and above)

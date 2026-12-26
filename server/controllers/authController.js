@@ -21,6 +21,7 @@
 const crypto        = require('crypto');
 const jwt           = require('jsonwebtoken');
 const User          = require('../models/User');
+const { prisma }    = require('../config/prisma');
 const generateToken = require('../utils/generateToken');
 const { revokeToken, revokeAllUserTokens } = require('../utils/jwtRevocation');
 const { sendOtpEmail, sendPasswordResetEmail, isEmailConfigured: isEmailServiceConfigured } = require('../services/emailService');
@@ -1337,8 +1338,40 @@ const connectGitHub = async (req, res, next) => {
     const username = profile.login || ghUsername;
     const analysis = analyzeGitHubRepos(repos);
 
-    user.githubId = String(profile.id || user.githubId || `github_${username}`);
+    const resolvedGithubId = String(profile.id || user.githubId || `github_${username}`);
+    const normalizedUsername = String(username || '').trim().toLowerCase();
+
+    // 1:1 Restriction — one GitHub account can only be connected to ONE Disheera account.
+    // Check both canonical githubId and case-insensitive githubProfile username/login on other users.
+    const existingGitOwner = await prisma.$queryRaw`
+      SELECT id FROM "User"
+      WHERE id <> ${String(user.id || user._id)}
+        AND (
+          lower(COALESCE("githubId", '')) = lower(${resolvedGithubId})
+          OR lower(COALESCE("githubId", '')) = lower(${`github_${normalizedUsername}`})
+          OR lower(COALESCE("githubId", '')) = lower(${`github_user_${normalizedUsername}`})
+          OR (
+            ${normalizedUsername} <> ''
+            AND (
+              lower(COALESCE("githubProfile"->>'username', '')) = ${normalizedUsername}
+              OR lower(COALESCE("githubProfile"->>'login', '')) = ${normalizedUsername}
+            )
+          )
+        )
+      LIMIT 1
+    `;
+
+    if (Array.isArray(existingGitOwner) && existingGitOwner.length > 0) {
+      return res.status(409).json({
+        success: false,
+        code: 'GITHUB_ACCOUNT_ALREADY_LINKED',
+        message: `This GitHub account (@${username}) is already connected to another Disheera account. Each GitHub account can only be linked to one account.`,
+      });
+    }
+
+    user.githubId = resolvedGithubId;
     const finalAvatarUrl = profile.avatar_url || `https://github.com/${username}.png`;
+    const isOAuthVerified = Boolean(accessToken);
     user.githubProfile = {
       username,
       name: profile.name || username,
@@ -1347,6 +1380,7 @@ const connectGitHub = async (req, res, next) => {
       publicReposCount: profile.public_repos != null ? profile.public_repos : repos.length,
       followers: profile.followers != null ? profile.followers : 0,
       topLanguages: analysis.topLanguages,
+      isOAuthVerified,
       connectedAt: new Date(),
     };
     if (!user.avatarUrl && finalAvatarUrl) {
@@ -1360,47 +1394,20 @@ const connectGitHub = async (req, res, next) => {
       analysis.verifiedSkills = existingAnalysis.verifiedSkills;
       analysis.topLanguages = existingAnalysis.topLanguages;
     } else {
-      // First-time connect fallback if GitHub API rate-limited public unauthenticated requests
-      const fallbackRepos = [
-        {
-          name: `${username}-portfolio`,
-          description: 'Personal developer portfolio and study showcase.',
-          html_url: `https://github.com/${username}/${username}-portfolio`,
-          language: 'JavaScript',
-          topics: ['web-development', 'portfolio', 'html', 'css', 'javascript'],
-          stargazers_count: 2,
-          forks_count: 0
-        },
-        {
-          name: 'algorithms-and-ds',
-          description: 'Data structures, algorithm implementations, and problem-solving practice.',
-          html_url: `https://github.com/${username}/algorithms-and-ds`,
-          language: 'Python',
-          topics: ['python', 'algorithms', 'data-structures'],
-          stargazers_count: 1,
-          forks_count: 0
-        },
-        {
-          name: 'fullstack-project',
-          description: 'Full-stack web application with REST API and database integration.',
-          html_url: `https://github.com/${username}/fullstack-project`,
-          language: 'TypeScript',
-          topics: ['react', 'node', 'express', 'mongodb', 'typescript'],
-          stargazers_count: 3,
-          forks_count: 1
-        }
-      ];
-      const fallbackAnalysis = analyzeGitHubRepos(fallbackRepos);
-      user.githubRepos = fallbackAnalysis.parsedRepos;
-      analysis.parsedRepos = fallbackAnalysis.parsedRepos;
-      analysis.verifiedSkills = fallbackAnalysis.verifiedSkills;
-      analysis.topLanguages = fallbackAnalysis.topLanguages;
+      // Do NOT fabricate fake repositories or fake verified skills on GitHub API rate-limit.
+      return res.status(503).json({
+        success: false,
+        code: 'GITHUB_RATE_LIMITED',
+        message: 'GitHub did not return public repositories right now (rate limit or empty profile). Please authorize with 1-Click GitHub OAuth or retry shortly.',
+      });
     }
 
-    // Merge code-verified skills into student's profile
+    // Merge code-verified skills into student's profile (OAuth-verified vs username-linked)
     if (!Array.isArray(user.skills)) {
       user.skills = [];
     }
+    const targetTier = isOAuthVerified ? 'project_verified' : 'github_linked';
+    const targetStatus = isOAuthVerified ? 'verified' : 'linked';
     if (analysis.verifiedSkills && analysis.verifiedSkills.length > 0) {
       const existingSkillMap = new Map();
       user.skills.forEach((s) => existingSkillMap.set((s.name || '').toLowerCase(), s));
@@ -1409,24 +1416,29 @@ const connectGitHub = async (req, res, next) => {
         const vSkillName = (vSkill.name || '').toLowerCase();
         if (vSkillName && existingSkillMap.has(vSkillName)) {
           const existing = existingSkillMap.get(vSkillName);
-          existing.isCodeVerified = true;
+          existing.isCodeVerified = isOAuthVerified || Boolean(existing.isCodeVerified);
           existing.verifiedSource = vSkill.verifiedSource;
-          existing.verificationTier = 'project_verified';
-          existing.verificationStatus = 'verified';
+          if (isOAuthVerified) {
+            existing.verificationTier = 'project_verified';
+            existing.verificationStatus = 'verified';
+          }
           if (vSkill.proficiency === 'advanced') existing.proficiency = 'advanced';
         } else if (vSkillName) {
           user.skills.push({
             ...vSkill,
-            verificationTier: 'project_verified',
-            verificationStatus: 'verified'
+            isCodeVerified: isOAuthVerified,
+            verificationTier: targetTier,
+            verificationStatus: targetStatus,
           });
         }
       });
-      user.hasCompletedSkillVerification = true;
+      if (isOAuthVerified) {
+        user.hasCompletedSkillVerification = true;
+      }
     }
 
     await user.save();
-    await revokeAllUserTokens(user.id || user._id);
+    // NOTE: Do NOT call revokeAllUserTokens() here — connecting/syncing GitHub must NOT log out the active student session!
 
     return res.status(200).json({
       success: true,
@@ -1439,6 +1451,13 @@ const connectGitHub = async (req, res, next) => {
       },
     });
   } catch (error) {
+    if (error && error.code === 'P2002' && Array.isArray(error.meta?.target) && error.meta.target.includes('githubId')) {
+      return res.status(409).json({
+        success: false,
+        code: 'GITHUB_ACCOUNT_ALREADY_LINKED',
+        message: 'This GitHub account is already connected to another Disheera account. Each GitHub account can only be linked to one account.',
+      });
+    }
     next(error);
   }
 };

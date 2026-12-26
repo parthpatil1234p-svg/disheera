@@ -27,6 +27,8 @@ const ALIAS_SLUGS = new Set([
   'devops-engineer',
   'frontend-developer',
   'fullstack-developer',
+  'prompt-engineering',
+  'generative-ai',
 ]);
 
 function parseArgs() {

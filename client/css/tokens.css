@@ -298,6 +298,17 @@
   color: #FFFFFF !important;
   border-color: #2563EB !important;
 }
+.btn-navy,
+.btn-navy:focus {
+  background-color: #2563EB !important;
+  border-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+.btn-navy:hover {
+  background-color: #1D4ED8 !important;
+  border-color: #1D4ED8 !important;
+  color: #FFFFFF !important;
+}
 .dh-site-footer-copy {
   color: #475569;
   font-size: 0.78rem;
