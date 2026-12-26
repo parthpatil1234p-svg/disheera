@@ -45,51 +45,68 @@ function getGitInfo() {
 }
 
 function injectAdminBackButton(html) {
-  const marker = '<!-- disheera-admin-back-pill -->';
-  if (html.includes(marker)) return html;
+  // 1. Replace the native sidebar footer ("Made with Show My Code") with a Back to Admin Panel link
+  const origFoot = [
+    "    var foot = h('div', 'sb-foot');",
+    "    if (o.brandIcon) {",
+    "      var img = h('img');",
+    "      attrs(img, { src: o.brandIcon, alt: '', width: 16, height: 16 });",
+    "      foot.appendChild(img);",
+    "    } else foot.appendChild(brandMark(16));",
+    "    var made = h('span', null, 'Made with ');",
+    "    made.appendChild(h('b', null, 'Show My Code'));",
+    "    foot.appendChild(made);",
+  ].join('\n');
 
-  const snippet = `${marker}
+  const newFoot = [
+    "    var foot = h('a', 'sb-foot disheera-sb-home');",
+    "    attrs(foot, { href: '../', title: 'Return to Disheera Admin Panel' });",
+    "    foot.appendChild(h('span', 'disheera-sb-arrow', '\\u2190'));",
+    "    var back = h('span', null, 'Back to ');",
+    "    back.appendChild(h('b', null, 'Admin Panel'));",
+    "    foot.appendChild(back);",
+  ].join('\n');
+
+  let out = html.replace(origFoot, newFoot);
+
+  // 2. Add minimal styling so the sidebar footer link feels completely native
+  const marker = '<!-- disheera-admin-sb-home-style -->';
+  if (!out.includes(marker)) {
+    const styleSnippet = `${marker}
 <style>
-  .disheera-admin-return {
-    position: fixed;
-    left: 16px;
-    bottom: 16px;
-    z-index: 99999;
+  .disheera-sb-home {
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .disheera-sb-home:hover {
+    background: rgba(37, 99, 235, 0.14);
+    color: var(--text, #f8fafc);
+  }
+  .disheera-sb-home:hover b {
+    color: #3b82f6;
+  }
+  .disheera-sb-arrow {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 9999px;
-    background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.22);
-    font-family: Inter, system-ui, -apple-system, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-  }
-  .disheera-admin-return:hover {
-    transform: translateY(-1px);
-    background: #eff6ff;
-    border-color: #2563eb;
-    color: #2563eb;
-  }
-  @media (max-width: 640px) {
-    .disheera-admin-return { left: 10px; bottom: 10px; padding: 6px 12px; font-size: 11px; }
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
   }
 </style>
-<a class="disheera-admin-return" href="../index.html" title="Return to Disheera Admin Panel">
-  <span aria-hidden="true">&#8592;</span>
-  <span>Admin Panel</span>
-</a>
-</body>`;
-
-  if (html.includes('</body>')) {
-    return html.replace('</body>', snippet);
+</head>`;
+    out = out.includes('</head>') ? out.replace('</head>', styleSnippet) : out + styleSnippet;
   }
-  return html + '\n' + snippet;
+
+  return out;
 }
 
 function main() {

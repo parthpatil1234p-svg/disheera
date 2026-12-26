@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-26T09:54:06.374Z",
+  "updatedAt": "2026-12-26T10:10:18.104Z",
   "git": {
-    "commit": "d1618e2",
+    "commit": "30ba068",
     "branch": "main",
-    "lastMessage": "feat(ai,ui): add Prompt Engineer & GenAI IIT tracks, View All by Stream, View Details toggle, AI-slop cleanup, mobile fixes & stricter YouTube filter"
+    "lastMessage": "feat(admin): add Architecture Map & Hinglish explainer as separate page with codemap:sync script"
   },
   "stats": {
     "files": 560,
