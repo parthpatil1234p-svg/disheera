@@ -1,0 +1,41 @@
+{
+  "updatedAt": "2026-12-26T09:54:06.374Z",
+  "git": {
+    "commit": "d1618e2",
+    "branch": "main",
+    "lastMessage": "feat(ai,ui): add Prompt Engineer & GenAI IIT tracks, View All by Stream, View Details toggle, AI-slop cleanup, mobile fixes & stricter YouTube filter"
+  },
+  "stats": {
+    "files": 560,
+    "lines": 312546,
+    "languages": [
+      {
+        "name": "JavaScript",
+        "share": 0.47
+      },
+      {
+        "name": "CSS",
+        "share": 0.33
+      },
+      {
+        "name": "HTML",
+        "share": 0.16
+      },
+      {
+        "name": "TypeScript",
+        "share": 0.04
+      }
+    ]
+  },
+  "parts": 11,
+  "layers": 4,
+  "assets": [
+    "index.html",
+    "video.mp4",
+    "video.jpg",
+    "report.pdf",
+    "map.png",
+    "map-light.png",
+    "map.svg"
+  ]
+}

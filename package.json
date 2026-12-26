@@ -5,6 +5,7 @@
   "description": "Disheera — Autonomous AI Career Guidance and Skill Roadmap Platform",
   "scripts": {
     "index": "node scripts/auto_index.js",
+    "codemap:sync": "node scripts/sync-admin-codemap.js",
     "start": "node scripts/start-all.js",
     "postinstall": "prisma generate --schema=server/prisma/schema.prisma",
     "dev": "npm --prefix server run dev",
