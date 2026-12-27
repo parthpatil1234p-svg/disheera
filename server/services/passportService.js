@@ -11,6 +11,7 @@
 
 const crypto = require('crypto');
 const User = require('../models/User');
+const { prisma } = require('../config/prisma');
 
 /**
  * Compiles a student's public Skill Passport data
@@ -109,8 +110,32 @@ async function generatePassportData(userOrId) {
     ? user.email.replace(/^(.)(.*)(@.*)$/, (_, first, middle, domain) => `${first}${'*'.repeat(Math.min(middle.length, 5))}${domain}`)
     : '';
 
+  // Load independent per-course certificates earned by this student
+  let courseCertificates = [];
+  try {
+    const certs = await prisma.certificate.findMany({
+      where: { userId: String(user.id) },
+      orderBy: { issuedAt: 'desc' },
+      select: {
+        certificateId: true,
+        careerSlug: true,
+        careerTitle: true,
+        durationDays: true,
+        score: true,
+        grade: true,
+        sha256Hash: true,
+        status: true,
+        issuedAt: true,
+      },
+    });
+    courseCertificates = Array.isArray(certs) ? certs : [];
+  } catch (_) {
+    courseCertificates = [];
+  }
+
   return {
     studentId: user.id,
+    courseCertificates,
     name: user.name || 'Verified Candidate',
     email: maskedEmail,
     avatarUrl: user.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'Student')}&background=0D8ABC&color=fff&size=128`,

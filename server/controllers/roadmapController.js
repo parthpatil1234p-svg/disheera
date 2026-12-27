@@ -18,7 +18,7 @@ const Career = require('../models/Career');
 const User = require('../models/User');
 const { prisma } = require('../config/prisma');
 const { generateRecommendations } = require('../services/recommendationService');
-const { generateRoadmapTasks, calculateRoadmapProgress, syncUserGraduation, getWeekMetadataForCareer } = require('../services/roadmapService');
+const { generateRoadmapTasks, generate30DayRoadmapTasks, calculateRoadmapProgress, syncUserGraduation, getWeekMetadataForCareer } = require('../services/roadmapService');
 const { isCodingTrackSlug, isItclExemptUser } = require('../data/itclCurriculum');
 const {
   startWeeklyTest,
@@ -298,12 +298,12 @@ const generateRoadmap = async (req, res, next) => {
       }
     }
 
-    // 7. Generate personalized tasks based on real skill gaps
-    const { generatedFrom, taskDocuments } = generateRoadmapTasks(
+    // 7. Generate deterministic 30-day IIT-caliber daily curriculum tasks
+    const { generatedFrom, taskDocuments } = generate30DayRoadmapTasks(
       user,
-      selectedCareer,
-      weeksCount
+      selectedCareer
     );
+    const effectiveWeeksCount = 5; // ceil(30 / 7) for backwards-compatible schema column
 
     // 8. Create Roadmap document with initial weekly milestone progress
     const initialWeekProgress = [];
@@ -329,7 +329,8 @@ const generateRoadmap = async (req, res, next) => {
           slug: selectedCareer.slug,
           shortDescription: selectedCareer.shortDescription,
         },
-        durationWeeks: weeksCount,
+        durationWeeks: effectiveWeeksCount,
+        durationDays: 30,
         status: 'active',
         generatedFrom,
         totalTasks: taskDocuments.length,
@@ -457,7 +458,11 @@ const getCurrentRoadmap = async (req, res, next) => {
     }
 
     if (!roadmap && allActiveRoadmaps.length > 0) {
-      roadmap = allActiveRoadmaps[0];
+      const nonItcl = allActiveRoadmaps.find((r) => {
+        const s = String(r.careerSnapshot?.slug || '').toLowerCase();
+        return s && !s.startsWith('itcl');
+      });
+      roadmap = nonItcl || allActiveRoadmaps[0];
     }
 
     // If no active roadmap, check for the most recently completed roadmap
@@ -628,15 +633,41 @@ const getCurrentRoadmap = async (req, res, next) => {
     weeks.forEach((w) => {
       (w.tasks || []).forEach((t) => seqLockedTasks.push(t));
     });
+
+    // Build canonical Day-by-Day array (Day 1..30) ordered by dayNumber (fallback: sequential order)
+    const days = [...seqLockedTasks]
+      .sort((a, b) => {
+        const da = Number(a.dayNumber || 0);
+        const db = Number(b.dayNumber || 0);
+        if (da && db) return da - db;
+        return (Number(a.weekNumber || 1) - Number(b.weekNumber || 1)) || (Number(a.order || 0) - Number(b.order || 0));
+      })
+      .map((t, idx) => {
+        const dayNum = Number(t.dayNumber || (idx + 1));
+        const stageTag = t.stageTag || (dayNum <= 7 ? 'foundation' : dayNum <= 16 ? 'core' : dayNum <= 24 ? 'advanced' : 'capstone');
+        return {
+          ...t,
+          id: String(t._id || t.id || ''),
+          dayNumber: dayNum,
+          stageTag,
+        };
+      });
+
+    const firstIncompleteDay = days.find((d) => !d.completed);
+    const totalDaysCount = Number(roadmap.durationDays || days.length || 30);
+    const currentDayNumber = firstIncompleteDay ? firstIncompleteDay.dayNumber : totalDaysCount;
     const currentWeekString = isCompleted
-      ? `All ${roadmap.durationWeeks} Weeks Completed`
-      : `Week ${currentWeekNumber} of ${roadmap.durationWeeks}`;
+      ? `All ${totalDaysCount} Days Completed`
+      : `Day ${currentDayNumber} of ${totalDaysCount}`;
     const canEnroll = isCompleted || roadmap.status !== 'active';
 
     res.status(200).json({
       success: true,
       data: {
         hasRoadmap: true,
+        durationDays: totalDaysCount,
+        currentDayNumber,
+        days,
         preferredVideoLanguage: explicitUserLang,
         effectiveVideoLanguage: activeLang,
         isCompleted,
@@ -1960,9 +1991,36 @@ const getDeveloperRoadmapTopicGuide = (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/roadmaps/30day/:slug
+ * Public read-only 30-day IIT-caliber curriculum preview across all 26 canonical careers.
+ */
+const getThirtyDayCurriculumController = async (req, res, next) => {
+  try {
+    const { getThirtyDayTemplate, getCanonicalThirtyDaySlugs } = require('../data/thirtyDayTemplates');
+    const rawSlug = String(req.params.slug || '').toLowerCase().trim();
+    if (rawSlug === 'tracks' || rawSlug === 'list') {
+      const slugs = getCanonicalThirtyDaySlugs();
+      const tracks = slugs.map((s) => {
+        const t = getThirtyDayTemplate(s);
+        return { slug: t.slug, title: t.title, category: t.category, durationDays: t.durationDays };
+      });
+      return res.status(200).json({ success: true, count: tracks.length, data: { tracks } });
+    }
+    const track = getThirtyDayTemplate(rawSlug);
+    if (!track) {
+      return res.status(404).json({ success: false, message: `30-day curriculum not found for slug "${rawSlug}".` });
+    }
+    return res.status(200).json({ success: true, data: { track } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   generateRoadmap,
   getCurrentRoadmap,
+  getThirtyDayCurriculumController,
   toggleTask,
   abandonRoadmap,
   resumeRoadmap,

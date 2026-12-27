@@ -69,6 +69,45 @@
   function renderPassport(p) {
     if (!p) return;
 
+    // Independent Per-Course Certificates Grid
+    const certsSection = document.getElementById('courseCertificatesSection');
+    const certsGrid = document.getElementById('courseCertificatesGrid');
+    const certsCount = document.getElementById('courseCertsCountBadge');
+    const certs = Array.isArray(p.courseCertificates) ? p.courseCertificates : [];
+    if (certsSection && certsGrid) {
+      if (certs.length > 0) {
+        certsSection.classList.remove('d-none');
+        if (certsCount) certsCount.textContent = `${certs.length} Issued`;
+        certsGrid.innerHTML = certs.map((c) => {
+          const isCertActive = c.status !== 'revoked';
+          const badgeHtml = isCertActive
+            ? '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill">Active</span>'
+            : '<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill">Revoked</span>';
+          const issuedStr = c.issuedAt ? new Date(c.issuedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+          return `
+            <div class="col-md-6">
+              <div style="border:1px solid #E2E8F0;border-radius:14px;padding:1rem;background:#F8FAFC;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:0.65rem;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+                    <span style="font-size:0.72rem;font-weight:700;color:#2563EB;background:#EFF6FF;padding:0.15rem 0.55rem;border-radius:999px;">${Number(c.durationDays || 30)}-Day Track</span>
+                    ${badgeHtml}
+                  </div>
+                  <div style="font-size:1rem;font-weight:800;color:#0F172A;">${escapeHtml(c.careerTitle || c.careerSlug)}</div>
+                  <div style="font-size:0.78rem;color:#475569;margin-top:0.2rem;">ID: <strong style="color:#0F172A;">${escapeHtml(c.certificateId)}</strong> · Grade: <strong>${escapeHtml(c.grade || 'Verified')}</strong> (${Math.round(Number(c.score || 0))}%)</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:#475569;">
+                  <span>Issued ${escapeHtml(issuedStr)}</span>
+                  <a href="verify-cert.html?id=${encodeURIComponent(c.certificateId || '')}" target="_blank" rel="noopener noreferrer" style="color:#2563EB;font-weight:600;text-decoration:none;">Verify Online →</a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        certsSection.classList.add('d-none');
+      }
+    }
+
     document.getElementById('passportLoading').classList.add('d-none');
     document.getElementById('passportContent').classList.remove('d-none');
     const ledgerStrip = document.getElementById('passportLedgerStrip');

@@ -12,6 +12,7 @@
 const crypto = require('crypto');
 const User = require('../models/User');
 const { computeStudentReadiness } = require('../services/readinessService');
+const { issueCourseCertificate, listUserCertificates, verifyCertificateById } = require('../services/certificateService');
 const { cacheManager } = require('../utils/cacheManager');
 
 /**
@@ -42,6 +43,52 @@ exports.getReadinessStatus = async (req, res, next) => {
  * GET /api/readiness/certificate
  * Returns the official digital certificate credential payload if unlocked (>=85%).
  */
+/**
+ * GET /api/readiness/certificates
+ * Lists all independent per-course certificates earned by the authenticated student.
+ */
+exports.getMyCertificates = async (req, res, next) => {
+  try {
+    const certificates = await listUserCertificates(req.user._id);
+    return res.status(200).json({
+      success: true,
+      count: certificates.length,
+      data: { certificates },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/readiness/certificates/issue
+ * Issues an independent certificate for a completed course roadmap.
+ */
+exports.issueCertificateForCourse = async (req, res, next) => {
+  try {
+    const roadmapId = req.body?.roadmapId || req.params?.roadmapId;
+    if (!roadmapId) {
+      return res.status(400).json({ success: false, message: 'roadmapId is required to issue a course certificate.' });
+    }
+    const result = await issueCourseCertificate(req.user._id, roadmapId);
+    return res.status(result.alreadyIssued ? 200 : 201).json({
+      success: true,
+      alreadyIssued: result.alreadyIssued,
+      data: { certificate: result.certificate },
+    });
+  } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        success: false,
+        code: error.code || 'CERTIFICATE_ISSUE_FAILED',
+        message: error.message,
+        eligibility: error.eligibility || undefined,
+      });
+    }
+    next(error);
+  }
+};
+
 exports.getCertificate = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id);
@@ -115,6 +162,21 @@ exports.verifyPublicCertificate = async (req, res, next) => {
     }
 
     const cleanCertId = rawRef.trim().toUpperCase();
+
+    // 1. Primary lookup: Dedicated per-course Certificate table
+    try {
+      const courseCert = await verifyCertificateById(cleanCertId);
+      if (courseCert) {
+        res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+        return res.status(200).json({
+          success: true,
+          valid: courseCert.isValid,
+          data: courseCert,
+        });
+      }
+    } catch (err) {
+      console.warn('[verifyPublicCertificate] Course certificate lookup warning:', err.message);
+    }
 
     // Look up user by certificate ID using Prisma JSON path query
     let user = null;

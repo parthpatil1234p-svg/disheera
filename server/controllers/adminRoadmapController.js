@@ -411,9 +411,35 @@ async function updateRoadmapStatus(req, res) {
   }
 }
 
+/**
+ * GET /api/admin/roadmaps/video-sync-report
+ * Returns the latest 30-day YouTube video sync report (fetched vs remaining).
+ */
+async function getVideoSyncReport(req, res) {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const reportPath = path.join(__dirname, '..', 'reports', 'video_sync_report_latest.json');
+    if (!fs.existsSync(reportPath)) {
+      return res.status(200).json({
+        success: true,
+        report: null,
+        message: 'No 30-day video sync report generated yet. Run npm run youtube:backup-purge or npm run youtube:report.',
+      });
+    }
+    const raw = fs.readFileSync(reportPath, 'utf8');
+    const report = JSON.parse(raw);
+    return res.status(200).json({ success: true, report });
+  } catch (error) {
+    console.error('[AdminRoadmapController.getVideoSyncReport Error]:', error);
+    return res.status(500).json({ success: false, message: 'Failed to read video sync report.' });
+  }
+}
+
 module.exports = {
   listRoadmaps,
   getRoadmapDetail,
   getAnomalies,
-  updateRoadmapStatus
+  updateRoadmapStatus,
+  getVideoSyncReport
 };

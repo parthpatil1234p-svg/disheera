@@ -72,6 +72,7 @@ model User {
   college                       College?  @relation("CollegeStudents", fields: [collegeId], references: [id])
   managedCollege                College?  @relation("CollegeTpo")
   callLogs                      CallLog[]
+  certificates                  Certificate[]
 
   createdAt                     DateTime  @default(now())
   updatedAt                     DateTime  @updatedAt
@@ -90,6 +91,7 @@ model Roadmap {
   careerId           String
   career             Career        @relation(fields: [careerId], references: [id], onDelete: Cascade)
   durationWeeks      Int           @default(4)
+  durationDays       Int           @default(30)
   status             String        @default("active") // "active", "completed", "abandoned"
   abandonedAt        DateTime?
   totalTasks         Int           @default(0)
@@ -106,6 +108,7 @@ model Roadmap {
   // Relations
   tasks              RoadmapTask[]
   attempts           Attempt[]
+  certificate        Certificate?
 
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
@@ -122,6 +125,9 @@ model RoadmapTask {
   roadmapId              String
   roadmap                Roadmap   @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
   weekNumber             Int
+  dayNumber              Int?
+  stageTag               String?   // "foundation" | "core" | "advanced" | "capstone"
+  learningObjective      String?   @db.Text
   order                  Int
   title                  String
   description            String
@@ -155,6 +161,7 @@ model RoadmapTask {
   @@index([weekNumber])
   @@index([completed])
   @@index([roadmapId, weekNumber, order], map: "idx_roadmaptask_roadmap_week_order")
+  @@index([roadmapId, dayNumber, order], map: "idx_roadmaptask_roadmap_day_order")
   @@index([roadmapId, completed, weekNumber, order], map: "idx_roadmaptask_roadmap_completed_week_order")
 }
 
@@ -682,4 +689,35 @@ model CallLog {
   @@index([status])
   @@index([createdAt])
   @@map("call_logs")
+}
+
+// ── 22. Certificate Model (Per-Course Independent Credentials) ──
+model Certificate {
+  id            String    @id @default(uuid())
+  certificateId String    @unique // e.g. DSH-FSD-2026-A1B2C3
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmapId     String    @unique
+  roadmap       Roadmap   @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  careerId      String
+  careerSlug    String
+  careerTitle   String
+  studentName   String
+  durationDays  Int       @default(30)
+  score         Float     @default(0)
+  grade         String    @default("Verified")
+  sha256Hash    String
+  status        String    @default("active") // "active" | "revoked"
+  revokedAt     DateTime?
+  revokedBy     String?
+  revokedReason String?
+  metadata      Json?
+  issuedAt      DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, careerId])
+  @@index([userId])
+  @@index([careerSlug])
+  @@index([status])
+  @@map("certificates")
 }

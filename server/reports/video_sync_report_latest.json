@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-12-27T18:18:58.851Z",
+  "mode": "daily_30day_sync",
+  "stopReason": "quota_exhausted",
+  "totalSlots": 1560,
+  "fetched": 0,
+  "newlyFetchedThisRun": 0,
+  "failedThisRun": 0,
+  "remaining": 1560,
+  "percentComplete": 0,
+  "estimatedDaysRemaining": 7,
+  "perCourse": [
+    {
+      "slug": "front-end-developer",
+      "title": "Front-End Developer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "full-stack-developer",
+      "title": "Full-Stack Developer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "backend-engineer",
+      "title": "Backend Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "mobile-app-developer",
+      "title": "Mobile App Developer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "qa-automation-engineer",
+      "title": "QA Automation Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "data-analyst",
+      "title": "Data Analyst",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "data-scientist",
+      "title": "Data Scientist",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "ai-ml-engineer",
+      "title": "AI / Machine Learning Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "devops-cloud-engineer",
+      "title": "DevOps & Cloud Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "cybersecurity-analyst",
+      "title": "Cybersecurity Analyst",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "cloud-security-engineer",
+      "title": "Cloud Security & DevSecOps Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "game-developer",
+      "title": "Game Developer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "blockchain-web3-developer",
+      "title": "Blockchain & Web3 Developer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "technical-product-manager",
+      "title": "Technical Product Manager",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "financial-analyst",
+      "title": "Financial Analyst & Modeler",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "business-operations-manager",
+      "title": "Business Operations Manager",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "management-consultant",
+      "title": "Management Consultant",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "ui-ux-designer",
+      "title": "UI/UX Designer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "brand-identity-designer",
+      "title": "Brand & Visual Identity Designer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "motion-3d-designer",
+      "title": "Motion Graphics & 3D Designer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "performance-marketer",
+      "title": "Performance Marketer & Media Buyer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "seo-growth-strategist",
+      "title": "SEO & Organic Growth Strategist",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "social-media-growth-manager",
+      "title": "Social Media & Content Growth Manager",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "copywriter-content-strategist",
+      "title": "B2B Technical & Creative Copywriter",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "prompt-engineer",
+      "title": "Prompt Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    },
+    {
+      "slug": "genai-engineer",
+      "title": "Generative AI Engineer",
+      "enDone": 0,
+      "hiDone": 0,
+      "totalDays": 30,
+      "remaining": 60,
+      "status": "coming_soon"
+    }
+  ]
+}

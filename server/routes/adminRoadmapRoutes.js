@@ -17,7 +17,8 @@ const {
   listRoadmaps,
   getRoadmapDetail,
   getAnomalies,
-  updateRoadmapStatus
+  updateRoadmapStatus,
+  getVideoSyncReport
 } = require('../controllers/adminRoadmapController');
 const { verifyAdminAuth, requireAdminRole } = require('../middleware/adminAuthMiddleware');
 const adminHostGuard = require('../middleware/adminHostGuard');
@@ -28,6 +29,7 @@ router.use(verifyAdminAuth);
 // Read-only (MODERATOR, ADMIN, SUPER_ADMIN)
 router.get('/', requireAdminRole('MODERATOR'), listRoadmaps);
 router.get('/anomalies/scores', requireAdminRole('MODERATOR'), getAnomalies);
+router.get('/video-sync-report', requireAdminRole('MODERATOR'), getVideoSyncReport);
 router.get('/:id', requireAdminRole('MODERATOR'), getRoadmapDetail);
 
 // Mutations (ADMIN, SUPER_ADMIN)

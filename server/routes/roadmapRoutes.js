@@ -48,6 +48,7 @@ const {
   getDeveloperRoadmapTracks,
   getDeveloperRoadmapBySlug,
   getDeveloperRoadmapTopicGuide,
+  getThirtyDayCurriculumController,
 } = require('../controllers/roadmapController');
 
 const explorerCache = responseCache(1800, { browserMaxAgeSec: 300 });
@@ -55,6 +56,9 @@ const explorerCache = responseCache(1800, { browserMaxAgeSec: 300 });
 router.get('/developer-explorer/tracks', explorerCache, getDeveloperRoadmapTracks);
 router.get('/developer-explorer/:slug', explorerCache, getDeveloperRoadmapBySlug);
 router.get('/developer-explorer/topic/:nodeId', explorerCache, getDeveloperRoadmapTopicGuide);
+
+// 30-Day IIT-Caliber Curriculum Preview (public read-only, cached)
+router.get('/30day/:slug', explorerCache, getThirtyDayCurriculumController);
 
 router.use(protect, requireStudent);
 

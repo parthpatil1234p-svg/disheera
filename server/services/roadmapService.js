@@ -20,6 +20,7 @@ const RoadmapTask = require('../models/RoadmapTask');
 const User = require('../models/User');
 const { cacheManager } = require('../utils/cacheManager');
 const roadmapTemplates = require('../data/roadmapTemplates');
+const { getThirtyDayTemplate } = require('../data/thirtyDayTemplates');
 const { calculateSkillScore } = require('./recommendationService');
 
 /**
@@ -422,8 +423,56 @@ const getWeekMetadataForCareer = (careerSlug = '', weekNumber = 1) => {
   };
 };
 
+/**
+ * Generates deterministic 30-day IIT-caliber daily task documents for a career track.
+ * Preserves weekNumber (1..5) for backwards compatibility with weekly tests & PDFs.
+ */
+const generate30DayRoadmapTasks = (user, career) => {
+  const careerSlug = String(career?.slug || '').toLowerCase().trim();
+  const track = getThirtyDayTemplate(careerSlug);
+  if (!track || !Array.isArray(track.days) || track.days.length !== 30) {
+    return generateRoadmapTasks(user, career, 4);
+  }
+
+  const taskDocuments = track.days.map((day) => ({
+    weekNumber: day.weekNumber,
+    dayNumber: day.dayNumber,
+    stageTag: day.stageTag,
+    learningObjective: day.learningObjective,
+    order: day.order,
+    title: day.title,
+    description: day.description,
+    type: day.type,
+    skillName: day.skillName,
+    priority: day.priority,
+    estimatedHours: day.estimatedHours,
+    completed: false,
+    isVideoTask: false,
+    videoWatchTimeSeconds: 0,
+    videoDurationSeconds: 0,
+    resource: {
+      ...day.resource,
+      videoStatus: 'coming_soon',
+      comingSoonReason: 'rebuilding_30day_iit_catalog',
+      comingSoonMessage: `Video lesson for Day ${day.dayNumber}: "${day.title}" is coming soon.`,
+    },
+  }));
+
+  return {
+    generatedFrom: {
+      mode: '30_day_iit_curriculum',
+      durationDays: 30,
+      durationWeeks: 5,
+      generatedAt: new Date().toISOString(),
+      careerSlug,
+    },
+    taskDocuments,
+  };
+};
+
 module.exports = {
   generateRoadmapTasks,
+  generate30DayRoadmapTasks,
   calculateRoadmapProgress,
   syncUserGraduation,
   getWeekMetadataForCareer,

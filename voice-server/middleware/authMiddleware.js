@@ -126,7 +126,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 async function checkUpstashRevocation(tokenKey, decoded) {
   const restUrl = process.env.UPSTASH_REDIS_REST_URL;
   const restToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!restUrl || !restToken) return false;
+  if (!restUrl || !restToken) return { status: 'unavailable', revoked: false };
 
   const fetchKey = async (rawKey) => {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -136,34 +136,36 @@ async function checkUpstashRevocation(tokenKey, decoded) {
         headers: { Authorization: `Bearer ${restToken}` },
         signal: ctrl ? ctrl.signal : undefined,
       });
-      if (!resp.ok) return null;
+      if (!resp.ok) return { ok: false, value: null };
       const data = await resp.json();
-      return data && data.result ? data.result : null;
+      return { ok: true, value: data && data.result ? data.result : null };
     } catch (_) {
-      return null;
+      return { ok: false, value: null };
     } finally {
       if (timer) clearTimeout(timer);
     }
   };
 
   // 1. Single-token logout revocation (exact key prefix written by cacheManager.set)
-  const tokHit = await fetchKey(`disheera:jwt:revoked:${tokenKey.slice(0, 32)}`);
-  if (tokHit) return true;
+  const tokRes = await fetchKey(`disheera:jwt:revoked:${tokenKey.slice(0, 32)}`);
+  if (!tokRes.ok) return { status: 'unavailable', revoked: false };
+  if (tokRes.value) return { status: 'revoked', revoked: true };
 
-  // 2. Per-user password-reset revocation (revokeAllUserTokens)
+  // 2. Per-user password-reset / suspension revocation (revokeAllUserTokens)
   const uid = decoded && (decoded.id || decoded._id);
   if (uid && decoded.iat) {
-    const userRaw = await fetchKey(`disheera:jwt:user_revoked_before:${String(uid)}`);
-    if (userRaw) {
+    const userRes = await fetchKey(`disheera:jwt:user_revoked_before:${String(uid)}`);
+    if (!userRes.ok) return { status: 'unavailable', revoked: false };
+    if (userRes.value) {
       try {
-        const parsed = typeof userRaw === 'string' ? JSON.parse(userRaw) : userRaw;
+        const parsed = typeof userRes.value === 'string' ? JSON.parse(userRes.value) : userRes.value;
         if (parsed && typeof parsed.tsSec === 'number' && decoded.iat <= parsed.tsSec) {
-          return true;
+          return { status: 'revoked', revoked: true };
         }
       } catch (_) {}
     }
   }
-  return false;
+  return { status: 'ok', revoked: false };
 }
 
 async function protect(req, res, next) {
@@ -187,15 +189,18 @@ async function protect(req, res, next) {
     const tokenKey = hashToken(token);
     const decodedUnverified = jwt.decode(token);
 
-    // Check shared Upstash Redis revocation blocklist BEFORE trusting local memory cache
-    if (await checkUpstashRevocation(tokenKey, decodedUnverified)) {
+    // Check shared Upstash Redis revocation blocklist BEFORE trusting local memory cache.
+    // If Redis is unavailable/timed out, bypass local cache & force authoritative Main API DB check (isSuspended/revoked).
+    const revCheck = await checkUpstashRevocation(tokenKey, decodedUnverified);
+    if (revCheck.revoked) {
+      VERIFIED_TOKEN_CACHE.delete(tokenKey);
       return res.status(401).json({
         success: false,
         message: 'Session has been revoked. Please log in again.',
       });
     }
 
-    const cached = getCachedUser(tokenKey);
+    const cached = revCheck.status === 'ok' ? getCachedUser(tokenKey) : null;
     if (cached) {
       req.user = cached;
       req.authToken = token;
