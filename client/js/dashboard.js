@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                   ${statusTile}
                   <div style="min-width: 0;">
                     <div class="fw-semibold small task-title mb-0" style="color: var(--ink);">
-                      Week ${task.weekNumber}: ${escapeHtml(task.title)}
+                      Day ${task.dayNumber || task.order || 1}: ${escapeHtml(task.title)}
                     </div>
                     <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
                       <span class="text-uppercase font-monospace fw-bold text-primary" style="font-size: 0.72rem; letter-spacing: 0.04em;">

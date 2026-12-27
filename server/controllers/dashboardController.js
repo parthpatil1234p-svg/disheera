@@ -161,7 +161,11 @@ const getDashboard = async (req, res, next) => {
       activeRoadmap = allActiveRoadmaps.find(r => String(r.id || r._id) === roadmapQueryId);
     }
     if (!activeRoadmap && allActiveRoadmaps.length > 0) {
-      activeRoadmap = allActiveRoadmaps[0];
+      const nonItcl = allActiveRoadmaps.find((r) => {
+        const s = String(r.careerSnapshot?.slug || r.career?.slug || '').toLowerCase();
+        return s && !s.startsWith('itcl');
+      });
+      activeRoadmap = nonItcl || allActiveRoadmaps[0];
     }
 
     const hasEducation =
@@ -293,7 +297,7 @@ const getDashboard = async (req, res, next) => {
 
       if (upcomingTasks.length > 0) {
         const nextTask = upcomingTasks[0];
-        nextRecommendedAction = `Next: ${nextTask.title} (Week ${nextTask.weekNumber})`;
+        nextRecommendedAction = `Next: ${nextTask.title} (Day ${nextTask.dayNumber || nextTask.order || 1})`;
       } else if (activeRoadmap.progressPercentage === 100) {
         nextRecommendedAction =
           'Congratulations! You completed your roadmap. Explore a new career path.';

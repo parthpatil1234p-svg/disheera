@@ -80,11 +80,16 @@
       if (counterEl) counterEl.textContent = `${done} / ${total} days completed`;
     }
 
-    // Always ensure the legacy week accordion stays hidden
+    // Always ensure legacy week accordion & week route map stay hidden
     const legacyWeeks = document.getElementById('weeksContainer');
     if (legacyWeeks) {
       legacyWeeks.classList.add('d-none');
       legacyWeeks.style.display = 'none';
+    }
+    const legacyRouteMap = document.getElementById('studentRouteMapCard');
+    if (legacyRouteMap) {
+      legacyRouteMap.classList.add('d-none');
+      legacyRouteMap.style.display = 'none';
     }
   }
 
@@ -336,12 +341,17 @@
     } catch (_) {}
   }
 
-  // Keep legacy week container hidden even if roadmap.js re-renders it after async load
+  // Keep legacy week container & week route map hidden even if roadmap.js re-renders them after async load
   const observer = new MutationObserver(() => {
     const legacyWeeks = document.getElementById('weeksContainer');
     if (legacyWeeks && !legacyWeeks.classList.contains('d-none')) {
       legacyWeeks.classList.add('d-none');
       legacyWeeks.style.display = 'none';
+    }
+    const legacyRouteMap = document.getElementById('studentRouteMapCard');
+    if (legacyRouteMap && !legacyRouteMap.classList.contains('d-none')) {
+      legacyRouteMap.classList.add('d-none');
+      legacyRouteMap.style.display = 'none';
     }
     if (state.days.length > 0) {
       const dur = document.getElementById('roadmapDurationBadge');

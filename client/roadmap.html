@@ -566,7 +566,7 @@
             <div class="col-lg-8">
 
               <!-- Student-Explainable Interactive Route Map -->
-              <div class="student-route-card card p-4 mb-4 border border-whisper shadow-sm rounded-xl bg-surface-pure" id="studentRouteMapCard">
+              <div class="student-route-card card p-4 mb-4 border border-whisper shadow-sm rounded-xl bg-surface-pure d-none" id="studentRouteMapCard" style="display:none !important;">
                 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 gap-2">
                   <div>
                     <div class="d-flex align-items-center gap-2 mb-1">
@@ -621,11 +621,11 @@
               <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                 <div>
                   <h2 class="h4 text-on-background fw-bold mb-1">
-                    <i class="bi bi-calendar3-week text-primary me-2"></i>
-                    Weekly Learning Schedule
+                    <i class="bi bi-calendar3 text-primary me-2"></i>
+                    30-Day Learning Schedule
                   </h2>
                   <p class="text-slate-caption small mb-0">
-                    Check off tasks as you finish them to advance your progress and update your Interactive Route Map.
+                    Check off each day as you finish to advance your 30-day progress and unlock your course certificate.
                   </p>
                 </div>
                 <div class="d-flex align-items-center flex-wrap gap-2">
@@ -648,9 +648,8 @@
                 </div>
               </div>
 
-              <!-- Weekly Timeline Container with Vertical Connecting Spine -->
+              <!-- 30-Day Interactive Learning Workspace -->
               <div class="relative">
-                <div aria-hidden="true" class="absolute left-6 top-8 bottom-12 w-0.5 bg-border-whisper hidden sm:block pointer-events-none"></div>
                 <div id="thirtyDayStageBanner"></div>
       <div class="roadmap-timeline d-none" id="weeksContainer" style="display:none !important;">
                   <!-- Populated dynamically via roadmap.js -->
@@ -1509,6 +1508,6 @@
     <script src="js/roadmap.js?v=20261225b"></script>
     <script src="js/chat.js?v=20261221"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
-    <script src="js/roadmap-30day.js?v=20261231"></script>
+    <script src="js/roadmap-30day.js?v=20261232"></script>
 </body>
 </html>

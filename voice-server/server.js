@@ -70,6 +70,8 @@ app.use('/uploads/calls', express.static(path.join(__dirname, 'uploads/calls')))
 
 // Health Check Root
 app.get('/health', (req, res) => {
+  const ua = String(req.headers['user-agent'] || 'unknown').slice(0, 60);
+  console.log(`[HEALTH] ${new Date().toISOString()} GET /health 200 | ua="${ua}"`);
   res.status(200).json({ status: 'ok', service: 'disheera-voice-service', uptime: process.uptime() });
 });
 
