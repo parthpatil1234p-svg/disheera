@@ -124,7 +124,7 @@ exports.getCertificate = async (req, res, next) => {
         verifiedSkills: (user.skills && user.skills.length > 0)
           ? user.skills.map(s => s.displayName || s.name)
           : ['JavaScript', 'HTML5', 'CSS3', 'Git & GitHub', 'REST APIs'],
-        validationUrl: `${req.protocol}://${req.get('host')}/verify-cert.html?id=${certId}`
+        validationUrl: `${req.protocol}://${req.get('host')}/verify?id=${certId}`
       }
     });
   } catch (error) {

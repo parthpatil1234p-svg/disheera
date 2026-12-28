@@ -95,14 +95,33 @@
                   <div style="font-size:1rem;font-weight:800;color:#0F172A;">${escapeHtml(c.careerTitle || c.careerSlug)}</div>
                   <div style="font-size:0.78rem;color:#475569;margin-top:0.2rem;">ID: <strong style="color:#0F172A;">${escapeHtml(c.certificateId)}</strong> · Grade: <strong>${escapeHtml(c.grade || 'Verified')}</strong> (${Math.round(Number(c.score || 0))}%)</div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:#475569;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:#475569;gap:0.5rem;">
                   <span>Issued ${escapeHtml(issuedStr)}</span>
-                  <a href="verify-cert.html?id=${encodeURIComponent(c.certificateId || '')}" target="_blank" rel="noopener noreferrer" style="color:#2563EB;font-weight:600;text-decoration:none;">Verify Online →</a>
+                  <div style="display:flex;align-items:center;gap:0.65rem;">
+                    <button type="button" class="btn-print-course-cert" data-cert-idx="${certs.indexOf(c)}" style="border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;border-radius:6px;padding:0.18rem 0.55rem;font-size:0.72rem;font-weight:600;cursor:pointer;">Print PDF</button>
+                    <a href="verify?id=${encodeURIComponent(c.certificateId || '')}" target="_blank" rel="noopener noreferrer" style="color:#2563EB;font-weight:600;text-decoration:none;">Verify Online →</a>
+                  </div>
                 </div>
               </div>
             </div>
           `;
         }).join('');
+        certsGrid.querySelectorAll('.btn-print-course-cert').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = certs[Number(btn.getAttribute('data-cert-idx'))];
+            if (c && window.DisheeraCert && typeof window.DisheeraCert.printCertificate === 'function') {
+              window.DisheeraCert.printCertificate({
+                certificateId: c.certificateId,
+                studentName: p.name || 'Disheera Learner',
+                courseTitle: c.careerTitle || c.careerSlug,
+                careerSlug: c.careerSlug,
+                grade: c.grade || 'Verified',
+                score: c.score || 0,
+                issuedAt: c.issuedAt,
+              });
+            }
+          });
+        });
       } else {
         certsSection.classList.add('d-none');
       }
