@@ -31,6 +31,12 @@ const {
   sendLinkPhoneOtp,
   verifyLinkPhoneOtp,
 } = require('../controllers/userController');
+const {
+  exportMyPersonalData,
+  getMyConsent,
+  updateMyConsent,
+  eraseMyAccount,
+} = require('../controllers/dpdpController');
 const { protect }                        = require('../middleware/authMiddleware');
 const { validateProfileUpdate }          = require('../middleware/validateRequest');
 
@@ -74,5 +80,11 @@ router.get('/resume/download', downloadResume);
 
 // GET /api/users/resume/preview (Returns preview image URL & metadata)
 router.get('/resume/preview', getResumePreview);
+
+// ── Indian DPDP Act 2023 — Data Principal Rights Endpoints ─────
+router.get('/me/data-export', exportMyPersonalData);
+router.get('/me/consent', getMyConsent);
+router.patch('/me/consent', updateMyConsent);
+router.delete('/me/account', eraseMyAccount);
 
 module.exports = router;
