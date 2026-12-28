@@ -47,17 +47,27 @@ jobs:
       - name: Run Unified CI Integrity & Curriculum Gate
         run: |
           npm run test:ci
+          npm run test:30day
+          npm run test:certs
+          node --check server/controllers/dpdpController.js
+          node --check client/js/dpdp-consent.js
 
       - name: Verify Client Pages & Production Assets
         run: |
           test -f client/index.html
           test -f client/css/index-tailwind.css
+          test -f client/css/pages/legal.css
+          test -f client/js/dpdp-consent.js
           test -f client/login.html
           test -f client/register.html
           test -f client/assessment.html
           test -f client/recommendations.html
           test -f client/dashboard.html
           test -f client/roadmap.html
+          test -f client/verify.html
+          test -f client/privacy.html
+          test -f client/terms.html
+          test -f client/security.html
           test -f client/robots.txt
           test -f client/sitemap.xml
           test -f client/site.webmanifest
