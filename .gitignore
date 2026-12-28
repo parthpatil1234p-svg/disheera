@@ -116,6 +116,8 @@ tmp/
 *.gltf.cache
 *.bin.cache
 /graft/
+server/backups/*.json
+**/founder-signature.*
 
 # ------------------------------------------------------------------------------
 # 10. AI Assistant Memory & Local Ephemeral Data
