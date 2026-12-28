@@ -140,7 +140,7 @@ async function main() {
         maxResults: 3,
       });
 
-      if (youtubeService.isYoutubeQuotaExhausted && youtubeService.isYoutubeQuotaExhausted()) {
+      if (youtubeService.isYoutubeQuotaExhausted && (await youtubeService.isYoutubeQuotaExhausted())) {
         stopReason = 'quota_exhausted';
         console.warn('⚠️ YouTube daily quota exhausted — stopping cleanly.');
         break;

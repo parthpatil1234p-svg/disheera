@@ -1,36 +1,36 @@
 # 30-Day Roadmap Video Sync Report
-- **Generated:** 2026-12-27T18:18:58.851Z
+- **Generated:** 2026-12-28T16:50:44.608Z
 - **Stop Reason:** `quota_exhausted`
-- **Progress:** **0 / 1560 (0%)**
-- **Newly Fetched (this run):** 0
-- **Failed (this run):** 0
-- **Remaining:** **1560** (Est. ~7 days at ~235 calls/day)
+- **Progress:** **936 / 1560 (60%)**
+- **Newly Fetched (this run):** 709
+- **Failed (this run):** 36
+- **Remaining:** **624** (Est. ~3 days at ~235 calls/day)
 
 | Course | English (en) | Hindi (hi) | Remaining | Status |
 |---|---:|---:|---:|---|
-| Front-End Developer | 0/30 | 0/30 | 60 | coming_soon |
-| Full-Stack Developer | 0/30 | 0/30 | 60 | coming_soon |
-| Backend Engineer | 0/30 | 0/30 | 60 | coming_soon |
-| Mobile App Developer | 0/30 | 0/30 | 60 | coming_soon |
-| QA Automation Engineer | 0/30 | 0/30 | 60 | coming_soon |
-| Data Analyst | 0/30 | 0/30 | 60 | coming_soon |
-| Data Scientist | 0/30 | 0/30 | 60 | coming_soon |
-| AI / Machine Learning Engineer | 0/30 | 0/30 | 60 | coming_soon |
-| DevOps & Cloud Engineer | 0/30 | 0/30 | 60 | coming_soon |
-| Cybersecurity Analyst | 0/30 | 0/30 | 60 | coming_soon |
-| Cloud Security & DevSecOps Engineer | 0/30 | 0/30 | 60 | coming_soon |
-| Game Developer | 0/30 | 0/30 | 60 | coming_soon |
-| Blockchain & Web3 Developer | 0/30 | 0/30 | 60 | coming_soon |
-| Technical Product Manager | 0/30 | 0/30 | 60 | coming_soon |
-| Financial Analyst & Modeler | 0/30 | 0/30 | 60 | coming_soon |
-| Business Operations Manager | 0/30 | 0/30 | 60 | coming_soon |
-| Management Consultant | 0/30 | 0/30 | 60 | coming_soon |
-| UI/UX Designer | 0/30 | 0/30 | 60 | coming_soon |
-| Brand & Visual Identity Designer | 0/30 | 0/30 | 60 | coming_soon |
-| Motion Graphics & 3D Designer | 0/30 | 0/30 | 60 | coming_soon |
-| Performance Marketer & Media Buyer | 0/30 | 0/30 | 60 | coming_soon |
-| SEO & Organic Growth Strategist | 0/30 | 0/30 | 60 | coming_soon |
-| Social Media & Content Growth Manager | 0/30 | 0/30 | 60 | coming_soon |
-| B2B Technical & Creative Copywriter | 0/30 | 0/30 | 60 | coming_soon |
-| Prompt Engineer | 0/30 | 0/30 | 60 | coming_soon |
-| Generative AI Engineer | 0/30 | 0/30 | 60 | coming_soon |
+| Front-End Developer | 26/30 | 29/30 | 5 | in_progress |
+| Full-Stack Developer | 30/30 | 30/30 | 0 | complete |
+| Backend Engineer | 28/30 | 30/30 | 2 | in_progress |
+| Mobile App Developer | 28/30 | 30/30 | 2 | in_progress |
+| QA Automation Engineer | 29/30 | 30/30 | 1 | in_progress |
+| Data Analyst | 26/30 | 10/30 | 24 | in_progress |
+| Data Scientist | 27/30 | 0/30 | 33 | in_progress |
+| AI / Machine Learning Engineer | 27/30 | 0/30 | 33 | in_progress |
+| DevOps & Cloud Engineer | 29/30 | 0/30 | 31 | in_progress |
+| Cybersecurity Analyst | 29/30 | 0/30 | 31 | in_progress |
+| Cloud Security & DevSecOps Engineer | 29/30 | 0/30 | 31 | in_progress |
+| Game Developer | 30/30 | 0/30 | 30 | in_progress |
+| Blockchain & Web3 Developer | 30/30 | 0/30 | 30 | in_progress |
+| Technical Product Manager | 30/30 | 0/30 | 30 | in_progress |
+| Financial Analyst & Modeler | 30/30 | 0/30 | 30 | in_progress |
+| Business Operations Manager | 29/30 | 0/30 | 31 | in_progress |
+| Management Consultant | 30/30 | 0/30 | 30 | in_progress |
+| UI/UX Designer | 23/30 | 30/30 | 7 | in_progress |
+| Brand & Visual Identity Designer | 30/30 | 0/30 | 30 | in_progress |
+| Motion Graphics & 3D Designer | 29/30 | 0/30 | 31 | in_progress |
+| Performance Marketer & Media Buyer | 30/30 | 0/30 | 30 | in_progress |
+| SEO & Organic Growth Strategist | 30/30 | 0/30 | 30 | in_progress |
+| Social Media & Content Growth Manager | 30/30 | 0/30 | 30 | in_progress |
+| B2B Technical & Creative Copywriter | 28/30 | 0/30 | 32 | in_progress |
+| Prompt Engineer | 30/30 | 0/30 | 30 | in_progress |
+| Generative AI Engineer | 30/30 | 0/30 | 30 | in_progress |
