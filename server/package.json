@@ -75,7 +75,9 @@
   },
   "overrides": {
     "chokidar": "^4.0.3",
-    "deepmerge-ts": "^8.0.2"
+    "deepmerge-ts": "^8.0.2",
+    "tar": "^8.2.3",
+    "minimatch": "^11.0.28"
   },
   "engines": {
     "node": ">=18.0.0"
