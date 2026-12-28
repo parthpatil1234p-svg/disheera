@@ -31,12 +31,26 @@ const VALID_ROLES = ['MODERATOR', 'ADMIN', 'SUPER_ADMIN'];
  */
 function generateTemporaryPassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';
-  const randomBytes = crypto.randomBytes(16);
   let pass = 'Dis#';
   for (let i = 0; i < 12; i++) {
-    pass += chars[randomBytes[i] % chars.length];
+    pass += chars[crypto.randomInt(0, chars.length)];
   }
   return pass;
+}
+
+/**
+ * Linear-time email validation (avoids polynomial ReDoS).
+ */
+function isValidEmail(raw) {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (trimmed.length < 3 || trimmed.length > 254) return false;
+  if (/\s/.test(trimmed)) return false;
+  const atIdx = trimmed.indexOf('@');
+  if (atIdx <= 0 || atIdx !== trimmed.lastIndexOf('@')) return false;
+  const domain = trimmed.slice(atIdx + 1);
+  const dotIdx = domain.indexOf('.');
+  return dotIdx > 0 && dotIdx < domain.length - 1;
 }
 
 /**
@@ -104,7 +118,7 @@ async function createAdmin(req, res) {
       });
     }
 
-    if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!isValidEmail(email)) {
       return res.status(400).json({
         success: false,
         code: 'INVALID_EMAIL',
