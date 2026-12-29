@@ -1499,8 +1499,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     btnConfirmGenerate.addEventListener('click', async () => {
       if (!selectedCareerSlug) return;
 
-      const selectedDurationRadio = document.querySelector('input[name="durationWeeks"]:checked');
-      const durationWeeks = selectedDurationRadio ? parseInt(selectedDurationRadio.value, 10) : 8;
+      const durationDays = 30;
+      const durationWeeks = 4;
 
       const btnText = btnConfirmGenerate.querySelector('.btn-text');
       const spinner = btnConfirmGenerate.querySelector('.spinner-border');
@@ -1508,12 +1508,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       try {
         btnConfirmGenerate.disabled = true;
         btnConfirmGenerate.setAttribute('data-generating', 'true');
-        if (btnText) btnText.textContent = 'Generating Roadmap...';
+        if (btnText) btnText.textContent = 'Generating 30-Day Roadmap...';
         if (spinner) spinner.classList.remove('d-none');
 
         const res = await window.API.post(
           '/roadmaps/generate',
-          { careerSlug: selectedCareerSlug, durationWeeks },
+          { careerSlug: selectedCareerSlug, durationDays, durationWeeks },
           { auth: true }
         );
 

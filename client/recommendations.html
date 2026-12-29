@@ -546,63 +546,58 @@
       </div>
     </div>
 
-    <!-- Modal for Step 4 Roadmap Generation Duration Selection -->
+    <!-- Modal for Step 4 Roadmap Generation (30-Day Program) -->
     <div class="modal fade" id="roadmapDurationModal" tabindex="-1" aria-labelledby="roadmapModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title h5 d-flex align-items-center gap-2" id="roadmapModalLabel">
-              <i class="bi bi-signpost-split text-teal"></i> Select Learning Duration
+        <div class="modal-content" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 20px 45px -12px rgba(15,23,42,0.12);">
+          <div class="modal-header" style="background:#FFFFFF;border-bottom:1px solid #E2E8F0;">
+            <h2 class="modal-title h5 d-flex align-items-center gap-2 mb-0" id="roadmapModalLabel" style="color:#0F172A;font-weight:700;">
+              <i class="bi bi-calendar-check" style="color:#2563EB;"></i> Start 30-Day Roadmap
             </h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body py-4">
             <div class="text-center mb-4">
-              <span class="atlas-badge mb-2">TARGET CAREER</span>
-              <h3 class="h4 text-ink fw-bold mb-1" id="modalCareerTitle">Front-End Developer</h3>
-              <p class="text-muted small mb-0">Choose a weekly learning intensity that fits your college schedule.</p>
+              <span class="atlas-badge mb-2" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">TARGET CAREER</span>
+              <h3 class="h4 fw-bold mb-1" id="modalCareerTitle" style="color:#0F172A;">Front-End Developer</h3>
+              <p class="small mb-0" style="color:#475569;">Structured basic-to-advanced daily curriculum across 4 progressive stages (30 days total).</p>
             </div>
 
-            <div class="duration-options d-flex flex-column gap-3 mb-4" id="durationWeeks">
-              <!-- 4 Weeks -->
-              <label class="duration-option d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="durationWeeks" value="4" class="form-check-input mt-0" />
-                  <div>
-                    <div class="fw-bold text-ink">Build a 4-week route</div>
-                    <div class="text-muted small">Intensive fast-track (~12&ndash;14 hrs/week)</div>
-                  </div>
-                </div>
-                <span class="atlas-badge">Fast-track</span>
-              </label>
+            <input type="hidden" name="durationDays" id="durationDaysInput" value="30" />
 
-              <!-- 8 Weeks (Default) -->
-              <label class="duration-option active-option d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="durationWeeks" value="8" checked class="form-check-input mt-0" />
-                  <div>
-                    <div class="fw-bold text-ink">Build an 8-week route</div>
-                    <div class="text-muted small">Balanced steady pace (~6&ndash;8 hrs/week) with projects</div>
-                  </div>
+            <div class="d-flex flex-column gap-2 mb-4" id="durationStages" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px;">
+              <div class="d-flex align-items-center justify-content-between py-1" style="border-bottom:1px solid #E2E8F0;">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-bold small" style="color:#2563EB;min-width:74px;">Days 1&ndash;7</span>
+                  <span class="small fw-semibold" style="color:#0F172A;">Foundation</span>
                 </div>
-                <span class="atlas-badge text-teal border-teal">Recommended</span>
-              </label>
-
-              <!-- 12 Weeks -->
-              <label class="duration-option d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center gap-3">
-                  <input type="radio" name="durationWeeks" value="12" class="form-check-input mt-0" />
-                  <div>
-                    <div class="fw-bold text-ink">Build a 12-week route</div>
-                    <div class="text-muted small">In-depth track (~4&ndash;6 hrs/week)</div>
-                  </div>
+                <span class="small" style="color:#475569;">Core concepts &amp; setup</span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between py-1" style="border-bottom:1px solid #E2E8F0;">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-bold small" style="color:#2563EB;min-width:74px;">Days 8&ndash;16</span>
+                  <span class="small fw-semibold" style="color:#0F172A;">Core Systems</span>
                 </div>
-                <span class="atlas-badge">In-Depth</span>
-              </label>
+                <span class="small" style="color:#475569;">Practical architecture</span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between py-1" style="border-bottom:1px solid #E2E8F0;">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-bold small" style="color:#2563EB;min-width:74px;">Days 17&ndash;24</span>
+                  <span class="small fw-semibold" style="color:#0F172A;">Scale &amp; Mastery</span>
+                </div>
+                <span class="small" style="color:#475569;">Production patterns</span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between py-1">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-bold small" style="color:#2563EB;min-width:74px;">Days 25&ndash;30</span>
+                  <span class="small fw-semibold" style="color:#0F172A;">Capstone &amp; Viva</span>
+                </div>
+                <span class="small" style="color:#475569;">Project &amp; verified certificate</span>
+              </div>
             </div>
 
-            <div class="p-3 rounded-2 glass-card border border-line text-secondary small">
-              <i class="bi bi-info-circle me-1 text-teal"></i> Your roadmap prioritizes missing and developing skills first, populating weekly modules with official guides, tasks, and project deliverables.
+            <div class="p-3 rounded-2 small" style="background:#EFF6FF;border:1px solid #BFDBFE;color:#334155;">
+              <i class="bi bi-info-circle me-1" style="color:#2563EB;"></i> Your 30-day roadmap unlocks daily structured lessons, curated video tutorials, hands-on tasks, and a course-specific verified certificate on completion.
             </div>
           </div>
           <div class="modal-footer">
@@ -1045,7 +1040,7 @@
     <script src="js/i18n.js"></script>
     <script src="js/anti-cheat-lock.js?v=20261221"></script>
     <script src="js/itcl.js?v=20261225b"></script>
-    <script src="js/recommendations.js?v=2.5.3"></script>
+    <script src="js/recommendations.js?v=2.5.4"></script>
     <script src="js/recommendations-all-courses.js?v=20261225c"></script>
     <script src="js/chat.js?v=20261221"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
