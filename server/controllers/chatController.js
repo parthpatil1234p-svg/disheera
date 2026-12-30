@@ -12,6 +12,7 @@
 
 const User = require('../models/User');
 const Roadmap = require('../models/Roadmap');
+const { sanitizeChatHistory, sanitizeModelOutput } = require('../data/disheeraPolicyKnowledge');
 const { getGroqMentorReply } = require('../services/groqService');
 const { getChatMentorReply } = require('../services/geminiService');
 
@@ -68,10 +69,12 @@ const handleChatMessage = async (req, res, next) => {
     let engineUsed = 'Groq Cloud';
     let lastErrorReason = null;
 
+    const safeHistory = sanitizeChatHistory(history, 6, 1200);
+
     // 1. Try Groq first for ultra-fast response (<100ms)
     if (process.env.GROQ_API_KEY) {
       try {
-        reply = await getGroqMentorReply(message.trim(), history || [], userContext);
+        reply = await getGroqMentorReply(message.trim(), safeHistory, userContext);
       } catch (groqErr) {
         lastErrorReason = groqErr.message;
         console.warn('Groq failed, falling back to Google Gemini:', groqErr.message);
@@ -81,7 +84,7 @@ const handleChatMessage = async (req, res, next) => {
     // 2. Fallback to Gemini if Groq failed or not configured
     if (!reply && process.env.GEMINI_API_KEY) {
       try {
-        reply = await getChatMentorReply(message.trim(), history || [], userContext);
+        reply = await getChatMentorReply(message.trim(), safeHistory, userContext);
         engineUsed = 'Google Gemini';
       } catch (geminiErr) {
         lastErrorReason = geminiErr.message;
@@ -100,7 +103,7 @@ Hello ${name}${degreeStr}! 👋 As your **Disheera Mentor**, here is your person
 
 ### 📌 Action Plan (Next Steps)
 1. **Focus on Hands-on Building**: Build real-world projects and deploy them live (e.g., on Vercel or Render) with a clear GitHub README.
-2. **Weekly Milestone Consistency**: Follow the structured weekly curriculum in your [My Roadmap](roadmap.html) to eliminate core skill gaps step-by-step.
+2. **Daily 30-Day Consistency**: Follow the structured 30-day curriculum in your [My Roadmap](roadmap.html) to eliminate core skill gaps step-by-step.
 3. **Verify Your Foundation**: Complete practical quizzes and coding challenges in [Skill Assessment](assessment.html) to earn verified digital badges.
 
 > 💡 **Pro-Tip:** Tech recruiters scan for deployed live links and clean code commits much more than passive video certificates.
@@ -111,13 +114,13 @@ Hello ${name}${degreeStr}! 👋 As your **Disheera Mentor**, here is your person
 - **Industry Standards**: Git, Docker, RESTful APIs, SQL (PostgreSQL)
 
 ### 🚀 Portal Quick Action
-Keep your learning momentum going! Open your **[Roadmap](roadmap.html)** to check off this week's tasks, or review hiring requirements on **[Job Market](jobs.html)**.`;
+Keep your learning momentum going! Open your **[Roadmap](roadmap.html)** to check off today's task, review hiring requirements on **[Job Market](jobs.html)**, or visit **[Privacy Policy](privacy.html)** / **[Support](support.html)** for account help.`;
       engineUsed = 'Disheera Knowledge Engine';
     }
 
     return res.status(200).json({
       success: true,
-      reply,
+      reply: sanitizeModelOutput(reply),
       engine: engineUsed,
     });
   } catch (error) {

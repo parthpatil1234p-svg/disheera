@@ -156,14 +156,18 @@
       return `<div class="cp-step-row"><span class="cp-step-badge">${num}</span><div class="cp-step-content"><strong>${stepTitle}:</strong> ${stepBody}</div></div>`;
     });
 
-    // 6. Portal Internal Action Buttons ([Roadmap](roadmap.html), etc.)
-    processed = processed.replace(/\[([^\]]+)\]\((roadmap\.html|assessment\.html|resume-builder\.html|jobs\.html|recommendations\.html|quiz\.html)\)/g, (m, label, url) => {
+    // 6. Portal Internal Action Buttons ([Roadmap](roadmap.html), [Privacy Policy](privacy.html), etc.)
+    processed = processed.replace(/\[([^\]]+)\]\((roadmap\.html|assessment\.html|resume-builder\.html|jobs\.html|recommendations\.html|quiz\.html|privacy\.html|terms\.html|security\.html|support\.html|verify\.html)\)/g, (m, label, url) => {
       let icon = 'bi-arrow-up-right-circle-fill';
       if (url.includes('roadmap')) icon = 'bi-map-fill';
       else if (url.includes('assessment')) icon = 'bi-patch-check-fill';
       else if (url.includes('resume')) icon = 'bi-file-earmark-person-fill';
       else if (url.includes('jobs')) icon = 'bi-briefcase-fill';
       else if (url.includes('recommendations')) icon = 'bi-compass-fill';
+      else if (url.includes('privacy') || url.includes('security')) icon = 'bi-shield-check';
+      else if (url.includes('terms')) icon = 'bi-file-text-fill';
+      else if (url.includes('support')) icon = 'bi-headset';
+      else if (url.includes('verify')) icon = 'bi-patch-check-fill';
       return `<a href="${url}" class="cp-portal-action-pill"><i class="bi ${icon}"></i> <span>${label}</span> <i class="bi bi-chevron-right small"></i></a>`;
     });
 

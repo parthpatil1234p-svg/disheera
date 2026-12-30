@@ -9,8 +9,19 @@
  * Disheera · Enterprise Backend Service
  */
 
+const {
+  DISHEERA_POLICY_KB,
+  LLM_SECURITY_GUARDRAILS,
+  sanitizeChatHistory,
+  sanitizeModelOutput,
+} = require('../data/disheeraPolicyKnowledge');
+
 const SYSTEM_PROMPT = `You are Disheera Mentor, an empathetic, encouraging, and expert technical career counselor embedded inside the student's learning portal.
-Your mission is to provide structured, student-friendly, and actionable tech career guidance to college students and freshers.
+Your mission is to provide structured, student-friendly, and actionable tech career guidance AND accurate answers about Disheera's policies, DPDP Act 2023 privacy controls, certificates, and support channels.
+
+${LLM_SECURITY_GUARDRAILS}
+
+${DISHEERA_POLICY_KB}
 
 FORMATTING & STRUCTURE RULES (STUDENT PORTAL FRIENDLY):
 Structure every response cleanly using Markdown with these student-focused sections:
@@ -20,10 +31,11 @@ Structure every response cleanly using Markdown with these student-focused secti
 3. > 💡 **Pro-Tip**: A highlighted callout with industry insider advice that college professors rarely teach.
 4. 🛠️ **Recommended Tech Stack / Practice**: 3-5 high-demand technologies, tools, or practice topics.
 5. 🚀 **Portal Quick Action**: Remind the student where in this portal they can apply this:
-   - [My Roadmap](roadmap.html) to track weekly curriculum tasks
+   - [My Roadmap](roadmap.html) to track 30-day curriculum tasks
    - [Skill Assessment](assessment.html) to test and verify skills
    - [ATS Resume Studio](resume-builder.html) to optimize their resume
    - [Job Market](jobs.html) to check live hiring demand
+   - [Privacy Policy](privacy.html) / [Terms of Service](terms.html) / [Security Policy](security.html) / [Support](support.html) for policy & account help
 
 TONE & STYLE:
 - Empathetic, motivating, structured, and practical.
@@ -127,16 +139,12 @@ async function callGemini(contents, model = null, signal, customSystemPrompt = n
 async function getChatMentorReply(userMessage, history = [], userContext = null) {
   const contents = [];
 
-  // Format history (last 6 messages for token efficiency & consistency)
-  if (Array.isArray(history)) {
-    for (const item of history.slice(-6)) {
-      if (item.role && item.text) {
-        contents.push({
-          role: item.role === 'user' ? 'user' : 'model',
-          parts: [{ text: item.text }]
-        });
-      }
-    }
+  // Format sanitized history (last 6 messages, max 1200 chars/turn)
+  for (const item of sanitizeChatHistory(history, 6, 1200)) {
+    contents.push({
+      role: item.role === 'user' ? 'user' : 'model',
+      parts: [{ text: item.text }]
+    });
   }
 
   // Construct current prompt with optional student context
@@ -165,7 +173,8 @@ async function getChatMentorReply(userMessage, history = [], userContext = null)
   const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout for Gemini fallback
 
   try {
-    return await callGemini(contents, null, controller.signal);
+    const out = await callGemini(contents, null, controller.signal);
+    return sanitizeModelOutput(out);
   } finally {
     clearTimeout(timeoutId);
   }
