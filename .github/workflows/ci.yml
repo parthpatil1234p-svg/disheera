@@ -49,6 +49,7 @@ jobs:
           npm run test:ci
           npm run test:30day
           npm run test:certs
+          node tests/ai_policy_and_ui_regressions_test.js
           node --check server/controllers/dpdpController.js
           node --check client/js/dpdp-consent.js
 
