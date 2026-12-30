@@ -315,6 +315,16 @@ body.recruiter-portal-page > main.container {
   color: #FFFFFF !important;
 }
 
+.cp-btn-primary:disabled,
+.btn.cp-btn-primary:disabled {
+  background: #E2E8F0 !important;
+  border-color: #CBD5E1 !important;
+  color: #334155 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
 .cp-btn-outline,
 .btn.cp-btn-outline {
   background: #FFFFFF;

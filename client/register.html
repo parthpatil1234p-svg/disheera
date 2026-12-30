@@ -601,15 +601,12 @@
         <div id="registerStep2" class="d-none">
           <div class="text-center mb-4">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-soft text-primary font-mono text-xs font-semibold border border-blue-100 mb-2" id="verificationBadge">
-              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> IDENTITY VERIFICATION
+              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> ACCOUNT VERIFICATION
             </div>
             <h3 class="font-headline-md text-xl font-bold text-on-surface mb-1" id="verificationHeading">Verify Your Account</h3>
             <p class="font-body-sm text-slate-caption text-xs mb-0" id="verificationSubheading">
               Enter the verification code sent to your WhatsApp.
             </p>
-            <div class="alert alert-info py-2 px-3 mt-2 mb-0 text-start text-xs border border-blue-100 bg-blue-soft text-primary rounded-xl">
-              <i class="bi bi-info-circle-fill me-1"></i> WhatsApp code arrives in &lt;2s. If verifying email, please check your <strong>Spam / Promotions</strong> folder.
-            </div>
           </div>
 
           <!-- Dedicated In-Step Feedback Alert Area -->
@@ -617,13 +614,14 @@
 
           <form id="otpForm" novalidate>
             <!-- Card 1: WhatsApp Phone Verification Code (Instant Delivery) -->
-            <div class="card p-3 mb-3 border rounded-xl shadow-xs d-none bg-emerald-soft border-secondary-container" id="whatsappOtpCard">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="font-headline-sm text-xs font-bold text-on-surface d-flex align-items-center gap-1.5">
-                  <i class="bi bi-whatsapp text-secondary fs-5"></i>
-                  <span>WhatsApp Verification Code <span class="badge bg-white text-secondary border border-secondary-container ms-1 font-mono text-[10px]">Instant &lt;2s</span></span>
+            <div class="card p-3 mb-3 rounded-xl shadow-xs d-none" id="whatsappOtpCard" style="background:#ECFDF5;border:1px solid #A7F3D0;">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                <span class="font-headline-sm text-xs font-bold text-on-surface d-inline-flex align-items-center gap-1.5" style="white-space:nowrap;">
+                  <i class="bi bi-whatsapp" style="color:#059669;font-size:1.05rem;"></i>
+                  <span>WhatsApp Code</span>
+                  <span style="background:#FFFFFF;color:#047857;border:1px solid #A7F3D0;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:600;white-space:nowrap;">Instant &lt;2s</span>
                 </span>
-                <span class="font-code-sm text-xs text-slate-caption font-semibold" id="displayTargetPhone">+91 ...</span>
+                <span class="font-code-sm text-xs font-semibold" id="displayTargetPhone" style="color:#334155;">+91 ...</span>
               </div>
               <div class="otp-input-wrapper mb-1" id="whatsappOtpInputs">
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field wa-otp-digit" id="waDigit0" autocomplete="one-time-code" aria-label="WhatsApp Code Digit 1" data-index="0" />
@@ -635,14 +633,14 @@
               </div>
             </div>
 
-            <!-- Card 2: Email Verification Code (Fallback) -->
-            <div class="card p-3 mb-3 border rounded-xl shadow-xs bg-surface-muted border-border-whisper" id="emailOtpCard">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="font-headline-sm text-xs font-bold text-on-surface d-flex align-items-center gap-1.5">
-                  <i class="bi bi-envelope-check text-primary fs-5"></i>
-                  <span id="emailCardTitle">Email Verification Code</span>
+            <!-- Card 2: Email Verification Code -->
+            <div class="card p-3 mb-3 rounded-xl shadow-xs" id="emailOtpCard" style="background:#F8FAFC;border:1px solid #E2E8F0;">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                <span class="font-headline-sm text-xs font-bold text-on-surface d-inline-flex align-items-center gap-1.5" style="white-space:nowrap;">
+                  <i class="bi bi-envelope-check" style="color:#2563EB;font-size:1.05rem;"></i>
+                  <span id="emailCardTitle">Email Code</span>
                 </span>
-                <span class="font-code-sm text-xs text-slate-caption font-semibold" id="displayTargetEmail"></span>
+                <span class="font-code-sm text-xs font-semibold" id="displayTargetEmail" style="color:#334155;"></span>
               </div>
               <div class="otp-input-wrapper mb-1" id="emailOtpInputs">
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field gmail-otp-digit" id="c1Digit0" autocomplete="one-time-code" aria-label="Verification Code Digit 1" data-index="0" />
@@ -706,7 +704,7 @@
     <script src="js/animated-icons.js"></script>
     <script src="js/typing-character-fx.js"></script>
     <script src="js/google-auth.js"></script>
-    <script src="js/register.js"></script>
+    <script src="js/register.js?v=20261230"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
   </body>
 </html>

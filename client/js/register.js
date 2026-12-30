@@ -622,10 +622,10 @@ document.addEventListener('DOMContentLoaded', () => {
         verificationHeading.textContent = 'Verify Your Account';
       }
       if (verificationSubheading) {
-        verificationSubheading.innerHTML = `Enter the 6-digit verification code sent to WhatsApp <strong class="text-ink font-monospace">${escapeHtml(currentPhone)}</strong> or Gmail <strong class="text-ink font-monospace">${escapeHtml(email)}</strong>.<div class="alert alert-success py-2 px-3 mt-2 mb-0 text-start small border border-success border-opacity-25" style="background: #F0FDF4; color: #166534; border-radius: 8px;"><i class="bi bi-whatsapp me-1"></i> <strong>Instant WhatsApp OTP:</strong> Check your WhatsApp for your 6-digit code. Enter it below to activate your account.</div>`;
+        verificationSubheading.innerHTML = `Enter the 6-digit codes sent to WhatsApp <strong class="text-ink font-monospace">${escapeHtml(currentPhone)}</strong> and Gmail <strong class="text-ink font-monospace">${escapeHtml(email)}</strong>.<div class="py-2 px-3 mt-3 mb-0 text-start small" style="background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE;border-radius:10px;"><i class="bi bi-info-circle-fill me-1" style="color:#2563EB;"></i> WhatsApp arrives in &lt;2s. For email, check your <strong>Spam / Promotions</strong> folder if not in your inbox.</div>`;
       }
       if (emailCardTitle) {
-        emailCardTitle.textContent = 'Email Verification Code';
+        emailCardTitle.textContent = 'Email Code';
       }
       if (verifyBtnText) {
         verifyBtnText.textContent = 'Verify & Activate Account';
@@ -644,7 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
         verificationSubheading.innerHTML = `Enter the 6-digit verification code sent to <strong class="text-ink font-monospace">${escapeHtml(email)}</strong>.<div class="alert alert-info py-2 px-3 mt-2 mb-0 text-start small border border-info border-opacity-25" style="background: #F0FDFA; color: #0F766E; border-radius: 8px;"><i class="bi bi-info-circle-fill me-1"></i> <strong>Important for Gmail:</strong> If not in your primary inbox, please check your <strong>Spam / Junk</strong> folder or <strong>Promotions</strong> tab.</div>`;
       }
       if (emailCardTitle) {
-        emailCardTitle.textContent = 'Email Verification Code';
+        emailCardTitle.textContent = 'Email Code';
       }
       if (verifyBtnText) {
         verifyBtnText.textContent = 'Verify Code & Activate Account';
@@ -982,9 +982,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const originalBtn = verifyOtpBtn.innerHTML;
     verifyOtpBtn.disabled = true;
+    verifyOtpBtn.style.setProperty('background', '#2563EB', 'important');
+    verifyOtpBtn.style.setProperty('border-color', '#2563EB', 'important');
+    verifyOtpBtn.style.setProperty('color', '#FFFFFF', 'important');
+    verifyOtpBtn.style.setProperty('opacity', '0.92', 'important');
     verifyOtpBtn.innerHTML = `
-      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-      <span>Verifying Codes...</span>
+      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="color:#FFFFFF;"></span>
+      <span style="color:#FFFFFF;">Verifying Codes...</span>
     `;
 
     try {
@@ -1018,11 +1022,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 800);
       } else {
         verifyOtpBtn.disabled = false;
+        verifyOtpBtn.style.background = '';
+        verifyOtpBtn.style.borderColor = '';
+        verifyOtpBtn.style.color = '';
+        verifyOtpBtn.style.opacity = '';
         verifyOtpBtn.innerHTML = originalBtn;
         showAlert(response.message || 'Verification failed. Please check the code.');
       }
     } catch (err) {
       verifyOtpBtn.disabled = false;
+      verifyOtpBtn.style.background = '';
+      verifyOtpBtn.style.borderColor = '';
+      verifyOtpBtn.style.color = '';
+      verifyOtpBtn.style.opacity = '';
       verifyOtpBtn.innerHTML = originalBtn;
       if (err.data?.code === 'PHONE_ALREADY_EXISTS') {
         showAlert(err.data.message || 'This mobile number is already linked to another account. Each account must have a unique mobile number.', 'danger');
