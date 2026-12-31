@@ -140,50 +140,97 @@
 
     <main class="w-full pt-24">
       <!-- Hero -->
-      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pt-space-lg pb-space-xl">
-        <div class="max-w-3xl flex flex-col gap-space-md">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-soft border border-secondary/20 w-fit">
-            <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
-            <span class="font-body-sm-medium text-xs font-semibold text-secondary">B2B Corporate Hiring &amp; Proof-of-Work Verification</span>
+      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pt-8 pb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-soft border border-secondary/20 w-fit">
+              <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+              <span class="font-body-sm-medium text-xs font-semibold text-secondary">B2B Corporate Hiring &amp; Proof-of-Work Verification</span>
+            </div>
+            <h1 class="font-display text-display tracking-tight text-on-background text-balance">
+              Hire verified candidates with <span class="text-primary-container">proof-of-work</span>, not resume claims.
+            </h1>
+            <p class="font-body-base text-body-base text-slate-body max-w-2xl">
+              Cut screening hours with objective readiness metrics, public GitHub AST audits (1:1 account bound), and SHA-256 verifiable Skill Passports across 26 thirty-day career tracks.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="register.html?role=recruiter" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-primary shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-all text-decoration-none">
+                <span>Create Recruiter Account</span>
+                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+              </a>
+              <a href="verify.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-pure border border-border-outline text-on-background font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-surface-muted transition-all text-decoration-none">
+                <span class="material-symbols-outlined text-[20px] text-secondary">qr_code_scanner</span>
+                <span>Verify a Candidate Credential</span>
+              </a>
+            </div>
           </div>
-          <h1 class="font-display text-display tracking-tight text-on-background text-balance">
-            Hire verified candidates with <span class="text-primary-container">proof-of-work</span>, not resume claims.
-          </h1>
-          <p class="font-body-base text-body-base text-slate-body max-w-2xl">
-            Cut hiring cost-per-hire and screening hours. Disheera ranks early-career talent with objective Student Merit Scores, proctored assessment evidence, public GitHub AST audits, and SHA-256 verifiable Skill Passports.
-          </p>
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a href="register.html?role=recruiter" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-primary shadow-sm text-decoration-none">
-              <span>Create Recruiter Account</span>
-              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
-            </a>
-            <a href="verify.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-pure border border-border-outline text-on-background font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-surface-muted text-decoration-none">
-              <span class="material-symbols-outlined text-[20px] text-secondary">qr_code_scanner</span>
-              <span>Verify a Candidate Credential</span>
-            </a>
+
+          <!-- Right Visual Card: Recruiter Verification Pipeline -->
+          <div class="lg:col-span-5">
+            <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.10)] flex flex-col gap-4">
+              <div class="flex items-center justify-between border-b border-border-whisper pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-emerald-soft text-secondary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">shield</span>
+                  </span>
+                  <span class="font-headline-sm text-sm font-bold text-on-background">Verified Employer Pipeline</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-soft text-primary-container">RBAC Isolated</span>
+              </div>
+              <div class="flex flex-col gap-3 text-sm">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas-white border border-border-whisper">
+                  <span class="w-6 h-6 rounded-full bg-primary-container text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
+                  <div>
+                    <div class="font-semibold text-on-background text-xs">Corporate Domain Check</div>
+                    <div class="text-slate-caption text-xs">Blocks consumer email; validates company website &amp; OTP</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas-white border border-border-whisper">
+                  <span class="w-6 h-6 rounded-full bg-primary-container text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
+                  <div>
+                    <div class="font-semibold text-on-background text-xs">Role &amp; Skill Posting</div>
+                    <div class="text-slate-caption text-xs">Match applicants against verified track skills</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas-white border border-border-whisper">
+                  <span class="w-6 h-6 rounded-full bg-primary-container text-white text-xs font-bold flex items-center justify-center flex-shrink-0">3</span>
+                  <div>
+                    <div class="font-semibold text-on-background text-xs">Consent-Based Talent Radar</div>
+                    <div class="text-slate-caption text-xs">Respects candidate visibility posture (DPDP aligned)</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-soft/70 border border-secondary/20">
+                  <span class="w-6 h-6 rounded-full bg-secondary text-white text-xs font-bold flex items-center justify-center flex-shrink-0">4</span>
+                  <div>
+                    <div class="font-semibold text-on-background text-xs">Instant QR Credential Verification</div>
+                    <div class="text-slate-caption text-xs">Check SHA-256 certificate authenticity at <code>/verify?id=...</code></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Value Grid -->
-      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-space-2xl">
+      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-12">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-sm">
-            <div class="w-10 h-10 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
+          <div class="bg-surface-pure rounded-2xl border border-border-whisper hover:border-primary-container/30 transition-all p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
               <span class="material-symbols-outlined">leaderboard</span>
             </div>
             <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Student Merit Score Shortlisting</h2>
-            <p class="font-body-sm text-sm text-slate-body">Filter applicants by verified skill alignment, completed project milestones, and proctored exam scores instead of keyword-stuffed PDFs.</p>
+            <p class="font-body-sm text-sm text-slate-body">Filter applicants by verified skill alignment, completed 30-day milestones, and quiz scores instead of keyword-stuffed PDFs.</p>
           </div>
-          <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-sm">
-            <div class="w-10 h-10 rounded-xl bg-emerald-soft text-secondary flex items-center justify-center mb-4">
+          <div class="bg-surface-pure rounded-2xl border border-border-whisper hover:border-secondary/30 transition-all p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-emerald-soft text-secondary flex items-center justify-center mb-4">
               <span class="material-symbols-outlined">code</span>
             </div>
             <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Proof-of-Work &amp; Code Audits</h2>
-            <p class="font-body-sm text-sm text-slate-body">Review live repository evaluations, debugging challenge results, and anti-cheat proctoring signals before booking your first engineering interview.</p>
+            <p class="font-body-sm text-sm text-slate-body">Review read-only public repository evaluations, skill badges, and active resumes before booking your first engineering interview.</p>
           </div>
-          <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-sm">
-            <div class="w-10 h-10 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
+          <div class="bg-surface-pure rounded-2xl border border-border-whisper hover:border-primary-container/30 transition-all p-6 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
               <span class="material-symbols-outlined">verified_user</span>
             </div>
             <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Lower Cost-Per-Hire &amp; Zero Fraud</h2>
@@ -193,35 +240,55 @@
       </section>
 
       <!-- Recruiter Workflow -->
-      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-space-2xl">
+      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-16">
         <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 sm:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div class="max-w-2xl">
             <h2 class="font-headline-md text-2xl font-bold text-on-background mb-2">Ready to shortlist pre-verified candidates?</h2>
             <p class="font-body-sm text-sm text-slate-body">Access the verified employer portal to post roles, inspect Skill Passports, and connect directly with job-ready students across 26 thirty-day career tracks.</p>
           </div>
           <div class="flex flex-wrap gap-3">
-            <a href="register.html?role=recruiter" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-container text-white text-sm font-semibold rounded-xl hover:bg-primary text-decoration-none">Recruiter Sign Up</a>
+            <a href="login.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-container text-white text-sm font-semibold rounded-xl hover:bg-primary text-decoration-none">Recruiter Sign In</a>
             <a href="support.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-surface-pure border border-border-outline text-on-background text-sm font-semibold rounded-xl hover:bg-surface-muted text-decoration-none">Contact Sales &amp; Support</a>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="w-full bg-canvas-white border-t border-border-whisper">
-      <div class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
-        <div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs font-body-sm text-body-sm">
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="index.html">For Students</a>
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="colleges.html">For Colleges</a>
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="jobs.html">Verified Jobs</a>
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="verify.html">Verify Credential</a>
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="privacy.html">Privacy</a>
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="terms.html">Terms</a>
-          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="security.html">Security</a>
+    <!-- Branded Footer (Matches index.html) -->
+    <footer class="w-full bg-canvas-white border-t border-border-whisper mt-8">
+      <div class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-12">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-border-whisper">
+          <div class="flex flex-col gap-2 max-w-md">
+            <div class="flex items-center gap-2.5">
+              <img src="assets/logo.svg" alt="Disheera" class="h-8 w-8 object-contain" />
+              <span class="font-headline-sm text-headline-sm text-on-background tracking-tight">Disheera</span>
+            </div>
+            <p class="font-body-sm text-body-sm text-slate-body">
+              Personalized career roadmaps, guided practice, and verified skills for students, colleges, and recruiters.
+            </p>
+          </div>
         </div>
-        <div class="font-caption text-caption text-slate-caption">&copy; 2026 Disheera Technologies Inc. All rights reserved.</div>
+        <div class="pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="index.html">For Students</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="verify.html">Credentials</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="passport.html">Career Passport</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="jobs.html">Verified Jobs</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="recruiters.html">For Recruiters</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="colleges.html">For Colleges</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="privacy.html">Privacy</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="terms.html">Terms</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="security.html">Security</a>
+            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="support.html">Support</a>
+            <a class="font-body-sm text-secondary hover:text-on-background transition-colors font-medium text-decoration-none" href="https://wa.me/917499085045" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
+          </div>
+          <div class="font-caption text-caption text-slate-caption text-center md:text-right">
+            &copy; 2026 Disheera Technologies Inc. All rights reserved.
+          </div>
+        </div>
       </div>
     </footer>
-    <script defer src="js/dh-drawer.js?v=20261219"></script>
+    <script defer src="js/dh-drawer.js?v=20261221"></script>
+    <script defer src="js/dpdp-consent.js?v=20261228"></script>
   </body>
 </html>
