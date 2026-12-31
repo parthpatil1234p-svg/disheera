@@ -1,4 +1,9 @@
 /*
+ * Copyright (C) 2026 Disheera Technologies Inc.
+ * Licensed under the GNU Affero General Public License v3.0 or later.
+ * See the LICENSE file for details.
+ */
+/*
  * vui-enhance.js
  * Progressive Light-Theme VengeanceUI / 21st.dev micro-interactions for Disheera HTML pages.
  * Zero conflicts with Auth, AntiCheat, API, or Bootstrap/Tailwind logic.
