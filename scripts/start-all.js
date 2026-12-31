@@ -78,11 +78,16 @@ function spawnProcess(name, command, args, cwd, useShell = false) {
   return child;
 }
 
-// 0. Ensure ports 5000, 5500, 5501, 5502 are clean before booting
-freePort(5000);
-freePort(5500);
-freePort(5501);
-freePort(5502);
+// In cloud/Render production environments, run ONLY the Backend API server.
+const isCloudProd = process.env.RENDER === 'true' || process.env.NODE_ENV === 'production';
+
+// 0. Ensure ports 5000, 5500, 5501, 5502 are clean before booting (local only)
+if (!isCloudProd) {
+  freePort(5000);
+  freePort(5500);
+  freePort(5501);
+  freePort(5502);
+}
 
 // Resolve local 'serve' package entry point to bypass npx overhead and shell deprecation
 let serveBin = null;
@@ -92,11 +97,16 @@ try {
   serveBin = null;
 }
 
-// 1. Start Backend API Server (:5000)
-spawnProcess('Backend API (:5000)', process.execPath, ['server.js'], serverDir, false);
+// 1. Start Backend API Server (:5000 / process.env.PORT)
+const apiChild = spawnProcess('Backend API (:5000)', process.execPath, ['server.js'], serverDir, false);
+if (isCloudProd) {
+  apiChild.on('exit', (code) => {
+    process.exit(code == null ? 1 : code);
+  });
+}
 
-// 2. Start Student Client (:5500)
-if (fs.existsSync(clientDir)) {
+// 2. Start Student Client (:5500) — local dev only
+if (!isCloudProd && fs.existsSync(clientDir)) {
   const isSpa = clientDir === frontendDistDir;
   const serveArgs = isSpa ? [serveBin, clientDir, '-s', '-p', '5500'] : [serveBin, clientDir, '-p', '5500'];
   const npxArgs = isSpa ? ['--yes', 'serve', clientDir, '-s', '-p', '5500'] : ['--yes', 'serve', clientDir, '-p', '5500'];
@@ -109,8 +119,8 @@ if (fs.existsSync(clientDir)) {
   console.warn('⚠️ [Student Client] Directory not found: client/');
 }
 
-// 3. Start Admin Client (:5501)
-if (fs.existsSync(adminClientDir)) {
+// 3. Start Admin Client (:5501) — local dev only
+if (!isCloudProd && fs.existsSync(adminClientDir)) {
   if (serveBin) {
     spawnProcess('Admin Client (:5501)', process.execPath, [serveBin, 'admin-client', '-p', '5501'], rootDir, false);
   } else {
@@ -120,9 +130,9 @@ if (fs.existsSync(adminClientDir)) {
   console.warn('⚠️ [Admin Client] Directory not found: admin-client/');
 }
 
-// 4. Start Legacy HTML Client (:5502) if client/ directory exists
+// 4. Start Legacy HTML Client (:5502) if client/ directory exists — local dev only
 const legacyClientDir = path.join(rootDir, 'client');
-if (fs.existsSync(legacyClientDir) && clientDir !== legacyClientDir) {
+if (!isCloudProd && fs.existsSync(legacyClientDir) && clientDir !== legacyClientDir) {
   const legacyArgs = [serveBin, legacyClientDir, '-p', '5502'];
   const legacyNpxArgs = ['--yes', 'serve', legacyClientDir, '-p', '5502'];
   if (serveBin) {
