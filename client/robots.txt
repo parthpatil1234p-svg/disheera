@@ -12,6 +12,7 @@ Allow: /jobs
 Allow: /verify
 Allow: /passport
 Allow: /quiz
+Allow: /careers/
 Allow: /support
 Allow: /security
 Allow: /privacy
@@ -56,6 +57,7 @@ Allow: /jobs
 Allow: /verify
 Allow: /passport
 Allow: /quiz
+Allow: /careers/
 Allow: /support
 Allow: /security
 Allow: /privacy

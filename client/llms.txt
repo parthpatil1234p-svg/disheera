@@ -10,6 +10,9 @@ Disheera Technologies Inc. (Jalgaon, Maharashtra, India) operates at https://dis
 - [Verified Tech & AI Jobs](https://disheera.site/jobs): Direct employer openings across engineering, AI, data, cloud, design, business, and marketing matched to verified skill profiles.
 - [Verifiable Skill Passport](https://disheera.site/passport): Portable student portfolio combining proctored assessments, voice viva proof, and GitHub AST evaluations.
 - [Adaptive Skill Verification Quiz](https://disheera.site/quiz): Public landing page for adaptive skill reality-check quizzes and practical fix-the-bug challenges.
+- [Full-Stack Developer Roadmap](https://disheera.site/careers/full-stack-developer): Free 30-day bilingual (EN + HI) guide covering JavaScript, React, Node.js, Express.js, MongoDB, REST APIs, TypeScript, Next.js, and Docker.
+- [Generative AI Engineer Roadmap](https://disheera.site/careers/generative-ai-engineer): Free 30-day guide covering Python, RAG pipelines, vector databases, AI agents, fine-tuning, LLMOps, and AI safety.
+- [Data Analyst Roadmap](https://disheera.site/careers/data-analyst): Free 30-day bilingual (EN + HI) guide covering SQL, Python, Excel, Statistics, Power BI, data cleaning, and visualization.
 
 ## Hub 2: For Recruiters & Companies (B2B Corporate)
 
