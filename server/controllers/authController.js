@@ -255,6 +255,33 @@ const registerUser = async (req, res, next) => {
 
     const { emailOtp, whatsappOtp } = generateDualOtps();
 
+    // Resolve optional institutional batch invite code (?college=<inviteCode>)
+    let collegeInviteMeta = null;
+    const rawInvite = String(req.body.collegeInviteCode || req.body.college || '').trim();
+    if (rawInvite) {
+      try {
+        const matchedCollege = await prisma.college.findFirst({
+          where: {
+            OR: [
+              { inviteCode: rawInvite },
+              { inviteCode: rawInvite.toUpperCase() },
+              { slug: rawInvite.toLowerCase() },
+            ],
+          },
+          select: { id: true, name: true, aisheCode: true, inviteCode: true },
+        });
+        if (matchedCollege) {
+          collegeInviteMeta = {
+            collegeId: matchedCollege.id,
+            collegeName: matchedCollege.name,
+            inviteCode: matchedCollege.inviteCode,
+          };
+        }
+      } catch (cErr) {
+        console.warn('[authController.registerUser] College invite lookup skipped:', cErr.message);
+      }
+    }
+
     // Store pending signup OUTSIDE public.User table (in pendingSignupStore with bcrypt password & hashed OTPs)
     await pendingSignupStore.savePendingSignup({
       email: normalizedEmail,
@@ -264,6 +291,7 @@ const registerUser = async (req, res, next) => {
       role: 'student',
       emailOtp,
       whatsappOtp,
+      recruiterProfile: collegeInviteMeta ? { _collegeInvite: collegeInviteMeta } : null,
       backupOtp: process.env.NODE_ENV !== 'production' ? emailOtp : undefined,
     });
 
@@ -442,6 +470,10 @@ const verifyOtp = async (req, res, next) => {
         }
       }
 
+      const collegeInvite = (pending.role !== 'recruiter' && pending.recruiterProfile && pending.recruiterProfile._collegeInvite)
+        ? pending.recruiterProfile._collegeInvite
+        : null;
+
       // Verification succeeded! Now create the real User row in public.User
       const user = new User({
         name: pending.name,
@@ -450,7 +482,7 @@ const verifyOtp = async (req, res, next) => {
         phone: pending.phone || undefined,
         role: pending.role || 'student',
         isVerified: true,
-        recruiterProfile: pending.recruiterProfile || undefined,
+        recruiterProfile: (pending.role === 'recruiter' && pending.recruiterProfile) ? pending.recruiterProfile : undefined,
       });
 
       if (user.role === 'recruiter' && user.recruiterProfile) {
@@ -461,6 +493,13 @@ const verifyOtp = async (req, res, next) => {
 
       try {
         await user.save();
+        if (collegeInvite && collegeInvite.collegeId) {
+          await prisma.user.update({
+            where: { id: String(user._id || user.id) },
+            data: { collegeId: collegeInvite.collegeId },
+          }).catch((linkErr) => console.warn('[authController.verifyOtp] College link warning:', linkErr.message));
+          user.collegeId = collegeInvite.collegeId;
+        }
       } catch (saveErr) {
         if (saveErr.code === 'P2002' || saveErr.message?.includes('User_phone_unique') || saveErr.message?.includes('duplicate key value')) {
           return res.status(400).json({

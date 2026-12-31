@@ -233,10 +233,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (tabStudentRole) tabStudentRole.addEventListener('click', () => setRoleTab('student'));
   if (tabRecruiterRole) tabRecruiterRole.addEventListener('click', () => setRoleTab('recruiter'));
 
-  // Check URL query param ?role=recruiter
+  // Check URL query param ?role=recruiter & ?college=<INVITE_CODE>
   const regParams = new URLSearchParams(window.location.search);
   if (regParams.get('role') === 'recruiter') {
     setRoleTab('recruiter');
+  }
+  const urlCollegeInvite = (regParams.get('college') || '').trim();
+  if (urlCollegeInvite) {
+    try { sessionStorage.setItem('disheera_college_invite', urlCollegeInvite); } catch (_) {}
+  }
+  const activeCollegeInvite = urlCollegeInvite || (() => {
+    try { return (sessionStorage.getItem('disheera_college_invite') || '').trim(); } catch (_) { return ''; }
+  })();
+  if (activeCollegeInvite && registerForm && !document.getElementById('collegeInviteBanner')) {
+    const banner = document.createElement('div');
+    banner.id = 'collegeInviteBanner';
+    banner.style.cssText = 'background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;border-radius:10px;padding:9px 12px;font-size:12px;margin-bottom:14px;display:flex;align-items:center;gap:8px;';
+    banner.innerHTML = `<i class="bi bi-mortarboard-fill" style="color:#2563EB;"></i><span>Batch invite detected (<strong>${escapeHtml(activeCollegeInvite)}</strong>). Your verified profile will auto-link to your college.</span>`;
+    registerForm.prepend(banner);
   }
 
   // ── Real-Time Corporate Domain Validation ───────────────────
@@ -760,7 +774,13 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
 
       try {
-        const response = await window.API.post('/auth/register', { name, email, password, phone });
+        const response = await window.API.post('/auth/register', {
+          name,
+          email,
+          password,
+          phone,
+          ...(activeCollegeInvite ? { collegeInviteCode: activeCollegeInvite } : {}),
+        });
 
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnContent;
