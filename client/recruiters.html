@@ -109,6 +109,74 @@
         .dr-grid-3 { grid-template-columns: 1fr; }
         .dr-cta { padding: 24px; }
       }
+
+      /* Self-contained Off-Canvas Mobile Drawer (never leaks in-flow!) */
+      .dh-mobile-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(15, 23, 42, 0.42);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .dh-mobile-drawer-backdrop.is-open,
+      .dh-mobile-drawer-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .dh-mobile-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 100;
+        width: min(320px, 86vw);
+        background: #FFFFFF;
+        border-left: 1px solid #E2E8F0;
+        box-shadow: -12px 0 36px -12px rgba(15, 23, 42, 0.18);
+        padding: 20px;
+        overflow-y: auto;
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+      }
+      .dh-mobile-drawer.is-open,
+      .dh-mobile-drawer.open,
+      .dh-mobile-drawer[aria-hidden="false"] {
+        transform: translateX(0);
+        visibility: visible;
+      }
+      .dh-drawer-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #334155;
+        text-decoration: none;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .dh-drawer-link:hover {
+        background: #F1F5F9;
+        color: #0F172A;
+      }
+      .dh-drawer-link.active {
+        background: #EFF6FF;
+        color: #1D4ED8;
+        font-weight: 600;
+      }
+      .dr-grid-3 { align-items: stretch; }
+      .dr-card { display: flex; flex-direction: column; height: 100%; }
+      @media (max-width: 640px) {
+        .dr-header-inner { padding: 0 16px; }
+        .dr-actions .dr-btn--primary { display: none; }
+        .dr-main { padding: 88px 16px 48px; }
+        .dr-h1 { font-size: 30px; }
+      }
     </style>
 
   </head>
