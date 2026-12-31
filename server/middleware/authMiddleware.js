@@ -112,9 +112,13 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // 4c. Enforce email verification (admin accounts are exempt)
+    // 4c. Enforce email verification (admin accounts and the TPO OTP verification route itself are exempt)
     const isAdmin = user.role === 'admin' || user.isAdmin;
-    if (!user.isVerified && !isAdmin) {
+    const isTpoVerifyOtpRoute = req.method === 'POST' && (
+      req.originalUrl.split('?')[0].endsWith('/campus/tpo/verify-otp') ||
+      (req.baseUrl === '/api/campus/tpo' && req.path === '/verify-otp')
+    );
+    if (!user.isVerified && !isAdmin && !isTpoVerifyOtpRoute) {
       return res.status(403).json({
         success: false,
         code: 'EMAIL_NOT_VERIFIED',
