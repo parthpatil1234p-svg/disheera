@@ -128,3 +128,22 @@ SESSION_MEMORY.md
 server/data/radar_overrides.json
 
 security-reports/
+
+# ------------------------------------------------------------------------------
+# 11. Non-Production Backups, Design Mockups, Screenshots & Internal Plans
+# ------------------------------------------------------------------------------
+ui backup/
+stitch_screens/
+plans/
+tests/client-after/
+tests/client-before/
+tests/prod-evidence/
+tests/nav-audit/
+server/server/
+server/backups/
+firebase-functions/
+firebase.json
+postman/
+UI_AUDIT.md
+PRODUCTION_MIGRATION_REPORT.md
+STORYLINES.md
