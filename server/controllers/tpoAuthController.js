@@ -20,6 +20,7 @@ const { ensureTpoUserAndCollege } = require('../utils/controllerHelpers');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { prisma } = require('../config/prisma');
+const { sendOtpEmail } = require('../services/emailService');
 const {
   findInstitution,
   isConsumerEmail,
@@ -211,17 +212,32 @@ exports.registerTpo = async (req, res) => {
 
     const token = createTpoToken(user);
 
+    // Dispatch institutional email OTP via Dakly (awaited so serverless runtimes don't freeze mid-flight)
+    let mailSent = false;
+    try {
+      const mailRes = await sendOtpEmail(cleanEmail, name.trim(), emailOtp);
+      mailSent = Boolean(mailRes && mailRes.success);
+      if (!mailSent) {
+        console.error(`❌ [tpoAuthController.registerTpo] OTP email rejected for ${cleanEmail}:`, mailRes?.error || mailRes?.reason || 'unknown');
+      }
+    } catch (mailErr) {
+      console.error(`❌ [tpoAuthController.registerTpo] OTP email dispatch failed for ${cleanEmail}:`, mailErr.message);
+    }
+
     if (process.env.NODE_ENV !== 'production') {
-      console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}). OTP: ${emailOtp}`);
+      console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}). mailSent=${mailSent} OTP: ${emailOtp}`);
     } else {
-      console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}).`);
+      console.log(`🎓 [TPO Registration] Created TPO account for ${cleanEmail} (${college.name}). mailSent=${mailSent}`);
     }
 
     return res.status(201).json({
       success: true,
-      message: 'Institutional account created successfully. Verification OTP dispatched.',
+      message: mailSent
+        ? 'Institutional account created successfully. Verification OTP sent to your official email.'
+        : 'Institutional account created, but OTP email delivery failed. Please contact support@disheera.site.',
       token,
       requiresOtp: true,
+      mailSent,
       status: 'PENDING_APPROVAL',
       user: {
         id: user.id,
