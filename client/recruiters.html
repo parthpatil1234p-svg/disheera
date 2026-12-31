@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 Disheera Technologies Inc.
+  Licensed under the GNU Affero General Public License v3.0 or later.
+  See the LICENSE file for details.
+-->
+<html class="scroll-smooth" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disheera for Recruiters — Proof-of-Work Hiring &amp; Verified Candidates</title>
+    <meta name="description" content="Cut hiring cost-per-hire with Disheera. Discover verified candidates using Student Merit Scores, GitHub AST proof-of-work, and SHA-256 Skill Passports." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="canonical" href="https://disheera.site/recruiters" />
+    <link rel="alternate" type="text/markdown" href="https://disheera.site/llms.txt" title="LLM Machine-Readable Context Manifest" />
+
+    <!-- Favicon & PWA Manifest -->
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <link rel="apple-touch-icon" href="assets/logo.svg" />
+    <link rel="manifest" href="site.webmanifest" />
+
+    <!-- Open Graph / WhatsApp / LinkedIn / Twitter Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Disheera" />
+    <meta property="og:url" content="https://disheera.site/recruiters" />
+    <meta property="og:title" content="Disheera for Recruiters — Proof-of-Work Hiring &amp; Verified Candidates" />
+    <meta property="og:description" content="Cut hiring cost-per-hire with Disheera. Discover verified candidates using Student Merit Scores, GitHub AST proof-of-work, and SHA-256 Skill Passports." />
+    <meta property="og:image" content="https://disheera.site/assets/logo-512.png" />
+    <meta property="og:image:secure_url" content="https://disheera.site/assets/logo-512.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Disheera for Recruiters — Verified Candidate Discovery" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Disheera for Recruiters — Proof-of-Work Hiring &amp; Verified Candidates" />
+    <meta name="twitter:description" content="Cut hiring cost-per-hire with Disheera. Discover verified candidates using Student Merit Scores, GitHub AST proof-of-work, and SHA-256 Skill Passports." />
+    <meta name="twitter:image" content="https://disheera.site/assets/logo-512.png" />
+    <meta name="twitter:image:alt" content="Disheera for Recruiters — Verified Candidate Discovery" />
+
+    <!-- Fonts & Styles (Light Theme EduTech Design System) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/index-tailwind.css?v=20261220" />
+    <link rel="stylesheet" href="css/vui-light-upgrade.css?v=20261219" />
+    <style>
+      @layer base {
+        html, body {
+          margin: 0;
+          padding: 0;
+          background-color: #F8FAFC;
+          color: #0F172A;
+        }
+      }
+      .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+
+    <!-- Schema.org Structured Data (CSP-Safe Inline JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Service",
+          "@id": "https://disheera.site/recruiters#service",
+          "name": "Disheera Recruiter Talent Radar & Verified Hiring",
+          "serviceType": "Proof-of-Work Candidate Discovery and Skill Verification",
+          "url": "https://disheera.site/recruiters",
+          "description": "B2B hiring portal enabling companies to discover pre-verified candidates using Student Merit Scores, proctored assessments, and tamper-evident Skill Passports.",
+          "provider": {
+            "@type": "EducationalOrganization",
+            "name": "Disheera",
+            "url": "https://disheera.site/"
+          },
+          "audience": {
+            "@type": "BusinessAudience",
+            "audienceType": "Corporate Recruiters, Talent Acquisition Teams, Engineering Managers"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://disheera.site/" },
+            { "@type": "ListItem", "position": 2, "name": "For Recruiters", "item": "https://disheera.site/recruiters" }
+          ]
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body class="bg-canvas-white text-on-background antialiased">
+    <!-- Top Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-surface-pure/95 backdrop-blur-md border-b border-border-whisper">
+      <div class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin">
+        <div class="flex items-center justify-between h-16 gap-4">
+          <a href="index.html" class="flex items-center gap-2.5 text-decoration-none flex-shrink-0">
+            <img src="assets/logo.svg" alt="Disheera" width="32" height="32" class="h-8 w-8 object-contain" />
+            <span class="font-headline-sm text-lg font-bold text-on-background tracking-tight">Disheera</span>
+          </a>
+          <nav class="hidden lg:flex items-center gap-1 p-1 bg-surface-muted/80 rounded-full border border-border-whisper/80" aria-label="Primary Navigation">
+            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="index.html">For Students</a>
+            <a class="px-3.5 py-1.5 rounded-full bg-primary-container text-white font-body-sm-medium text-[13px] font-semibold shadow-sm whitespace-nowrap text-decoration-none" href="recruiters.html">For Recruiters</a>
+            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="colleges.html">For Colleges</a>
+            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="verify.html">Verify Credential</a>
+          </nav>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <a class="hidden sm:inline-flex items-center justify-center px-4 h-10 border border-border-outline rounded-full bg-surface-pure text-[13px] font-medium text-slate-body hover:bg-surface-muted text-decoration-none whitespace-nowrap" href="jobs.html">Browse Jobs</a>
+            <a class="inline-flex items-center justify-center px-4 lg:px-5 h-10 bg-primary-container text-white text-[13px] sm:text-sm font-semibold rounded-full hover:bg-primary shadow-sm text-decoration-none whitespace-nowrap" href="register.html?role=recruiter">Recruiter Sign Up</a>
+            <button type="button" data-dh-drawer-target="recruitersMobileDrawer" aria-controls="recruitersMobileDrawer" aria-expanded="false" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-outline bg-surface-pure text-on-background">
+              <i class="bi bi-list text-xl" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div id="recruitersMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
+    <aside id="recruitersMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-border-whisper">
+        <span class="font-headline-sm font-bold text-on-background">Disheera</span>
+        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-outline bg-surface-pure text-on-background">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav class="flex flex-col gap-1" aria-label="Mobile Links">
+        <a class="dh-drawer-link" href="index.html"><i class="bi bi-person" aria-hidden="true"></i> For Students</a>
+        <a class="dh-drawer-link active" href="recruiters.html"><i class="bi bi-building" aria-hidden="true"></i> For Recruiters</a>
+        <a class="dh-drawer-link" href="colleges.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> For Colleges &amp; TPOs</a>
+        <a class="dh-drawer-link" href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i> Verified Jobs</a>
+        <a class="dh-drawer-link" href="verify.html"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify Credential</a>
+        <hr class="my-2 border-border-whisper" />
+        <a class="dh-drawer-link" href="register.html?role=recruiter"><i class="bi bi-speedometer2" aria-hidden="true"></i> Recruiter Sign Up</a>
+        <a class="dh-drawer-link" href="login.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In</a>
+      </nav>
+    </aside>
+
+    <main class="w-full pt-24">
+      <!-- Hero -->
+      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pt-space-lg pb-space-xl">
+        <div class="max-w-3xl flex flex-col gap-space-md">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-soft border border-secondary/20 w-fit">
+            <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+            <span class="font-body-sm-medium text-xs font-semibold text-secondary">B2B Corporate Hiring &amp; Proof-of-Work Verification</span>
+          </div>
+          <h1 class="font-display text-display tracking-tight text-on-background text-balance">
+            Hire verified candidates with <span class="text-primary-container">proof-of-work</span>, not resume claims.
+          </h1>
+          <p class="font-body-base text-body-base text-slate-body max-w-2xl">
+            Cut hiring cost-per-hire and screening hours. Disheera ranks early-career talent with objective Student Merit Scores, proctored assessment evidence, public GitHub AST audits, and SHA-256 verifiable Skill Passports.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="register.html?role=recruiter" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-primary shadow-sm text-decoration-none">
+              <span>Create Recruiter Account</span>
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </a>
+            <a href="verify.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-pure border border-border-outline text-on-background font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-surface-muted text-decoration-none">
+              <span class="material-symbols-outlined text-[20px] text-secondary">qr_code_scanner</span>
+              <span>Verify a Candidate Credential</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Value Grid -->
+      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-space-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
+              <span class="material-symbols-outlined">leaderboard</span>
+            </div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Student Merit Score Shortlisting</h2>
+            <p class="font-body-sm text-sm text-slate-body">Filter applicants by verified skill alignment, completed project milestones, and proctored exam scores instead of keyword-stuffed PDFs.</p>
+          </div>
+          <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-emerald-soft text-secondary flex items-center justify-center mb-4">
+              <span class="material-symbols-outlined">code</span>
+            </div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Proof-of-Work &amp; Code Audits</h2>
+            <p class="font-body-sm text-sm text-slate-body">Review live repository evaluations, debugging challenge results, and anti-cheat proctoring signals before booking your first engineering interview.</p>
+          </div>
+          <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
+              <span class="material-symbols-outlined">verified_user</span>
+            </div>
+            <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Lower Cost-Per-Hire &amp; Zero Fraud</h2>
+            <p class="font-body-sm text-sm text-slate-body">Authenticate every certificate and Skill Passport directly against the Disheera public SHA-256 ledger to eliminate fabricated credentials.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recruiter Workflow -->
+      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-space-2xl">
+        <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 sm:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <h2 class="font-headline-md text-2xl font-bold text-on-background mb-2">Ready to shortlist pre-verified candidates?</h2>
+            <p class="font-body-sm text-sm text-slate-body">Access the verified employer portal to post roles, inspect Skill Passports, and connect directly with job-ready students across 26 thirty-day career tracks.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="register.html?role=recruiter" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-container text-white text-sm font-semibold rounded-xl hover:bg-primary text-decoration-none">Recruiter Sign Up</a>
+            <a href="support.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-surface-pure border border-border-outline text-on-background text-sm font-semibold rounded-xl hover:bg-surface-muted text-decoration-none">Contact Sales &amp; Support</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-canvas-white border-t border-border-whisper">
+      <div class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
+        <div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs font-body-sm text-body-sm">
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="index.html">For Students</a>
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="colleges.html">For Colleges</a>
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="jobs.html">Verified Jobs</a>
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="verify.html">Verify Credential</a>
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="privacy.html">Privacy</a>
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="terms.html">Terms</a>
+          <a class="text-slate-caption hover:text-on-background text-decoration-none" href="security.html">Security</a>
+        </div>
+        <div class="font-caption text-caption text-slate-caption">&copy; 2026 Disheera Technologies Inc. All rights reserved.</div>
+      </div>
+    </footer>
+    <script defer src="js/dh-drawer.js?v=20261219"></script>
+  </body>
+</html>
