@@ -4,290 +4,288 @@
   Licensed under the GNU Affero General Public License v3.0 or later.
   See the LICENSE file for details.
 -->
-<html class="scroll-smooth" lang="en">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Disheera for Recruiters — Proof-of-Work Hiring &amp; Verified Candidates</title>
-    <meta name="description" content="Cut hiring cost-per-hire with Disheera. Discover verified candidates using Student Merit Scores, GitHub AST proof-of-work, and SHA-256 Skill Passports." />
-    <meta name="robots" content="index, follow" />
+    <title>Disheera for Recruiters — Proof-of-Work Hiring</title>
+    <meta name="description" content="Hire verified early-career talent using Student Merit Scores, public GitHub proof of work, and SHA-256 verifiable Skill Passports." />
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="canonical" href="https://disheera.site/recruiters" />
-    <link rel="alternate" type="text/markdown" href="https://disheera.site/llms.txt" title="LLM Machine-Readable Context Manifest" />
-
-    <!-- Favicon & PWA Manifest -->
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-    <link rel="apple-touch-icon" href="assets/logo.svg" />
     <link rel="manifest" href="site.webmanifest" />
-
-    <!-- Open Graph / WhatsApp / LinkedIn / Twitter Cards -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Disheera" />
-    <meta property="og:url" content="https://disheera.site/recruiters" />
-    <meta property="og:title" content="Disheera for Recruiters — Proof-of-Work Hiring &amp; Verified Candidates" />
-    <meta property="og:description" content="Cut hiring cost-per-hire with Disheera. Discover verified candidates using Student Merit Scores, GitHub AST proof-of-work, and SHA-256 Skill Passports." />
-    <meta property="og:image" content="https://disheera.site/assets/logo-512.png" />
-    <meta property="og:image:secure_url" content="https://disheera.site/assets/logo-512.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Disheera for Recruiters — Verified Candidate Discovery" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Disheera for Recruiters — Proof-of-Work Hiring &amp; Verified Candidates" />
-    <meta name="twitter:description" content="Cut hiring cost-per-hire with Disheera. Discover verified candidates using Student Merit Scores, GitHub AST proof-of-work, and SHA-256 Skill Passports." />
-    <meta name="twitter:image" content="https://disheera.site/assets/logo-512.png" />
-    <meta name="twitter:image:alt" content="Disheera for Recruiters — Verified Candidate Discovery" />
-
-    <!-- Fonts & Styles (Light Theme EduTech Design System) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
     <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="css/index-tailwind.css?v=20261220" />
-    <link rel="stylesheet" href="css/vui-light-upgrade.css?v=20261219" />
+
     <style>
-      @layer base {
-        html, body {
-          margin: 0;
-          padding: 0;
-          background-color: #F8FAFC;
-          color: #0F172A;
-        }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #F8FAFC;
+        color: #0F172A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
       }
+      *, *::before, *::after { box-sizing: border-box; }
       .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+      .dr-header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+        background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+        border-bottom: 1px solid #E2E8F0;
+      }
+      .dr-header-inner {
+        max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 68px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .dr-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #0F172A; font-family: 'Outfit', 'Inter', sans-serif; font-weight: 700; font-size: 18px; }
+      .dr-brand img { width: 32px; height: 32px; object-fit: contain; }
+      .dr-nav { display: flex; align-items: center; gap: 4px; padding: 4px; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 999px; }
+      .dr-nav a { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #475569; text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+      .dr-nav a:hover { color: #0F172A; background: #FFFFFF; }
+      .dr-nav a.is-active { background: #2563EB; color: #FFFFFF; font-weight: 600; box-shadow: 0 2px 8px rgba(37,99,235,0.22); }
+      .dr-actions { display: flex; align-items: center; gap: 10px; }
+      .dr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; transition: all 0.15s ease; }
+      .dr-btn--pill { border-radius: 999px; padding: 9px 18px; font-size: 13px; }
+      .dr-btn--primary { background: #2563EB; color: #FFFFFF; box-shadow: 0 2px 8px rgba(37,99,235,0.22); }
+      .dr-btn--primary:hover { background: #1D4ED8; }
+      .dr-btn--outline { background: #FFFFFF; color: #0F172A; border-color: #CBD5E1; }
+      .dr-btn--outline:hover { background: #F1F5F9; }
+      .dr-btn--lg { padding: 13px 22px; font-size: 14.5px; }
+      .dr-burger { display: none; width: 42px; height: 42px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; align-items: center; justify-content: center; cursor: pointer; }
+      .dr-main { max-width: 1280px; margin: 0 auto; padding: 104px 24px 64px; }
+      .dr-hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; margin-bottom: 48px; }
+      .dr-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content; margin-bottom: 18px; }
+      .dr-badge--blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+      .dr-badge--green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+      .dr-h1 { margin: 0 0 16px; font-family: 'Outfit', 'Inter', sans-serif; font-size: clamp(32px, 4.2vw, 48px); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; color: #0F172A; }
+      .dr-h1 span { color: #2563EB; }
+      .dr-lead { margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #334155; max-width: 58ch; }
+      .dr-btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+      .dr-panel { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 24px; box-shadow: 0 20px 45px -12px rgba(15,23,42,0.10); }
+      .dr-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #E2E8F0; }
+      .dr-panel-title { display: flex; align-items: center; gap: 10px; font-family: 'Outfit', 'Inter', sans-serif; font-size: 15px; font-weight: 700; color: #0F172A; }
+      .dr-icon-box { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .dr-icon-box--lg { width: 44px; height: 44px; border-radius: 12px; margin-bottom: 16px; }
+      .dr-icon-box--blue { background: #EFF6FF; color: #2563EB; }
+      .dr-icon-box--green { background: #ECFDF5; color: #059669; }
+      .dr-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+      .dr-pill--green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+      .dr-pill--blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+      .dr-steps { display: flex; flex-direction: column; gap: 10px; }
+      .dr-step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; }
+      .dr-step--highlight { background: #ECFDF5; border-color: #A7F3D0; }
+      .dr-step-num { width: 26px; height: 26px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .dr-step--highlight .dr-step-num { background: #059669; }
+      .dr-step-title { font-size: 13px; font-weight: 700; color: #0F172A; line-height: 1.3; }
+      .dr-step-desc { font-size: 12px; color: #475569; line-height: 1.4; }
+      .dr-step-desc code { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 5px; padding: 1px 5px; font-size: 11px; color: #0F172A; }
+      .dr-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 32px; }
+      .dr-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px -18px rgba(15,23,42,0.12); transition: border-color 0.15s ease, transform 0.15s ease; }
+      .dr-card:hover { border-color: #93C5FD; transform: translateY(-2px); }
+      .dr-card h2 { margin: 0 0 8px; font-family: 'Outfit', 'Inter', sans-serif; font-size: 18px; font-weight: 700; color: #0F172A; }
+      .dr-card p { margin: 0; font-size: 14px; line-height: 1.6; color: #334155; }
+      .dr-card code { background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 5px; padding: 1px 5px; font-size: 12px; color: #0F172A; }
+      .dr-cta { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 32px 36px; box-shadow: 0 14px 36px -20px rgba(15,23,42,0.12); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+      .dr-cta h2 { margin: 0 0 6px; font-family: 'Outfit', 'Inter', sans-serif; font-size: 24px; font-weight: 700; color: #0F172A; }
+      .dr-cta p { margin: 0; font-size: 14.5px; color: #334155; max-width: 60ch; line-height: 1.55; }
+      .dr-footer { background: #FFFFFF; border-top: 1px solid #E2E8F0; margin-top: 24px; }
+      .dr-footer-inner { max-width: 1280px; margin: 0 auto; padding: 40px 24px 28px; }
+      .dr-footer-top { padding-bottom: 24px; margin-bottom: 20px; border-bottom: 1px solid #E2E8F0; }
+      .dr-footer-desc { margin: 10px 0 0; font-size: 13.5px; color: #475569; max-width: 44ch; line-height: 1.55; }
+      .dr-footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+      .dr-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+      .dr-footer-links a { font-size: 13px; color: #475569; text-decoration: none; font-weight: 500; }
+      .dr-footer-links a:hover { color: #0F172A; }
+      .dr-footer-links a.dr-wa { color: #059669; font-weight: 600; }
+      .dr-copy { font-size: 12.5px; color: #475569; }
+      @media (max-width: 960px) {
+        .dr-nav, .dr-actions .dr-hide-sm { display: none; }
+        .dr-burger { display: inline-flex; }
+        .dr-hero { grid-template-columns: 1fr; gap: 28px; }
+        .dr-grid-3 { grid-template-columns: 1fr; }
+        .dr-cta { padding: 24px; }
+      }
     </style>
 
-    <!-- Schema.org Structured Data (CSP-Safe Inline JSON-LD) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Service",
-          "@id": "https://disheera.site/recruiters#service",
-          "name": "Disheera Recruiter Talent Radar & Verified Hiring",
-          "serviceType": "Proof-of-Work Candidate Discovery and Skill Verification",
-          "url": "https://disheera.site/recruiters",
-          "description": "B2B hiring portal enabling companies to discover pre-verified candidates using Student Merit Scores, proctored assessments, and tamper-evident Skill Passports.",
-          "provider": {
-            "@type": "EducationalOrganization",
-            "name": "Disheera",
-            "url": "https://disheera.site/"
-          },
-          "audience": {
-            "@type": "BusinessAudience",
-            "audienceType": "Corporate Recruiters, Talent Acquisition Teams, Engineering Managers"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://disheera.site/" },
-            { "@type": "ListItem", "position": 2, "name": "For Recruiters", "item": "https://disheera.site/recruiters" }
-          ]
-        }
-      ]
-    }
-    </script>
   </head>
-  <body class="bg-canvas-white text-on-background antialiased">
-    <!-- Top Header -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-surface-pure/95 backdrop-blur-md border-b border-border-whisper">
-      <div class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin">
-        <div class="flex items-center justify-between h-16 gap-4">
-          <a href="index.html" class="flex items-center gap-2.5 text-decoration-none flex-shrink-0">
-            <img src="assets/logo.svg" alt="Disheera" width="32" height="32" class="h-8 w-8 object-contain" />
-            <span class="font-headline-sm text-lg font-bold text-on-background tracking-tight">Disheera</span>
-          </a>
-          <nav class="hidden lg:flex items-center gap-1 p-1 bg-surface-muted/80 rounded-full border border-border-whisper/80" aria-label="Primary Navigation">
-            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="index.html">For Students</a>
-            <a class="px-3.5 py-1.5 rounded-full bg-primary-container text-white font-body-sm-medium text-[13px] font-semibold shadow-sm whitespace-nowrap text-decoration-none" href="recruiters.html">For Recruiters</a>
-            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="colleges.html">For Colleges</a>
-            <a class="px-3.5 py-1.5 rounded-full font-body-sm text-[13px] font-medium text-slate-caption hover:text-on-background hover:bg-surface-pure transition-all whitespace-nowrap text-decoration-none" href="verify.html">Verify Credential</a>
-          </nav>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <a class="hidden sm:inline-flex items-center justify-center px-4 h-10 border border-border-outline rounded-full bg-surface-pure text-[13px] font-medium text-slate-body hover:bg-surface-muted text-decoration-none whitespace-nowrap" href="jobs.html">Browse Jobs</a>
-            <a class="inline-flex items-center justify-center px-4 lg:px-5 h-10 bg-primary-container text-white text-[13px] sm:text-sm font-semibold rounded-full hover:bg-primary shadow-sm text-decoration-none whitespace-nowrap" href="register.html?role=recruiter">Recruiter Sign Up</a>
-            <button type="button" data-dh-drawer-target="recruitersMobileDrawer" aria-controls="recruitersMobileDrawer" aria-expanded="false" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-outline bg-surface-pure text-on-background">
-              <i class="bi bi-list text-xl" aria-hidden="true"></i>
-            </button>
-          </div>
+  <body>
+    <header class="dr-header">
+      <div class="dr-header-inner">
+        <a href="index.html" class="dr-brand">
+          <img src="assets/logo.svg" alt="Disheera" />
+          <span>Disheera</span>
+        </a>
+        <nav class="dr-nav" aria-label="Primary Navigation">
+          <a href="index.html">For Students</a>
+          <a href="recruiters.html" class="is-active">For Recruiters</a>
+          <a href="colleges.html">For Colleges</a>
+          <a href="verify.html">Verify Credential</a>
+        </nav>
+        <div class="dr-actions">
+          <a href="jobs.html" class="dr-btn dr-btn--outline dr-btn--pill dr-hide-sm">Browse Jobs</a>
+          <a href="register.html?role=recruiter" class="dr-btn dr-btn--primary dr-btn--pill">Recruiter Sign Up</a>
+          <button type="button" class="dr-burger" data-dh-drawer-target="recruitersMobileDrawer" aria-controls="recruitersMobileDrawer" aria-expanded="false" aria-label="Open navigation menu">
+            <i class="bi bi-list" style="font-size:20px;"></i>
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Mobile Drawer -->
     <div id="recruitersMobileDrawerBackdrop" class="dh-mobile-drawer-backdrop"></div>
     <aside id="recruitersMobileDrawer" class="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
-      <div class="flex items-center justify-between pb-3 mb-3 border-b border-border-whisper">
-        <span class="font-headline-sm font-bold text-on-background">Disheera</span>
-        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-border-outline bg-surface-pure text-on-background">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #E2E8F0;">
+        <span style="font-family:Outfit,Inter,sans-serif;font-weight:700;color:#0F172A;">Disheera</span>
+        <button type="button" data-dh-drawer-close aria-label="Close navigation menu" style="width:40px;height:40px;border-radius:999px;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;cursor:pointer;">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
-      <nav class="flex flex-col gap-1" aria-label="Mobile Links">
-        <a class="dh-drawer-link" href="index.html"><i class="bi bi-person" aria-hidden="true"></i> For Students</a>
-        <a class="dh-drawer-link active" href="recruiters.html"><i class="bi bi-building" aria-hidden="true"></i> For Recruiters</a>
-        <a class="dh-drawer-link" href="colleges.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> For Colleges &amp; TPOs</a>
-        <a class="dh-drawer-link" href="jobs.html"><i class="bi bi-briefcase" aria-hidden="true"></i> Verified Jobs</a>
-        <a class="dh-drawer-link" href="verify.html"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify Credential</a>
-        <hr class="my-2 border-border-whisper" />
-        <a class="dh-drawer-link" href="register.html?role=recruiter"><i class="bi bi-speedometer2" aria-hidden="true"></i> Recruiter Sign Up</a>
-        <a class="dh-drawer-link" href="login.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In</a>
+      <nav style="display:flex;flex-direction:column;gap:4px;" aria-label="Mobile Links">
+        <a class="dh-drawer-link" href="index.html"><i class="bi bi-person"></i> For Students</a>
+        <a class="dh-drawer-link active" href="recruiters.html"><i class="bi bi-building"></i> For Recruiters</a>
+        <a class="dh-drawer-link" href="colleges.html"><i class="bi bi-mortarboard"></i> For Colleges &amp; TPOs</a>
+        <a class="dh-drawer-link" href="jobs.html"><i class="bi bi-briefcase"></i> Verified Jobs</a>
+        <a class="dh-drawer-link" href="verify.html"><i class="bi bi-shield-check"></i> Verify Credential</a>
+        <hr style="margin:8px 0;border:0;border-top:1px solid #E2E8F0;" />
+        <a class="dh-drawer-link" href="jobs.html"><i class="bi bi-box-arrow-in-right"></i> Browse Jobs</a>
+        <a class="dh-drawer-link" href="register.html?role=recruiter"><i class="bi bi-arrow-right-circle"></i> Recruiter Sign Up</a>
       </nav>
     </aside>
 
-    <main class="w-full pt-24">
-      <!-- Hero -->
-      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pt-8 pb-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 flex flex-col gap-5">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-soft border border-secondary/20 w-fit">
-              <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
-              <span class="font-body-sm-medium text-xs font-semibold text-secondary">B2B Corporate Hiring &amp; Proof-of-Work Verification</span>
-            </div>
-            <h1 class="font-display text-display tracking-tight text-on-background text-balance">
-              Hire verified candidates with <span class="text-primary-container">proof-of-work</span>, not resume claims.
-            </h1>
-            <p class="font-body-base text-body-base text-slate-body max-w-2xl">
-              Cut screening hours with objective readiness metrics, public GitHub AST audits (1:1 account bound), and SHA-256 verifiable Skill Passports across 26 thirty-day career tracks.
-            </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="register.html?role=recruiter" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-white font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-primary shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-all text-decoration-none">
-                <span>Create Recruiter Account</span>
-                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
-              </a>
-              <a href="verify.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-pure border border-border-outline text-on-background font-body-sm-medium text-sm font-semibold rounded-xl hover:bg-surface-muted transition-all text-decoration-none">
-                <span class="material-symbols-outlined text-[20px] text-secondary">qr_code_scanner</span>
-                <span>Verify a Candidate Credential</span>
-              </a>
-            </div>
+    <main class="dr-main">
+      <section class="dr-hero">
+        <div>
+          <div class="dr-badge dr-badge--green">
+            <span class="material-symbols-outlined" style="font-size:18px;">verified</span>
+            <span>B2B Corporate Hiring · Proof-of-Work Verification</span>
           </div>
+          <h1 class="dr-h1">Hire verified candidates with <span>proof-of-work</span>, not resume claims.</h1>
+          <p class="dr-lead">Cut screening hours with objective readiness metrics, public GitHub AST audits (1:1 account bound), and SHA-256 verifiable Skill Passports across 26 thirty-day career tracks.</p>
+          <div class="dr-btn-row">
+            <a href="register.html?role=recruiter" class="dr-btn dr-btn--primary dr-btn--lg">
+              <span>Create Recruiter Account</span>
+              <span class="material-symbols-outlined" style="font-size:19px;">arrow_forward</span>
+            </a>
+            <a href="verify.html" class="dr-btn dr-btn--outline dr-btn--lg">
+              <span class="material-symbols-outlined" style="font-size:19px;color:#059669;">qr_code_scanner</span>
+              <span>Verify a Candidate Credential</span>
+            </a>
+          </div>
+        </div>
 
-          <!-- Right Visual Card: Recruiter Verification Pipeline -->
-          <div class="lg:col-span-5">
-            <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.10)] flex flex-col gap-4">
-              <div class="flex items-center justify-between border-b border-border-whisper pb-3">
-                <div class="flex items-center gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-emerald-soft text-secondary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[18px]">shield</span>
-                  </span>
-                  <span class="font-headline-sm text-sm font-bold text-on-background">Verified Employer Pipeline</span>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-soft text-primary-container">RBAC Isolated</span>
+        <div class="dr-panel">
+          <div class="dr-panel-head">
+            <div class="dr-panel-title">
+              <span class="dr-icon-box dr-icon-box--green">
+                <span class="material-symbols-outlined" style="font-size:19px;">shield</span>
+              </span>
+              <span>Verified Employer Pipeline</span>
+            </div>
+            <span class="dr-pill dr-pill--blue">RBAC Isolated</span>
+          </div>
+          <div class="dr-steps">
+            
+            <div class="dr-step">
+              <span class="dr-step-num">1</span>
+              <div>
+                <div class="dr-step-title">Corporate Domain Check</div>
+                <div class="dr-step-desc">Blocks consumer email; validates company website &amp; OTP</div>
               </div>
-              <div class="flex flex-col gap-3 text-sm">
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas-white border border-border-whisper">
-                  <span class="w-6 h-6 rounded-full bg-primary-container text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
-                  <div>
-                    <div class="font-semibold text-on-background text-xs">Corporate Domain Check</div>
-                    <div class="text-slate-caption text-xs">Blocks consumer email; validates company website &amp; OTP</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas-white border border-border-whisper">
-                  <span class="w-6 h-6 rounded-full bg-primary-container text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
-                  <div>
-                    <div class="font-semibold text-on-background text-xs">Role &amp; Skill Posting</div>
-                    <div class="text-slate-caption text-xs">Match applicants against verified track skills</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-canvas-white border border-border-whisper">
-                  <span class="w-6 h-6 rounded-full bg-primary-container text-white text-xs font-bold flex items-center justify-center flex-shrink-0">3</span>
-                  <div>
-                    <div class="font-semibold text-on-background text-xs">Consent-Based Talent Radar</div>
-                    <div class="text-slate-caption text-xs">Respects candidate visibility posture (DPDP aligned)</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-soft/70 border border-secondary/20">
-                  <span class="w-6 h-6 rounded-full bg-secondary text-white text-xs font-bold flex items-center justify-center flex-shrink-0">4</span>
-                  <div>
-                    <div class="font-semibold text-on-background text-xs">Instant QR Credential Verification</div>
-                    <div class="text-slate-caption text-xs">Check SHA-256 certificate authenticity at <code>/verify?id=...</code></div>
-                  </div>
-                </div>
+            </div>
+            <div class="dr-step">
+              <span class="dr-step-num">2</span>
+              <div>
+                <div class="dr-step-title">Role &amp; Skill Posting</div>
+                <div class="dr-step-desc">Match applicants against verified track skills</div>
+              </div>
+            </div>
+            <div class="dr-step">
+              <span class="dr-step-num">3</span>
+              <div>
+                <div class="dr-step-title">Consent-Based Talent Radar</div>
+                <div class="dr-step-desc">Respects candidate visibility posture (DPDP aligned)</div>
+              </div>
+            </div>
+            <div class="dr-step dr-step--highlight">
+              <span class="dr-step-num">4</span>
+              <div>
+                <div class="dr-step-title">Instant QR Credential Verification</div>
+                <div class="dr-step-desc">Check SHA-256 authenticity at <code>/verify?id=...</code></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Value Grid -->
-      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-12">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-surface-pure rounded-2xl border border-border-whisper hover:border-primary-container/30 transition-all p-6 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
-              <span class="material-symbols-outlined">leaderboard</span>
-            </div>
-            <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Student Merit Score Shortlisting</h2>
-            <p class="font-body-sm text-sm text-slate-body">Filter applicants by verified skill alignment, completed 30-day milestones, and quiz scores instead of keyword-stuffed PDFs.</p>
+      <section class="dr-grid-3">
+        
+        <div class="dr-card">
+          <div class="dr-icon-box dr-icon-box--lg dr-icon-box--blue">
+            <span class="material-symbols-outlined">leaderboard</span>
           </div>
-          <div class="bg-surface-pure rounded-2xl border border-border-whisper hover:border-secondary/30 transition-all p-6 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-emerald-soft text-secondary flex items-center justify-center mb-4">
-              <span class="material-symbols-outlined">code</span>
-            </div>
-            <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Proof-of-Work &amp; Code Audits</h2>
-            <p class="font-body-sm text-sm text-slate-body">Review read-only public repository evaluations, skill badges, and active resumes before booking your first engineering interview.</p>
+          <h2>Student Merit Score Shortlisting</h2>
+          <p>Filter applicants by verified skill alignment, completed 30-day milestones, and quiz scores instead of keyword-stuffed PDFs.</p>
+        </div>
+        <div class="dr-card">
+          <div class="dr-icon-box dr-icon-box--lg dr-icon-box--green">
+            <span class="material-symbols-outlined">code</span>
           </div>
-          <div class="bg-surface-pure rounded-2xl border border-border-whisper hover:border-primary-container/30 transition-all p-6 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-blue-soft text-primary-container flex items-center justify-center mb-4">
-              <span class="material-symbols-outlined">verified_user</span>
-            </div>
-            <h2 class="font-headline-sm text-lg font-bold text-on-background mb-2">Lower Cost-Per-Hire &amp; Zero Fraud</h2>
-            <p class="font-body-sm text-sm text-slate-body">Authenticate every certificate and Skill Passport directly against the Disheera public SHA-256 ledger to eliminate fabricated credentials.</p>
+          <h2>Proof-of-Work &amp; Code Audits</h2>
+          <p>Review read-only public repository evaluations, skill badges, and active resumes before booking your first engineering interview.</p>
+        </div>
+        <div class="dr-card">
+          <div class="dr-icon-box dr-icon-box--lg dr-icon-box--blue">
+            <span class="material-symbols-outlined">verified_user</span>
           </div>
+          <h2>Lower Cost-Per-Hire &amp; Zero Fraud</h2>
+          <p>Authenticate every certificate and Skill Passport directly against the Disheera public SHA-256 ledger to eliminate fabricated credentials.</p>
         </div>
       </section>
 
-      <!-- Recruiter Workflow -->
-      <section class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin pb-16">
-        <div class="bg-surface-pure rounded-2xl border border-border-whisper p-6 sm:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="max-w-2xl">
-            <h2 class="font-headline-md text-2xl font-bold text-on-background mb-2">Ready to shortlist pre-verified candidates?</h2>
-            <p class="font-body-sm text-sm text-slate-body">Access the verified employer portal to post roles, inspect Skill Passports, and connect directly with job-ready students across 26 thirty-day career tracks.</p>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <a href="login.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-container text-white text-sm font-semibold rounded-xl hover:bg-primary text-decoration-none">Recruiter Sign In</a>
-            <a href="support.html" class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-surface-pure border border-border-outline text-on-background text-sm font-semibold rounded-xl hover:bg-surface-muted text-decoration-none">Contact Sales &amp; Support</a>
-          </div>
+      <section class="dr-cta">
+        <div>
+          <h2>Ready to shortlist pre-verified candidates?</h2>
+          <p>Access the verified employer portal to post roles, inspect Skill Passports, and connect directly with job-ready students across 26 thirty-day career tracks.</p>
+        </div>
+        <div class="dr-btn-row">
+          <a href="login.html" class="dr-btn dr-btn--primary">Recruiter Sign In</a>
+          <a href="support.html" class="dr-btn dr-btn--outline">Contact Sales &amp; Support</a>
         </div>
       </section>
     </main>
 
-    <!-- Branded Footer (Matches index.html) -->
-    <footer class="w-full bg-canvas-white border-t border-border-whisper mt-8">
-      <div class="max-w-[1400px] mx-auto px-margin-mobile md:px-margin py-12">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-border-whisper">
-          <div class="flex flex-col gap-2 max-w-md">
-            <div class="flex items-center gap-2.5">
-              <img src="assets/logo.svg" alt="Disheera" class="h-8 w-8 object-contain" />
-              <span class="font-headline-sm text-headline-sm text-on-background tracking-tight">Disheera</span>
-            </div>
-            <p class="font-body-sm text-body-sm text-slate-body">
-              Personalized career roadmaps, guided practice, and verified skills for students, colleges, and recruiters.
-            </p>
-          </div>
-        </div>
-        <div class="pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="index.html">For Students</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="verify.html">Credentials</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="passport.html">Career Passport</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="jobs.html">Verified Jobs</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="recruiters.html">For Recruiters</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="colleges.html">For Colleges</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="privacy.html">Privacy</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="terms.html">Terms</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="security.html">Security</a>
-            <a class="font-body-sm text-slate-caption hover:text-on-background transition-colors text-decoration-none" href="support.html">Support</a>
-            <a class="font-body-sm text-secondary hover:text-on-background transition-colors font-medium text-decoration-none" href="https://wa.me/917499085045" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
-          </div>
-          <div class="font-caption text-caption text-slate-caption text-center md:text-right">
-            &copy; 2026 Disheera Technologies Inc. All rights reserved.
-          </div>
-        </div>
+  <footer class="dr-footer">
+    <div class="dr-footer-inner">
+      <div class="dr-footer-top">
+        <a href="index.html" class="dr-brand">
+          <img src="assets/logo.svg" alt="Disheera" />
+          <span>Disheera</span>
+        </a>
+        <p class="dr-footer-desc">
+          Personalized career roadmaps, guided practice, and verified skills for students, colleges, and recruiters.
+        </p>
       </div>
-    </footer>
+      <div class="dr-footer-bottom">
+        <div class="dr-footer-links">
+          <a href="index.html">For Students</a>
+          <a href="verify.html">Credentials</a>
+          <a href="passport.html">Career Passport</a>
+          <a href="jobs.html">Verified Jobs</a>
+          <a href="recruiters.html">For Recruiters</a>
+          <a href="colleges.html">For Colleges</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="security.html">Security</a>
+          <a href="support.html">Support</a>
+          <a href="https://wa.me/917499085045" target="_blank" rel="noopener noreferrer" class="dr-wa">WhatsApp Support</a>
+        </div>
+        <div class="dr-copy">&copy; 2026 Disheera Technologies Inc. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
     <script defer src="js/dh-drawer.js?v=20261221"></script>
     <script defer src="js/dpdp-consent.js?v=20261228"></script>
   </body>
