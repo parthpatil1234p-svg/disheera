@@ -375,6 +375,7 @@ exports.loginTpo = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        isVerified: Boolean(user.isVerified),
         tpoProfile: user.tpoProfile
       },
       college: college ? {

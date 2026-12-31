@@ -465,6 +465,16 @@
             localStorage.setItem('careerpath_user', JSON.stringify({ ...data.user, isVerified: true, hasCompletedSkillVerification: true, profileCompleted: true }));
           }
 
+          if (data.user && data.user.isVerified === false && data.user.role === 'tpo') {
+            document.getElementById('viewLogin').classList.add('hidden');
+            document.getElementById('viewRegister').classList.add('hidden');
+            document.getElementById('viewOtp').classList.remove('hidden');
+            document.getElementById('otpSubtitle').textContent = `Enter the 6-digit verification code sent to ${data.user.email}.`;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Sign In to Campus TPO</span>';
+            return;
+          }
+
           alertBox.className = 'p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs block';
           alertBox.textContent = 'Login successful! Opening Campus TPO...';
           setTimeout(() => {
