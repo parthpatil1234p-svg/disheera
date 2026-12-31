@@ -74,7 +74,7 @@ const AISHE_MASTER_REGISTRY = [
     establishedYear: 2006
   },
   {
-    aisheCode: 'C-8932',
+    aisheCode: 'C-8991',
     name: 'G H Raisoni Institute of Business Management, Jalgaon',
     shortName: 'GHRIBMJAL',
     domain: 'raisoni.net',
