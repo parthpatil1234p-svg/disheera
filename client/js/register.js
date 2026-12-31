@@ -671,7 +671,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const step2Alert = document.getElementById('step2AlertContainer');
     if (step2Alert) step2Alert.innerHTML = '';
 
-    if (currentPhone && waDigitInputs[0]) {
+    if (currentPhone && window._waCodeSlots) {
+      setTimeout(() => window._waCodeSlots.focus(), 80);
+    } else if (window._emailCodeSlots) {
+      setTimeout(() => window._emailCodeSlots.focus(), 80);
+    } else if (currentPhone && waDigitInputs[0]) {
       waDigitInputs[0].focus();
     } else if (emailDigitInputs[0]) {
       emailDigitInputs[0].focus();
