@@ -89,6 +89,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/code-slots.css?v=20261231" />
 
     <!-- Dedicated OTP Verification Styles -->
     <style>
@@ -621,7 +622,8 @@
                 </span>
                 <span class="font-code-sm text-xs font-semibold" id="displayTargetPhone" style="color:#334155;">+91 ...</span>
               </div>
-              <div class="otp-input-wrapper mb-1" id="whatsappOtpInputs">
+              <div id="waOtpSlots" class="code-slots-host"></div>
+              <div class="otp-input-wrapper mb-1 d-none" id="whatsappOtpInputs">
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field wa-otp-digit" id="waDigit0" autocomplete="one-time-code" aria-label="WhatsApp Code Digit 1" data-index="0" />
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field wa-otp-digit" id="waDigit1" autocomplete="one-time-code" aria-label="WhatsApp Code Digit 2" data-index="1" />
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field wa-otp-digit" id="waDigit2" autocomplete="one-time-code" aria-label="WhatsApp Code Digit 3" data-index="2" />
@@ -640,7 +642,8 @@
                 </span>
                 <span class="font-code-sm text-xs font-semibold" id="displayTargetEmail" style="color:#334155;"></span>
               </div>
-              <div class="otp-input-wrapper mb-1" id="emailOtpInputs">
+              <div id="emailOtpSlots" class="code-slots-host"></div>
+              <div class="otp-input-wrapper mb-1 d-none" id="emailOtpInputs">
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field gmail-otp-digit" id="c1Digit0" autocomplete="one-time-code" aria-label="Verification Code Digit 1" data-index="0" />
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field gmail-otp-digit" id="c1Digit1" autocomplete="one-time-code" aria-label="Verification Code Digit 2" data-index="1" />
                 <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-field gmail-otp-digit" id="c1Digit2" autocomplete="one-time-code" aria-label="Verification Code Digit 3" data-index="2" />
@@ -702,6 +705,44 @@
     <script src="js/animated-icons.js"></script>
     <script src="js/typing-character-fx.js"></script>
     <script src="js/google-auth.js"></script>
+    <script src="js/code-slots.js?v=20261231"></script>
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!window.DisheeraCodeSlots) return;
+        const syncInputs = (prefix, code) => {
+          for (let i = 0; i < 6; i++) {
+            const el = document.getElementById(prefix + i);
+            if (el) el.value = code[i] || '';
+          }
+        };
+        const waHost = document.getElementById('waOtpSlots');
+        if (waHost) {
+          window._waCodeSlots = window.DisheeraCodeSlots.mount(waHost, {
+            length: 6,
+            slotSize: 44,
+            gap: 6,
+            radius: 12,
+            accentColor: '#059669',
+            inkColor: '#059669',
+            ariaLabel: 'WhatsApp 6-digit verification code',
+            onChange: (code) => syncInputs('waDigit', code),
+          });
+        }
+        const emailHost = document.getElementById('emailOtpSlots');
+        if (emailHost) {
+          window._emailCodeSlots = window.DisheeraCodeSlots.mount(emailHost, {
+            length: 6,
+            slotSize: 44,
+            gap: 6,
+            radius: 12,
+            accentColor: '#059669',
+            inkColor: '#2563EB',
+            ariaLabel: 'Email 6-digit verification code',
+            onChange: (code) => syncInputs('c1Digit', code),
+          });
+        }
+      });
+    </script>
     <script src="js/register.js?v=20261231"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
   </body>

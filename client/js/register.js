@@ -1024,6 +1024,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (response.success && response.data?.token) {
         window.Auth.setToken(response.data.token);
         window.Auth.setCurrentUser(response.data.user);
+        if (window._waCodeSlots) window._waCodeSlots.setStatus('success');
+        if (window._emailCodeSlots) window._emailCodeSlots.setStatus('success');
 
         const isRecruiter = response.data.user?.role === 'recruiter' || activeRole === 'recruiter';
         showAlert(
@@ -1060,6 +1062,8 @@ document.addEventListener('DOMContentLoaded', () => {
         showAlert(err.data.message || 'This mobile number is already linked to another account. Each account must have a unique mobile number.', 'danger');
         return;
       }
+      if (window._waCodeSlots && waOtp) window._waCodeSlots.setStatus('error');
+      if (window._emailCodeSlots && emailOtp) window._emailCodeSlots.setStatus('error');
       showAlert(err.message || 'Verification failed. Please check both codes or request new ones.');
     }
   });
