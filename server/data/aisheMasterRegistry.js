@@ -74,6 +74,19 @@ const AISHE_MASTER_REGISTRY = [
     establishedYear: 2006
   },
   {
+    aisheCode: 'C-8932',
+    name: 'G H Raisoni Institute of Business Management, Jalgaon',
+    shortName: 'GHRIBMJAL',
+    domain: 'raisoni.net',
+    officialEmail: 'ghribmjal@raisoni.net',
+    city: 'Jalgaon',
+    state: 'Maharashtra',
+    affiliatedTo: 'Kavayitri Bahinabai Chaudhari North Maharashtra University (KBCNMU)',
+    naacGrade: 'A',
+    nirfBand: 'State Tier',
+    establishedYear: 2008
+  },
+  {
     aisheCode: 'C-34112',
     name: 'Sardar Patel Institute of Technology (SPIT)',
     shortName: 'SPIT',
