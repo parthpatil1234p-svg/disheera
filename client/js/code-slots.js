@@ -50,6 +50,7 @@
     let status = 'idle';
     let draining = false;
     let drainTimer = null;
+    let lastHandledKeyAt = 0;
     const srId = `cs-sr-${Math.random().toString(36).slice(2, 9)}`;
 
     container.innerHTML = '';
@@ -223,13 +224,16 @@
       if (options.disabled || status === 'success' || draining || e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
+        lastHandledKeyAt = Date.now();
         insertDigits(e.key, active);
       } else if (e.key === 'Backspace') {
         e.preventDefault();
+        lastHandledKeyAt = Date.now();
         if (slots[active]) clearSlot(active, false);
         else if (active > 0) clearSlot(active - 1, true);
       } else if (e.key === 'Delete') {
         e.preventDefault();
+        lastHandledKeyAt = Date.now();
         clearSlot(active, false);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -260,6 +264,10 @@
 
     input.addEventListener('input', (e) => {
       if (options.disabled || status === 'success' || draining) return;
+      if ((e.inputType === 'insertText' || e.inputType === 'deleteContentBackward') && Date.now() - lastHandledKeyAt < 50) {
+        input.value = slots.join('');
+        return;
+      }
       const incoming = e.data != null ? e.data : input.value;
       const digits = digitsOf(incoming);
       if (e.inputType === 'deleteContentBackward') {
