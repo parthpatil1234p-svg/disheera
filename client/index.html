@@ -219,11 +219,11 @@
 
           <!-- Right Action Controls -->
           <div class="flex items-center gap-2 lg:gap-2.5 flex-shrink-0" id="navAuthCluster">
-            <a class="hidden xl:inline-flex items-center justify-center h-10 px-3.5 border border-blue-200 rounded-full bg-blue-50/70 font-body-sm-medium text-[13px] font-semibold text-blue-700 hover:bg-blue-100 transition-all text-decoration-none whitespace-nowrap" href="tpo-login.html">
-              <i class="bi bi-mortarboard me-1.5 text-blue-600" aria-hidden="true"></i> Campus TPO
+            <a class="hidden xl:inline-flex items-center justify-center h-10 px-3.5 border border-blue-200 rounded-full bg-blue-50/70 font-body-sm-medium text-[13px] font-semibold text-blue-700 hover:bg-blue-100 transition-all text-decoration-none whitespace-nowrap" href="/colleges">
+              <i class="bi bi-mortarboard me-1.5 text-blue-600" aria-hidden="true"></i> For Colleges
             </a>
-            <a class="hidden lg:inline-flex items-center justify-center h-10 px-3.5 border border-border-outline rounded-full bg-surface-pure font-body-sm-medium text-[13px] font-medium text-slate-body hover:bg-canvas-white hover:border-slate-body transition-all active:-translate-y-px whitespace-nowrap text-decoration-none" href="/recruiter-dashboard">
-              Recruiter Portal
+            <a class="hidden lg:inline-flex items-center justify-center h-10 px-3.5 border border-border-outline rounded-full bg-surface-pure font-body-sm-medium text-[13px] font-medium text-slate-body hover:bg-canvas-white hover:border-slate-body transition-all active:-translate-y-px whitespace-nowrap text-decoration-none" href="/recruiters">
+              For Recruiters
             </a>
             <a id="navPrimaryCta" class="inline-flex items-center justify-center px-4 lg:px-5 h-10 bg-primary-container text-white font-body-sm-medium text-[13px] sm:text-sm font-semibold rounded-full hover:bg-primary shadow-[0_2px_8px_rgba(37,99,235,0.22)] transition-all active:-translate-y-px whitespace-nowrap text-decoration-none" href="/register">
               <span class="dh-cta-label-full">Get Started Free</span>
@@ -267,8 +267,8 @@
         <a class="dh-drawer-link" href="/jobs"><i class="bi bi-briefcase" aria-hidden="true"></i> Verified Jobs</a>
         <a class="dh-drawer-link" href="/verify"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify Credential</a>
         <hr class="my-2 border-border-whisper" />
-        <a class="dh-drawer-link" href="tpo-login.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> Campus TPO</a>
-        <a class="dh-drawer-link" href="/recruiter-dashboard"><i class="bi bi-building" aria-hidden="true"></i> Recruiter Portal</a>
+        <a class="dh-drawer-link" href="/colleges"><i class="bi bi-mortarboard" aria-hidden="true"></i> For Colleges &amp; TPOs</a>
+        <a class="dh-drawer-link" href="/recruiters"><i class="bi bi-building" aria-hidden="true"></i> For Recruiters</a>
         <a class="dh-drawer-link" href="/login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In</a>
       </nav>
     </aside>
@@ -294,10 +294,10 @@
               <!-- Headline -->
               <div class="flex flex-col gap-space-sm">
                 <h1 class="font-display text-display tracking-tight text-on-background max-w-2xl text-balance">
-                  <span class="sr-only">Disheera — </span>Build skills. <span class="text-primary-container">Plan your next</span> career move.
+                  <span class="sr-only">Disheera — </span>AI Career Roadmaps. <span class="text-primary-container">Built Free</span> for Students.
                 </h1>
                 <p class="font-body-base text-body-base text-slate-body max-w-xl">
-                  Pick a target role, follow a guided roadmap, and build a verified Skill Passport employers trust.
+                  Get your 60/25/15 match score, skill-gap analysis, bilingual (EN + HI) 4/8/12-week roadmaps, AI mock interviews, and an ATS-ready resume backed by a verified Skill Passport.
                 </p>
               </div>
 
@@ -693,10 +693,14 @@
                   </div>
                 </div>
               </div>
-              <div class="pt-space-xl mt-space-lg border-t border-border-whisper">
-                <a href="/recruiter-dashboard" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-pure border border-border-outline text-on-background font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-canvas-white hover:border-slate-body transition-all active:-translate-y-px">
-                  <span>Open recruiter portal</span>
-                  <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+              <div class="pt-space-xl mt-space-lg border-t border-border-whisper flex flex-col sm:flex-row gap-3">
+                <a href="/recruiters" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-surface-pure border border-border-outline text-on-background font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-canvas-white hover:border-slate-body transition-all active:-translate-y-px">
+                  <span>For Recruiters</span>
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+                <a href="/colleges" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-blue-soft border border-blue-200 text-primary-container font-body-sm-medium text-body-sm-medium rounded-xl hover:bg-blue-100 transition-all active:-translate-y-px">
+                  <span>For Colleges &amp; TPOs</span>
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
               </div>
             </div>
@@ -728,8 +732,8 @@
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="#career-tracks">Tracks</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/verify">Credentials</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/passport">Career Passport</a>
-            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/recruiter-dashboard">For Recruiters</a>
-            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="tpo-login.html">Campus TPO</a>
+            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/recruiters">For Recruiters</a>
+            <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/colleges">For Colleges</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/privacy">Privacy</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/terms">Terms</a>
             <a class="font-body-sm text-body-sm text-slate-caption hover:text-on-background transition-colors" href="/security">Security</a>

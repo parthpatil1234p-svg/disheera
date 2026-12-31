@@ -6,6 +6,8 @@
 # ── General Search Engine Crawlers (Google, Bing, Yahoo, DuckDuckGo) ──────────
 User-agent: *
 Allow: /
+Allow: /recruiters
+Allow: /colleges
 Allow: /jobs
 Allow: /verify
 Allow: /passport
@@ -48,6 +50,8 @@ User-agent: anthropic-ai
 User-agent: cohere-ai
 User-agent: Diffbot
 Allow: /
+Allow: /recruiters
+Allow: /colleges
 Allow: /jobs
 Allow: /verify
 Allow: /passport
