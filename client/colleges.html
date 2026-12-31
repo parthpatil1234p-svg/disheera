@@ -34,11 +34,19 @@
       .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
       .dr-header {
         position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-        background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
-        border-bottom: 1px solid #E2E8F0;
+        padding: 12px 16px 0;
+        pointer-events: none;
+        background: transparent;
+        border-bottom: 0;
+        backdrop-filter: none;
       }
       .dr-header-inner {
-        max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 68px;
+        pointer-events: auto;
+        max-width: 1360px; margin: 0 auto; padding: 0 22px; height: 64px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 999px;
+        box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
         display: flex; align-items: center; justify-content: space-between; gap: 16px;
       }
       .dr-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #0F172A; font-family: 'Outfit', 'Inter', sans-serif; font-weight: 700; font-size: 18px; }
@@ -56,7 +64,7 @@
       .dr-btn--outline:hover { background: #F1F5F9; }
       .dr-btn--lg { padding: 13px 22px; font-size: 14.5px; }
       .dr-burger { display: none; width: 42px; height: 42px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; align-items: center; justify-content: center; cursor: pointer; }
-      .dr-main { max-width: 1280px; margin: 0 auto; padding: 104px 24px 64px; }
+      .dr-main { max-width: 1360px; margin: 0 auto; padding: 108px 24px 64px; }
       .dr-hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; margin-bottom: 48px; }
       .dr-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content; margin-bottom: 18px; }
       .dr-badge--blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
@@ -93,7 +101,7 @@
       .dr-cta h2 { margin: 0 0 6px; font-family: 'Outfit', 'Inter', sans-serif; font-size: 24px; font-weight: 700; color: #0F172A; }
       .dr-cta p { margin: 0; font-size: 14.5px; color: #334155; max-width: 60ch; line-height: 1.55; }
       .dr-footer { background: #FFFFFF; border-top: 1px solid #E2E8F0; margin-top: 24px; }
-      .dr-footer-inner { max-width: 1280px; margin: 0 auto; padding: 40px 24px 28px; }
+      .dr-footer-inner { max-width: 1360px; margin: 0 auto; padding: 44px 24px 32px; }
       .dr-footer-top { padding-bottom: 24px; margin-bottom: 20px; border-bottom: 1px solid #E2E8F0; }
       .dr-footer-desc { margin: 10px 0 0; font-size: 13.5px; color: #475569; max-width: 44ch; line-height: 1.55; }
       .dr-footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
@@ -188,6 +196,7 @@
           <span>Disheera</span>
         </a>
         <nav class="dr-nav" aria-label="Primary Navigation">
+          <a href="index.html#career-tracks">Tracks</a>
           <a href="index.html">For Students</a>
           <a href="recruiters.html">For Recruiters</a>
           <a href="colleges.html" class="is-active">For Colleges</a>
