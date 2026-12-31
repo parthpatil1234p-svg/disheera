@@ -276,17 +276,32 @@ const registerUser = async (req, res, next) => {
       process.env.DAKLY_API_KEY ||
       ((process.env.SMTP_USER || process.env.EMAIL_USER) && (process.env.SMTP_PASS || process.env.EMAIL_PASS))
     );
-    const mailSent = isEmailConfigured || process.env.NODE_ENV === 'production';
-    const whatsappSent = Boolean(formattedPhone);
+    // Await OTP deliveries in parallel before responding — required on serverless (AWS Lambda/Amplify)
+    // where returning res.json() freezes the container and kills un-awaited background HTTP requests.
+    const [mailOutcome, waOutcome] = await Promise.allSettled([
+      isEmailConfigured
+        ? sendOtpEmail(normalizedEmail, name.trim(), emailOtp)
+        : Promise.resolve({ success: false, reason: 'unconfigured' }),
+      formattedPhone
+        ? whatsappService.sendOtp(formattedPhone, whatsappOtp, name.trim())
+        : Promise.resolve({ success: false, reason: 'no_phone' }),
+    ]);
 
-    // Asynchronously dispatch OTP deliveries in background so client receives response in ~100ms
-    sendOtpEmail(normalizedEmail, name.trim(), emailOtp)
-      .catch((mailErr) => { console.error('[authController.registerUser] Background OTP email dispatch failed:', mailErr.message); });
-
-    if (formattedPhone) {
-      whatsappService.sendOtp(formattedPhone, whatsappOtp, name.trim())
-        .catch((waErr) => { console.error('[authController.registerUser] Background WhatsApp OTP dispatch failed:', waErr.message); });
+    const mailResult = mailOutcome.status === 'fulfilled' ? mailOutcome.value : null;
+    const waResult = waOutcome.status === 'fulfilled' ? waOutcome.value : null;
+    if (mailOutcome.status === 'rejected') {
+      console.error('[authController.registerUser] OTP email dispatch failed:', mailOutcome.reason?.message || mailOutcome.reason);
+    } else if (mailResult && mailResult.success === false) {
+      console.error('[authController.registerUser] OTP email rejected:', mailResult.error || mailResult.reason || 'unknown');
     }
+    if (waOutcome.status === 'rejected') {
+      console.error('[authController.registerUser] WhatsApp OTP dispatch failed:', waOutcome.reason?.message || waOutcome.reason);
+    } else if (formattedPhone && waResult && waResult.success === false) {
+      console.error('[authController.registerUser] WhatsApp OTP rejected:', waResult.error || waResult.reason || 'unknown');
+    }
+
+    const mailSent = Boolean(mailResult && mailResult.success);
+    const whatsappSent = Boolean(formattedPhone && waResult && waResult.success);
 
     res.status(201).json({
       success: true,
@@ -659,17 +674,31 @@ const resendOtp = async (req, res, next) => {
       process.env.DAKLY_API_KEY ||
       ((process.env.SMTP_USER || process.env.EMAIL_USER) && (process.env.SMTP_PASS || process.env.EMAIL_PASS))
     );
-    const mailSent = isEmailConfigured || process.env.NODE_ENV === 'production';
-    const whatsappSent = Boolean(targetPhone);
+    // Await OTP deliveries in parallel before responding — required on serverless (AWS Lambda/Amplify).
+    const [mailOutcome, waOutcome] = await Promise.allSettled([
+      isEmailConfigured
+        ? sendOtpEmail(normalizedEmail, recipientName, emailOtp)
+        : Promise.resolve({ success: false, reason: 'unconfigured' }),
+      targetPhone
+        ? whatsappService.sendOtp(targetPhone, whatsappOtp, recipientName)
+        : Promise.resolve({ success: false, reason: 'no_phone' }),
+    ]);
 
-    // Asynchronously dispatch OTP deliveries in background so client receives response in ~100ms
-    sendOtpEmail(normalizedEmail, recipientName, emailOtp)
-      .catch((mailErr) => { console.error('[authController.resendOtp] Background OTP email dispatch failed:', mailErr.message); });
-
-    if (targetPhone) {
-      whatsappService.sendOtp(targetPhone, whatsappOtp, recipientName)
-        .catch((waErr) => { console.error('[authController.resendOtp] Background WhatsApp OTP dispatch failed:', waErr.message); });
+    const mailResult = mailOutcome.status === 'fulfilled' ? mailOutcome.value : null;
+    const waResult = waOutcome.status === 'fulfilled' ? waOutcome.value : null;
+    if (mailOutcome.status === 'rejected') {
+      console.error('[authController.resendOtp] OTP email dispatch failed:', mailOutcome.reason?.message || mailOutcome.reason);
+    } else if (mailResult && mailResult.success === false) {
+      console.error('[authController.resendOtp] OTP email rejected:', mailResult.error || mailResult.reason || 'unknown');
     }
+    if (waOutcome.status === 'rejected') {
+      console.error('[authController.resendOtp] WhatsApp OTP dispatch failed:', waOutcome.reason?.message || waOutcome.reason);
+    } else if (targetPhone && waResult && waResult.success === false) {
+      console.error('[authController.resendOtp] WhatsApp OTP rejected:', waResult.error || waResult.reason || 'unknown');
+    }
+
+    const mailSent = Boolean(mailResult && mailResult.success);
+    const whatsappSent = Boolean(targetPhone && waResult && waResult.success);
 
     return res.status(200).json({
       success: true,
