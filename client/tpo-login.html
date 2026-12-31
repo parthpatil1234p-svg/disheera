@@ -577,7 +577,13 @@
           },
           body: JSON.stringify({ otp })
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {
+          throw new Error('Server is temporarily restarting. Please wait 10 seconds and click Verify again.');
+        }
 
         if (data.success) {
           alertBox.className = 'p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs block';
