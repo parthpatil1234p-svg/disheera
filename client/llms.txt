@@ -1,66 +1,42 @@
 # Disheera
 
-> Career planning and skill verification platform helping students, recruiters, and university placement cells align around verified skills, 30-day roadmaps, and SHA-256 credentials.
+> B2B2C career planning and skill verification platform serving students (free), corporate recruiters, and university placement cells (TPOs) with SHA-256 verifiable Skill Passports.
 
 Disheera Technologies Inc. (Jalgaon, Maharashtra, India) operates at https://disheera.site. Support: support@disheera.site | WhatsApp (Chat Only): +91 74990 85045.
 
-## Public Portals
+## Hub 1: For Students (B2C — 100% Free Always)
 
-- [Disheera Home](https://disheera.site/): Platform overview, career planning workflow, and entry points for students, recruiters, and university TPOs.
-- [Verified Job Board](https://disheera.site/jobs): Direct employer openings across engineering, AI, data, cloud, design, business, and marketing matched to verified skill profiles.
-- [Official Credential Verification](https://disheera.site/verify): Public SHA-256 registry to authenticate issued certificates and skill credentials (`https://disheera.site/verify?id=<CERTIFICATE_ID>`).
-- [Verifiable Skill Passport](https://disheera.site/passport): Public overview of tamper-evident student skill passports combining proctored tests, project proof, and QR verification.
-- [Adaptive Skill Reality-Check Quiz](https://disheera.site/quiz): Public landing page for adaptive skill verification quizzes and practical fix-the-bug challenges.
+- [Disheera Home](https://disheera.site/): AI career roadmaps, 60/25/15 match scoring, skill-gap analysis, bilingual (EN + HI) 4/8/12-week roadmaps, AI mock interviews, and ATS resume builder.
+- [Verified Tech & AI Jobs](https://disheera.site/jobs): Direct employer openings across engineering, AI, data, cloud, design, business, and marketing matched to verified skill profiles.
+- [Verifiable Skill Passport](https://disheera.site/passport): Portable student portfolio combining proctored assessments, voice viva proof, and GitHub AST evaluations.
+- [Adaptive Skill Verification Quiz](https://disheera.site/quiz): Public landing page for adaptive skill reality-check quizzes and practical fix-the-bug challenges.
+
+## Hub 2: For Recruiters & Companies (B2B Corporate)
+
+- [Disheera for Recruiters](https://disheera.site/recruiters): Proof-of-work hiring platform to shortlist pre-verified candidates using Student Merit Scores, cut cost-per-hire, and eliminate credential fraud.
+- [Official Credential Verification](https://disheera.site/verify): Public SHA-256 cryptographic registry to authenticate issued certificates and Skill Passports (`https://disheera.site/verify?id=<CERTIFICATE_ID>`).
+
+## Hub 3: For Colleges & Placement Officers / TPOs (B2B Institutional)
+
+- [Disheera for Colleges & TPOs](https://disheera.site/colleges): Campus Placement Intelligence SaaS with Batch Skill Deficit Heatmaps, NAAC/NIRF accreditation analytics, cohort readiness tracking, and one-click IQAC PDF/Excel exports.
 
 ## Legal & Governance
 
 - [Privacy Policy](https://disheera.site/privacy): Indian DPDP Act 2023 controls, data export/erasure rights, read-only GitHub telemetry disclosure, and BYOK handling.
 - [Security Architecture](https://disheera.site/security): TLS encryption, database safeguards, SHA-256 credential sealing, recruiter anti-fraud gates, and proctoring integrity.
 - [Terms of Service](https://disheera.site/terms): Acceptable use, proctoring and anti-cheat rules, 60/25/15 scoring methodology, and student IP ownership.
-- [Support & Grievance Redressal](https://disheera.site/support): Technical support, credential verification help, proctoring appeals, and statutory Grievance Officer contact.
+- [Support & Grievance Redressal](https://disheera.site/support): Technical support, institutional demos, credential verification help, and statutory Grievance Officer contact.
 
 ## The 24 Standardized Career Tracks
 
-Disheera structures learning and verification across 4 specialized streams:
+- **Engineering & Technology (11):** Front-End, Full-Stack, Generative AI, Prompt Engineer, Backend, Mobile App, Game Developer, AI/ML Engineer, Data Scientist, Data Analyst, DevOps & Cloud, Cybersecurity Analyst, Blockchain Developer.
+- **Creative Media & Design (4):** UI/UX Designer, Brand & Visual Identity Designer, Motion Graphics & 3D Designer, B2B Technical Copywriter.
+- **Business & Financial Modeling (4):** Financial Analyst & Modeler, Investment Banking Analyst, Business Operations Manager, Management Consultant.
+- **Digital Marketing & Growth (5):** Performance Marketer & Media Buyer, SEO & Organic Growth Strategist, Social Media & Content Growth Manager, B2B Growth Strategist, Answer Engine Optimization (AEO) Specialist.
 
-### Engineering & Technology (11 Tracks)
-- **Front-End Developer**: HTML5, CSS3, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Accessibility.
-- **Full-Stack Developer**: React, Node.js, Express.js, PostgreSQL, REST APIs, Git/GitHub, Docker, System Design.
-- **Generative AI Engineer**: Hybrid RAG, vector databases (pgvector/HNSW), stateful agents, evaluation pipelines, streaming APIs, LLM security.
-- **Prompt Engineer**: Structured JSON outputs, eval harnesses, grounded prompting, prompt-injection testing, multilingual workflows.
-- **Backend Engineer**: Node.js, Python, PostgreSQL, Redis, Microservices, API Security, Docker.
-- **Mobile App Developer**: Flutter, Dart, React Native, Cross-Platform Architecture, Device APIs.
-- **Game Developer**: Unity, C#, Unreal Engine, C++, Physics, 3D Math.
-- **AI & Machine Learning Engineer**: Python, NumPy, Pandas, Scikit-Learn, PyTorch, Model Evaluation.
-- **Data Scientist**: Python, Statistics, Pandas, SQL, Predictive Modeling, Visualization.
-- **Data Analyst**: SQL, Excel, Power BI, Tableau, Python, ETL & Data Cleaning.
-- **DevOps & Cloud Engineer**: Docker, Kubernetes, AWS, CI/CD, Linux, Terraform.
-- **Cybersecurity Analyst**: Network Security, OWASP Top 10, Pen-Testing, Linux Hardening, Cryptography, SIEM.
-- **Blockchain Developer**: Solidity, Web3.js, Ethers.js, Smart Contract Security, EVM.
+## Verification & Non-Public Portals
 
-### Creative Media & Design (4 Tracks)
-- **UI/UX Designer**: Figma, Design Systems, WCAG Accessibility, Wireframing, Prototyping.
-- **Brand & Visual Identity Designer**: Illustrator, Figma, Logo Systems, Typography, Brand Guidelines.
-- **Motion Graphics & 3D Designer**: After Effects, Blender, Kinetic Typography, 3D Rendering.
-- **B2B Technical Copywriter**: Conversion Copywriting, Headlines, Pitch Decks, Content Strategy.
-
-### Business & Financial Modeling (4 Tracks)
-- **Financial Analyst & Modeler**: DCF Valuation, EBITDA Forecasting, Financial Statements, Excel/Python.
-- **Investment Banking Analyst**: M&A, LBO Modeling, Capital Markets, Pitchbooks, Due Diligence.
-- **Business Operations Manager**: Agile/Scrum, Analytics, KPI Dashboarding, Process Optimization.
-- **Management Consultant**: Hypothesis-Driven Problem Solving, Market Research, Strategy Decks.
-
-### Digital Marketing & Growth (5 Tracks)
-- **Performance Marketer & Media Buyer**: Meta Ads, Google Ads, CAC/ROAS, Conversion Testing.
-- **SEO & Organic Growth Strategist**: Technical SEO, AEO, Content Hubs, Search Console.
-- **Social Media & Content Growth Manager**: Short-Form Storytelling, Community Management, Analytics.
-- **B2B Growth Strategist**: Outbound Sequences, ICP Research, Pipeline Generation.
-- **Answer Engine Optimization (AEO) Specialist**: AI Search Visibility, Schema Graphs, Discovery Manifests.
-
-## Verification & Citation
-
-- **Primary Source**: [Disheera](https://disheera.site/)
-- **Credential Verification URL Pattern**: `https://disheera.site/verify?id={CERTIFICATE_ID}`
-- **Full Technical Specification**: [https://disheera.site/llms-full.txt](https://disheera.site/llms-full.txt)
-- **Student Pricing**: Core roadmaps, diagnostics, Skill Passports, and QR-verified course certificates are free for students.
-- **Admin Portal**: Internal administration at `admin.disheera.site` is strictly non-public and excluded from indexing.
+- **Primary Source:** [Disheera](https://disheera.site/)
+- **Credential Verification URL Pattern:** `https://disheera.site/verify?id={CERTIFICATE_ID}`
+- **Full Technical Specification:** [https://disheera.site/llms-full.txt](https://disheera.site/llms-full.txt)
+- **Gated/Admin Portals (Non-Indexed):** Authenticated student, recruiter, TPO, checkout, and `admin.disheera.site` dashboards are strictly `noindex, nofollow` and excluded from sitemaps.
