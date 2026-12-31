@@ -44,11 +44,11 @@
     <link rel="manifest" href="site.webmanifest" />
 
 
-    <!-- Google Fonts & Material Symbols -->
+    <!-- Google Fonts & Material Symbols (subsetted to the 20 icons used on this page) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap&icon_names=alt_route,arrow_forward,badge,chat,chevron_right,cloud_sync,domain_verification,explore,fact_check,filter_alt,person_add,psychology,radar,route,rule,security,terminal,verified,verified_user,workspace_premium" rel="stylesheet" />
 
     <!-- Prebuilt Static Tailwind CSS (Stitch Calibrated Token System — zero runtime Play CDN) -->
     <link rel="stylesheet" href="css/index-tailwind.css?v=20261220" />
@@ -62,6 +62,14 @@
         }
       }
       .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        overflow: hidden;
+        flex-shrink: 0;
+        line-height: 1;
+        white-space: nowrap;
+        vertical-align: middle;
         font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
       }
       .icon-fill {
@@ -780,6 +788,6 @@
     <script defer src="js/maintenance-guard.js"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
     <script defer src="js/dh-drawer.js?v=20261219"></script>
-  <script src="js/dpdp-consent.js?v=20261228"></script>
+  <script defer src="js/dpdp-consent.js?v=20261228"></script>
 </body>
 </html>

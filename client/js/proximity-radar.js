@@ -465,7 +465,7 @@
    */
   window.triggerRadarCompanyApply = function (companyId, roleTitle, companyName) {
     if (typeof window.openJobApplyModal === 'function') {
-      window.openJobApplyModal(companyId, roleTitle, companyName, 92);
+      window.openJobApplyModal(companyId, roleTitle, companyName, null);
     } else {
       alert(`Connecting to ${companyName} for "${roleTitle}". Please log in to complete your verified submission.`);
     }

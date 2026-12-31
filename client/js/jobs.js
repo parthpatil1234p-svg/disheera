@@ -54,64 +54,57 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let activeApplyJob = null;
 
+  // Local XSS-safe fallback if global escapeHtml is unavailable
+  const safeHtml = (val) => {
+    if (typeof window.escapeHtml === 'function') return window.escapeHtml(val);
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
   const showAlert = (message, type = 'danger') => {
     alertContainer.innerHTML = `
       <div class="alert alert-${type} alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 small mb-3" role="alert">
-        <i class="bi ${type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'}"></i>
-        <div>${escapeHtml(message)}</div>
+        <i class="bi ${type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'}" aria-hidden="true"></i>
+        <div>${safeHtml(message)}</div>
         <button type="button" class="btn-close ms-auto p-2" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     `;
   };
 
-  // ── Role-Aware Navbar Adaptation for Corporate Recruiters ───
+  // ── Role-Aware Navbar Adaptation for Corporate Recruiters (icon-free pill grammar) ───
   if (window.Auth?.isRecruiter()) {
     const desktopNavLinks = document.querySelector('.notch-nav-links');
     if (desktopNavLinks) {
       desktopNavLinks.innerHTML = `
         <li>
-          <a class="notch-nav-link" href="recruiter-dashboard.html">
-            <i class="bi bi-broadcast text-success me-1"></i> Openings &amp; Radar
-          </a>
+          <a class="notch-nav-link" href="recruiter-dashboard.html">Openings &amp; Radar</a>
         </li>
         <li>
-          <a class="notch-nav-link active" href="jobs.html" aria-current="page">
-            <i class="bi bi-briefcase-fill text-primary me-1"></i> Public Job Board
-          </a>
+          <a class="notch-nav-link active" href="jobs.html" aria-current="page">Public Job Board</a>
         </li>
         <li>
-          <a class="notch-nav-link" href="dashboard.html">
-            <i class="bi bi-mortarboard text-secondary me-1"></i> Student View
-          </a>
+          <a class="notch-nav-link" href="dashboard.html">Student View</a>
         </li>
       `;
     }
-    const mobileLinks = document.querySelector('#jobsMobileMenu .notch-mobile-links');
-    if (mobileLinks) {
-      mobileLinks.innerHTML = `
-        <li>
-          <a href="recruiter-dashboard.html">
-            <i class="bi bi-broadcast text-success"></i> Openings &amp; Radar
-          </a>
-        </li>
-        <li>
-          <a class="active" href="jobs.html">
-            <i class="bi bi-briefcase text-primary"></i> Public Job Board
-          </a>
-        </li>
-        <li>
-          <a href="dashboard.html">
-            <i class="bi bi-mortarboard text-secondary"></i> Student View
-          </a>
-        </li>
-        <li class="pt-2 border-top border-secondary border-opacity-25" id="notchMobileAuthActions"></li>
+    const drawerLinks = document.getElementById('jobsMobileDrawerLinks');
+    if (drawerLinks) {
+      drawerLinks.innerHTML = `
+        <a class="dh-drawer-link" href="recruiter-dashboard.html"><i class="bi bi-broadcast" aria-hidden="true"></i> Openings &amp; Radar</a>
+        <a class="dh-drawer-link active" href="jobs.html" aria-current="page"><i class="bi bi-briefcase-fill" aria-hidden="true"></i> Public Job Board</a>
+        <a class="dh-drawer-link" href="dashboard.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> Student View</a>
+        <div class="pt-2 mt-1 border-top" style="border-color:#E2E8F0 !important;" id="notchMobileAuthActions"></div>
       `;
     }
     const recruiterCtaBtn = document.querySelector('a[href*="role=recruiter"]');
     if (recruiterCtaBtn) {
       recruiterCtaBtn.href = 'recruiter-dashboard.html';
       recruiterCtaBtn.className = 'btn btn-success btn-sm py-2 px-3 fw-semibold';
-      recruiterCtaBtn.innerHTML = '<i class="bi bi-broadcast me-1"></i> Recruiter Dashboard';
+      recruiterCtaBtn.innerHTML = '<i class="bi bi-broadcast me-1" aria-hidden="true"></i> Recruiter Dashboard';
     }
   }
 
@@ -144,22 +137,60 @@ document.addEventListener('DOMContentLoaded', async () => {
       const logoStr = String(job.companyLogo || '');
       const localLogo = logoStr && !logoStr.includes('gstatic.com') && !logoStr.includes('google.com/s2/favicons') ? logoStr : '';
       const avatarHtml = localLogo
-        ? `<img src="${escapeHtml(localLogo)}" alt="${escapeHtml(job.companyName)}" class="company-logo-img" onerror="this.outerHTML='<span class=&quot;dh-avatar&quot; aria-hidden=&quot;true&quot;>${escapeHtml(initials)}</span>'" />`
-        : `<span class="dh-avatar" aria-hidden="true">${escapeHtml(initials)}</span>`;
+        ? `<img src="${safeHtml(localLogo)}" alt="${safeHtml(job.companyName || 'Company')} logo" class="company-logo-img" data-fallback-initials="${safeHtml(initials)}" />`
+        : `<span class="dh-avatar" aria-hidden="true">${safeHtml(initials)}</span>`;
 
-      const salaryText = job.salaryRange?.isDisclosed && job.salaryRange.min && job.salaryRange.max
-        ? `₹${(job.salaryRange.min / 100000).toFixed(1)}L - ₹${(job.salaryRange.max / 100000).toFixed(1)}L / yr`
+      const hasSalary = job.salaryRange?.isDisclosed
+        && Number.isFinite(Number(job.salaryRange.min))
+        && Number.isFinite(Number(job.salaryRange.max));
+      const salaryText = hasSalary
+        ? `₹${(Number(job.salaryRange.min) / 100000).toFixed(1)}L - ₹${(Number(job.salaryRange.max) / 100000).toFixed(1)}L / yr`
         : 'Not disclosed';
+
+      const rawDescription = String(job.description || '')
+        .replace(/^Official verified opening at [^.]*\.\s*/i, '')
+        .trim();
+      const descSnippet = rawDescription
+        ? `${safeHtml(rawDescription.slice(0, 120))}${rawDescription.length > 120 ? '...' : ''}`
+        : 'Review role details and required skills below.';
+
+      const verifiedPillHtml = job.isCompanyVerified
+        ? `<span class="verified-employer-pill"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Verified</span>`
+        : '';
+
+      const jobTypePillHtml = job.jobType
+        ? `<span class="job-type-pill">${safeHtml(job.jobType)}</span>`
+        : '';
+
+      const SKILL_ACRONYMS = {
+        iot: 'IoT', plc: 'PLC', api: 'API', apis: 'APIs', sql: 'SQL', aws: 'AWS',
+        gcp: 'GCP', ai: 'AI', ml: 'ML', dl: 'DL', ui: 'UI', ux: 'UX', css: 'CSS',
+        html: 'HTML', js: 'JS', ts: 'TS', qa: 'QA', seo: 'SEO', crm: 'CRM', erp: 'ERP',
+        cad: 'CAD', pcb: 'PCB', gps: 'GPS', nlp: 'NLP', llm: 'LLM', rag: 'RAG',
+        rest: 'REST', restful: 'RESTful', ci: 'CI', cd: 'CD', php: 'PHP', jvm: 'JVM',
+        cnc: 'CNC', hvac: 'HVAC', scada: 'SCADA', hmi: 'HMI', tcp: 'TCP', fea: 'FEA',
+        ansys: 'ANSYS', ran: 'RAN'
+      };
+      const formatSkillLabel = (raw) => {
+        const clean = String(raw || '').trim();
+        if (!clean) return '';
+        if (clean !== clean.toLowerCase()) return clean;
+        return clean
+          .replace(/[a-z]+/gi, (word) => {
+            const lower = word.toLowerCase();
+            if (SKILL_ACRONYMS[lower]) return SKILL_ACRONYMS[lower];
+            return lower.charAt(0).toUpperCase() + lower.slice(1);
+          })
+          .replace(/\.JS\b/g, '.js')
+          .replace(/\.TS\b/g, '.ts');
+      };
 
       const skillsHtml = (job.requiredSkills || [])
         .map((s) => {
-          const sName = s.skillName || s;
-          const isMatched = (job.matchedSkills || []).some((m) => (m.name || m).toLowerCase() === sName.toLowerCase());
-          return `
-            <span class="badge ${isMatched ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-secondary border'} me-1 mb-1" style="font-size:0.75rem;">
-              ${isMatched ? '<i class="bi bi-check-circle-fill me-1"></i>' : ''}${escapeHtml(sName)}
-            </span>
-          `;
+          const sName = String(s.skillName || s || '').trim();
+          if (!sName) return '';
+          const isMatched = (job.matchedSkills || []).some((m) => String(m.name || m || '').toLowerCase() === sName.toLowerCase());
+          return `<span class="job-skill-chip${isMatched ? ' job-skill-chip--matched' : ''}">${isMatched ? '<i class="bi bi-check-circle-fill" aria-hidden="true"></i>' : ''}${safeHtml(formatSkillLabel(sName))}</span>`;
         })
         .join('');
 
@@ -168,9 +199,11 @@ document.addEventListener('DOMContentLoaded', async () => {
              <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
              <span>${score}%</span>
            </div>`
-        : `<a href="login.html?redirect=jobs" class="small fw-semibold text-primary text-decoration-none text-nowrap">
-             Sign in to see match
+        : `<a href="login.html?redirect=jobs.html" class="small fw-semibold text-primary text-decoration-none text-nowrap">
+             Sign in to see your match
            </a>`;
+
+      const jobIdSafe = safeHtml(job._id || job.id || '');
 
       const col = document.createElement('div');
       col.className = 'col-lg-6';
@@ -182,8 +215,11 @@ document.addEventListener('DOMContentLoaded', async () => {
               <div class="d-flex align-items-center gap-2.5 flex-grow-1" style="min-width:0;max-width:100%;">
                 ${avatarHtml}
                 <div style="min-width:0;flex:1 1 auto;">
-                  <h3 class="h6 fw-bold text-ink mb-0 text-truncate" style="max-width:100%;">${escapeHtml(job.companyName)}</h3>
-                  <span class="small text-secondary d-block text-truncate">${escapeHtml(job.industry || 'Partner Employer')}</span>
+                  <div class="d-flex flex-wrap align-items-center gap-1.5">
+                    <p class="small fw-bold text-ink mb-0 text-truncate" style="max-width:100%;">${safeHtml(job.companyName || 'Employer')}</p>
+                    ${verifiedPillHtml}
+                  </div>
+                  <span class="small text-secondary d-block text-truncate">${safeHtml(job.industry || 'Partner Employer')}</span>
                 </div>
               </div>
 
@@ -192,60 +228,73 @@ document.addEventListener('DOMContentLoaded', async () => {
               </div>
             </div>
 
-            <!-- Job Title -->
-            <h2 class="h5 fw-bold text-ink mb-2">${escapeHtml(job.title)}</h2>
+            <!-- Job Title & Job Type -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <h3 class="h5 fw-bold text-ink mb-0">${safeHtml(job.title || 'Open Role')}</h3>
+              ${jobTypePillHtml}
+            </div>
 
             <!-- Key Metadata Chips -->
             <div class="d-flex flex-wrap gap-2 text-muted small mb-3">
               <span class="d-inline-flex align-items-center gap-1">
-                <i class="bi bi-geo-alt"></i> ${escapeHtml(job.location || 'Remote')}
+                <i class="bi bi-geo-alt" aria-hidden="true"></i> ${safeHtml(job.location || 'Remote')}
               </span>
-              <span>&middot;</span>
+              <span aria-hidden="true">&middot;</span>
               <span class="d-inline-flex align-items-center gap-1 text-capitalize">
-                <i class="bi bi-laptop"></i> ${escapeHtml(job.workplace)}
+                <i class="bi bi-laptop" aria-hidden="true"></i> ${safeHtml(job.workplace || 'Remote')}
               </span>
-              <span>&middot;</span>
+              <span aria-hidden="true">&middot;</span>
               <span class="d-inline-flex align-items-center gap-1 fw-semibold text-ink">
-                <i class="bi bi-cash-stack text-success"></i> ${escapeHtml(salaryText)}
+                <i class="bi bi-cash-stack text-success" aria-hidden="true"></i> ${safeHtml(salaryText)}
               </span>
             </div>
 
             <!-- Job Description Snippet -->
             <p class="text-secondary small mb-3" style="line-height:1.5;">
-              ${escapeHtml(job.description.replace(/^Official verified opening at [^.]*\.\s*/i, '').slice(0, 120))}${job.description.length > 120 ? '...' : ''}
+              ${descSnippet}
             </p>
 
             <!-- Required Skills Tag Container -->
             <div class="mb-3">
               <div class="small fw-semibold text-muted mb-1" style="font-size:0.72rem; letter-spacing:0.02em;">REQUIRED SKILLS:</div>
-              <div class="d-flex flex-wrap">${skillsHtml || '<span class="text-muted small">Open to all tech stacks</span>'}</div>
+              <div class="job-skill-list">${skillsHtml || '<span class="text-muted small">Open to all tech stacks</span>'}</div>
             </div>
           </div>
 
           <!-- Footer: Application Button & Deadline -->
-          <div class="pt-3 border-top border-line d-flex align-items-center justify-content-between">
+          <div class="pt-3 border-top border-line d-flex flex-wrap gap-2 align-items-center justify-content-between">
             <div class="d-flex flex-column">
-              
               ${job.deadline ? `
                 <span class="small text-secondary font-mono d-inline-flex align-items-center gap-1 mt-0.5" style="font-size:0.72rem;">
-                  <i class="bi bi-clock-history text-primary"></i>
-                  <span>Apply by ${new Date(job.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  <i class="bi bi-clock-history text-primary" aria-hidden="true"></i>
+                  <span>Apply by ${safeHtml(new Date(job.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
                 </span>
               ` : ''}
             </div>
 
             ${job.hasApplied
               ? `<button class="btn btn-outline-success btn-sm px-3 fw-semibold" disabled>
-                   <i class="bi bi-check2-circle me-1"></i> Applied &middot; Under Review
+                   <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Applied &middot; Under Review
                  </button>`
-              : `<button class="btn cp-btn-primary btn-sm px-3.5 py-1.5 fw-semibold btn-open-apply" data-job-id="${job._id}" data-job-title="${escapeHtml(job.title)}" data-company="${escapeHtml(job.companyName)}" data-match="${score}">
-                   <i class="bi bi-send-fill me-1"></i> Apply to this role
+              : `<button class="btn cp-btn-primary btn-sm px-3.5 py-1.5 fw-semibold btn-open-apply" data-job-id="${jobIdSafe}" data-job-title="${safeHtml(job.title || 'Open Role')}" data-company="${safeHtml(job.companyName || 'Employer')}" data-match="${hasScore ? score : ''}">
+                   <i class="bi bi-send-fill me-1" aria-hidden="true"></i> Apply to this role
                  </button>`
             }
           </div>
         </div>
       `;
       openingsGrid.appendChild(col);
+    });
+
+    // Safe image fallback (no inline onerror attribute string interpolation)
+    openingsGrid.querySelectorAll('img[data-fallback-initials]').forEach((img) => {
+      img.addEventListener('error', () => {
+        const span = document.createElement('span');
+        span.className = 'dh-avatar';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = img.getAttribute('data-fallback-initials') || 'D';
+        img.replaceWith(span);
+      }, { once: true });
     });
 
     openingsGrid.classList.remove('d-none');
@@ -261,30 +310,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         const jobId = btn.getAttribute('data-job-id');
         const title = btn.getAttribute('data-job-title');
         const company = btn.getAttribute('data-company');
-        const match = btn.getAttribute('data-match');
+        const rawMatch = btn.getAttribute('data-match');
+        const parsedMatch = rawMatch !== '' && rawMatch !== null && Number.isFinite(Number(rawMatch)) ? Math.round(Number(rawMatch)) : null;
 
-        activeApplyJob = { id: jobId, title, company, match };
-
-        const currentUser = window.Auth.getCurrentUser() || {};
-        applyModalSubtitle.textContent = `${title} at ${company}`;
-        applyCandidateName.textContent = currentUser.name || 'Candidate';
-        applyMatchScoreBadge.textContent = `${match}% Personal Match`;
-        applyCandidateDetails.textContent = `${currentUser.education?.course || 'Degree Program'} · ${currentUser.education?.college || 'College'}`;
-
-        applyCoverNote.value = '';
-        applyModalAlert.innerHTML = '';
-        applyModal.show();
+        window.openJobApplyModal(jobId, title, company, parsedMatch);
       });
     });
   };
 
   // Expose global modal opener for Industrial Proximity Radar cards
-  window.openJobApplyModal = (jobId, title, company, match = 88) => {
-    activeApplyJob = { id: jobId, title, company, match };
+  window.openJobApplyModal = (jobId, title, company, match = null) => {
+    if (!window.Auth?.isAuthenticated()) {
+      window.location.href = 'login.html?redirect=jobs.html';
+      return;
+    }
+
+    const validMatch = typeof match === 'number' && Number.isFinite(match) ? Math.round(match) : null;
+    activeApplyJob = { id: jobId, title, company, match: validMatch };
     const currentUser = window.Auth.getCurrentUser() || {};
     applyModalSubtitle.textContent = `${title} at ${company}`;
     applyCandidateName.textContent = currentUser.name || 'Candidate';
-    applyMatchScoreBadge.textContent = `${match}% Personal Match`;
+    applyMatchScoreBadge.textContent = validMatch !== null ? `${validMatch}% Personal Match` : 'Profile Verified';
     applyCandidateDetails.textContent = `${currentUser.education?.course || 'Degree Program'} · ${currentUser.education?.college || 'College'}`;
     applyCoverNote.value = '';
     applyModalAlert.innerHTML = '';
@@ -338,7 +384,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (filterWorkplace?.value) params.set('workplace', filterWorkplace.value);
 
     try {
-      const response = await window.API.get(`/jobs/recruiter-openings?${params.toString()}`, { auth: true });
+      const isAuthed = Boolean(window.Auth?.isAuthenticated?.());
+      const response = await window.API.get(`/jobs/recruiter-openings?${params.toString()}`, { auth: isAuthed });
       if (!silent) openingsSpinner.classList.add('d-none');
 
       const incoming = response.data?.openings || [];
@@ -360,7 +407,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ── 2. Fetch & Render My Applications ────────────────────────
   const loadMyApplications = async () => {
-    if (!window.Auth?.isAuthenticated()) return;
+    if (!window.Auth?.isAuthenticated()) {
+      appsSpinner.classList.add('d-none');
+      emptyApps.classList.remove('d-none');
+      const authCta = document.getElementById('emptyAppsAuthCta');
+      if (authCta) authCta.classList.remove('d-none');
+      return;
+    }
 
     appsSpinner.classList.remove('d-none');
     appsTableCard.classList.add('d-none');
@@ -393,24 +446,31 @@ document.addEventListener('DOMContentLoaded', async () => {
           stageBadge = `<span class="badge bg-danger-subtle text-danger px-2.5 py-1">✕ Application Closed</span>`;
         }
 
-        const salaryDisplay = job.salaryRange
-          ? `₹${(job.salaryRange.min / 100000).toFixed(1)}L - ₹${(job.salaryRange.max / 100000).toFixed(1)}L`
-          : '-';
+        const hasAppSalary = job.salaryRange?.isDisclosed
+          && Number.isFinite(Number(job.salaryRange.min))
+          && Number.isFinite(Number(job.salaryRange.max));
+        const salaryDisplay = hasAppSalary
+          ? `₹${(Number(job.salaryRange.min) / 100000).toFixed(1)}L - ₹${(Number(job.salaryRange.max) / 100000).toFixed(1)}L`
+          : 'Not disclosed';
+
+        const appMatchDisplay = Number.isFinite(Number(app.matchScore))
+          ? `${Math.round(Number(app.matchScore))}%`
+          : '—';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="ps-4">
-            <div class="fw-bold text-ink">${escapeHtml(job.title || 'Role')}</div>
-            <div class="small text-muted">${escapeHtml(job.companyName || 'Verified Employer')}</div>
+            <div class="fw-bold text-ink">${safeHtml(job.title || 'Role')}</div>
+            <div class="small text-muted">${safeHtml(job.companyName || 'Verified Employer')}</div>
           </td>
-          <td class="text-capitalize">${escapeHtml(job.workplace || 'Remote')}</td>
-          <td class="fw-semibold text-ink">${escapeHtml(salaryDisplay)}</td>
+          <td class="text-capitalize">${safeHtml(job.workplace || 'Remote')}</td>
+          <td class="fw-semibold text-ink">${safeHtml(salaryDisplay)}</td>
           <td>
             <span class="badge bg-light text-dark border font-mono">
-              <i class="bi bi-lightning-charge-fill text-warning me-1"></i>${app.matchScore}%
+              <i class="bi bi-lightning-charge-fill text-warning me-1" aria-hidden="true"></i>${safeHtml(appMatchDisplay)}
             </span>
           </td>
-          <td class="text-muted small">${new Date(app.appliedAt).toLocaleDateString()}</td>
+          <td class="text-muted small">${safeHtml(new Date(app.appliedAt).toLocaleDateString())}</td>
           <td class="pe-4 text-end">${stageBadge}</td>
         `;
         appsTableBody.appendChild(tr);
@@ -453,14 +513,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           loadMyApplications();
         } else {
           applyModalAlert.innerHTML = `
-            <div class="alert alert-danger py-2 small mb-3">${escapeHtml(response.message || 'Could not submit application.')}</div>
+            <div class="alert alert-danger py-2 small mb-3">${safeHtml(response.message || 'Could not submit application.')}</div>
           `;
         }
       } catch (err) {
         btnSubmitApplication.disabled = false;
         btnSubmitApplication.innerHTML = originalBtn;
         applyModalAlert.innerHTML = `
-          <div class="alert alert-danger py-2 small mb-3">${escapeHtml(err.message || 'Application failed.')}</div>
+          <div class="alert alert-danger py-2 small mb-3">${safeHtml(err.message || 'Application failed.')}</div>
         `;
       }
     });
@@ -491,8 +551,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           });
           const raw = Math.round((matches / (newJob.requiredSkills.length || 1)) * 100);
           newJob.matchScore = Math.min(99, Math.max(45, raw));
-        } else {
-          newJob.matchScore = newJob.matchScore || 78;
+        } else if (typeof newJob.matchScore !== 'number' || !Number.isFinite(newJob.matchScore)) {
+          delete newJob.matchScore;
         }
 
         // Prepend new job to cached list
@@ -504,9 +564,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="alert alert-success alert-dismissible fade show d-flex align-items-center justify-content-between py-2 px-3 small mb-3 border-success-subtle shadow-xs" role="alert">
             <div class="d-flex align-items-center gap-2">
               <span class="badge bg-success font-mono" style="font-size:0.68rem;">LIVE NEW JOB</span>
-              <span class="fw-bold text-ink">${escapeHtml(newJob.title)}</span>
+              <span class="fw-bold text-ink">${safeHtml(newJob.title)}</span>
               <span class="text-secondary">at</span>
-              <span class="fw-semibold text-ink">${escapeHtml(newJob.companyName || 'Verified Enterprise')}</span>
+              <span class="fw-semibold text-ink">${safeHtml(newJob.companyName || 'Verified Enterprise')}</span>
               <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:0.68rem;">Just Posted</span>
             </div>
             <button type="button" class="btn-close ms-2 p-1.5" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -529,8 +589,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // 2. Background Polling Fallback (every 20s) to keep real-time guarantee 100% reliable
+    // 2. Background Polling Fallback (every 20s, paused while tab is hidden)
     setInterval(() => {
+      if (document.hidden) return;
       loadOpenings(true);
       if (document.getElementById('contentApplications')?.classList.contains('active')) {
         loadMyApplications();
