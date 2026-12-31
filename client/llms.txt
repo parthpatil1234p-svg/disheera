@@ -2,10 +2,11 @@
 
 > Disheera is a career planning and skill verification platform for college students, academic institutions, and enterprise recruiters. It benchmarks individual capabilities against industry hiring criteria, identifies skill gaps, and generates milestone-calibrated execution roadmaps with server-proctored verification.
 
-Official Website: https://api.disheera.site  
-API Service: https://api.disheera.site/api  
-Corporate Entity: Disheera Technologies Inc. (Bangalore / Mumbai, India)  
-Accreditation Alignment: ISO/IEEE Skill Assessment Standards & SHA-256 Ledger  
+Official Website: https://disheera.site  
+API Service: https://api.disheera.site/api (Serverless Failover: AWS Lambda / Amplify Gen 3)  
+Support Email: support@disheera.site | Official WhatsApp Support (Chat Only): +91 74990 85045  
+Corporate Entity: Disheera Technologies Inc. (Jalgaon, Maharashtra, India)  
+Privacy Framework: Indian DPDP Act 2023 Controls (Notice Version: 2026-12-v1) · SHA-256 Certificate Ledger  
 
 ---
 
@@ -14,23 +15,23 @@ Accreditation Alignment: ISO/IEEE Skill Assessment Standards & SHA-256 Ledger
 Disheera eliminates the multi-billion-dollar early-career readiness gap by replacing static syllabus education and unverified resume claims with an audited, end-to-end talent pipeline:
 1. **Adaptive Skill Diagnostic**: Calibrates self-reported skills against 90+ verified competencies via interactive coding quizzes and live GitHub repository audits.
 2. **3D Career Universe Constellation**: Interactive Three.js WebGL spatial atlas mapping 24 high-demand careers, job demand nodes, and cross-disciplinary skill bridges.
-3. **Milestone-Calibrated Learning Roadmaps**: 4, 8, or 12-week structured curriculum with curated video masterclasses and documentation.
-4. **Anti-Cheat Weekly Milestone Verification**: Strict 30-minute server-proctored exams (70% pass gate) featuring fullscreen enforcement, randomized question pools, and tab-switch penalties.
-5. **Corporate Talent Radar**: Direct matching portal where verified corporate recruiters discover pre-vetted students with tamper-proof score ledgers and GitHub proof.
+3. **30-Day Structured Learning Roadmaps**: Basic-to-advanced daily curricula across **26 canonical career tracks** (780 unique daily lessons across 4 stages: Days 1–7 Foundation, Days 8–16 Core Systems, Days 17–24 Scale & Mastery, Days 25–30 Capstone & Viva) with curated English & Hindi video masterclasses (98.7% synced).
+4. **Skill Verification & Anti-Cheat Controls**: Practical quizzes, GitHub read-only public AST verification (1:1 account binding), and proctored milestone assessments.
+5. **Corporate Talent Radar & DPDP Privacy**: Direct matching portal for verified recruiters plus self-service DPDP Act 2023 controls (data export, consent toggle, account erasure).
 
 ---
 
 ## Core Platform Navigation & Canonical URLs
 
-- [Disheera Home](https://api.disheera.site/index.html): Platform overview, 3D Career Universe constellation, multi-stakeholder solutions, and commercial pricing.
-- [Adaptive Diagnostic Assessment](https://api.disheera.site/assessment.html): 4-step multi-stream evaluation assessing academics, passions, technical skills, and career objectives.
-- [AI Career Fit Recommendations](https://api.disheera.site/recommendations.html): Cosine-similarity match engine ranking top career fits with matched, developing, and missing skill breakdowns.
-- [Proctored Execution Roadmap](https://api.disheera.site/roadmap.html): Week-by-week learning schedule with task completion tracking, YouTube Focus Chamber, and weekly milestone exams.
-- [AI Resume Builder & ATS Scanner](https://api.disheera.site/resume-builder.html): 4 professional resume templates with verified skill badges, AI metric bullet rewriter, and instant ATS job description matcher.
-- [Student Dashboard](https://api.disheera.site/dashboard.html): Career readiness KPI circle, milestone progress tracker, upcoming tasks, and cryptographic Job-Ready Certificate modal.
-- [Public Credential Verification Portal](https://api.disheera.site/verify.html): Public SHA-256 verification portal allowing recruiters and universities to authenticate certificate validity by ID.
-- [Recruiter Portal & Talent Radar](https://api.disheera.site/recruiter-dashboard.html): Corporate recruiter workspace for publishing verified job openings and shortlisting candidates with proctored test proof.
-- [Live Job & Internship Radar](https://api.disheera.site/jobs.html): Aggregated listings with 1-click apply and direct skill-match compatibility ratings.
+- [Disheera Home](https://disheera.site/): Platform overview, 3D Career Universe constellation, and career guidance workflow.
+- [Adaptive Diagnostic Assessment](https://disheera.site/assessment): Multi-step evaluation assessing stream, academics, interests, verified skills, and career aspirations.
+- [AI Career Fit Recommendations](https://disheera.site/recommendations): Weighted match engine ranking career fits with skill gap breakdowns and ITCL coding-gate support.
+- [30-Day Execution Roadmap](https://disheera.site/roadmap): Day-by-day 30-day schedule across 4 progressive stages with English/Hindi video lessons.
+- [AI Resume Builder & ATS Scanner](https://disheera.site/resume-builder): Single-resume studio with verified skill badges and ATS keyword matching.
+- [Student Dashboard](https://disheera.site/dashboard): Career readiness KPI, daily roadmap progress, DPDP data rights modal, and Skill Passport.
+- [Public Credential Verification Portal](https://disheera.site/verify): Public SHA-256 verification portal (`https://disheera.site/verify?id=<CERTIFICATE_ID>`).
+- [Privacy Policy (DPDP Act 2023)](https://disheera.site/privacy): Notice version `2026-12-v1`, Grievance Officer details, and self-service data controls.
+- [Terms of Service](https://disheera.site/terms) | [Security Policy](https://disheera.site/security) | [Support](https://disheera.site/support)
 
 ---
 
@@ -40,7 +41,9 @@ Disheera enforces strict domain separation across 4 specialized streams:
 
 ### 1. Engineering & Technology (11 Roles)
 - **Front-End Developer**: Semantic HTML5, CSS3, JavaScript (ES6+), TypeScript, React, Next.js, Tailwind CSS, Responsive Design.
-- **Full-Stack Developer**: React, Node.js, Express.js, MongoDB, RESTful APIs, Git/GitHub, Docker, System Design.
+- **Full-Stack Developer**: React, Node.js, Express.js, PostgreSQL (Supabase), RESTful APIs, Git/GitHub, Docker, System Design.
+- **Generative AI Engineer** *(ITCL coding-gated flagship track)*: Hybrid RAG, vector databases (pgvector/HNSW), LangGraph stateful agents, evaluation pipelines, streaming APIs, LoRA/QLoRA fine-tuning, OWASP LLM security.
+- **Prompt Engineer** *(open cross-functional skill track)*: Structured outputs (JSON Schema), automated evaluation harnesses, grounded prompting, prompt-injection red-teaming, EN/HI/Hinglish workflows.
 - **Backend Engineer**: Node.js, Python, PostgreSQL, Redis Caching, Microservices Architecture, API Security, Docker.
 - **Mobile App Developer**: Flutter, Dart, React Native, Cross-Platform Architecture, Native Device APIs.
 - **Game Developer**: Unity 3D, C#, Unreal Engine, C++, Game Loops, Physics, 3D Vector Mathematics, Prefabs.
@@ -94,28 +97,11 @@ Weekly milestone assessments operate under zero-tolerance academic integrity con
 
 ---
 
-## Commercial SaaS Pricing Tiers
+## Student Pricing & Access
 
-1. **Student Starter (₹0 / Free Forever)**:
-   - Full 3D Career Universe exploration.
-   - Comprehensive 4-step diagnostic skill assessment.
-   - Personalized 4, 8, or 12-week curriculum checklist.
-   - Curated video masterclasses and official developer documentation.
-
-2. **Pro Career Accelerator (₹499 / Month | $9 USD)**:
-   - Unlimited 30-minute anti-cheat weekly milestone tests.
-   - Distraction-free YouTube Focus Video Chamber tracking.
-   - AI-Powered Technical & Behavioral Mock Interview Chamber.
-   - AI Resume Builder with ATS Keyword Matcher (4 templates).
-   - Cryptographically signed SHA-256 Job-Ready Certificate with permanent verification URL.
-   - Priority candidate placement on Corporate Recruiter Talent Radar.
-
-3. **University & Enterprise Campus OS (Custom Institutional Quote)**:
-   - Campus Placement Cell administrative tracking dashboard.
-   - Cohort readiness analytics and automated curriculum gap alerts.
-   - Batch student progress tracking across departments and semesters.
-   - Custom university-branded credentials and exportable accreditation reports (NAAC/NIRF).
-   - Dedicated Enterprise Account Executive and SLA support.
+- **Free for Students:** Roadmaps (all 26 × 30-day tracks), diagnostic assessments, AI Career Mentor, Skill Passports, and course-specific certificates with QR verification are free for students.
+- **Phone Number Changes:** Handled via Support Ticket at [Support](https://disheera.site/support) or `support@disheera.site`.
+- **University / Enterprise Campus OS:** Custom institutional deployment for college placement cells (TPO cockpit, cohort telemetry, NAAC reports).
 
 ---
 

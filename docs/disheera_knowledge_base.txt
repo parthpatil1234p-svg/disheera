@@ -5,6 +5,8 @@ Platform Name  : Disheera
 Official URL   : https://disheera.site
 Parent Entity  : Disheera Technologies Inc.
 Contact Email  : support@disheera.site
+WhatsApp Desk  : +91 74990 85045 (Chat Only)
+Privacy Notice : DPDP Act 2023 (Notice Version: 2026-12-v1) | Grievance Officer: Parth Patil (24h ack / 15-day resolve)
 Category       : B2B2C EdTech, Campus Operating System & Verified Talent Intelligence
 
 --------------------------------------------------------------------------------
@@ -40,8 +42,8 @@ Key Capabilities:
 Disheera helps students discover their optimal career route and scientifically prove their skills.
 
 Core Features:
-- 4-Step Career Diagnostic: Assesses academic stream, interests, aptitude, and aspirations across 24 high-growth career tracks (Full-Stack Engineer, Backend Architect, Data Analyst, Cloud DevOps, UI/UX Designer, etc.).
-- Dual Concurrent Career Tracks: Students can pursue up to two complementary tracks simultaneously (e.g. Full-Stack + Data Analysis) to broaden their employability.
+- 4-Step Career Diagnostic: Assesses academic stream, interests, aptitude, and aspirations across **26 canonical career tracks** (including Generative AI Engineer [coding-gated] and Prompt Engineer [open skill track]).
+- 30-Day Structured Roadmaps: Basic-to-advanced daily schedules (780 unique daily lessons across 4 stages: Days 1–7 Foundation, Days 8–16 Core Systems, Days 17–24 Scale & Mastery, Days 25–30 Capstone & Viva) with curated English & Hindi video lessons (1,540/1,560 cached).
 - 94-Skill Reality Check Quiz: Adaptive MCQ benchmark ("You Said vs. Quiz Says") testing practical conceptual knowledge in JavaScript, Python, SQL, Docker, React, and more.
 - Voice Viva Chamber & Code Proof of Work: Real-time, voice-interactive technical screening and code verification simulating realistic employer interview rounds.
 - Digital Verified Student Passport: A tamper-proof digital credential featuring unique verification IDs, skill badges, rubric breakdown, and QR verification for resumes.
@@ -76,7 +78,13 @@ Q3: Is Disheera free for students?
 A: Yes, students can access career assessments, roadmap generation, skill quizzes, and progress tracking for free.
 
 Q4: What makes Disheera's student certificates verifiable?
-A: Each certificate and student passport is backed by code-grounded proof of work, test scores, and unique hash IDs that anyone can verify at disheera.site/verify.html.
+A: Each completed 30-day course issues its own certificate with a unique SHA-256 hash and QR code verifiable publicly at https://disheera.site/verify?id=<CERTIFICATE_ID>.
+
+Q5: How do I change my registered phone number?
+A: Phone number changes are handled via a Support Ticket at https://disheera.site/support or by emailing support@disheera.site (there is no self-service phone change button).
+
+Q6: How do I export my data, manage consent, or delete my account under the DPDP Act 2023?
+A: Open the "Your Data & Privacy (DPDP Act 2023)" modal from the DPDP banner or https://disheera.site/privacy to download a JSON data export (Section 11), toggle optional WhatsApp notifications (Section 6), or permanently erase your account by typing DELETE (Section 12(3)). Grievance Officer: Parth Patil (support@disheera.site, 24h acknowledgment / 15-day resolution).
 
 Q5: How does NAAC Criterion 5 automation work?
 A: Disheera tracks every student's placement offers, skill certifications, and internship telemetry in real time, formatting the data strictly according to NAAC Criterion 5.2.1 guidelines for 1-click audit download.

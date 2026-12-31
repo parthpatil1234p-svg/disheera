@@ -27,9 +27,8 @@ If you discover a potential vulnerability or security flaw in the Disheera platf
 
 1. **Do not create a public GitHub issue or disclose the vulnerability publicly.**
 2. Report the vulnerability privately via email to our Security Operations Team:
-   - **Primary Security Contact:** [security@disheera.site](mailto:security@disheera.site)
-   - **Alternative Contact:** [contact@disheera.site](mailto:contact@disheera.site)
-   - **Executive Oversight:** Parth Patil (Founder & CEO, Disheera Technologies Inc.)
+   - **Primary Security Contact:** [support@disheera.site](mailto:support@disheera.site)
+   - **Grievance Redressal Officer (DPDP Act 2023):** Parth Patil (GHRCEM Jalgaon, Maharashtra 425002, India) — 24-hour acknowledgment / 15 calendar days resolution SLA.
 3. Please provide:
    - A descriptive summary of the vulnerability.
    - Affected endpoint, component, or file path.
@@ -55,7 +54,19 @@ Disheera enforces a multi-layered defense-in-depth architecture across all micro
 6. **PostgreSQL Row Level Security (RLS):** All public tables enforce Supabase PostgreSQL RLS policies isolating student records, corporate vacancies, and audit logs.
 7. **1:1 Strict Mobile Uniqueness Guard:** Enforced via a PostgreSQL partial unique index (`User_phone_unique_not_empty`) ensuring each mobile number maps to exactly one account with zero collisions across phone takeovers.
 8. **Proctored Anti-Cheat Security:** Web-based proctoring chamber featuring real-time tab switch detection, browser blur listeners, strike counters, and tamper-resistant milestone submission hashes.
-9. **Zero-Vulnerability Dependency Baseline:** Continuous vulnerability hygiene maintained across all root, client, and backend packages (`npm audit` reporting 0 vulnerabilities).
+9. **Dependency & CodeQL Hygiene:** Safe npm overrides keep `server/` and root manifests free of known non-breaking advisories (`tar`, `minimatch`, `deepmerge-ts`, `ws`, `glob`). One known transitive high advisory remains open in `effect` via `prisma@6.19.3` (`GHSA-7589-6fvf-x4pw`), tracked pending a major Prisma 8 migration.
+10. **Indian DPDP Act 2023 Self-Service Controls (`2026-12-v1`):**
+    - `GET /api/users/me/data-export` — Section 11 portable JSON personal data export (omits hashes, OTP secrets, and vault fields).
+    - `GET/PATCH /api/users/me/consent` — Sections 5 & 6 notice version tracking and optional WhatsApp consent withdrawal.
+    - `DELETE /api/users/me/account` — Sections 12(3) & 8(7) self-service erasure requiring `{ confirmation: "DELETE" }`, revoking active JWTs before cascade deletion (admin self-erasure blocked).
+    - *Note:* These are technical platform controls, not formal legal certification.
+11. **OWASP LLM Top 10 Chatbot Hardening (`server/data/disheeraPolicyKnowledge.js`):**
+    - Verified policy/document grounding shared across Groq and Google Gemini engines.
+    - Anti-injection guardrails against EN/HI/Hinglish overrides, Base64 jailbreaks, system-prompt extraction, and cross-tenant PII probes.
+    - `sanitizeChatHistory()` (6-turn cap, 1200-char/turn cap, blocks injected `system` roles) and `sanitizeModelOutput()` secret-pattern redaction (`gsk_`, `AIzaSy`, `postgres://`, `JWT_SECRET`, `DATABASE_URL`).
+12. **1:1 GitHub Account Binding & Serverless-Safe OTP Delivery:**
+    - Partial unique PostgreSQL index enforces one GitHub account per Disheera account (`P2002` guard).
+    - Registration and resend OTP flows `await Promise.allSettled([...])` before responding so serverless runtimes (AWS Lambda / Amplify Gen 3) never terminate delivery mid-flight.
 
 ---
 

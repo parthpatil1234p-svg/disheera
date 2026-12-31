@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T10:24:15.928Z",
+  "generatedAt": "2026-12-31T04:45:37.175Z",
   "mode": "daily_30day_sync",
   "stopReason": "budget_reached",
   "totalSlots": 1560,
-  "fetched": 1518,
-  "newlyFetchedThisRun": 175,
-  "failedThisRun": 42,
-  "remaining": 42,
-  "percentComplete": 97.3,
+  "fetched": 1540,
+  "newlyFetchedThisRun": 22,
+  "failedThisRun": 20,
+  "remaining": 20,
+  "percentComplete": 98.7,
   "estimatedDaysRemaining": 1,
   "perCourse": [
     {
@@ -59,28 +59,28 @@
       "slug": "data-analyst",
       "title": "Data Analyst",
       "enDone": 29,
-      "hiDone": 24,
+      "hiDone": 26,
       "totalDays": 30,
-      "remaining": 7,
+      "remaining": 5,
       "status": "in_progress"
     },
     {
       "slug": "data-scientist",
       "title": "Data Scientist",
       "enDone": 30,
-      "hiDone": 26,
+      "hiDone": 28,
       "totalDays": 30,
-      "remaining": 4,
+      "remaining": 2,
       "status": "in_progress"
     },
     {
       "slug": "ai-ml-engineer",
       "title": "AI / Machine Learning Engineer",
       "enDone": 30,
-      "hiDone": 29,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 1,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "devops-cloud-engineer",
@@ -166,11 +166,11 @@
     {
       "slug": "ui-ux-designer",
       "title": "UI/UX Designer",
-      "enDone": 28,
+      "enDone": 30,
       "hiDone": 30,
       "totalDays": 30,
-      "remaining": 2,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "brand-identity-designer",
@@ -185,55 +185,55 @@
       "slug": "motion-3d-designer",
       "title": "Motion Graphics & 3D Designer",
       "enDone": 29,
-      "hiDone": 24,
+      "hiDone": 28,
       "totalDays": 30,
-      "remaining": 7,
+      "remaining": 3,
       "status": "in_progress"
     },
     {
       "slug": "performance-marketer",
       "title": "Performance Marketer & Media Buyer",
       "enDone": 30,
-      "hiDone": 26,
+      "hiDone": 29,
       "totalDays": 30,
-      "remaining": 4,
+      "remaining": 1,
       "status": "in_progress"
     },
     {
       "slug": "seo-growth-strategist",
       "title": "SEO & Organic Growth Strategist",
       "enDone": 30,
-      "hiDone": 27,
+      "hiDone": 28,
       "totalDays": 30,
-      "remaining": 3,
+      "remaining": 2,
       "status": "in_progress"
     },
     {
       "slug": "social-media-growth-manager",
       "title": "Social Media & Content Growth Manager",
       "enDone": 30,
-      "hiDone": 25,
+      "hiDone": 28,
       "totalDays": 30,
-      "remaining": 5,
+      "remaining": 2,
       "status": "in_progress"
     },
     {
       "slug": "copywriter-content-strategist",
       "title": "B2B Technical & Creative Copywriter",
       "enDone": 29,
-      "hiDone": 26,
+      "hiDone": 29,
       "totalDays": 30,
-      "remaining": 5,
+      "remaining": 2,
       "status": "in_progress"
     },
     {
       "slug": "prompt-engineer",
       "title": "Prompt Engineer",
       "enDone": 30,
-      "hiDone": 29,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 1,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "genai-engineer",

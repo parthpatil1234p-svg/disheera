@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.0] - 2026-12-31
+
+### Added
+- **30-Day Basic-to-Advanced Roadmaps (26 Canonical Tracks):**
+  - Replaced legacy 4/8/12-week curricula with 30-day structured daily schedules across **26 career tracks** (**780 unique daily lessons**, 4 progressive stages: Days 1–7 Foundation, Days 8–16 Core Systems, Days 17–24 Scale & Mastery, Days 25–30 Capstone & Viva).
+  - Added flagship **Generative AI Engineer** (ITCL coding-gated) and **Prompt Engineer** (open skill track) curricula.
+  - Replaced the legacy 4/8/12-week modal in `recommendations.html` with the light-theme **Start 30-Day Roadmap** modal.
+  - Per-course verified certificates with unique SHA-256 hashes, 16:9 print/PDF renderer, and live QR verification at `https://disheera.site/verify?id=<CERTIFICATE_ID>`.
+  - YouTube 30-day video sync reached **1,540 / 1,560 (98.7%)** cached (**16/26 tracks 100% complete**).
+- **Indian DPDP Act 2023 Data Principal Controls:**
+  - Added self-service backend endpoints: `GET /api/users/me/data-export` (Section 11 portable JSON), `GET/PATCH /api/users/me/consent` (Sections 5 & 6), and `DELETE /api/users/me/account` (Sections 12(3) & 8(7), requiring typed `DELETE` and revoking JWTs prior to cascade deletion).
+  - Added light-theme DPDP Notice Banner & **Your Data & Privacy** modal (`client/js/dpdp-consent.js`, notice version `2026-12-v1`) on `index.html`, `dashboard.html`, and `privacy.html` (with persistent reopen button).
+- **AI Mentor Policy Grounding & OWASP LLM Security Hardening:**
+  - Created single source of truth `server/data/disheeraPolicyKnowledge.js` shared by `groqService.js`, `geminiService.js`, and `chatController.js`.
+  - Added anti-injection guardrails (EN/HI/Hinglish/Base64/system-prompt extraction refusal), `sanitizeChatHistory` (max 6 turns, max 1200 chars/turn, blocks injected `system` roles), and `sanitizeModelOutput` secret redaction.
+  - Allowlisted `privacy.html`, `terms.html`, `security.html`, `support.html`, and `verify.html` action pills in `client/js/chat.js`.
+- **Automated Regression & CI Gate:**
+  - Added `tests/ai_policy_and_ui_regressions_test.js` covering LLM sanitization, policy KB anchors, legal page CSS, `.rg-button` fallback, disabled button contrast, and 30-day modal guards; wired into `.github/workflows/ci.yml`.
+
+### Fixed
+- **Serverless OTP Delivery Bug (AWS Lambda / Amplify Gen 3):** Updated `registerUser` and `resendOtp` in `authController.js` to `await Promise.allSettled([sendOtpEmail, whatsappService.sendOtp])` and return real delivery booleans (preventing Lambda container freeze from killing un-awaited OTP requests).
+- **Render Root Build & Startup:** Updated root `package.json` `build` to install `server/` production dependencies (removing missing `frontend/` step) and updated `scripts/start-all.js` to run API-only in cloud production (`RENDER=true` / `NODE_ENV=production`).
+- **Legal Pages & UI Fixes:** Restored light-theme `client/css/pages/legal.css`, removed dead `js/dh-ui.js` references, replaced raw `$>365$` text in `privacy.html`, added `static.cloudflareinsights.com` to CSP `_headers`, fixed invisible white-on-white `.rg-button` on `assessment.html`, and fixed `register.html` Step 2 OTP layout & disabled button contrast.
+- **GitHub Auth 1:1 Uniqueness:** Enforced strict 1:1 GitHub-to-Disheera account binding with partial unique DB index and `P2002` guard, plus Admin Panel `Git User` directory view.
+- **Support FAQ Accuracy:** Aligned phone-change FAQ in `support.html` with actual Support Ticket / `support@disheera.site` workflow.
+
+### Security & Repository Hygiene
+- Resolved **21+ Dependabot alerts** via safe npm overrides (`tar@8.2.3`, `minimatch@11.0.28`, `deepmerge-ts@8.0.2`, `ws@8.23.4`, `glob@15.0.20`) and merged safe bumps (`express-rate-limit@8.7.6`, `ioredis@6.2.0`, `pdfkit@0.21.0`). Only 1 advisory remains open (`effect` inside `prisma@6.19.3`, requiring major Prisma 8 upgrade).
+- Resolved CodeQL alerts `#84` & `#85` (`crypto.randomInt`, linear-time email validator) in `adminManagementController.js`.
+- Untracked **1,602 non-production files (~30 MB)** from GitHub (`ui backup/`, screenshot dirs, `stitch_screens/`, `plans/`, legacy `firebase-functions/`, `postman/`, old reports) while keeping local copies intact via `.gitignore`.
+
+---
+
 ## [1.2.0] - 2026-10-21
 
 ### Added
