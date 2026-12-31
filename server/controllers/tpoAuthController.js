@@ -338,7 +338,7 @@ exports.loginTpo = async (req, res) => {
     if (user.role !== 'tpo' && user.role !== 'admin') {
       return res.status(403).json({
         success: false,
-        message: 'This login portal is reserved exclusively for College TPOs and Placement Directors. Students please log in at /login.html, and Recruiters at /recruiter-login.html.'
+        message: 'This login portal is reserved exclusively for College TPOs and Placement Directors. Students and Recruiters should log in at /login.'
       });
     }
 
