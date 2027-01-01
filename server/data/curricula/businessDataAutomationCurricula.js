@@ -16,6 +16,13 @@
 
 const { createTask: t } = require('./curriculumHelpers');
 
+const ensureDetail = (desc, objective) => {
+  const clean = String(desc || '').trim();
+  if (clean.length >= 85) return clean;
+  const suffix = String(objective || '').trim();
+  return suffix ? `${clean.replace(/\.?$/, '.')} Objective: ${suffix}` : clean;
+};
+
 const buildTrack = (title, category, skill, altSkill, moduleDefs) => ({
   title,
   category,
@@ -25,9 +32,9 @@ const buildTrack = (title, category, skill, altSkill, moduleDefs) => ({
     weekTheme: w.theme,
     learningObjective: w.objective,
     tasks: [
-      t(1, w.t1, w.d1, 'learn', skill, 'high', 4, w.rTitle, w.rUrl, w.rProv, { isVideoTask: true, videoDurationSeconds: 720 }),
-      t(2, w.t2, w.d2, 'practice', altSkill, 'high', 3, w.rTitle, w.rUrl, w.rProv),
-      t(3, w.t3, w.d3, idx === 11 ? 'project' : 'practice', skill, idx === 11 ? 'high' : 'medium', idx === 11 ? 5 : 3, w.rTitle, w.rUrl, w.rProv),
+      t(1, w.t1, ensureDetail(w.d1, w.objective), 'learn', skill, 'high', 4, w.rTitle, w.rUrl, w.rProv, { isVideoTask: true, videoDurationSeconds: 720 }),
+      t(2, w.t2, ensureDetail(w.d2, w.objective), 'practice', altSkill, 'high', 3, w.rTitle, w.rUrl, w.rProv),
+      t(3, w.t3, ensureDetail(w.d3, w.objective), [3, 7, 11].includes(idx) ? 'project' : 'practice', skill, [3, 7, 11].includes(idx) ? 'high' : 'medium', [3, 7, 11].includes(idx) ? 5 : 3, w.rTitle, w.rUrl, w.rProv),
     ],
   })),
 });

@@ -17,6 +17,13 @@
 
 const { createTask: t } = require('./curriculumHelpers');
 
+const ensureDetail = (desc, objective) => {
+  const clean = String(desc || '').trim();
+  if (clean.length >= 85) return clean;
+  const suffix = String(objective || '').trim();
+  return suffix ? `${clean.replace(/\.?$/, '.')} Objective: ${suffix}` : clean;
+};
+
 const buildTrack = (title, category, skill, altSkill, moduleDefs) => ({
   title,
   category,
@@ -26,9 +33,9 @@ const buildTrack = (title, category, skill, altSkill, moduleDefs) => ({
     weekTheme: w.theme,
     learningObjective: w.objective,
     tasks: [
-      t(1, w.t1, w.d1, 'learn', skill, 'high', 4, w.rTitle, w.rUrl, w.rProv, { isVideoTask: true, videoDurationSeconds: 720 }),
-      t(2, w.t2, w.d2, 'practice', altSkill, 'high', 3, w.rTitle, w.rUrl, w.rProv),
-      t(3, w.t3, w.d3, idx === 11 ? 'project' : 'practice', skill, idx === 11 ? 'high' : 'medium', idx === 11 ? 5 : 3, w.rTitle, w.rUrl, w.rProv),
+      t(1, w.t1, ensureDetail(w.d1, w.objective), 'learn', skill, 'high', 4, w.rTitle, w.rUrl, w.rProv, { isVideoTask: true, videoDurationSeconds: 720 }),
+      t(2, w.t2, ensureDetail(w.d2, w.objective), 'practice', altSkill, 'high', 3, w.rTitle, w.rUrl, w.rProv),
+      t(3, w.t3, ensureDetail(w.d3, w.objective), [3, 7, 11].includes(idx) ? 'project' : 'practice', skill, [3, 7, 11].includes(idx) ? 'high' : 'medium', [3, 7, 11].includes(idx) ? 5 : 3, w.rTitle, w.rUrl, w.rProv),
     ],
   })),
 });
@@ -116,7 +123,7 @@ const coreEngineeringExtrasCurricula = {
 
   // 39. WORDPRESS & CMS WEB DEVELOPMENT
   'wordpress-developer': buildTrack('WordPress & CMS Web Development', 'development', 'wordpress', 'html', [
-    { moduleTag: 'Module I · WordPress from Zero', theme: 'How Websites, Domains, Hosting & WordPress Work', objective: 'Build and manage a clean WordPress site locally from absolute zero.', t1: 'Lecture: WordPress.org vs WordPress.com, Domains, Hosting & Dashboard', d1: 'Understand pages, posts, categories, tags, media library, and clean permalinks.', t2: 'Lab: Set Up a Local WordPress Sandbox Site', d2: 'Configure site title, timezone, SSL concept, and clean URL structure.', t3: 'Lab: Build Core Pages (Home, About, Services, Contact)', d3: 'Use clean headings and scannable sections with zero dummy lorem ipsum.', rTitle: 'WordPress Learn Official', rUrl: 'https://learn.wordpress.org/', rProv: 'WordPress.org' },
+    { moduleTag: 'Module I · WordPress from Zero', theme: 'How Websites, Domains, Hosting & WordPress Work', objective: 'Build and manage a clean WordPress site locally from absolute zero.', t1: 'Lecture: WordPress.org vs WordPress.com, Domains, Hosting & Dashboard', d1: 'Understand pages, posts, categories, tags, media library, and clean permalinks.', t2: 'Lab: Set Up a Local WordPress Sandbox Site', d2: 'Configure site title, timezone, SSL concept, and clean URL structure.', t3: 'Lab: Build Core Pages (Home, About, Services, Contact)', d3: 'Use clean headings and scannable sections with real, structured copy.', rTitle: 'WordPress Learn Official', rUrl: 'https://learn.wordpress.org/', rProv: 'WordPress.org' },
     { moduleTag: 'Module I · Block Editor Mastery', theme: 'Gutenberg Blocks, Patterns & Responsive Layouts', objective: 'Create fast, mobile-ready pages using native WordPress blocks without bloated builders.', t1: 'Lecture: Columns, Groups, Cover Blocks & Reusable Synced Patterns', d1: 'Build lightweight layouts that load fast and stay easy for clients to edit.', t2: 'Lab: Build a Responsive Landing Page Using Blocks', d2: 'Check layout cleanly at 1440px desktop and 390px mobile.', t3: 'Lab: Navigation Menus, Header & Footer Polish', d3: 'Ensure clear CTA placement and accessible mobile menu toggling.', rTitle: 'WordPress Block Editor Guide', rUrl: 'https://wordpress.org/documentation/article/wordpress-block-editor/', rProv: 'WordPress.org' },
     { moduleTag: 'Module I · Themes & Design Systems', theme: 'Block Themes, Typography & Light-Theme Consistency', objective: 'Customize global colors, fonts, and spacing consistently across an entire site.', t1: 'Lecture: Classic vs Block Themes, Child Themes & `theme.json`', d1: 'Never edit parent theme files directly—preserve update safety.', t2: 'Lab: Configure Global Brand Palette & Font Scale', d2: 'Apply accessible contrast and clean button/link styles site-wide.', t3: 'Lab: Customize Blog Archive & Single Post Templates', d3: 'Add readable line lengths, author metadata, and related links.', rTitle: 'WordPress Theme Developer Handbook', rUrl: 'https://developer.wordpress.org/themes/', rProv: 'WordPress.org' },
     { moduleTag: 'Module II · Plugins & Integrations', theme: 'Choosing Safe Plugins, Forms & SMTP Email', objective: 'Add essential features without installing bloated, vulnerable plugin stacks.', t1: 'Lecture: Plugin Vetting, Update Frequency & Reliability', d1: 'Evaluate active installs, recent updates, support reviews, and code weight.', t2: 'Lab: Wire a Contact Form with Reliable SMTP Delivery', d2: 'Add spam protection, clear validation, and confirmation messages.', t3: 'Lab: Audit & Prune Unnecessary Plugins', d3: 'Remove redundant plugins to reduce attack surface and speed up TTFB.', rTitle: 'WordPress Plugins Handbook', rUrl: 'https://developer.wordpress.org/plugins/', rProv: 'WordPress.org' },
