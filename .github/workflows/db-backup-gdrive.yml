@@ -1,0 +1,91 @@
+# Copyright (C) 2026 Disheera Technologies Inc.
+# Licensed under the GNU Affero General Public License v3.0 or later.
+#
+# Bi-Monthly (Every 15 Days) Encrypted Supabase PostgreSQL Backup to Google Drive
+#
+# Required GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
+#   1. SUPABASE_DB_URL        - Supabase PostgreSQL connection string (Direct or Session Pooler)
+#   2. BACKUP_ENCRYPTION_KEY  - Strong random passphrase (also store in your password manager!)
+#   3. RCLONE_CONF_BASE64     - Base64-encoded contents of your rclone.conf containing [gdrive]
+#
+# Restore command:
+#   openssl enc -d -aes-256-cbc -pbkdf2 -in disheera_YYYY-MM-DD_HHMMUTC.dump.enc \
+#     -out restore.dump -pass pass:"YOUR_BACKUP_ENCRYPTION_KEY"
+#   pg_restore --no-owner --no-acl -d "$TARGET_DB_URL" restore.dump
+
+name: Encrypted DB Backup to Google Drive
+
+on:
+  schedule:
+    - cron: '0 2 1,16 * *' # Every 15 days (1st & 16th of each month at 02:00 UTC / 07:30 IST)
+  workflow_dispatch:         # Trigger manually from GitHub Actions to test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup-gdrive
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, Encrypt & Upload to Google Drive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Verify required secrets are configured
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          RCLONE_CONF_BASE64: ${{ secrets.RCLONE_CONF_BASE64 }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_ENCRYPTION_KEY" ] || [ -z "$RCLONE_CONF_BASE64" ]; then
+            echo "::error::Missing one or more required secrets: SUPABASE_DB_URL, BACKUP_ENCRYPTION_KEY, RCLONE_CONF_BASE64"
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client, rclone & OpenSSL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client rclone openssl
+
+      - name: Dump & AES-256 Encrypt Supabase PostgreSQL Database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +"%Y-%m-%d_%H%MUTC")
+          FILE="disheera_${STAMP}.dump.enc"
+          pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-acl \
+            | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY -out "$FILE"
+
+          if [ ! -s "$FILE" ]; then
+            echo "::error::Encrypted backup file is empty!"
+            exit 1
+          fi
+
+          SIZE=$(du -h "$FILE" | cut -f1)
+          echo "Created encrypted backup: $FILE ($SIZE)"
+          echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
+
+      - name: Upload Encrypted Backup to Google Drive & Prune >90 Days
+        env:
+          RCLONE_CONF_BASE64: ${{ secrets.RCLONE_CONF_BASE64 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/rclone"
+          umask 077
+          echo "$RCLONE_CONF_BASE64" | base64 -d > "$HOME/.config/rclone/rclone.conf"
+          rclone copy "$BACKUP_FILE" gdrive:Disheera-DB-Backups/
+          rclone delete --min-age 90d gdrive:Disheera-DB-Backups/
+          echo "Upload complete and backups older than 90 days pruned."
+
+      - name: Clean up temporary credentials & dump file
+        if: always()
+        run: |
+          rm -f "$HOME/.config/rclone/rclone.conf"
+          if [ -n "${BACKUP_FILE:-}" ]; then
+            rm -f "$BACKUP_FILE"
+          fi
