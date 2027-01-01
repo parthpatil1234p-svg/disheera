@@ -55,6 +55,16 @@ function isDbConnectivityError(err) {
   return code === 'P1001' || code === 'P1002' || /can't reach database server|econnrefused|etimedout/i.test(msg);
 }
 
+const BAD_VIDEO_SCRIPT_RE = /[\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u30FF\uAC00-\uD7AF\u0400-\u04FF\u0E00-\u0E7F]/;
+
+function filterCleanVideos(list) {
+  return (Array.isArray(list) ? list : []).filter((v) => {
+    const title = String(v?.title || '');
+    const channel = String(v?.channelTitle || v?.channel || '');
+    return !BAD_VIDEO_SCRIPT_RE.test(title) && !BAD_VIDEO_SCRIPT_RE.test(channel);
+  });
+}
+
 function writeReport(report) {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   fs.writeFileSync(path.join(REPORT_DIR, 'video_sync_report_latest.json'), JSON.stringify(report, null, 2));
@@ -146,7 +156,7 @@ async function main() {
         break;
       }
 
-      let videos = Array.isArray(res) ? res : (Array.isArray(res?.videos) ? res.videos : []);
+      let videos = filterCleanVideos(Array.isArray(res) ? res : (Array.isArray(res?.videos) ? res.videos : []));
       if (videos.length === 0 && apiCalls < opts.maxCalls) {
         const cleanSkill = String(item.day.skillName || item.careerTitle || item.slug).replace(/[-_]+/g, ' ').trim();
         const fallbackQuery = `${cleanSkill} tutorial${item.lang === 'hi' ? ' hindi' : ''}`.trim();
@@ -163,7 +173,7 @@ async function main() {
           console.warn('⚠️ YouTube daily quota exhausted — stopping cleanly.');
           break;
         }
-        videos = Array.isArray(fbRes) ? fbRes : (Array.isArray(fbRes?.videos) ? fbRes.videos : []);
+        videos = filterCleanVideos(Array.isArray(fbRes) ? fbRes : (Array.isArray(fbRes?.videos) ? fbRes.videos : []));
       }
 
       if (videos.length === 0) {
