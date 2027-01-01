@@ -93,9 +93,64 @@
     recordedChunks: [],
     speechRecognition: null,
     isSpeaking: false,
+    lastSpokeEndedAt: 0,
+    lastAgentReply: '',
+    resumeRecognitionTimer: null,
     visualizerAnimationId: null,
     activeTicketId: null,
   };
+
+  function isLikelySelfEcho(transcript, lastReply) {
+    if (!transcript || !lastReply) return false;
+    const tokenize = (s) =>
+      String(s)
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 2);
+
+    const heardTokens = tokenize(transcript);
+    const agentTokens = new Set(tokenize(lastReply));
+    if (heardTokens.length < 3 || agentTokens.size < 3) return false;
+
+    let matched = 0;
+    for (const w of heardTokens) {
+      if (agentTokens.has(w)) matched += 1;
+    }
+    return matched / heardTokens.length >= 0.45;
+  }
+
+  function pauseRecognitionForTTS() {
+    if (state.resumeRecognitionTimer) {
+      clearTimeout(state.resumeRecognitionTimer);
+      state.resumeRecognitionTimer = null;
+    }
+    if (state.speechRecognition) {
+      try {
+        state.speechRecognition.abort();
+      } catch (_) {}
+    }
+  }
+
+  function resumeRecognitionAfterCooldown(delayMs = 650) {
+    if (state.resumeRecognitionTimer) {
+      clearTimeout(state.resumeRecognitionTimer);
+    }
+    state.resumeRecognitionTimer = setTimeout(() => {
+      state.resumeRecognitionTimer = null;
+      if (
+        state.isCalling &&
+        !state.isMuted &&
+        !state.isSpeaking &&
+        !state.isProcessingTurn &&
+        state.speechRecognition
+      ) {
+        try {
+          state.speechRecognition.start();
+        } catch (_) {}
+      }
+    }, delayMs);
+  }
 
   function cleanForSpeech(raw) {
     if (!raw || typeof raw !== 'string') return '';
@@ -649,15 +704,17 @@
   }
 
   /**
-   * Cancels active TTS playback (barge-in support)
+   * Cancels active TTS playback (tap-to-interrupt barge-in)
    */
   function stopSpeaking() {
     if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     state.isSpeaking = false;
+    state.lastSpokeEndedAt = Date.now();
     const orb = document.getElementById('voiceOrb');
     if (orb) orb.classList.remove('speaking');
+    resumeRecognitionAfterCooldown(300);
   }
 
   /**
@@ -793,7 +850,7 @@
   }
 
   /**
-   * Inits Web Speech Recognition with auto-restart and barge-in handling
+   * Inits Web Speech Recognition with half-duplex self-echo protection
    */
   function initSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -814,9 +871,14 @@
       const transcript = event.results[lastIndex][0].transcript.trim();
       if (!transcript || !state.isCalling || state.isMuted || state.isProcessingTurn) return;
 
-      // Barge-in: stop Arya immediately if the student starts speaking
-      if (state.isSpeaking) {
-        stopSpeaking();
+      // Drop anything captured while Arya is speaking or during acoustic room-echo cooldown
+      if (state.isSpeaking || Date.now() - state.lastSpokeEndedAt < 800) {
+        return;
+      }
+
+      // Drop speaker bleed that mirrors Arya's previous reply
+      if (isLikelySelfEcho(transcript, state.lastAgentReply)) {
+        return;
       }
 
       renderTranscript(transcript, 'user');
@@ -831,19 +893,18 @@
     };
 
     recognition.onend = () => {
-      if (state.isCalling && !state.isMuted) {
-        setTimeout(() => {
-          if (state.isCalling && !state.isMuted) {
-            try { recognition.start(); } catch (_) {}
-          }
-        }, 250);
+      if (state.isCalling && !state.isMuted && !state.isSpeaking && !state.isProcessingTurn) {
+        resumeRecognitionAfterCooldown(350);
       }
     };
 
-    try {
-      recognition.start();
-      state.speechRecognition = recognition;
-    } catch (_) {}
+    state.speechRecognition = recognition;
+    // Do not start listening while the initial greeting is still being spoken
+    if (!state.isSpeaking && !state.isMuted) {
+      try {
+        recognition.start();
+      } catch (_) {}
+    }
   }
 
   /**
@@ -957,13 +1018,17 @@
   }
 
   /**
-   * Speaks cleaned text using browser SpeechSynthesis with Indian English/Hindi voice preference
+   * Speaks cleaned text using browser SpeechSynthesis while pausing mic input to prevent self-echo
    */
   function speakText(text) {
     if (!window.speechSynthesis) return;
 
     const clean = cleanForSpeech(text);
     if (!clean) return;
+
+    state.lastAgentReply = clean;
+    state.isSpeaking = true;
+    pauseRecognitionForTTS();
 
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(clean);
@@ -979,18 +1044,29 @@
     if (preferredVoice) utterance.voice = preferredVoice;
 
     const orb = document.getElementById('voiceOrb');
+    if (orb) orb.classList.add('speaking');
+    updateStatus('Arya speaking...', 'Tap the orb to interrupt.');
+
+    const finishSpeaking = () => {
+      state.isSpeaking = false;
+      state.lastSpokeEndedAt = Date.now();
+      if (orb) orb.classList.remove('speaking');
+      if (state.isCalling && !state.isMuted) {
+        updateStatus(
+          state.hasSpeechRecognition ? 'Listening...' : 'Tap the mic to speak',
+          state.hasSpeechRecognition ? 'Speak your question now.' : 'Type below or tap the blue mic button.'
+        );
+      }
+      resumeRecognitionAfterCooldown(650);
+    };
+
     utterance.onstart = () => {
       state.isSpeaking = true;
+      pauseRecognitionForTTS();
       if (orb) orb.classList.add('speaking');
     };
-    utterance.onend = () => {
-      state.isSpeaking = false;
-      if (orb) orb.classList.remove('speaking');
-    };
-    utterance.onerror = () => {
-      state.isSpeaking = false;
-      if (orb) orb.classList.remove('speaking');
-    };
+    utterance.onend = finishSpeaking;
+    utterance.onerror = finishSpeaking;
 
     window.speechSynthesis.speak(utterance);
   }
@@ -1021,6 +1097,7 @@
 
     const muteBtn = document.getElementById('voiceMuteBtn');
     if (state.isMuted) {
+      pauseRecognitionForTTS();
       muteBtn.classList.add('active');
       muteBtn.innerHTML = `
         <svg id="voiceMuteIcon" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
@@ -1036,7 +1113,7 @@
           <path d="M10 8a2 2 0 1 1-4 0V3a2 2 0 1 1 4 0v5z"/>
         </svg>
       `;
-      if (state.speechRecognition) {
+      if (state.speechRecognition && !state.isSpeaking && !state.isProcessingTurn) {
         try { state.speechRecognition.start(); } catch (_) {}
       }
       updateStatus('Listening...', 'Ask your question.');
@@ -1054,12 +1131,12 @@
     }
 
     state.isCalling = false;
+    state.isSpeaking = false;
+    state.lastAgentReply = '';
     updateStatus('Concluded', 'Saving call recording and logs...');
 
     if (window.speechSynthesis) window.speechSynthesis.cancel();
-    if (state.speechRecognition) {
-      try { state.speechRecognition.stop(); } catch (_) {}
-    }
+    pauseRecognitionForTTS();
     if (state.visualizerAnimationId) cancelAnimationFrame(state.visualizerAnimationId);
 
     // Stop MediaRecorder and wait for final chunk flush before reading recordedChunks
