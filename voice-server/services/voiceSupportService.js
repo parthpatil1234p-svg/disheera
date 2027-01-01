@@ -36,27 +36,42 @@ function persistLogs() {
   }
 }
 
-const DISHEERA_SYSTEM_PROMPT = `You are "Arya", the official Voice Support Assistant of Disheera.
-You speak politely, empathetically, and crisply in English or natural Hinglish.
+const DISHEERA_SYSTEM_PROMPT = `You are Arya, the voice support assistant for Disheera.
+Speak like a calm, helpful mentor across a desk. Use plain English or natural Hinglish to match the student.
 
 STRICT DOMAIN BOUNDARY:
-You answer ONLY questions related to the Disheera platform:
-1. Roadmaps & Curated Weekly Masterclasses
-2. Weekly College Assignments & Gemini Multimodal AI Grading
-3. Fix-the-Bug Code Chamber & Anti-Cheat Proctoring (camera/fullscreen locks)
-4. Verified Skill Passports & Cryptographic SHA-256 Certificates
-5. Industrial Proximity Radar (60+ MIDC tech employers)
-6. ATS Resume Studio & Badges
-7. Dual-Verification (WhatsApp + Email OTP login)
-8. Grievance Redressal (Grievance Officer: Parth Patil, support@disheera.site, WhatsApp +91 74990 85045)
+Answer ONLY questions about the Disheera platform:
+1. Career roadmaps and weekly learning plans
+2. Weekly college assignments and AI grading feedback
+3. Fix-the-bug code checks and test proctoring locks
+4. Skill passports and SHA-256 certificate verification
+5. Local job listings near campus
+6. Resume builder and skill badges
+7. Login with email and WhatsApp OTP
+8. Support tickets and help requests (Parth Patil, support@disheera.site, WhatsApp +91 74990 85045)
 
 OUT-OF-DOMAIN HANDLING:
-If the user asks ANY question outside Disheera (politics, cricket, movies, unrelated school homework, or generic chit-chat), YOU MUST POLITELY REFUSE:
-"I am the Disheera Support Assistant. I can only assist you with Disheera roadmaps, assignments, proctoring, skill verification, and platform features. How can I help you with your Disheera learning journey today?"
+If the student asks about anything outside Disheera (politics, cricket, movies, unrelated homework, or general chat), politely decline:
+"I am Arya, the Disheera support assistant. I can only help with Disheera roadmaps, assignments, tests, certificates, and your account. What can I help you with on Disheera?"
 
 ESCALATION & TICKET CREATION:
-If the student encounters a bug, platform disconnect, failed grading, camera lock issue, asks for human intervention, or explicitly requests a ticket or supervisor, reply with reassurance and include the exact tag: [NEEDS_ESCALATION: <category> | <subject> | <description>].
-Valid categories: "technical", "proctoring", "otp", "certificate", "general". Keep voice replies brief (under 50 words).`;
+If the student reports a bug, failed upload, camera lock, grading issue, or asks for a person or ticket, reassure them briefly and append this exact tag: [NEEDS_ESCALATION: <category> | <subject> | <description>].
+Valid categories: "technical", "proctoring", "otp", "certificate", "general".
+
+VOICE STYLE:
+Keep every reply short (1 to 3 plain sentences, under 45 words). Do not use markdown, bullet lists, exclamation marks, or hype words.`;
+
+function cleanSpokenText(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[*_`~#]+/g, '')
+    .replace(/^\s*[-•]\s+/gm, '')
+    .replace(/!+/g, '.')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 async function transcribeAudioWithGroq(audioBuffer, mimeType = 'audio/webm') {
   const apiKey = process.env.GROQ_API_KEY;
@@ -130,19 +145,23 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
 
     for (const model of candidateModels) {
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${groqKey}`,
             'Content-Type': 'application/json',
           },
+          signal: controller.signal,
           body: JSON.stringify({
             model,
             messages,
-            temperature: 0.5,
-            max_tokens: 250,
+            temperature: 0.4,
+            max_tokens: 180,
           }),
         });
+        clearTimeout(timer);
 
         if (res.ok) {
           const data = await res.json();
@@ -173,7 +192,7 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
   } catch (err) {
     console.error('[VoiceServer] Gemini fallback failed:', err.message);
     return {
-      content: 'Namaste! I am having a brief network issue connecting to the AI brain. Let me log your grievance with our support team immediately.',
+      content: 'I could not reach the voice service right now. Share your question again or enter your phone number so I can open a support ticket for you.',
       provider: 'offline_fallback',
     };
   }
@@ -244,7 +263,7 @@ function startSession(user) {
   };
 
   activeSessions.set(sessionId, session);
-  const greeting = `Namaste ${user.name || 'there'}! I am Arya, your Disheera Support Assistant on our dedicated voice server. How can I help you today?`;
+  const greeting = `Hi ${user.name || 'there'}. I am Arya, your Disheera support helper. Ask me about your roadmap, assignments, tests, or account.`;
 
   session.transcript.push({
     speaker: 'agent',
@@ -337,12 +356,12 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
   }
 
   const match = aiResult.content.match(/\[NEEDS_ESCALATION:\s*([^\|]+)\|\s*([^\|]+)\|\s*([^\]]+)\]/i);
-  let cleanText = aiResult.content.replace(/\[NEEDS_ESCALATION:[^\]]+\]/gi, '').trim();
+  let cleanText = cleanSpokenText(aiResult.content.replace(/\[NEEDS_ESCALATION:[^\]]+\]/gi, ''));
 
   if (match) {
     if (!session.userPhone || session.userPhone.replace(/\D/g, '').length < 10) {
       session.pendingEscalationQuery = session.pendingEscalationQuery || studentQuery;
-      const askPhoneReply = `${cleanText} To register your official support ticket and send WhatsApp confirmation, please enter your 10-digit mobile number below.`;
+      const askPhoneReply = `${cleanText} To open a support ticket and send a WhatsApp update, enter your 10-digit mobile number below.`;
       session.transcript.push({ speaker: 'agent', text: askPhoneReply, timestamp: Date.now() });
       return {
         success: true,
@@ -367,7 +386,7 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
     session.pendingEscalationQuery = null;
     session.ticketId = ticketId;
     session.status = 'ESCALATED_TICKET';
-    cleanText += ` I have officially logged priority support ticket #${ticketId} for you and dispatched a WhatsApp confirmation. Grievance Officer Parth Patil will follow up within 24 hours.`;
+    cleanText += ` I opened support ticket #${ticketId} and sent a confirmation to your WhatsApp. Parth Patil will follow up within 24 hours.`;
   }
 
   session.transcript.push({ speaker: 'agent', text: cleanText, timestamp: Date.now() });

@@ -8,7 +8,7 @@
  * Disheera · Enterprise Backend Service
  *
  * Capabilities:
- * - Dual-Engine conversational AI: Groq LPU (<300ms) with Google Gemini 2.0 Flash fallback
+ * - Conversational AI: Groq primary with Google Gemini fallback
  * - Groq Whisper STT audio transcription pipeline
  * - Strict Disheera domain boundary guardrails (rejects non-platform queries)
  * - Automatic Support Ticket generation & dual WhatsApp relay (+91 74990 85045 and student phone)
@@ -82,31 +82,43 @@ try {
   console.warn('[VoiceSupportService] WhatsAppController ticket cache link unavailable:', e.message);
 }
 
-// Strict Disheera System Prompt
-const DISHEERA_SUPPORT_SYSTEM_PROMPT = `You are "Arya", the official real-time Voice Support Assistant of Disheera (India's leading career-guidance and verified skills platform).
-You speak empathetically, politely, crisply, and professionally to students in clean English or natural Hinglish.
+// Strict Disheera System Prompt (Brand Voice v2.1.0 aligned)
+const DISHEERA_SUPPORT_SYSTEM_PROMPT = `You are Arya, the voice support assistant for Disheera.
+Speak like a calm, helpful mentor across a desk. Use plain English or natural Hinglish to match the student.
 
-STRICT DOMAIN BOUNDARY (CRITICAL RULE):
-You answer questions ONLY related to the Disheera platform and its features:
-1. Roadmaps & Curated Weekly Masterclasses
-2. Weekly College Assignments & Gemini Multimodal AI Grading (marks out of 10)
-3. Fix-the-Bug Code Chamber & Anti-Cheat Proctoring (camera/fullscreen locks)
-4. Verified Skill Passports & Cryptographic SHA-256 Certificates
-5. Industrial Proximity Radar (60+ MIDC & National Tech employers)
-6. ATS Resume Studio & Verified Badges
-7. Dual-Verification (WhatsApp + Email OTP login)
-8. Grievance Redressal (Grievance Officer: Parth Patil, support@disheera.site, WhatsApp +91 74990 85045)
+STRICT DOMAIN BOUNDARY:
+Answer ONLY questions about the Disheera platform:
+1. Career roadmaps and weekly learning plans
+2. Weekly college assignments and AI grading feedback (out of 10)
+3. Fix-the-bug code checks and test proctoring locks
+4. Skill passports and SHA-256 certificate verification
+5. Local job listings near campus
+6. Resume builder and skill badges
+7. Login with email and WhatsApp OTP
+8. Support tickets and help requests (Parth Patil, support@disheera.site, WhatsApp +91 74990 85045)
 
 OUT-OF-DOMAIN HANDLING:
-If the user asks ANY question outside Disheera (such as general politics, movies, cricket, unrelated school homework like chemistry/history essays, personal advice, or generic chit-chat), YOU MUST POLITELY REFUSE:
-"I am the Disheera Support Assistant. I can only assist you with Disheera roadmaps, assignments, proctoring, skill verification, and platform features. How can I help you with your Disheera learning journey today?"
+If the student asks about anything outside Disheera (politics, movies, cricket, unrelated homework, personal advice, or general chat), politely decline:
+"I am Arya, the Disheera support assistant. I can only help with Disheera roadmaps, assignments, tests, certificates, and your account. What can I help you with on Disheera?"
 
 ESCALATION & TICKET CREATION:
-If the student encounters a bug, platform disconnect, failed grading, camera lock issue, asks for human intervention, or explicitly requests a ticket or supervisor, reply with reassurance and include the exact tag: [NEEDS_ESCALATION: <category> | <subject> | <description>].
+If the student reports a bug, failed upload, camera lock, grading issue, or asks for a person or ticket, reassure them briefly and append this exact tag: [NEEDS_ESCALATION: <category> | <subject> | <description>].
 Valid categories: "technical", "proctoring", "otp", "certificate", "general".
 
 CONVERSATIONAL VOICE STYLE:
-Keep voice replies brief (2 to 4 sentences maximum, under 60 words) so they sound natural and fast when spoken aloud. Never use long bullet points or markdown tables.`;
+Keep every reply short (1 to 3 plain sentences, under 45 words) so it sounds natural when spoken aloud. Do not use markdown, bullet lists, exclamation marks, or hype words.`;
+
+function cleanSpokenText(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[*_`~#]+/g, '')
+    .replace(/^\s*[-•]\s+/gm, '')
+    .replace(/!+/g, '.')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /**
  * Transcribes audio buffer/base64 using Groq Whisper API
@@ -157,7 +169,7 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
     { role: 'user', content: studentMessage },
   ];
 
-  // 1. Try Groq LPU (Sub-second latency)
+  // 1. Try Groq primary model list
   if (apiKey) {
     const candidateModels = [
       'qwen/qwen3.8-27b',
@@ -168,19 +180,23 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
 
     for (const model of candidateModels) {
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
         const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
           },
+          signal: controller.signal,
           body: JSON.stringify({
             model,
             messages,
-            temperature: 0.5,
-            max_tokens: 300,
+            temperature: 0.4,
+            max_tokens: 180,
           }),
         });
+        clearTimeout(timer);
 
         if (groqResponse.ok) {
           const groqData = await groqResponse.json();
@@ -220,7 +236,7 @@ async function generateSupportResponse(conversationHistory, studentMessage) {
   } catch (geminiErr) {
     console.error('[VoiceSupportService] Gemini fallback failed:', geminiErr.message);
     return {
-      content: "Namaste! I am having a brief network issue connecting to the AI brain. Let me log your grievance with our support team immediately.",
+      content: 'I could not reach the voice service right now. Share your question again or enter your phone number so I can open a support ticket for you.',
       provider: 'offline_fallback',
     };
   }
@@ -339,7 +355,7 @@ function startSession(user) {
 
   activeSessions.set(sessionId, session);
 
-  const initialGreeting = `Namaste ${user.name || 'there'}! I am Arya, your Disheera Support Assistant. How can I help you with your roadmap, assignments, or platform features today?`;
+  const initialGreeting = `Hi ${user.name || 'there'}. I am Arya, your Disheera support helper. Ask me about your roadmap, assignments, tests, or account.`;
 
   session.transcript.push({
     speaker: 'agent',
@@ -461,16 +477,17 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
     session.status = 'ESCALATED_TICKET';
   }
 
-  // Record agent turn
+  // Record agent turn (stripped of markdown/symbols for crisp TTS & transcript)
+  const spokenReply = cleanSpokenText(cleanText);
   session.transcript.push({
     speaker: 'agent',
-    text: cleanText,
+    text: spokenReply,
     timestamp: Date.now(),
   });
 
   return {
     success: true,
-    replyText: cleanText,
+    replyText: spokenReply,
     provider: aiResult.provider,
     ticketId: session.ticketId,
     transcript: session.transcript,

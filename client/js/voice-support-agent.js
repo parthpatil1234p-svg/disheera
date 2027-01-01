@@ -10,7 +10,7 @@
  * Capabilities:
  * - Real-time Voice Call session via Web Audio API & MediaRecorder
  * - Strict Login Authentication Check (careerpath_token & careerpath_user)
- * - Dual-Engine Groq LPU (<300ms) with Gemini fallback
+ * - Groq primary with Google Gemini fallback
  * - Live soundwave / audio visualizer reacting to voice
  * - Automatic ticket creation display & WhatsApp confirmation relay
  * - Disheera Light-Theme styling (#FFFFFF, #F8FAFC, #2563EB)
@@ -80,6 +80,12 @@
     activeApiBase: null,
     isCalling: false,
     isMuted: false,
+    isProcessingTurn: false,
+    speechLang: 'en-IN',
+    hasSpeechRecognition: false,
+    isPushRecording: false,
+    turnRecorder: null,
+    turnChunks: [],
     audioContext: null,
     analyser: null,
     mediaStream: null,
@@ -90,6 +96,17 @@
     visualizerAnimationId: null,
     activeTicketId: null,
   };
+
+  function cleanForSpeech(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    return raw
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[*_`~#]+/g, '')
+      .replace(/!+/g, '.')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
   /**
    * Injects CSS styles for Voice Agent and Light Theme Call Modal
@@ -389,21 +406,24 @@
         <div class="voice-sheet-header">
           <h3 class="voice-sheet-title">
             <svg width="20" height="20" viewBox="0 0 16 16" fill="#2563EB" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5z"/></svg>
-            <span>Arya · Disheera Voice AI Support</span>
+            <span>Arya voice support</span>
           </h3>
-          <button type="button" class="btn-close" id="voiceCloseBtn" aria-label="Close"></button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="voiceLangToggle" title="Switch voice language" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;">EN</button>
+            <button type="button" class="btn-close" id="voiceCloseBtn" aria-label="Close"></button>
+          </div>
         </div>
         <div class="voice-sheet-body">
           <div class="voice-orb-container">
-            <div class="voice-orb" id="voiceOrb">
+            <button type="button" class="voice-orb" id="voiceOrb" title="Tap to interrupt Arya" style="border:none;cursor:pointer;">
               <svg id="voiceOrbIcon" width="32" height="32" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5z"/>
                 <path d="M10 8a2 2 0 1 1-4 0V3a2 2 0 1 1 4 0v5z"/>
               </svg>
-            </div>
+            </button>
           </div>
-          <div class="voice-status-text" id="voiceStatusText">Connecting Call...</div>
-          <div class="voice-substatus-text" id="voiceSubstatusText">Powered by Groq LPU &amp; Gemini Dual-Engine</div>
+          <div class="voice-status-text" id="voiceStatusText">Connecting call...</div>
+          <div class="voice-substatus-text" id="voiceSubstatusText">Ask about your roadmap, assignments, tests, or account.</div>
 
           <!-- Dynamic Wave Visualizer Canvas -->
           <div class="voice-canvas-box">
@@ -413,12 +433,12 @@
           <!-- Ticket Notification Banner -->
           <div class="voice-ticket-badge" id="voiceTicketBadge">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="#059669" style="display:inline-block;vertical-align:middle;margin-right:4px;"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
-            <span id="voiceTicketText">Support Ticket #CP-TKT-XXXXXX Registered</span>
+            <span id="voiceTicketText">Support ticket saved and sent to WhatsApp</span>
           </div>
 
           <!-- Missing Phone Prompt (if needed for ticket) -->
           <div class="voice-phone-prompt" id="voicePhonePrompt">
-            <div class="small fw-semibold text-dark mb-1">Enter WhatsApp Mobile Number for Ticket:</div>
+            <div class="small fw-semibold text-dark mb-1">Enter your 10-digit WhatsApp number for ticket updates</div>
             <div class="d-flex gap-2">
               <input type="tel" id="voicePhoneInput" class="form-control form-control-sm" placeholder="10-digit number" maxlength="10" />
               <button class="btn btn-primary btn-sm px-3" id="voicePhoneSubmitBtn">Submit</button>
@@ -428,12 +448,12 @@
           <!-- Session Expired / Auth Action Banner -->
           <div id="voiceReloginBanner" style="display:none;width:100%;margin-bottom:12px;padding:10px 12px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;">
             <div style="font-size:12px;color:#991B1B;margin-bottom:8px;font-weight:500;" id="voiceReloginMsg">Your login session has expired.</div>
-            <a href="login.html" style="display:inline-flex;align-items:center;gap:6px;background:#2563EB;color:#FFFFFF;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">Sign In Again</a>
+            <a href="login.html" style="display:inline-flex;align-items:center;gap:6px;background:#2563EB;color:#FFFFFF;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">Sign in again</a>
           </div>
 
           <!-- Transcript Live Feed -->
           <div class="voice-transcript-box" id="voiceTranscriptBox">
-            <div class="voice-bubble agent">Namaste! Connecting with Arya...</div>
+            <div class="voice-bubble agent">Connecting with Arya...</div>
           </div>
 
           <!-- Optional Quick Text Query Input (Fallback if mic is off/muted) -->
@@ -461,19 +481,22 @@
     `;
     document.body.appendChild(modal);
 
-    // Bind Close & End
+    // Bind Close, End, Mute, Language Toggle, Orb Barge-In, Phone & Text Form
     document.getElementById('voiceCloseBtn').addEventListener('click', endCall);
     document.getElementById('voiceEndBtn').addEventListener('click', endCall);
     document.getElementById('voiceMuteBtn').addEventListener('click', toggleMute);
     document.getElementById('voicePhoneSubmitBtn').addEventListener('click', submitPhoneNumber);
+    document.getElementById('voiceLangToggle').addEventListener('click', toggleLanguage);
+    document.getElementById('voiceOrb').addEventListener('click', handleOrbTap);
     document.getElementById('voiceTextForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('voiceTextInput');
       const query = (input.value || '').trim();
       if (!query || !state.isCalling) return;
+      stopSpeaking();
       input.value = '';
       renderTranscript(query, 'user');
-      updateStatus('Arya Thinking...', 'Analyzing Disheera knowledge base via Groq...');
+      updateStatus('Thinking...', 'Checking your question on Disheera.');
       sendTurnToBackend(query);
     });
   }
@@ -552,14 +575,14 @@
     const ticketBadge = document.getElementById('voiceTicketBadge');
     const phonePrompt = document.getElementById('voicePhonePrompt');
     const reloginBanner = document.getElementById('voiceReloginBanner');
-    if (transcriptBox) transcriptBox.innerHTML = '<div class="voice-bubble agent">Namaste! Connecting with Arya...</div>';
+    if (transcriptBox) transcriptBox.innerHTML = '<div class="voice-bubble agent">Connecting with Arya...</div>';
     if (ticketBadge) ticketBadge.style.display = 'none';
     if (phonePrompt) phonePrompt.style.display = 'none';
     if (reloginBanner) reloginBanner.style.display = 'none';
     state.activeApiBase = null;
 
     modal.classList.add('active');
-    updateStatus('Initializing Voice Connection...', 'Authenticating student profile...');
+    updateStatus('Connecting...', 'Checking your student login.');
 
     const candidates = getCandidateApiBases();
     let startedData = null;
@@ -617,20 +640,108 @@
     await initMicrophone();
     initSpeechRecognition();
 
-    updateStatus('Arya Listening...', 'Speak naturally about your roadmap, assignments, or doubt.');
+    updateStatus(
+      state.hasSpeechRecognition ? 'Listening...' : 'Tap the mic to speak',
+      state.hasSpeechRecognition
+        ? 'Speak naturally or tap the mic button to interrupt.'
+        : 'Type below or tap the blue mic button to record a question.'
+    );
   }
 
   /**
-   * Inits Microhone and Web Audio Visualizer
+   * Cancels active TTS playback (barge-in support)
+   */
+  function stopSpeaking() {
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    state.isSpeaking = false;
+    const orb = document.getElementById('voiceOrb');
+    if (orb) orb.classList.remove('speaking');
+  }
+
+  /**
+   * Toggles speech language between Indian English (en-IN) and Hindi/Hinglish (hi-IN)
+   */
+  function toggleLanguage() {
+    state.speechLang = state.speechLang === 'en-IN' ? 'hi-IN' : 'en-IN';
+    const btn = document.getElementById('voiceLangToggle');
+    if (btn) btn.textContent = state.speechLang === 'hi-IN' ? 'HI' : 'EN';
+    if (state.speechRecognition) {
+      state.speechRecognition.lang = state.speechLang;
+      try { state.speechRecognition.stop(); } catch (_) {}
+    }
+    updateStatus(
+      'Language updated',
+      state.speechLang === 'hi-IN' ? 'Switched to Hindi / Hinglish listening.' : 'Switched to Indian English listening.'
+    );
+  }
+
+  /**
+   * Tap on the voice orb:
+   * - If Arya is speaking: interrupt immediately (barge-in).
+   * - If browser lacks Web Speech Recognition: toggle push-to-talk Groq Whisper recording.
+   */
+  function handleOrbTap() {
+    if (state.isSpeaking) {
+      stopSpeaking();
+      updateStatus('Listening...', 'Go ahead with your question.');
+      return;
+    }
+    if (!state.isCalling || state.hasSpeechRecognition || !state.mediaStream) return;
+    if (state.isPushRecording) {
+      if (state.turnRecorder && state.turnRecorder.state !== 'inactive') {
+        state.turnRecorder.stop();
+      }
+      state.isPushRecording = false;
+      updateStatus('Thinking...', 'Transcribing your audio...');
+      return;
+    }
+    try {
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+      state.turnChunks = [];
+      state.turnRecorder = new MediaRecorder(state.mediaStream, { mimeType: mime });
+      state.turnRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) state.turnChunks.push(e.data);
+      };
+      state.turnRecorder.onstop = async () => {
+        if (state.turnChunks.length === 0) return;
+        const blob = new Blob(state.turnChunks, { type: mime });
+        const audioBase64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+        await sendAudioTurnToBackend(audioBase64, mime);
+      };
+      state.turnRecorder.start();
+      state.isPushRecording = true;
+      updateStatus('Recording...', 'Tap the mic again when you finish speaking.');
+    } catch (err) {
+      console.warn('[VoiceSupport] Push-to-talk error:', err.message);
+    }
+  }
+
+  /**
+   * Inits microphone with echo cancellation, noise suppression, and auto-gain control
    */
   async function initMicrophone() {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       state.mediaStream = stream;
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
         state.audioContext = new AudioCtx();
+        if (state.audioContext.state === 'suspended') {
+          await state.audioContext.resume().catch(() => {});
+        }
         state.analyser = state.audioContext.createAnalyser();
         state.analyser.fftSize = 64;
         const source = state.audioContext.createMediaStreamSource(stream);
@@ -648,7 +759,7 @@
       state.mediaRecorder.start(1000);
     } catch (micErr) {
       console.warn('[VoiceSupport] Mic permission denied or unavailable:', micErr.message);
-      updateStatus('Mic Inactive (Text Mode)', 'Microphone access was denied. You can still type queries.');
+      updateStatus('Mic off (text mode)', 'Allow mic access to talk, or type your question below.');
     }
   }
 
@@ -682,34 +793,50 @@
   }
 
   /**
-   * Inits Web Speech Recognition for Real-Time Utterance Detection
+   * Inits Web Speech Recognition with auto-restart and barge-in handling
    */
   function initSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      console.log('[VoiceSupport] Web Speech Recognition not supported in this browser, relying on Whisper STT.');
+      state.hasSpeechRecognition = false;
+      console.log('[VoiceSupport] Web Speech Recognition not available; push-to-talk Whisper STT enabled.');
       return;
     }
 
+    state.hasSpeechRecognition = true;
     const recognition = new SpeechRec();
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.lang = 'en-IN';
+    recognition.lang = state.speechLang;
 
     recognition.onresult = async (event) => {
       const lastIndex = event.results.length - 1;
       const transcript = event.results[lastIndex][0].transcript.trim();
+      if (!transcript || !state.isCalling || state.isMuted || state.isProcessingTurn) return;
 
-      if (transcript && state.isCalling && !state.isSpeaking) {
-        renderTranscript(transcript, 'user');
-        updateStatus('Arya Thinking...', 'Analyzing Disheera knowledge base via Groq...');
-        await sendTurnToBackend(transcript);
+      // Barge-in: stop Arya immediately if the student starts speaking
+      if (state.isSpeaking) {
+        stopSpeaking();
       }
+
+      renderTranscript(transcript, 'user');
+      updateStatus('Thinking...', 'Checking your question on Disheera.');
+      await sendTurnToBackend(transcript);
     };
 
     recognition.onerror = (e) => {
-      if (e.error !== 'no-speech') {
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
         console.warn('[VoiceSupport] Speech recognition error:', e.error);
+      }
+    };
+
+    recognition.onend = () => {
+      if (state.isCalling && !state.isMuted) {
+        setTimeout(() => {
+          if (state.isCalling && !state.isMuted) {
+            try { recognition.start(); } catch (_) {}
+          }
+        }, 250);
       }
     };
 
@@ -720,10 +847,69 @@
   }
 
   /**
+   * Sends recorded audio blob to backend for Groq Whisper STT + AI reply
+   */
+  async function sendAudioTurnToBackend(audioBase64, mimeType) {
+    if (!state.sessionId || state.isProcessingTurn) return;
+    state.isProcessingTurn = true;
+    const token = getAuthToken();
+
+    try {
+      const apiBase = getApiBase();
+      const res = await fetch(`${apiBase}/voice/interact`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          sessionId: state.sessionId,
+          audioBase64,
+          mimeType,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Could not process your audio.');
+      }
+      handleTurnResponse(data.data);
+    } catch (err) {
+      console.error('[VoiceSupport] Audio turn error:', err);
+      updateStatus('Could not send audio', err.message);
+    } finally {
+      state.isProcessingTurn = false;
+    }
+  }
+
+  function handleTurnResponse(payload) {
+    const { replyText, ticketId, needsPhonePrompt } = payload || {};
+    const phonePrompt = document.getElementById('voicePhonePrompt');
+    if (phonePrompt) {
+      phonePrompt.style.display = needsPhonePrompt ? 'block' : 'none';
+    }
+    if (ticketId) {
+      state.activeTicketId = ticketId;
+      const ticketBadge = document.getElementById('voiceTicketBadge');
+      const ticketText = document.getElementById('voiceTicketText');
+      if (ticketText) ticketText.textContent = `Support ticket #${ticketId} saved and sent to WhatsApp`;
+      if (ticketBadge) ticketBadge.style.display = 'block';
+    }
+    if (replyText) {
+      renderTranscript(replyText, 'agent');
+      speakText(replyText);
+    }
+    updateStatus(
+      state.hasSpeechRecognition ? 'Listening...' : 'Tap the mic to speak',
+      'Ask another question or tap the orb to interrupt.'
+    );
+  }
+
+  /**
    * Sends conversation turn to backend
    */
   async function sendTurnToBackend(textQuery, phoneUpdate = null) {
-    if (!state.sessionId) return;
+    if (!state.sessionId || state.isProcessingTurn) return;
+    state.isProcessingTurn = true;
     const token = getAuthToken();
 
     try {
@@ -746,29 +932,12 @@
         throw new Error(data.message || 'Error processing response');
       }
 
-      const { replyText, ticketId, needsPhonePrompt } = data.data;
-
-      // Handle in-call ticket prompt
-      if (needsPhonePrompt) {
-        document.getElementById('voicePhonePrompt').style.display = 'block';
-      } else {
-        document.getElementById('voicePhonePrompt').style.display = 'none';
-      }
-
-      // Handle ticket generation badge
-      if (ticketId) {
-        state.activeTicketId = ticketId;
-        const ticketBadge = document.getElementById('voiceTicketBadge');
-        document.getElementById('voiceTicketText').textContent = `Support Ticket #${ticketId} Registered (WhatsApp Dispatched)`;
-        ticketBadge.style.display = 'block';
-      }
-
-      renderTranscript(replyText, 'agent');
-      speakText(replyText);
-      updateStatus('Arya Listening...', 'Speak your query or question.');
+      handleTurnResponse(data.data);
     } catch (err) {
       console.error('[VoiceSupport] Turn processing error:', err);
-      updateStatus('Arya Error', err.message);
+      updateStatus('Connection issue', err.message);
+    } finally {
+      state.isProcessingTurn = false;
     }
   }
 
@@ -788,19 +957,25 @@
   }
 
   /**
-   * Speaks text using browser SpeechSynthesis
+   * Speaks cleaned text using browser SpeechSynthesis with Indian English/Hindi voice preference
    */
   function speakText(text) {
     if (!window.speechSynthesis) return;
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-IN';
-    utterance.rate = 1.05;
+    const clean = cleanForSpeech(text);
+    if (!clean) return;
 
-    // Pick Indian English voice if available
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = state.speechLang || 'en-IN';
+    utterance.rate = 1.02;
+
     const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find((v) => v.lang === 'en-IN' || v.name.includes('India'));
+    const langPrefix = utterance.lang.toLowerCase().slice(0, 2);
+    const preferredVoice =
+      voices.find((v) => v.lang.toLowerCase() === utterance.lang.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix) && /india|natural|google|microsoft/i.test(v.name)) ||
+      voices.find((v) => /en-in|hi-in|india/i.test(v.lang + ' ' + v.name));
     if (preferredVoice) utterance.voice = preferredVoice;
 
     const orb = document.getElementById('voiceOrb');
@@ -852,7 +1027,7 @@
           <path d="M13 8c0 .564-.094 1.107-.266 1.613l-.814-.814A4.02 4.02 0 0 0 12 8V7a.5.5 0 0 1 1 0v1zm-5 4c.818 0 1.578-.245 2.212-.667l.718.719a4.973 4.973 0 0 1-2.43.923V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 1 0v1a4 4 0 0 0 4 4zm3-9v4.879L5.12 2.12A3 3 0 0 1 11 3zM2.854.146a.5.5 0 1 1 .708.708l12 12a.5.5 0 0 1-.708.708l-2.09-2.09A5.968 5.968 0 0 1 8 13.975V15h-3a.5.5 0 0 1 0-1h3v-1.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 1 0v1a4 4 0 0 0 2.086 3.5l-1.09-1.09A3 3 0 0 1 5 7V4.414L2.854 2.268a.5.5 0 0 1 0-.708z"/>
         </svg>
       `;
-      updateStatus('Microphone Muted', 'Click mic icon to resume speaking.');
+      updateStatus('Microphone muted', 'Click the mic icon to resume speaking.');
     } else {
       muteBtn.classList.remove('active');
       muteBtn.innerHTML = `
@@ -861,7 +1036,10 @@
           <path d="M10 8a2 2 0 1 1-4 0V3a2 2 0 1 1 4 0v5z"/>
         </svg>
       `;
-      updateStatus('Arya Listening...', 'Speak your query or question.');
+      if (state.speechRecognition) {
+        try { state.speechRecognition.start(); } catch (_) {}
+      }
+      updateStatus('Listening...', 'Ask your question.');
     }
   }
 
@@ -884,11 +1062,19 @@
     }
     if (state.visualizerAnimationId) cancelAnimationFrame(state.visualizerAnimationId);
 
-    // Stop MediaRecorder and collect audio
+    // Stop MediaRecorder and wait for final chunk flush before reading recordedChunks
     let audioBase64 = null;
     if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
       try {
-        state.mediaRecorder.stop();
+        await new Promise((resolve) => {
+          const prevOnStop = state.mediaRecorder.onstop;
+          state.mediaRecorder.onstop = (e) => {
+            if (typeof prevOnStop === 'function') prevOnStop(e);
+            resolve();
+          };
+          setTimeout(resolve, 600);
+          state.mediaRecorder.stop();
+        });
         if (state.recordedChunks.length > 0) {
           const blob = new Blob(state.recordedChunks, { type: 'audio/webm' });
           audioBase64 = await new Promise((resolve) => {
