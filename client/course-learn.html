@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 Disheera Technologies Inc.
+  Licensed under the GNU Affero General Public License v3.0 or later.
+  See the LICENSE file for details.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>Course Player &amp; Task Syllabus — Disheera</title>
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/tokens.css?v=20261225c" />
+    <link rel="stylesheet" href="css/style.css?v=20261221" />
+    <link rel="stylesheet" href="css/vui-light-upgrade.css?v=20261225" />
+
+    <style>
+      html, body {
+        background: #F8FAFC;
+        color: #334155;
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        overflow-x: clip;
+      }
+      .learn-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid #E2E8F0;
+      }
+      .learn-topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0.7rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .learn-shell {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 3rem;
+      }
+      .learn-lang-toggle {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 9999px;
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+      }
+      .learn-lang-btn {
+        border: 0;
+        background: transparent;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.25rem 0.7rem;
+        border-radius: 9999px;
+        cursor: pointer;
+      }
+      .learn-lang-btn.active {
+        background: #2563EB;
+        color: #FFFFFF;
+      }
+      .learn-summary-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 1.15rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .learn-ring {
+        width: 54px;
+        height: 54px;
+        border-radius: 9999px;
+        display: grid;
+        place-items: center;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #0F172A;
+        background: conic-gradient(#2563EB var(--pct, 0%), #E2E8F0 0);
+        flex-shrink: 0;
+      }
+      .learn-ring-inner {
+        width: 42px;
+        height: 42px;
+        border-radius: 9999px;
+        background: #FFFFFF;
+        display: grid;
+        place-items: center;
+      }
+      .learn-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .learn-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+      }
+      .learn-table thead th {
+        background: #F8FAFC;
+        color: #475569;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid #E2E8F0;
+        white-space: nowrap;
+      }
+      .learn-table tbody td {
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid #F1F5F9;
+        vertical-align: middle;
+        color: #0F172A;
+        font-size: 0.9rem;
+      }
+      .learn-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .learn-table tbody tr:hover td {
+        background: #F8FAFC;
+      }
+      .learn-num-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #F1F5F9;
+        color: #334155;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .learn-stage-pill {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        margin-left: 0.5rem;
+        background: #EFF6FF;
+        color: #1D4ED8;
+        border: 1px solid #BFDBFE;
+        text-transform: capitalize;
+        white-space: nowrap;
+      }
+      .learn-status-done {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #047857;
+        font-weight: 600;
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+      .learn-status-pending {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #64748B;
+        font-weight: 500;
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+      .learn-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.95rem;
+        border-radius: 10px;
+        border: 1px solid #2563EB;
+        background: #2563EB;
+        color: #FFFFFF;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+      .learn-action-btn:hover {
+        background: #1D4ED8;
+        border-color: #1D4ED8;
+      }
+      .learn-action-btn.is-done {
+        background: #ECFDF5;
+        border-color: #A7F3D0;
+        color: #047857;
+      }
+      .learn-action-btn.is-done:hover {
+        background: #D1FAE5;
+      }
+      .learn-filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .learn-filter-pill {
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.35rem 0.8rem;
+        border-radius: 9999px;
+        cursor: pointer;
+      }
+      .learn-filter-pill.active {
+        background: #2563EB;
+        border-color: #2563EB;
+        color: #FFFFFF;
+      }
+      .learn-video-frame {
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        background: #F1F5F9;
+      }
+      /* ── Animated Shimmer Skeleton & Staggered Row Reveal ── */
+      .learn-skel {
+        display: inline-block;
+        border-radius: 7px;
+        background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+        background-size: 220% 100%;
+        animation: learnShimmer 1.3s ease-in-out infinite;
+        vertical-align: middle;
+      }
+      .learn-row-reveal {
+        opacity: 0;
+        transform: translateY(6px);
+        animation: learnRowIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes learnShimmer {
+        0% { background-position: 220% 0; }
+        100% { background-position: -220% 0; }
+      }
+      @keyframes learnRowIn {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .learn-skel,
+        .learn-row-reveal {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+      @media (max-width: 767.98px) {
+        .learn-table thead {
+          display: none;
+        }
+        .learn-table tbody tr {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 0.4rem 0.75rem;
+          padding: 0.9rem;
+          border-bottom: 1px solid #E2E8F0;
+        }
+        .learn-table tbody td {
+          border: 0;
+          padding: 0;
+        }
+        .learn-table tbody td[data-cell="task"] {
+          grid-column: 2;
+        }
+        .learn-table tbody td[data-cell="status"],
+        .learn-table tbody td[data-cell="res"] {
+          grid-column: 2;
+        }
+        .learn-table tbody td[data-cell="actions"] {
+          grid-column: 1 / -1;
+          margin-top: 0.35rem;
+        }
+        .learn-action-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Compact Top Bar -->
+    <header class="learn-topbar">
+      <div class="learn-topbar-inner">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <a href="roadmap.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" style="border-color:#CBD5E1; color:#0F172A;">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Roadmap
+          </a>
+          <a href="index.html" class="d-inline-flex align-items-center gap-1.5 text-decoration-none ms-1">
+            <img src="assets/logo.svg" alt="Disheera" width="28" height="28" />
+          </a>
+          <span class="fw-bold" id="learnTrackTitle" style="font-family:'Outfit',sans-serif; color:#0F172A; font-size:1.05rem;">
+            <span class="learn-skel" style="width:140px;height:18px;"></span>
+          </span>
+          <div class="learn-lang-toggle ms-1" role="group" aria-label="Lesson language">
+            <button type="button" class="learn-lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="learn-lang-btn" data-lang="hi">हिंदी</button>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <a href="passport.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold d-none d-sm-inline-flex align-items-center gap-1" style="border-color:#CBD5E1; color:#0F172A;">
+            <i class="bi bi-patch-check text-success" aria-hidden="true"></i> Passport
+          </a>
+          <a href="jobs.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold d-none d-sm-inline-flex align-items-center gap-1" style="border-color:#CBD5E1; color:#0F172A;">
+            <i class="bi bi-briefcase text-primary" aria-hidden="true"></i> Jobs
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="learn-shell">
+      <div id="learnAlert"></div>
+
+      <!-- Active Study Room Header & Action Toolbar -->
+      <section class="learn-summary-card flex-column align-items-stretch" aria-label="Study room header and actions">
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap small mb-1" style="color:#475569;">
+              <span class="fw-bold text-primary"><i class="bi bi-compass me-1" aria-hidden="true"></i>STUDY ROOM</span>
+              <span>&middot;</span>
+              <span id="learnDurationMeta"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>30-Day Track</span>
+              <span>&middot;</span>
+              <span id="learnModeBadge">Structured Syllabus</span>
+            </div>
+            <h1 class="h3 fw-bold mb-1" id="learnHeroTitle" style="color:#0F172A; font-family:'Outfit',sans-serif;">
+              <span class="learn-skel" style="width:240px;height:28px;"></span>
+            </h1>
+            <p class="small text-secondary mb-0" id="learnHeroDesc">
+              Work through each day in order, open reference docs or lectures, and mark days done to unlock your verifiable Skill Passport certificate.
+            </p>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm cp-btn-primary rounded-pill px-3 fw-semibold" onclick="window.print()">
+              <i class="bi bi-printer me-1" aria-hidden="true"></i> Print / PDF
+            </button>
+            <a href="https://wa.me/917499085045?text=Send%20me%20study%20notes%20for%20my%20Disheera%20track" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background:#ECFDF5; border:1px solid #A7F3D0; color:#047857;">
+              <i class="bi bi-whatsapp me-1" aria-hidden="true"></i> WhatsApp Notes
+            </a>
+            <a href="assessment.html" class="btn btn-sm cp-btn-outline rounded-pill px-3 fw-semibold">
+              <i class="bi bi-mic me-1 text-primary" aria-hidden="true"></i> AI Mock Interview
+            </a>
+            <a href="passport.html" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background:#047857; border:1px solid #047857; color:#FFFFFF;">
+              <i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i> Verify Project
+            </a>
+          </div>
+        </div>
+
+        <div class="pt-3 mt-1 border-top d-flex align-items-center justify-content-between gap-3 flex-wrap" style="border-color:#E2E8F0 !important;">
+          <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width:240px;">
+            <div class="learn-ring" id="learnProgressRing" style="--pct:0%;">
+              <div class="learn-ring-inner" id="learnProgressPct">0%</div>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center justify-content-between small mb-1">
+                <span class="fw-semibold" style="color:#0F172A;" id="learnProgressText">0 / 30 days completed</span>
+                <a href="verify.html" class="small fw-semibold text-primary text-decoration-none">
+                  <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Certificate unlocks at 30/30
+                </a>
+              </div>
+              <div class="progress" style="height:7px; background:#E2E8F0; border-radius:999px;">
+                <div class="progress-bar" id="learnLinearBar" style="width:0%; background:#2563EB; border-radius:999px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold" id="learnClaimCertBtn" disabled style="background:#F1F5F9; border:1px solid #CBD5E1; color:#475569;">
+              <i class="bi bi-award me-1" aria-hidden="true"></i> Claim Certificate
+            </button>
+            <a href="roadmap.html" class="btn btn-sm cp-btn-outline rounded-pill px-3 fw-semibold">
+              <i class="bi bi-grid me-1" aria-hidden="true"></i> All 44 Tracks
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage Filter Pills -->
+      <div class="learn-filter-bar" id="learnStageFilters" role="group" aria-label="Filter tasks by stage">
+        <button type="button" class="learn-filter-pill active" data-stage="all">All 30 Days</button>
+        <button type="button" class="learn-filter-pill" data-stage="foundation">Foundation · Days 1–7</button>
+        <button type="button" class="learn-filter-pill" data-stage="core">Core Systems · Days 8–16</button>
+        <button type="button" class="learn-filter-pill" data-stage="advanced">Advanced · Days 17–24</button>
+        <button type="button" class="learn-filter-pill" data-stage="capstone">Capstone · Days 25–30</button>
+      </div>
+
+      <!-- Task & Lecture Table -->
+      <section class="learn-table-card" aria-label="Course tasks and lectures">
+        <div class="table-responsive">
+          <table class="learn-table">
+            <thead>
+              <tr>
+                <th style="width:68px;">No.</th>
+                <th>Task / Lesson</th>
+                <th style="width:150px;">Status</th>
+                <th style="width:150px;">Lectures / Docs</th>
+                <th style="width:200px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="learnTableBody" aria-busy="true" aria-label="Loading 30-day syllabus">
+              <tr>
+                <td><span class="learn-skel" style="width:30px;height:30px;border-radius:8px;"></span></td>
+                <td><span class="learn-skel" style="width:68%;height:16px;"></span></td>
+                <td><span class="learn-skel" style="width:76px;height:16px;border-radius:999px;"></span></td>
+                <td><span class="learn-skel" style="width:82px;height:15px;"></span></td>
+                <td style="text-align:right;"><span class="learn-skel" style="width:148px;height:34px;border-radius:10px;"></span></td>
+              </tr>
+              <tr>
+                <td><span class="learn-skel" style="width:30px;height:30px;border-radius:8px;"></span></td>
+                <td><span class="learn-skel" style="width:56%;height:16px;"></span></td>
+                <td><span class="learn-skel" style="width:76px;height:16px;border-radius:999px;"></span></td>
+                <td><span class="learn-skel" style="width:82px;height:15px;"></span></td>
+                <td style="text-align:right;"><span class="learn-skel" style="width:148px;height:34px;border-radius:10px;"></span></td>
+              </tr>
+              <tr>
+                <td><span class="learn-skel" style="width:30px;height:30px;border-radius:8px;"></span></td>
+                <td><span class="learn-skel" style="width:62%;height:16px;"></span></td>
+                <td><span class="learn-skel" style="width:76px;height:16px;border-radius:999px;"></span></td>
+                <td><span class="learn-skel" style="width:82px;height:15px;"></span></td>
+                <td style="text-align:right;"><span class="learn-skel" style="width:148px;height:34px;border-radius:10px;"></span></td>
+              </tr>
+              <tr>
+                <td><span class="learn-skel" style="width:30px;height:30px;border-radius:8px;"></span></td>
+                <td><span class="learn-skel" style="width:50%;height:16px;"></span></td>
+                <td><span class="learn-skel" style="width:76px;height:16px;border-radius:999px;"></span></td>
+                <td><span class="learn-skel" style="width:82px;height:15px;"></span></td>
+                <td style="text-align:right;"><span class="learn-skel" style="width:148px;height:34px;border-radius:10px;"></span></td>
+              </tr>
+              <tr>
+                <td><span class="learn-skel" style="width:30px;height:30px;border-radius:8px;"></span></td>
+                <td><span class="learn-skel" style="width:60%;height:16px;"></span></td>
+                <td><span class="learn-skel" style="width:76px;height:16px;border-radius:999px;"></span></td>
+                <td><span class="learn-skel" style="width:82px;height:15px;"></span></td>
+                <td style="text-align:right;"><span class="learn-skel" style="width:148px;height:34px;border-radius:10px;"></span></td>
+              </tr>
+              <tr>
+                <td><span class="learn-skel" style="width:30px;height:30px;border-radius:8px;"></span></td>
+                <td><span class="learn-skel" style="width:54%;height:16px;"></span></td>
+                <td><span class="learn-skel" style="width:76px;height:16px;border-radius:999px;"></span></td>
+                <td><span class="learn-skel" style="width:82px;height:15px;"></span></td>
+                <td style="text-align:right;"><span class="learn-skel" style="width:148px;height:34px;border-radius:10px;"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Day Detail / Lecture Modal (Light Theme Only) -->
+    <div class="modal fade" id="lessonModal" tabindex="-1" aria-labelledby="lessonModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content bg-white" style="border-radius:18px; border:1px solid #E2E8F0; box-shadow:0 20px 45px -12px rgba(15,23,42,0.12);">
+          <div class="modal-header bg-white border-bottom px-4 py-3" style="border-color:#E2E8F0 !important;">
+            <div>
+              <div class="small fw-bold text-primary text-uppercase" id="lessonModalMeta" style="font-size:0.72rem; letter-spacing:0.05em;">Day 1</div>
+              <h2 class="modal-title h5 fw-bold mb-0" id="lessonModalTitle" style="color:#0F172A; font-family:'Outfit',sans-serif;">Lesson Title</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body px-4 py-3" style="background:#F8FAFC;">
+            <div id="lessonVideoWrap" class="mb-3"></div>
+            <div class="p-3 bg-white rounded-3 border mb-3" style="border-color:#E2E8F0 !important;">
+              <div class="small fw-bold mb-1" style="color:#0F172A;">What you will learn</div>
+              <p class="small text-secondary mb-2" id="lessonModalDesc"></p>
+              <div class="small text-secondary" id="lessonModalTask"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+              <a id="lessonDocsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn cp-btn-outline btn-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-journal-text text-primary me-1" aria-hidden="true"></i> Open Reference Docs
+              </a>
+              <button type="button" class="btn cp-btn-primary btn-sm rounded-pill px-4 fw-semibold" id="lessonToggleDoneBtn">
+                Mark Day Done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js?v=20261221"></script>
+    <script src="js/auth.js?v=20261225"></script>
+    <script src="js/api.js"></script>
+    <script src="js/course-learn.js"></script>
+  </body>
+</html>

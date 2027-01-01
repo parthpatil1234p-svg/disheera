@@ -627,6 +627,353 @@ const careersData = [
       { skillName: 'problem-solving', importance: 'medium', requiredProficiency: 'intermediate' },
     ],
   },
+
+  // ── 27. System Design Architect ────────────────────────────
+  {
+    title: 'System Design Architect',
+    slug: 'system-design-architect',
+    shortDescription: 'Learn system design from absolute zero to scalable distributed architectures, databases, caching, and real-world case studies.',
+    longDescription:
+      'Designed like an IIT first-principles engineering course for complete beginners starting with zero prior knowledge. Progresses step-by-step from how computers, DNS, and HTTP work, through capacity estimation, APIs, SQL/NoSQL indexing, load balancers, Redis caching, sharding, queues, rate limiting, and CAP theorem, culminating in production case studies (URL shortener, chat, notifications, booking/wallet ledger) and an oral viva defense.',
+    category: 'development',
+    icon: 'bi-diagram-3-fill',
+    color: '#2563EB',
+    educationPreferences: ['BCA', 'B.Tech', 'B.E.', 'B.Sc Computer Science', 'MCA', 'Computer Engineering', 'Information Technology'],
+    interestTags: ['system design', 'backend', 'distributed systems', 'architecture', 'problem solving'],
+    requiredSkills: [
+      { skillName: 'system-design', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'networking', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'rest-apis', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'databases', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'caching', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'message-queues', importance: 'medium', requiredProficiency: 'beginner' },
+      { skillName: 'observability', importance: 'medium', requiredProficiency: 'beginner' },
+      { skillName: 'communication', importance: 'medium', requiredProficiency: 'intermediate' },
+    ],
+  },
+
+  // ── 28. Video Editing & Post-Production ────────────────────
+  {
+    title: 'Video Editing & Post-Production',
+    slug: 'video-editor',
+    shortDescription: 'Master storytelling, pacing, audio mixing, color grading, and motion titles for YouTube, reels, and commercial cuts.',
+    longDescription:
+      'Learn end-to-end video post-production from zero knowledge across Premiere Pro and After Effects workflows—covering rough cuts, B-roll rhythm, dialogue cleanup, color scopes, kinetic captions, multi-cam sync, and client-ready delivery.',
+    category: 'design',
+    icon: 'bi-film',
+    color: '#7C3AED',
+    educationPreferences: ['B.Des', 'B.Sc Animation', 'Mass Comm', 'Multimedia', 'Any Degree'],
+    interestTags: ['video editing', 'reels', 'youtube', 'post production', 'storytelling'],
+    requiredSkills: [
+      { skillName: 'video-editing', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'motion-graphics', importance: 'medium', requiredProficiency: 'beginner' },
+      { skillName: 'communication', importance: 'medium', requiredProficiency: 'intermediate' },
+    ],
+  },
+
+  // ── 29. AI Video Generation & Production ───────────────────
+  {
+    title: 'AI Video Generation & Production',
+    slug: 'ai-video-generator',
+    shortDescription: 'Produce script-to-video explainers, consistent keyframes, AI voiceovers, and ethically disclosed brand films.',
+    longDescription:
+      'Build a structured AI video production pipeline from zero—storyboarding, cinematography prompting, character consistency, bilingual voiceovers, post-production color matching, synthetic media disclosure, and client delivery.',
+    category: 'design',
+    icon: 'bi-camera-reels-fill',
+    color: '#2563EB',
+    educationPreferences: ['Any Degree', 'Mass Comm', 'Multimedia', 'B.Des', 'Marketing'],
+    interestTags: ['ai video', 'generative ai', 'content creation', 'storytelling'],
+    requiredSkills: [
+      { skillName: 'ai-video-generation', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'prompt-engineering', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'video-editing', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 30. Canva Design & Visual Content ──────────────────────
+  {
+    title: 'Canva Design & Visual Content',
+    slug: 'canva-designer',
+    shortDescription: 'Create clean social carousels, pitch decks, brand kits, infographics, and editable client templates in Canva.',
+    longDescription:
+      'Start from zero design knowledge and master visual hierarchy, accessible typography, brand kits, social content systems, presentation design, Bulk Create automation, and client-ready template handoffs in Canva.',
+    category: 'design',
+    icon: 'bi-palette-fill',
+    color: '#0EA5E9',
+    educationPreferences: ['Any Degree', 'BBA', 'Marketing', 'Mass Comm', 'B.Des'],
+    interestTags: ['canva', 'social media design', 'presentations', 'branding'],
+    requiredSkills: [
+      { skillName: 'canva', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'visual-design', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'communication', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 31. Graphic Design & Creative Suite ────────────────────
+  {
+    title: 'Graphic Design & Creative Suite',
+    slug: 'graphic-designer',
+    shortDescription: 'Build print and digital design mastery across Photoshop, Illustrator, InDesign, Affinity alternatives, and AI workflows.',
+    longDescription:
+      'Comprehensive graphic design curriculum covering grids, typography, non-destructive Photoshop compositing, Illustrator vector craft, InDesign editorial print layouts, Affinity cross-tool fluency, and Graphic Design with AI.',
+    category: 'design',
+    icon: 'bi-vector-pen',
+    color: '#DB2777',
+    educationPreferences: ['B.Des', 'BFA', 'Visual Arts', 'Multimedia', 'Any Degree'],
+    interestTags: ['graphic design', 'photoshop', 'illustrator', 'indesign', 'affinity', 'ai design'],
+    requiredSkills: [
+      { skillName: 'graphic-design', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'visual-design', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'communication', importance: 'medium', requiredProficiency: 'intermediate' },
+    ],
+  },
+
+  // ── 32. UX Research & Product Discovery ────────────────────
+  {
+    title: 'UX Research & Product Discovery',
+    slug: 'ux-researcher',
+    shortDescription: 'Conduct unbiased user interviews, usability tests, surveys, and synthesis to guide high-impact product decisions.',
+    longDescription:
+      'Master evidence-based UX research from zero: research planning, ethical participant consent, discovery interviews, affinity mapping, journey mapping, moderated usability testing, heuristic audits, and executive readouts.',
+    category: 'design',
+    icon: 'bi-people-fill',
+    color: '#0D9488',
+    educationPreferences: ['B.Des', 'B.A. Psychology', 'HCI', 'B.Tech', 'MBA', 'Any Degree'],
+    interestTags: ['ux research', 'usability testing', 'product discovery', 'design'],
+    requiredSkills: [
+      { skillName: 'ux-research', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'ui-ux-design', importance: 'medium', requiredProficiency: 'beginner' },
+      { skillName: 'communication', importance: 'high', requiredProficiency: 'intermediate' },
+    ],
+  },
+
+  // ── 33. Python Programming & Automation ────────────────────
+  {
+    title: 'Python Programming & Automation',
+    slug: 'python-developer',
+    shortDescription: 'Learn Python from zero knowledge to file/CSV automation, REST APIs, SQLite, pytest, and FastAPI backends.',
+    longDescription:
+      'Zero-to-production Python curriculum starting from variables and loops, progressing through functions, file/CSV automation, OOP, virtual environments, APIs, SQLite, unit testing with pytest, and FastAPI mini-backends.',
+    category: 'development',
+    icon: 'bi-code-square',
+    color: '#059669',
+    educationPreferences: ['Any Degree', 'BCA', 'B.Tech', 'B.Sc', 'MCA', 'B.Com'],
+    interestTags: ['python', 'automation', 'coding', 'backend', 'beginner'],
+    requiredSkills: [
+      { skillName: 'python', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'problem-solving', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'rest-apis', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 34. DSA & Competitive Programming ──────────────────────
+  {
+    title: 'DSA & Competitive Programming',
+    slug: 'dsa-competitive-programming',
+    shortDescription: 'Master data structures, algorithms, and competitive programming patterns across Python, Java, or C++.',
+    longDescription:
+      'Build rock-solid problem-solving foundations from Big-O to arrays, binary search, trees, graphs, Dijkstra, dynamic programming, and tries—preparing students for product-company interviews and timed coding contests.',
+    category: 'development',
+    icon: 'bi-braces',
+    color: '#2563EB',
+    educationPreferences: ['B.Tech', 'B.E.', 'BCA', 'MCA', 'B.Sc Computer Science', 'Any Degree'],
+    interestTags: ['dsa', 'competitive programming', 'algorithms', 'python', 'java', 'cpp'],
+    requiredSkills: [
+      { skillName: 'data-structures', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'algorithms', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'problem-solving', importance: 'high', requiredProficiency: 'advanced' },
+    ],
+  },
+
+  // ── 35. Linux & Systems Administration ─────────────────────
+  {
+    title: 'Linux & Systems Administration',
+    slug: 'linux-sysadmin',
+    shortDescription: 'Operate, automate, secure, and troubleshoot Linux servers with CLI, Bash scripting, systemd, Nginx, and firewalls.',
+    longDescription:
+      'Learn Linux administration from zero terminal experience—filesystem layout, permissions, SSH keys, systemd services, Bash scripting, networking diagnostics, Nginx reverse proxies, CIS hardening, Docker basics, and runbooks.',
+    category: 'development',
+    icon: 'bi-terminal-fill',
+    color: '#334155',
+    educationPreferences: ['B.Tech', 'BCA', 'B.Sc IT', 'MCA', 'Any Degree'],
+    interestTags: ['linux', 'bash', 'sysadmin', 'devops', 'networking'],
+    requiredSkills: [
+      { skillName: 'linux', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'bash', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'networking', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 36. DBMS & SQL Engineering ─────────────────────────────
+  {
+    title: 'DBMS & SQL Engineering',
+    slug: 'dbms-sql-engineer',
+    shortDescription: 'Design normalized relational schemas, write analytical SQL, tune indexes, and master ACID transactions.',
+    longDescription:
+      'Complete DBMS and SQL engineering curriculum covering ER modeling, 1NF–3NF normalization, joins, CTEs, window functions, B-Tree/GIN indexing, EXPLAIN ANALYZE tuning, MVCC transactions, SQL injection defense, and partitioning.',
+    category: 'data',
+    icon: 'bi-database-fill',
+    color: '#0D9488',
+    educationPreferences: ['BCA', 'B.Tech', 'B.Sc CS', 'MCA', 'B.Com', 'Any Degree'],
+    interestTags: ['dbms', 'sql', 'postgresql', 'databases', 'data engineering'],
+    requiredSkills: [
+      { skillName: 'sql', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'databases', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'problem-solving', importance: 'medium', requiredProficiency: 'intermediate' },
+    ],
+  },
+
+  // ── 37. Ethical Hacking & Penetration Testing ──────────────
+  {
+    title: 'Ethical Hacking & Penetration Testing',
+    slug: 'ethical-hacker',
+    shortDescription: 'Learn authorized web and API security testing, OWASP Top 10 remediation, threat modeling, and clean reporting.',
+    longDescription:
+      'Strict authorized-lab-only ethical hacking curriculum teaching legal scoping, HTTP/TLS security, OWASP Top 10 vulnerabilities and fixes, IDOR/auth audits, API security, SAST/DAST triage, and redacted vulnerability reporting.',
+    category: 'security',
+    icon: 'bi-shield-lock-fill',
+    color: '#DC2626',
+    educationPreferences: ['B.Tech', 'BCA', 'MCA', 'B.Sc CS', 'Cybersecurity'],
+    interestTags: ['ethical hacking', 'pentesting', 'owasp', 'cybersecurity', 'appsec'],
+    requiredSkills: [
+      { skillName: 'penetration-testing', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'cybersecurity', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'networking', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 38. Java & Spring Boot Engineering ─────────────────────
+  {
+    title: 'Java & Spring Boot Engineering',
+    slug: 'java-developer',
+    shortDescription: 'Build production REST APIs and backend services with core Java, OOP, Streams, JUnit 5, Spring Boot, and JPA.',
+    longDescription:
+      'Zero-to-production Java backend track progressing from JDK fundamentals and OOP to Collections, Streams, JUnit 5, Maven, Spring Boot REST controllers, PostgreSQL with JPA/Flyway, Spring Security JWT RBAC, caching, and Docker.',
+    category: 'development',
+    icon: 'bi-cup-hot-fill',
+    color: '#EA580C',
+    educationPreferences: ['B.Tech', 'B.E.', 'BCA', 'MCA', 'B.Sc Computer Science'],
+    interestTags: ['java', 'spring boot', 'backend', 'enterprise', 'oop'],
+    requiredSkills: [
+      { skillName: 'java', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'rest-apis', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'sql', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 39. WordPress & CMS Web Development ────────────────────
+  {
+    title: 'WordPress & CMS Web Development',
+    slug: 'wordpress-developer',
+    shortDescription: 'Launch fast, SEO-ready, secure business websites and WooCommerce stores with WordPress block themes.',
+    longDescription:
+      'Practical WordPress track covering domains/hosting, Gutenberg blocks, theme.json design systems, safe plugin vetting, WooCommerce, on-page SEO, Core Web Vitals, hardening/backups, staging migrations, and client handoff.',
+    category: 'development',
+    icon: 'bi-globe2',
+    color: '#0284C7',
+    educationPreferences: ['Any Degree', 'BCA', 'BBA', 'B.Com', 'Design'],
+    interestTags: ['wordpress', 'cms', 'freelancing', 'woocommerce', 'web design'],
+    requiredSkills: [
+      { skillName: 'wordpress', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'html', importance: 'medium', requiredProficiency: 'beginner' },
+      { skillName: 'css', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 40. HR Management & Talent Operations ──────────────────
+  {
+    title: 'HR Management & Talent Operations',
+    slug: 'hr-manager',
+    shortDescription: 'Manage recruiting pipelines, onboarding, compensation, performance reviews, policies, and people analytics.',
+    longDescription:
+      'Complete modern HR curriculum covering job descriptions, structured scorecards, 30-60-90 onboarding, Indian policy/DPDP privacy basics, CTC breakdowns, OKRs, L&D matrices, engagement surveys, and recruiting funnel analytics.',
+    category: 'business',
+    icon: 'bi-person-badge-fill',
+    color: '#4F46E5',
+    educationPreferences: ['BBA', 'MBA HR', 'B.Com', 'B.A.', 'Any Degree'],
+    interestTags: ['hr', 'recruiting', 'people operations', 'management', 'talent'],
+    requiredSkills: [
+      { skillName: 'human-resources', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'communication', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'problem-solving', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 41. Stock Market & Technical Analysis ──────────────────
+  {
+    title: 'Stock Market & Technical Analysis',
+    slug: 'stock-market-analyst',
+    shortDescription: 'Learn equity fundamentals, financial statements, technical chart reading, and risk management (educational only).',
+    longDescription:
+      'Strictly educational market-literacy track teaching stock market mechanics, income/balance/cash-flow reading, peer valuation multiples, candlestick structure, risk-reward sizing, portfolio diversification, and research memo writing.',
+    category: 'business',
+    icon: 'bi-graph-up-arrow',
+    color: '#059669',
+    educationPreferences: ['B.Com', 'BBA', 'MBA Finance', 'Economics', 'Any Degree'],
+    interestTags: ['stock market', 'technical analysis', 'finance', 'investing', 'valuation'],
+    requiredSkills: [
+      { skillName: 'financial-modeling', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'data-analysis', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'communication', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 42. Data Engineering & Pipelines ───────────────────────
+  {
+    title: 'Data Engineering & Pipelines',
+    slug: 'data-engineer',
+    shortDescription: 'Build reliable ETL/ELT pipelines, star schemas, dbt models, Airflow DAGs, PySpark jobs, and quality checks.',
+    longDescription:
+      'Production data engineering track progressing from OLTP vs OLAP and Parquet storage to incremental ingestion, star-schema modeling, dbt transformations, Airflow orchestration, PySpark, Kafka streaming, PII masking, and cost tuning.',
+    category: 'data',
+    icon: 'bi-diagram-2-fill',
+    color: '#0EA5E9',
+    educationPreferences: ['B.Tech', 'BCA', 'MCA', 'B.Sc CS', 'Data Science'],
+    interestTags: ['data engineering', 'etl', 'sql', 'airflow', 'dbt', 'spark'],
+    requiredSkills: [
+      { skillName: 'data-engineering', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'sql', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'python', importance: 'high', requiredProficiency: 'intermediate' },
+    ],
+  },
+
+  // ── 43. AI Automation & Workflows (n8n) ────────────────────
+  {
+    title: 'AI Automation & Workflows (n8n)',
+    slug: 'ai-automation-n8n',
+    shortDescription: 'Design reliable no-code/low-code workflows connecting APIs, webhooks, CRMs, and LLM agents with n8n.',
+    longDescription:
+      'Hands-on automation track teaching n8n triggers, REST/webhook integrations, routing, LLM classification with structured JSON, RAG assistants, error-handling alerts, modular sub-workflows, token budgets, and DPDP privacy hygiene.',
+    category: 'ai',
+    icon: 'bi-lightning-charge-fill',
+    color: '#EA580C',
+    educationPreferences: ['Any Degree', 'BBA', 'BCA', 'B.Tech', 'Marketing', 'Operations'],
+    interestTags: ['n8n', 'ai automation', 'no-code', 'workflows', 'ai tools'],
+    requiredSkills: [
+      { skillName: 'workflow-automation', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'prompt-engineering', importance: 'high', requiredProficiency: 'beginner' },
+      { skillName: 'rest-apis', importance: 'medium', requiredProficiency: 'beginner' },
+    ],
+  },
+
+  // ── 44. Advanced Excel, Power BI & Tableau ─────────────────
+  {
+    title: 'Advanced Excel, Power BI & Tableau',
+    slug: 'excel-powerbi-specialist',
+    shortDescription: 'Master Excel formulas, Power Query, star-schema modeling, DAX, interactive Power BI reports, and Tableau dashboards.',
+    longDescription:
+      'Business Intelligence track taking learners from zero to executive-ready reporting across Advanced Excel (with AI verification), PivotTables, Power Query ETL, Power BI DAX measures, Tableau LODs, performance tuning, and data storytelling.',
+    category: 'data',
+    icon: 'bi-bar-chart-steps',
+    color: '#D97706',
+    educationPreferences: ['B.Com', 'BBA', 'MBA', 'BCA', 'B.Tech', 'Any Degree'],
+    interestTags: ['excel', 'power bi', 'tableau', 'business analytics', 'dashboards'],
+    requiredSkills: [
+      { skillName: 'power-bi', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'excel', importance: 'high', requiredProficiency: 'intermediate' },
+      { skillName: 'data-analysis', importance: 'high', requiredProficiency: 'intermediate' },
+    ],
+  },
 ];
 
 module.exports = careersData;

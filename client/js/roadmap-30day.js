@@ -258,6 +258,35 @@
     }
   }
 
+  async function apiGetJson(endpoint, needsAuth = false) {
+    if (window.API && typeof window.API.get === 'function') {
+      try {
+        return await window.API.get(endpoint, { auth: needsAuth });
+      } catch (_) {}
+    }
+    const headers = {};
+    if (needsAuth) {
+      const token = getToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(`${getApiBase()}/api${endpoint}`, { headers });
+    if (!res.ok) return null;
+    return await res.json();
+  }
+
+  function renderOfflineState(mount) {
+    mount.innerHTML = `
+      <div class="p-4 bg-white rounded-4 border text-center" style="border-color:#E2E8F0 !important;">
+        <div class="mb-2 text-primary"><i class="bi bi-cloud-slash fs-2" aria-hidden="true"></i></div>
+        <h3 class="h6 fw-bold mb-1" style="color:#0F172A;">Unable to load 30-day schedule right now</h3>
+        <p class="small text-secondary mb-3">Please check your connection or retry. You can also browse all 44 tracks below.</p>
+        <button type="button" class="btn cp-btn-primary btn-sm rounded-pill px-4" id="btnRetryThirtyDay">Retry Loading</button>
+      </div>
+    `;
+    const btn = document.getElementById('btnRetryThirtyDay');
+    if (btn) btn.addEventListener('click', () => initThirtyDayWorkspace());
+  }
+
   async function initThirtyDayWorkspace() {
     const mount = document.getElementById('thirtyDayStageBanner');
     if (!mount) return;
@@ -273,63 +302,51 @@
       legacyWeeks.style.display = 'none';
     }
 
-    // 1. If authenticated & no explicit preview slug requested, load student's live 30-day roadmap
+    // 1. If authenticated & no explicit preview slug requested, load student's live 30-day roadmap (with API failover)
     if (token && !requestedSlug) {
       try {
         const requestedRoadmapId = (params.get('roadmapId') || '').trim();
-        const url = requestedRoadmapId
-          ? `${getApiBase()}/api/roadmaps/current?roadmapId=${encodeURIComponent(requestedRoadmapId)}`
-          : `${getApiBase()}/api/roadmaps/current`;
-        const res = await fetch(url, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.ok) {
-          let json = await res.json();
-          let d = json?.data;
+        const endpoint = requestedRoadmapId
+          ? `/roadmaps/current?roadmapId=${encodeURIComponent(requestedRoadmapId)}`
+          : '/roadmaps/current';
+        let json = await apiGetJson(endpoint, true);
+        let d = json?.data;
 
-          // If default active roadmap is a shorter ITCL prerequisite track, auto-select the active 30-day career roadmap
-          if (d?.hasRoadmap && Array.isArray(d.activeRoadmaps) && !requestedRoadmapId && (!Array.isArray(d.days) || d.days.length < 30)) {
-            const careerMatch = d.activeRoadmaps.find((r) => {
-              const s = String(r.career?.slug || r.careerSlug || r.slug || '').toLowerCase();
-              const t = String(r.career?.title || r.careerTitle || r.title || '').toLowerCase();
-              return (s && !s.startsWith('itcl')) && !t.includes('itcl');
-            });
-            if (careerMatch && (careerMatch.id || careerMatch._id)) {
-              const r2 = await fetch(`${getApiBase()}/api/roadmaps/current?roadmapId=${encodeURIComponent(careerMatch.id || careerMatch._id)}`, {
-                headers: { Authorization: `Bearer ${token}` },
-              });
-              if (r2.ok) {
-                const j2 = await r2.json();
-                if (j2?.data?.hasRoadmap && Array.isArray(j2.data.days) && j2.data.days.length > 0) {
-                  json = j2;
-                  d = j2.data;
-                }
-              }
+        // If default active roadmap is a shorter ITCL prerequisite track, auto-select the active 30-day career roadmap
+        if (d?.hasRoadmap && Array.isArray(d.activeRoadmaps) && !requestedRoadmapId && (!Array.isArray(d.days) || d.days.length < 30)) {
+          const careerMatch = d.activeRoadmaps.find((r) => {
+            const s = String(r.career?.slug || r.careerSlug || r.slug || '').toLowerCase();
+            const t = String(r.career?.title || r.careerTitle || r.title || '').toLowerCase();
+            return (s && !s.startsWith('itcl')) && !t.includes('itcl');
+          });
+          if (careerMatch && (careerMatch.id || careerMatch._id)) {
+            const j2 = await apiGetJson(`/roadmaps/current?roadmapId=${encodeURIComponent(careerMatch.id || careerMatch._id)}`, true);
+            if (j2?.data?.hasRoadmap && Array.isArray(j2.data.days) && j2.data.days.length > 0) {
+              json = j2;
+              d = j2.data;
             }
           }
+        }
 
-          if (d?.hasRoadmap && Array.isArray(d.days) && d.days.length > 0) {
-            state.isLive = true;
-            state.roadmapId = d.roadmap?.id || d.roadmap?._id || d.id || null;
-            const activeMeta = Array.isArray(d.activeRoadmaps)
-              ? d.activeRoadmaps.find((r) => String(r.id || r._id) === String(state.roadmapId))
-              : null;
-            state.title = d.roadmap?.careerSnapshot?.title || d.career?.title || activeMeta?.career?.title || activeMeta?.careerTitle || 'Full-Stack Developer';
-            state.slug = d.roadmap?.careerSnapshot?.slug || d.career?.slug || activeMeta?.career?.slug || activeMeta?.careerSlug || 'full-stack-developer';
-            state.days = d.days;
-            renderWorkspace(mount);
-            return;
-          }
+        if (d?.hasRoadmap && Array.isArray(d.days) && d.days.length > 0) {
+          state.isLive = true;
+          state.roadmapId = d.roadmap?.id || d.roadmap?._id || d.id || null;
+          const activeMeta = Array.isArray(d.activeRoadmaps)
+            ? d.activeRoadmaps.find((r) => String(r.id || r._id) === String(state.roadmapId))
+            : null;
+          state.title = d.roadmap?.careerSnapshot?.title || d.career?.title || activeMeta?.career?.title || activeMeta?.careerTitle || 'Full-Stack Developer';
+          state.slug = d.roadmap?.careerSnapshot?.slug || d.career?.slug || activeMeta?.career?.slug || activeMeta?.careerSlug || 'full-stack-developer';
+          state.days = d.days;
+          renderWorkspace(mount);
+          return;
         }
       } catch (_) {}
     }
 
-    // 2. Fallback: load public 30-day preview for requested slug (or full-stack-developer)
+    // 2. Fallback: load public 30-day preview via API failover for requested slug (or full-stack-developer)
     const fallbackSlug = requestedSlug || 'full-stack-developer';
     try {
-      const res = await fetch(`${getApiBase()}/api/roadmaps/30day/${encodeURIComponent(fallbackSlug)}`);
-      if (!res.ok) return;
-      const json = await res.json();
+      const json = await apiGetJson(`/roadmaps/30day/${encodeURIComponent(fallbackSlug)}`, false);
       if (json?.success && json?.data?.track) {
         state.isLive = false;
         state.roadmapId = null;
@@ -337,8 +354,11 @@
         state.slug = json.data.track.slug;
         state.days = json.data.track.days;
         renderWorkspace(mount);
+        return;
       }
     } catch (_) {}
+
+    renderOfflineState(mount);
   }
 
   // Keep legacy week container & week route map hidden even if roadmap.js re-renders them after async load

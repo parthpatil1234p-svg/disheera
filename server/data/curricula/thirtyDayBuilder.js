@@ -21,6 +21,7 @@ const ALIAS_SLUGS = new Set([
   'fullstack-developer',
   'prompt-engineering',
   'generative-ai',
+  'system-design',
 ]);
 
 const STAGE_META = {

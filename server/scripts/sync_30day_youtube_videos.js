@@ -146,7 +146,26 @@ async function main() {
         break;
       }
 
-      const videos = Array.isArray(res) ? res : (Array.isArray(res?.videos) ? res.videos : []);
+      let videos = Array.isArray(res) ? res : (Array.isArray(res?.videos) ? res.videos : []);
+      if (videos.length === 0 && apiCalls < opts.maxCalls) {
+        const cleanSkill = String(item.day.skillName || item.careerTitle || item.slug).replace(/[-_]+/g, ' ').trim();
+        const fallbackQuery = `${cleanSkill} tutorial${item.lang === 'hi' ? ' hindi' : ''}`.trim();
+        apiCalls++;
+        const fbRes = await youtubeService.searchYouTubeVideos(fallbackQuery, {
+          skillName: cleanSkill,
+          topic: cleanSkill,
+          courseTitle: item.careerTitle,
+          language: item.lang,
+          maxResults: 3,
+        });
+        if (youtubeService.isYoutubeQuotaExhausted && (await youtubeService.isYoutubeQuotaExhausted())) {
+          stopReason = 'quota_exhausted';
+          console.warn('⚠️ YouTube daily quota exhausted — stopping cleanly.');
+          break;
+        }
+        videos = Array.isArray(fbRes) ? fbRes : (Array.isArray(fbRes?.videos) ? fbRes.videos : []);
+      }
+
       if (videos.length === 0) {
         failed++;
         continue;
@@ -207,6 +226,7 @@ async function main() {
 
   const fetched = perCourse.reduce((s, c) => s + c.enDone + c.hiDone, 0);
   const remaining = totalSlots - fetched;
+  if (remaining === 0) stopReason = 'completed';
   const report = {
     generatedAt: new Date().toISOString(),
     mode: 'daily_30day_sync',

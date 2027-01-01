@@ -149,6 +149,378 @@
     <!-- Open Domains Analytics -->
     <script defer src="https://analytics.open-domains.com/script.js" data-website-id="3896a469-edf4-4b58-b379-209d5b3c9e1f"></script>
     <link rel="stylesheet" href="css/vui-light-upgrade.css?v=20261225" />
+    <style>
+      /* ── Light-Theme Learning Cockpit Hub (Inspired Layout, Zero Dark Slop) ── */
+      .roadmap-hub-shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 1.5rem;
+        align-items: start;
+        margin-top: 2rem;
+      }
+      @media (max-width: 1199.98px) {
+        .roadmap-hub-shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .hub-panel {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 18px;
+        padding: 1.25rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .hub-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .hub-panel-title {
+        font-family: 'Outfit', 'Inter', sans-serif !important;
+        font-size: 1.1rem !important;
+        line-height: 1.25 !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
+        margin: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .hub-rec-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+      @media (max-width: 767.98px) {
+        .hub-rec-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .hub-rec-card,
+      .hub-course-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 1rem;
+        color: #0F172A;
+        transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      }
+      .hub-rec-card:hover,
+      .hub-course-card:hover {
+        border-color: #2563EB;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.16);
+      }
+      .hub-track-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+      .hub-track-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #94A3B8;
+      }
+      .hub-rec-title,
+      .hub-course-title {
+        font-family: 'Outfit', 'Inter', sans-serif;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1.3;
+        margin-bottom: 0.25rem;
+      }
+      .hub-rec-meta,
+      .hub-course-sub {
+        font-size: 0.78rem;
+        color: #475569;
+        margin-bottom: 0.85rem;
+      }
+      .hub-rec-foot,
+      .hub-course-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.6rem;
+        border-top: 1px solid #F1F5F9;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #2563EB;
+      }
+      .hub-search-wrap {
+        position: relative;
+        min-width: 220px;
+        flex: 0 1 280px;
+      }
+      .hub-search-wrap i {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748B;
+        font-size: 0.85rem;
+      }
+      .hub-search-input {
+        width: 100%;
+        padding: 0.45rem 0.75rem 0.45rem 2.1rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 9999px;
+        background: #F8FAFC;
+        color: #0F172A;
+        font-size: 0.82rem;
+        outline: none;
+      }
+      .hub-search-input:focus {
+        border-color: #2563EB;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+      .hub-cat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 1rem;
+      }
+      .hub-cat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 9999px;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+      .hub-cat-pill:hover {
+        background: #F1F5F9;
+        color: #0F172A;
+      }
+      .hub-cat-pill.active {
+        background: #2563EB;
+        border-color: #2563EB;
+        color: #FFFFFF;
+      }
+      .hub-cat-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        padding: 1px 6px;
+        border-radius: 9999px;
+        background: #F1F5F9;
+        color: #475569;
+      }
+      .hub-cat-pill.active .hub-cat-count {
+        background: rgba(255, 255, 255, 0.22);
+        color: #FFFFFF;
+      }
+      .hub-browse-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+      @media (max-width: 991.98px) {
+        .hub-browse-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 575.98px) {
+        .hub-browse-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .hub-empty-msg {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 2rem 1rem;
+        border: 1px dashed #CBD5E1;
+        border-radius: 14px;
+        background: #F8FAFC;
+      }
+      .hub-pager-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid #E2E8F0;
+        font-size: 0.8rem;
+        color: #475569;
+      }
+      .hub-pagination {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .hub-page-btn {
+        min-width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .hub-page-btn.active {
+        background: #2563EB;
+        border-color: #2563EB;
+        color: #FFFFFF;
+      }
+      .hub-page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .hub-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        position: sticky;
+        top: 90px;
+      }
+      .hub-streak-card {
+        background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 48%);
+        border: 1px solid #FDE68A;
+        border-radius: 18px;
+        padding: 1.25rem;
+      }
+      .hub-streak-num {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1;
+      }
+      .hub-streak-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+        background: #FEF3C7;
+        border: 1px solid #FCD34D;
+        color: #92400E;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+      .hub-week-strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.35rem;
+        margin-top: 0.75rem;
+      }
+      .hub-day-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        padding: 0.4rem 0.1rem;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .hub-day-cell.is-today {
+        background: #2563EB;
+        border-color: #2563EB;
+        color: #FFFFFF;
+      }
+      .hub-day-letter {
+        font-size: 0.65rem;
+        opacity: 0.8;
+      }
+      .hub-quick-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 0.8rem;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        color: #0F172A;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 140ms ease, background-color 140ms ease;
+      }
+      .hub-quick-link:hover {
+        background: #EFF6FF;
+        border-color: #BFDBFE;
+        color: #1D4ED8;
+      }
+      /* ── Vengeance / 21st-Style Light-Theme Shimmer Skeleton & Staggered Reveal ── */
+      .hub-skel-card {
+        position: relative;
+        overflow: hidden;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 1rem;
+        min-height: 172px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .hub-skel-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.06), rgba(255, 255, 255, 0.7), transparent);
+        animation: dhCardSheen 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        pointer-events: none;
+      }
+      .hub-skel-bar {
+        border-radius: 8px;
+        background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+        background-size: 220% 100%;
+        animation: dhShimmer 1.35s ease-in-out infinite;
+      }
+      .hub-enrolled-reveal {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: dhRevealUp 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes dhShimmer {
+        0% { background-position: 220% 0; }
+        100% { background-position: -220% 0; }
+      }
+      @keyframes dhCardSheen {
+        100% { transform: translateX(100%); }
+      }
+      @keyframes dhRevealUp {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hub-skel-card::after,
+        .hub-skel-bar,
+        .hub-enrolled-reveal {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+    </style>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Follow your day-by-day 30-day Disheera career roadmap with curated English and Hindi lessons, projects, and milestone checks." />
     <link rel="canonical" href="https://disheera.site/roadmap" />
@@ -273,14 +645,14 @@ Dashboard
       <!-- Alert & Notification Area -->
       <div id="alertContainer" role="alert" aria-live="polite"></div>
 
-      <!-- Loading State -->
-      <div id="roadmapLoading" class="text-center py-5 card p-5 bg-white border border-whisper shadow-sm rounded-xl">
+      <!-- Loading State (Hidden by default so Cockpit Hub renders instantaneously) -->
+      <div id="roadmapLoading" class="d-none d-flex flex-column align-items-center justify-content-center text-center py-5 card p-5 bg-white border border-whisper shadow-sm rounded-xl" style="display:none !important;">
         <div id="loadingState" class="d-none"></div>
-        <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+        <div class="spinner-border text-primary mb-3" style="width: 2.5rem; height: 2.5rem;" role="status">
           <span class="visually-hidden">Loading roadmap...</span>
         </div>
-        <h2 class="h5 text-on-background fw-semibold">Loading Your Learning Roadmap...</h2>
-        <p class="text-slate-caption small mb-0">Organizing weekly tasks, milestone platforms, and documentation resources</p>
+        <h2 class="h5 text-on-background fw-semibold mb-1">Loading Your Learning Roadmap...</h2>
+        <p class="text-slate-caption small mb-0">Organizing your 30-day lessons, progress, and documentation resources</p>
       </div>
 
       <!-- Empty State (No Active Roadmap) -->
@@ -302,8 +674,8 @@ Dashboard
         </div>
       </div>
 
-      <!-- Main Roadmap Content Area -->
-      <div id="roadmapContent" class="d-none">
+      <!-- Main Roadmap Content Area (Visible immediately — zero spinner delay) -->
+      <div id="roadmapContent">
 
         <!-- Mode Switcher: My Active Plan vs Interactive Developer Roadmaps -->
         <div class="roadmap-mode-switcher-card mb-4 p-2 bg-white rounded-xl border border-whisper shadow-sm">
@@ -328,8 +700,8 @@ Dashboard
           </div>
         </div>
 
-        <!-- Personal Active Roadmap View Container -->
-        <div id="personalRoadmapView">
+        <!-- Legacy Personal Header Container (Hidden — moved into Enrolled Courses & Study Room course-learn.html) -->
+        <div id="personalRoadmapView" class="d-none" style="display:none !important;">
 
           <!-- Dual Active Track Switcher Banner -->
           <div id="roadmapTrackSwitcher" class="d-none mb-4 p-3 rounded-xl bg-white border border-whisper shadow-sm">
@@ -553,11 +925,12 @@ Dashboard
           </div>
 
           <!-- ============================================================
-               ASYMMETRIC MAIN WORKSPACE (8:4 SPLIT)
+               LEGACY 30-DAY CARD WALL (Collapsed — Resume opens course-learn.html)
                ============================================================ -->
+          <div class="d-none" id="legacyFullScheduleWrap" style="display:none !important;">
           <div class="row g-4 items-start">
-            <!-- Left Primary Column: Route Map & Chronological Sprints (Col 8) -->
-            <div class="col-lg-8">
+            <!-- Full-Width 30-Day Learning Schedule -->
+            <div class="col-12">
 
               <!-- Student-Explainable Interactive Route Map -->
               <div class="student-route-card card p-4 mb-4 border border-whisper shadow-sm rounded-xl bg-surface-pure d-none" id="studentRouteMapCard" style="display:none !important;">
@@ -650,168 +1023,10 @@ Dashboard
                 </div>
               </div>
 
-            </div> <!-- end col-lg-8 -->
-
-            <!-- Right Auxiliary Column: Tactical HUD (Col 4) -->
-            <div class="col-lg-4">
-              <div class="d-flex flex-column gap-4">
-
-                <!-- Sprint Fast Navigator -->
-                <div class="bg-surface-pure rounded-xl p-4 shadow-sm border border-whisper">
-                  <div class="d-flex align-items-center justify-content-between pb-2 border-bottom border-whisper mb-3">
-                    <h4 class="font-headline-sm text-headline-sm font-semibold text-on-background mb-0">Sprint Navigator</h4>
-                    <span class="font-code-sm text-primary font-semibold">Weekly Checkpoints</span>
-                  </div>
-                  <div class="d-flex flex-column gap-2" id="sprintFastNavContainer">
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded-lg bg-blue-soft text-primary font-body-sm-medium">
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-primary-container text-white flex items-center justify-center font-code-sm text-xs animate-pulse">1</span>
-                        <span class="font-body-sm-medium text-primary">Week 1: Core Fundamentals</span>
-                      </div>
-                      <span class="font-code-sm text-primary font-semibold">Active</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded-lg text-slate-caption opacity-75">
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-surface-muted text-slate-caption flex items-center justify-center font-code-sm text-xs">2</span>
-                        <span class="font-body-sm text-sm">Week 2: Advanced Primitives</span>
-                      </div>
-                      <i class="bi bi-lock-fill text-slate-caption text-xs"></i>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded-lg text-slate-caption opacity-60">
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-surface-muted text-slate-caption flex items-center justify-center font-code-sm text-xs">3</span>
-                        <span class="font-body-sm text-sm">Week 3: Storage &amp; Optimization</span>
-                      </div>
-                      <i class="bi bi-lock-fill text-slate-caption text-xs"></i>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded-lg text-slate-caption opacity-50">
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-surface-muted text-slate-caption flex items-center justify-center font-code-sm text-xs">4</span>
-                        <span class="font-body-sm text-sm">Week 4: Microservices &amp; Capstone</span>
-                      </div>
-                      <i class="bi bi-lock-fill text-slate-caption text-xs"></i>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- WhatsApp Sprint Concierge Pill -->
-                <div class="bg-surface-pure rounded-xl p-4 shadow-sm border border-whisper flex flex-col gap-3">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-emerald-soft text-secondary flex items-center justify-center shrink-0">
-                      <i class="bi bi-whatsapp fs-5 text-success"></i>
-                    </div>
-                    <div>
-                      <div class="d-flex align-items-center gap-1.5">
-                        <h4 class="font-headline-sm text-headline-sm font-semibold text-on-background mb-0">Sprint Concierge</h4>
-                        <span class="w-2 h-2 rounded-full bg-secondary"></span>
-                      </div>
-                      <p class="font-caption text-slate-caption mb-0">WhatsApp Automation Active</p>
-                    </div>
-                  </div>
-                  <p class="font-body-sm text-slate-body mb-0">
-                    Receive weekly milestone SMS triggers, cheatsheets, rubric clarification, and focus reminders directly on WhatsApp.
-                  </p>
-                  <div class="d-flex flex-column gap-2 mt-1">
-                    <a href="https://wa.me/917499085045?text=%2Frubric%20Help%20me%20understand%20this%20week's%20assignment%20rubric" target="_blank" rel="noopener noreferrer" class="w-100 btn btn-sm d-inline-flex align-items-center justify-content-between px-3 py-2 rounded-lg bg-emerald-soft text-secondary font-body-sm-medium border border-emerald-200/50 hover:bg-emerald-100 transition-colors">
-                      <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-chat-dots-fill text-success"></i>
-                        <span>Send <code>/rubric</code> to Disheera Bot</span>
-                      </span>
-                      <span class="font-code-sm">WhatsApp ↗</span>
-                    </a>
-                    <button class="w-100 btn btn-sm d-inline-flex align-items-center justify-content-between px-3 py-2 rounded-lg bg-surface-muted text-slate-body font-body-sm-medium hover:bg-slate-200/50 transition-colors" type="button" onclick="document.getElementById('btnSendWhatsAppNotes')?.click()">
-                      <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-file-earmark-text text-primary"></i>
-                        <span>Sync Week Study Cheatsheet</span>
-                      </span>
-                      <i class="bi bi-chevron-right text-xs"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Verified Cohort Benchmarks & Velocity -->
-                <div class="bg-surface-pure rounded-xl p-4 shadow-sm border border-whisper flex flex-col gap-3">
-                  <div class="d-flex align-items-center justify-content-between">
-                    <h4 class="font-headline-sm text-headline-sm font-semibold text-on-background mb-0">Pace &amp; Velocity</h4>
-                    <i class="bi bi-graph-up-arrow text-primary"></i>
-                  </div>
-                  <div class="p-3 bg-canvas-white rounded-lg flex flex-col gap-2 border border-whisper">
-                    <div class="d-flex align-items-center justify-content-between text-on-surface font-body-sm">
-                      <span class="text-slate-caption font-caption">CANDIDATE SPRINT PACE</span>
-                      <span class="font-code-sm text-secondary font-bold">3.1 Days / Sprint</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                      <div class="h-full bg-secondary rounded-full" style="width: 78%;"></div>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between text-on-surface font-body-sm pt-2">
-                      <span class="text-slate-caption font-caption">COHORT AVERAGE</span>
-                      <span class="font-code-sm text-slate-caption font-bold">4.2 Days / Sprint</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                      <div class="h-full bg-slate-400 rounded-full" style="width: 55%;"></div>
-                    </div>
-                  </div>
-
-                  <!-- Micro Sparkline SVG -->
-                  <div class="flex flex-col gap-1">
-                    <div class="d-flex align-items-center justify-content-between font-caption text-slate-caption">
-                      <span>Velocity Trajectory (Last 6 Sprints)</span>
-                      <span class="text-secondary font-semibold">+18% Efficiency</span>
-                    </div>
-                    <div class="w-full h-10 flex items-center justify-center pt-1">
-                      <svg class="w-full h-10 overflow-visible" fill="none" viewBox="0 0 280 40" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M0 32 L46 28 L92 20 L138 24 L184 12 L230 16 L280 4" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
-                        <path d="M0 32 L46 28 L92 20 L138 24 L184 12 L230 16 L280 4 L280 40 L0 40 Z" fill="url(#sparkline-grad)" opacity="0.12"></path>
-                        <circle cx="280" cy="4" fill="#2563EB" r="3.5"></circle>
-                        <defs>
-                          <linearGradient gradientUnits="userSpaceOnUse" id="sparkline-grad" x1="0" x2="0" y1="0" y2="40">
-                            <stop stop-color="#2563EB"></stop>
-                            <stop offset="1" stop-color="#2563EB" stop-opacity="0"></stop>
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                    </div>
-                  </div>
-
-                  <div class="p-2.5 bg-blue-soft rounded-lg text-primary font-caption flex items-center gap-2">
-                    <i class="bi bi-patch-check-fill text-primary"></i>
-                    <span>On track for "Exemplary Scholar" Honors designation at graduation.</span>
-                  </div>
-                </div>
-
-                <!-- 4D Collegiate Rubric Matrix Widget -->
-                <div class="bg-surface-pure rounded-xl p-4 shadow-sm border border-whisper flex flex-col gap-3">
-                  <div class="d-flex align-items-center justify-content-between">
-                    <h4 class="font-headline-sm text-headline-sm font-semibold text-on-background mb-0">Collegiate Standards</h4>
-                    <span class="text-primary font-mono text-xs fw-semibold">Weekly Assignments</span>
-                  </div>
-                  <p class="font-body-sm text-slate-body mb-0">
-                    Milestone assignments are evaluated across 4 core engineering dimensions:
-                  </p>
-                  <div class="d-flex flex-column gap-2 mt-1">
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
-                      <span class="fw-medium text-on-background">1. Technical Depth</span>
-                      <span class="text-primary fw-bold font-mono">3.0 M</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
-                      <span class="fw-medium text-on-background">2. Problem Solving &amp; Query Optimization</span>
-                      <span class="text-primary fw-bold font-mono">3.0 M</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
-                      <span class="fw-medium text-on-background">3. Code Authenticity &amp; Integrity</span>
-                      <span class="text-primary fw-bold font-mono">2.0 M</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between p-2 rounded bg-canvas-white border border-whisper text-xs">
-                      <span class="fw-medium text-on-background">4. Dossier Presentation Hygiene</span>
-                      <span class="text-primary fw-bold font-mono">2.0 M</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div> <!-- end col-lg-4 -->
+            </div> <!-- end col-12 -->
 
           </div> <!-- end row g-4 -->
+          </div> <!-- end #legacyFullScheduleWrap -->
 
         </div> <!-- end #personalRoadmapView -->
 
@@ -1114,6 +1329,158 @@ Dashboard
           </div>
         </div>
       </div>
+
+      <!-- Light-Theme Learning Cockpit Discovery Hub (Inspired Layout) -->
+      <section id="roadmapDiscoveryHub" aria-label="Course Catalog and Learning Streak">
+        <div class="roadmap-hub-shell">
+          <!-- Left Main Column: Enrolled Resume Card + Recommended + Browse All 44 Courses -->
+          <div class="d-flex flex-column gap-4">
+            <!-- Enrolled Courses (Resume Card -> redirects to course-learn.html) -->
+            <div class="hub-panel">
+              <div class="hub-panel-head mb-3">
+                <h2 class="hub-panel-title">
+                  <i class="bi bi-book-half text-primary" aria-hidden="true"></i>
+                  <span>Enrolled Courses</span>
+                </h2>
+                <a href="course-learn.html" class="small fw-semibold text-primary text-decoration-none">Open Course Table &rarr;</a>
+              </div>
+              <div class="row g-3" id="hubEnrolledGrid" aria-busy="true" aria-label="Loading enrolled courses">
+                <div class="col-md-6">
+                  <div class="hub-skel-card">
+                    <div>
+                      <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="hub-skel-bar" style="width:38px;height:38px;border-radius:10px;"></div>
+                        <div class="flex-grow-1">
+                          <div class="hub-skel-bar mb-2" style="width:62%;height:15px;"></div>
+                          <div class="hub-skel-bar" style="width:45%;height:11px;"></div>
+                        </div>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <div class="hub-skel-bar" style="width:34%;height:11px;"></div>
+                        <div class="hub-skel-bar" style="width:12%;height:11px;"></div>
+                      </div>
+                      <div class="hub-skel-bar mb-3" style="width:100%;height:6px;border-radius:999px;"></div>
+                    </div>
+                    <div class="hub-skel-bar" style="width:100%;height:34px;border-radius:999px;"></div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="hub-skel-card">
+                    <div>
+                      <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="hub-skel-bar" style="width:38px;height:38px;border-radius:10px;"></div>
+                        <div class="flex-grow-1">
+                          <div class="hub-skel-bar mb-2" style="width:58%;height:15px;"></div>
+                          <div class="hub-skel-bar" style="width:42%;height:11px;"></div>
+                        </div>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <div class="hub-skel-bar" style="width:34%;height:11px;"></div>
+                        <div class="hub-skel-bar" style="width:12%;height:11px;"></div>
+                      </div>
+                      <div class="hub-skel-bar mb-3" style="width:100%;height:6px;border-radius:999px;"></div>
+                    </div>
+                    <div class="hub-skel-bar" style="width:100%;height:34px;border-radius:999px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommended for You -->
+            <div class="hub-panel">
+              <div class="hub-panel-head">
+                <h2 class="hub-panel-title">
+                  <i class="bi bi-stars text-primary" aria-hidden="true"></i>
+                  <span>Recommended for You</span>
+                </h2>
+                <a href="recommendations.html" class="small fw-semibold text-primary text-decoration-none">Personalized Match &rarr;</a>
+              </div>
+              <div class="hub-rec-grid" id="hubRecommendedGrid">
+                <!-- Populated by roadmap-catalog-hub.js -->
+              </div>
+            </div>
+
+            <!-- Browse More Courses (All 44 Canonical Tracks) -->
+            <div class="hub-panel">
+              <div class="hub-panel-head">
+                <h2 class="hub-panel-title">
+                  <i class="bi bi-grid-3x3-gap-fill text-primary" aria-hidden="true"></i>
+                  <span>Browse More Courses</span>
+                </h2>
+                <div class="hub-search-wrap">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                  <label for="hubCourseSearch" class="visually-hidden">Search all 44 career tracks</label>
+                  <input type="text" id="hubCourseSearch" class="hub-search-input" placeholder="Search courses..." autocomplete="off" />
+                </div>
+              </div>
+
+              <div class="hub-cat-pills" id="hubCategoryPills" role="group" aria-label="Filter courses by category">
+                <!-- Populated by roadmap-catalog-hub.js -->
+              </div>
+
+              <div class="hub-browse-grid" id="hubBrowseGrid">
+                <!-- Populated by roadmap-catalog-hub.js -->
+              </div>
+
+              <div class="hub-pager-bar">
+                <span id="hubBrowseSummary">Showing 1–12 of 44 courses</span>
+                <div class="hub-pagination" id="hubPagination" aria-label="Course pages"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Rail: Real Streak Calendar + Quick Actions & Live Leaderboard -->
+          <aside class="hub-rail" aria-label="Learning Streak and Quick Actions">
+            <div class="hub-streak-card">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-bold" style="color:#92400E;">
+                  <i class="bi bi-fire me-1" aria-hidden="true"></i>Learning Streak
+                </span>
+                <span class="hub-streak-pill">
+                  <i class="bi bi-trophy-fill" aria-hidden="true"></i> Longest: <span id="hubLongestStreak">0 Days</span>
+                </span>
+              </div>
+              <div class="d-flex align-items-baseline gap-2 mb-1">
+                <span class="hub-streak-num" id="hubStreakCount">0</span>
+                <span class="small fw-semibold text-secondary">Days active</span>
+              </div>
+              <div class="small text-secondary" id="hubWeekRange">This week</div>
+              <div class="hub-week-strip" id="hubWeekStrip">
+                <!-- Populated by roadmap-catalog-hub.js -->
+              </div>
+            </div>
+
+            <div class="hub-panel">
+              <div class="hub-panel-head mb-2">
+                <h2 class="hub-panel-title" style="font-size:1rem;">
+                  <i class="bi bi-trophy-fill text-warning" aria-hidden="true"></i>
+                  <span>Merit Leaderboard</span>
+                </h2>
+              </div>
+              <p class="small text-secondary mb-3">
+                Compare verified progress across Disheera learners and unlock Skill Passport milestones.
+              </p>
+              <button type="button" class="btn cp-btn-primary btn-sm w-100 rounded-pill py-2 fw-semibold mb-3" onclick="window.leaderboardView && window.leaderboardView.open()">
+                Open Live Leaderboard &rarr;
+              </button>
+              <div class="d-flex flex-column gap-2">
+                <a href="resume-builder.html" class="hub-quick-link">
+                  <span><i class="bi bi-file-earmark-person text-primary me-2" aria-hidden="true"></i>Build ATS Resume</span>
+                  <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
+                </a>
+                <a href="passport.html" class="hub-quick-link">
+                  <span><i class="bi bi-patch-check text-success me-2" aria-hidden="true"></i>Career Passport</span>
+                  <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
+                </a>
+                <a href="jobs.html" class="hub-quick-link">
+                  <span><i class="bi bi-briefcase text-primary me-2" aria-hidden="true"></i>Verified Jobs</span>
+                  <i class="bi bi-chevron-right text-secondary" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
     </main>
 
     <!-- Abandon Route Modal (Roadmap) -->
@@ -1503,5 +1870,6 @@ Dashboard
     <script src="js/chat.js?v=20261221"></script>
     <script defer src="js/vui-enhance.js?v=20261219"></script>
     <script src="js/roadmap-30day.js?v=20261232"></script>
+    <script defer src="js/roadmap-catalog-hub.js"></script>
 </body>
 </html>

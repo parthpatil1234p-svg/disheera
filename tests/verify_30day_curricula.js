@@ -15,7 +15,7 @@ const {
 } = require('../server/data/thirtyDayTemplates');
 
 const slugs = getCanonicalThirtyDaySlugs();
-assert.strictEqual(slugs.length, 26, `Expected 26 canonical careers, got ${slugs.length}`);
+assert.strictEqual(slugs.length, 44, `Expected 44 canonical careers, got ${slugs.length}`);
 
 let totalDays = 0;
 for (const slug of slugs) {

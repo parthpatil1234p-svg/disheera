@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-31T04:45:37.175Z",
+  "generatedAt": "2027-01-01T10:01:41.782Z",
   "mode": "daily_30day_sync",
-  "stopReason": "budget_reached",
+  "stopReason": "completed",
   "totalSlots": 1560,
-  "fetched": 1540,
-  "newlyFetchedThisRun": 22,
-  "failedThisRun": 20,
-  "remaining": 20,
-  "percentComplete": 98.7,
-  "estimatedDaysRemaining": 1,
+  "fetched": 1560,
+  "newlyFetchedThisRun": 14,
+  "failedThisRun": 0,
+  "remaining": 0,
+  "percentComplete": 100,
+  "estimatedDaysRemaining": 0,
   "perCourse": [
     {
       "slug": "front-end-developer",
       "title": "Front-End Developer",
-      "enDone": 29,
+      "enDone": 30,
       "hiDone": 30,
       "totalDays": 30,
-      "remaining": 1,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "full-stack-developer",
@@ -58,20 +58,20 @@
     {
       "slug": "data-analyst",
       "title": "Data Analyst",
-      "enDone": 29,
-      "hiDone": 26,
+      "enDone": 30,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 5,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "data-scientist",
       "title": "Data Scientist",
       "enDone": 30,
-      "hiDone": 28,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 2,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "ai-ml-engineer",
@@ -148,11 +148,11 @@
     {
       "slug": "business-operations-manager",
       "title": "Business Operations Manager",
-      "enDone": 29,
+      "enDone": 30,
       "hiDone": 30,
       "totalDays": 30,
-      "remaining": 1,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "management-consultant",
@@ -176,55 +176,55 @@
       "slug": "brand-identity-designer",
       "title": "Brand & Visual Identity Designer",
       "enDone": 30,
-      "hiDone": 29,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 1,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "motion-3d-designer",
       "title": "Motion Graphics & 3D Designer",
-      "enDone": 29,
-      "hiDone": 28,
+      "enDone": 30,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 3,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "performance-marketer",
       "title": "Performance Marketer & Media Buyer",
       "enDone": 30,
-      "hiDone": 29,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 1,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "seo-growth-strategist",
       "title": "SEO & Organic Growth Strategist",
       "enDone": 30,
-      "hiDone": 28,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 2,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "social-media-growth-manager",
       "title": "Social Media & Content Growth Manager",
       "enDone": 30,
-      "hiDone": 28,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 2,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "copywriter-content-strategist",
       "title": "B2B Technical & Creative Copywriter",
-      "enDone": 29,
-      "hiDone": 29,
+      "enDone": 30,
+      "hiDone": 30,
       "totalDays": 30,
-      "remaining": 2,
-      "status": "in_progress"
+      "remaining": 0,
+      "status": "complete"
     },
     {
       "slug": "prompt-engineer",

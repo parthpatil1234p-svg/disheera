@@ -19,6 +19,10 @@ const specializedTechCurricula = require('./curricula/specializedTechCurricula')
 const productFinanceBusinessCurricula = require('./curricula/productFinanceBusinessCurricula');
 const designGrowthCopyCurricula = require('./curricula/designGrowthCopyCurricula');
 const aiPromptGenAiCurricula = require('./curricula/aiPromptGenAiCurricula');
+const systemDesignCurricula = require('./curricula/systemDesignCurricula');
+const creativeAndPythonCurricula = require('./curricula/creativeAndPythonCurricula');
+const coreEngineeringExtrasCurricula = require('./curricula/coreEngineeringExtrasCurricula');
+const businessDataAutomationCurricula = require('./curricula/businessDataAutomationCurricula');
 
 const roadmapTemplates = {
   ...webEngineeringCurricula,
@@ -27,6 +31,10 @@ const roadmapTemplates = {
   ...productFinanceBusinessCurricula,
   ...designGrowthCopyCurricula,
   ...aiPromptGenAiCurricula,
+  ...systemDesignCurricula,
+  ...creativeAndPythonCurricula,
+  ...coreEngineeringExtrasCurricula,
+  ...businessDataAutomationCurricula,
 };
 
 // Backwards-compatible legacy route/slug aliases
@@ -36,5 +44,6 @@ roadmapTemplates['frontend-developer'] = roadmapTemplates['front-end-developer']
 roadmapTemplates['fullstack-developer'] = roadmapTemplates['full-stack-developer'];
 roadmapTemplates['prompt-engineering'] = roadmapTemplates['prompt-engineer'];
 roadmapTemplates['generative-ai'] = roadmapTemplates['genai-engineer'];
+roadmapTemplates['system-design'] = roadmapTemplates['system-design-architect'];
 
 module.exports = roadmapTemplates;
