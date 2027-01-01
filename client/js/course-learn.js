@@ -85,11 +85,30 @@
     return 'capstone';
   }
 
+  function extractYtId(val) {
+    if (!val) return null;
+    if (typeof val === 'object') {
+      return extractYtId(val.videoId || val.id || val.url);
+    }
+    const s = String(val).trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
   function getVideoId(day) {
-    const v = day?.video || day?.resource?.video || (Array.isArray(day?.videos) ? day.videos[0] : null);
-    if (!v) return null;
-    if (typeof v === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
-    return v.videoId || v.id || null;
+    if (!day) return null;
+    const langBucket = day.videosByLang?.[state.lang] || day.resource?.videosByLang?.[state.lang];
+    return (
+      extractYtId(langBucket?.[0]) ||
+      extractYtId(day.videoId) ||
+      extractYtId(day.resource?.videoId) ||
+      extractYtId(day.resource?.videoUrl) ||
+      extractYtId(day.resource?.video) ||
+      extractYtId(day.video) ||
+      extractYtId(Array.isArray(day.videos) ? day.videos[0] : null) ||
+      null
+    );
   }
 
   function updateSummary() {
@@ -283,6 +302,32 @@
           state.title = d.roadmap?.careerSnapshot?.title || d.career?.title || activeMeta?.career?.title || activeMeta?.careerTitle || (requestedSlug || 'Course Track');
           state.slug = returnedSlug || activeMeta?.career?.slug || activeMeta?.careerSlug || requestedSlug || 'full-stack-developer';
           state.days = d.days;
+          // Hydrate cached d30 videos if any live enrolled day is missing videoId
+          const missingAnyVideo = state.days.some((dy) => !getVideoId(dy));
+          if (missingAnyVideo && state.slug) {
+            try {
+              const previewJson = await apiGet(`/roadmaps/30day/${encodeURIComponent(state.slug)}?lang=${encodeURIComponent(state.lang)}`, false);
+              const pDays = previewJson?.data?.track?.days;
+              if (Array.isArray(pDays) && pDays.length > 0) {
+                const byDay = new Map(pDays.map((pd) => [Number(pd.dayNumber), pd]));
+                state.days = state.days.map((dy, i) => {
+                  const num = Number(dy.dayNumber || i + 1);
+                  const pd = byDay.get(num);
+                  if (!pd) return dy;
+                  return {
+                    ...dy,
+                    videos: Array.isArray(dy.videos) && dy.videos.length ? dy.videos : (pd.videos || []),
+                    videosByLang: dy.videosByLang || pd.videosByLang,
+                    resource: {
+                      ...(pd.resource || {}),
+                      ...(dy.resource || {}),
+                      videoId: dy.resource?.videoId || pd.resource?.videoId || '',
+                    },
+                  };
+                });
+              }
+            } catch (_) {}
+          }
           updateSummary();
           renderTable();
           return;
@@ -291,7 +336,7 @@
     }
 
     const slug = requestedSlug || 'full-stack-developer';
-    const json = await apiGet(`/roadmaps/30day/${encodeURIComponent(slug)}`, false);
+    const json = await apiGet(`/roadmaps/30day/${encodeURIComponent(slug)}?lang=${encodeURIComponent(state.lang)}`, false);
     if (json?.success && json?.data?.track) {
       state.isLive = false;
       state.title = json.data.track.title;
@@ -333,6 +378,11 @@
         btn.classList.add('active');
         state.lang = btn.getAttribute('data-lang') || 'en';
         try { localStorage.setItem('disheera_video_lang', state.lang); } catch (_) {}
+        if (!state.isLive) {
+          loadCourse();
+        } else {
+          renderTable();
+        }
       });
     });
 

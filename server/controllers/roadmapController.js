@@ -2011,7 +2011,52 @@ const getThirtyDayCurriculumController = async (req, res, next) => {
     if (!track) {
       return res.status(404).json({ success: false, message: `30-day curriculum not found for slug "${rawSlug}".` });
     }
-    return res.status(200).json({ success: true, data: { track } });
+
+    // Hydrate cached YouTube tutorials (English & Hindi) from Supabase youtubeCache
+    const lang = String(req.query.lang || 'en').toLowerCase() === 'hi' ? 'hi' : 'en';
+    let enrichedDays = Array.isArray(track.days) ? track.days.map((d) => ({ ...d, resource: { ...(d.resource || {}) } })) : [];
+    try {
+      const { prisma } = require('../config/prisma');
+      const cacheRows = await prisma.youtubeCache.findMany({
+        where: { queryKey: { startsWith: `d30:${track.slug}:` } },
+        select: { queryKey: true, videos: true },
+      });
+      const cacheMap = new Map();
+      cacheRows.forEach((r) => {
+        if (Array.isArray(r.videos) && r.videos.length > 0) {
+          cacheMap.set(r.queryKey, r.videos);
+        }
+      });
+      enrichedDays = enrichedDays.map((day) => {
+        const num = day.dayNumber;
+        const enVids = cacheMap.get(`d30:${track.slug}:day${num}:en`) || [];
+        const hiVids = cacheMap.get(`d30:${track.slug}:day${num}:hi`) || [];
+        const activeVids = (lang === 'hi' ? hiVids : enVids).length > 0
+          ? (lang === 'hi' ? hiVids : enVids)
+          : (enVids.length > 0 ? enVids : hiVids);
+        const primary = activeVids[0] || null;
+        return {
+          ...day,
+          videos: activeVids,
+          videosByLang: { en: enVids, hi: hiVids },
+          resource: {
+            ...(day.resource || {}),
+            ...(primary?.videoId || primary?.id
+              ? {
+                  videoId: primary.videoId || primary.id,
+                  videoTitle: primary.title || '',
+                  videoChannel: primary.channelTitle || primary.channel || '',
+                  videoStatus: 'ready',
+                }
+              : {}),
+          },
+        };
+      });
+    } catch (_) {
+      // Serve template cleanly if cache lookup is temporarily unavailable
+    }
+
+    return res.status(200).json({ success: true, data: { track: { ...track, days: enrichedDays } } });
   } catch (error) {
     next(error);
   }
