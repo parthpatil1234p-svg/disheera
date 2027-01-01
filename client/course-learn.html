@@ -245,7 +245,61 @@
         border-radius: 12px;
         border: 1px solid #E2E8F0;
         overflow: hidden;
+        background: #0F172A;
+        position: relative;
+      }
+      .learn-video-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        pointer-events: none;
+      }
+      .learn-video-shield {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        cursor: pointer;
+        background: transparent;
+      }
+      .learn-video-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-top: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+      }
+      .learn-video-track {
+        flex: 1;
+        height: 6px;
+        border-radius: 9999px;
+        background: #E2E8F0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .learn-video-track-fill {
+        height: 100%;
+        width: 0%;
+        background: #2563EB;
+        border-radius: 9999px;
+        transition: width 250ms linear;
+      }
+      .learn-seek-lock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #475569;
         background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        border-radius: 9999px;
+        padding: 2px 8px;
+        white-space: nowrap;
       }
       /* ── Animated Shimmer Skeleton & Staggered Row Reveal ── */
       .learn-skel {
@@ -514,6 +568,7 @@
     <script src="js/config.js?v=20261221"></script>
     <script src="js/auth.js?v=20261225"></script>
     <script src="js/api.js"></script>
-    <script src="js/course-learn.js?v=20270101"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="js/course-learn.js?v=20270101b"></script>
   </body>
 </html>

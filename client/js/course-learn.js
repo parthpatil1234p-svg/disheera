@@ -71,6 +71,168 @@
   };
 
   let lessonModal = null;
+  let activeYtPlayer = null;
+  let ytPollTimer = null;
+  let ytAllowedTime = 0;
+  let ytLastTick = 0;
+
+  function destroyYtPlayer() {
+    if (ytPollTimer) {
+      clearInterval(ytPollTimer);
+      ytPollTimer = null;
+    }
+    if (activeYtPlayer && typeof activeYtPlayer.destroy === 'function') {
+      try { activeYtPlayer.destroy(); } catch (_) {}
+    }
+    activeYtPlayer = null;
+    ytAllowedTime = 0;
+    ytLastTick = 0;
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, '0')}`;
+  }
+
+  function updatePlayerUi(isPlaying, cur, dur) {
+    const playBtn = document.getElementById('learnPlayPauseBtn');
+    const timeEl = document.getElementById('learnVideoTime');
+    const fillEl = document.getElementById('learnVideoFill');
+    if (playBtn) {
+      playBtn.innerHTML = isPlaying
+        ? '<i class="bi bi-pause-fill me-1" aria-hidden="true"></i>Pause'
+        : '<i class="bi bi-play-fill me-1" aria-hidden="true"></i>Play';
+    }
+    if (timeEl) timeEl.textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+    if (fillEl && dur > 0) {
+      fillEl.style.width = `${Math.min(100, Math.max(0, (cur / dur) * 100)).toFixed(1)}%`;
+    }
+  }
+
+  function mountLockedYouTubePlayer(vidWrap, vidId, titleText) {
+    destroyYtPlayer();
+    const playerDomId = `learnYtPlayer_${Date.now()}`;
+    vidWrap.innerHTML = `
+      <div class="learn-video-frame">
+        <div id="${playerDomId}"></div>
+        <div class="learn-video-shield" id="learnVideoShield" title="Click to Play / Pause (seeking disabled)" aria-label="Toggle play or pause"></div>
+      </div>
+      <div class="learn-video-controls">
+        <button type="button" class="btn btn-sm cp-btn-primary rounded-pill px-3 fw-semibold" id="learnPlayPauseBtn" style="min-width:92px;">
+          <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Play
+        </button>
+        <div class="learn-video-track" aria-hidden="true">
+          <div class="learn-video-track-fill" id="learnVideoFill"></div>
+        </div>
+        <span class="small font-mono text-secondary" id="learnVideoTime" style="font-size:0.76rem; white-space:nowrap;">0:00 / 0:00</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center" id="learnMuteBtn" style="width:32px;height:32px;" aria-label="Toggle mute">
+          <i class="bi bi-volume-up-fill" aria-hidden="true"></i>
+        </button>
+        <span class="learn-seek-lock-pill d-none d-sm-inline-flex"><i class="bi bi-lock-fill" aria-hidden="true"></i>Play / Pause only</span>
+      </div>
+    `;
+
+    const togglePlay = () => {
+      if (!activeYtPlayer || typeof activeYtPlayer.getPlayerState !== 'function') return;
+      const st = activeYtPlayer.getPlayerState();
+      if (st === 1) activeYtPlayer.pauseVideo();
+      else activeYtPlayer.playVideo();
+    };
+
+    const playBtn = document.getElementById('learnPlayPauseBtn');
+    const shield = document.getElementById('learnVideoShield');
+    const muteBtn = document.getElementById('learnMuteBtn');
+    if (playBtn) playBtn.addEventListener('click', togglePlay);
+    if (shield) {
+      shield.addEventListener('click', togglePlay);
+      shield.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    if (muteBtn) {
+      muteBtn.addEventListener('click', () => {
+        if (!activeYtPlayer) return;
+        if (activeYtPlayer.isMuted()) {
+          activeYtPlayer.unMute();
+          muteBtn.innerHTML = '<i class="bi bi-volume-up-fill" aria-hidden="true"></i>';
+        } else {
+          activeYtPlayer.mute();
+          muteBtn.innerHTML = '<i class="bi bi-volume-mute-fill" aria-hidden="true"></i>';
+        }
+      });
+    }
+
+    const initPlayer = () => {
+      if (!window.YT || !window.YT.Player || !document.getElementById(playerDomId)) return false;
+      activeYtPlayer = new window.YT.Player(playerDomId, {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: vidId,
+        playerVars: {
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          playsinline: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (e) => {
+            ytAllowedTime = 0;
+            ytLastTick = Date.now();
+            updatePlayerUi(false, 0, e.target.getDuration?.() || 0);
+          },
+          onStateChange: (e) => {
+            const playing = e.data === window.YT.PlayerState.PLAYING;
+            if (playing) ytLastTick = Date.now();
+            const dur = e.target.getDuration?.() || 0;
+            const cur = e.target.getCurrentTime?.() || 0;
+            updatePlayerUi(playing, cur, dur);
+          },
+        },
+      });
+
+      ytPollTimer = setInterval(() => {
+        if (!activeYtPlayer || typeof activeYtPlayer.getCurrentTime !== 'function') return;
+        const st = activeYtPlayer.getPlayerState?.();
+        const cur = Number(activeYtPlayer.getCurrentTime() || 0);
+        const dur = Number(activeYtPlayer.getDuration?.() || 0);
+        const now = Date.now();
+
+        if (st === 1) {
+          const dt = Math.max(0, (now - ytLastTick) / 1000);
+          ytLastTick = now;
+          const rate = Number(activeYtPlayer.getPlaybackRate?.() || 1);
+          ytAllowedTime = Math.min(dur || (ytAllowedTime + dt * rate), ytAllowedTime + dt * rate);
+          // Snap back if user attempts to seek forward or backward
+          if (Math.abs(cur - ytAllowedTime) > 2.2) {
+            activeYtPlayer.seekTo(ytAllowedTime, true);
+            updatePlayerUi(true, ytAllowedTime, dur);
+            return;
+          }
+          // Keep allowedTime synced within tiny drift
+          if (Math.abs(cur - ytAllowedTime) <= 2.2) ytAllowedTime = Math.max(ytAllowedTime, cur);
+          updatePlayerUi(true, cur, dur);
+        } else {
+          ytLastTick = now;
+          if (st === 2 && Math.abs(cur - ytAllowedTime) > 2.2) {
+            activeYtPlayer.seekTo(ytAllowedTime, true);
+          }
+          updatePlayerUi(false, ytAllowedTime, dur);
+        }
+      }, 400);
+      return true;
+    };
+
+    if (!initPlayer()) {
+      const waitTimer = setInterval(() => {
+        if (initPlayer() || !document.getElementById(playerDomId)) {
+          clearInterval(waitTimer);
+        }
+      }, 150);
+    }
+  }
 
   function showAlert(msg, type = 'info') {
     const el = document.getElementById('learnAlert');
@@ -220,8 +382,9 @@
     const vidId = getVideoId(day);
     if (vidWrap) {
       if (vidId) {
-        vidWrap.innerHTML = `<iframe class="learn-video-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vidId)}?rel=0" title="${esc(day.title || 'Lecture video')}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        mountLockedYouTubePlayer(vidWrap, vidId, day.title || 'Lecture video');
       } else {
+        destroyYtPlayer();
         vidWrap.innerHTML = '<div class="p-3 bg-white rounded-3 border small text-secondary" style="border-color:#E2E8F0 !important;"><i class="bi bi-play-btn text-primary me-2" aria-hidden="true"></i>Video tutorial queued — use the reference docs below to complete this day right away.</div>';
       }
     }
@@ -358,6 +521,7 @@
     if (modalEl && window.bootstrap) {
       lessonModal = new window.bootstrap.Modal(modalEl);
       modalEl.addEventListener('hidden.bs.modal', () => {
+        destroyYtPlayer();
         const vw = document.getElementById('lessonVideoWrap');
         if (vw) vw.innerHTML = '';
       });
