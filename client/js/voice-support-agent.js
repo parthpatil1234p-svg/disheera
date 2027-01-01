@@ -943,17 +943,30 @@
   }
 
   function handleTurnResponse(payload) {
-    const { replyText, ticketId, needsPhonePrompt } = payload || {};
+    const { replyText, ticketId, ticketDelivered, needsPhonePrompt } = payload || {};
     const phonePrompt = document.getElementById('voicePhonePrompt');
     if (phonePrompt) {
       phonePrompt.style.display = needsPhonePrompt ? 'block' : 'none';
     }
-    if (ticketId) {
+    const ticketBadge = document.getElementById('voiceTicketBadge');
+    const ticketText = document.getElementById('voiceTicketText');
+    if (ticketId && ticketDelivered !== false) {
       state.activeTicketId = ticketId;
-      const ticketBadge = document.getElementById('voiceTicketBadge');
-      const ticketText = document.getElementById('voiceTicketText');
+      if (ticketBadge) {
+        ticketBadge.style.background = '#ECFDF5';
+        ticketBadge.style.borderColor = '#A7F3D0';
+        ticketBadge.style.color = '#065F46';
+        ticketBadge.style.display = 'block';
+      }
       if (ticketText) ticketText.textContent = `Support ticket #${ticketId} saved and sent to WhatsApp`;
-      if (ticketBadge) ticketBadge.style.display = 'block';
+    } else if (ticketDelivered === false) {
+      if (ticketBadge) {
+        ticketBadge.style.background = '#FFFBEB';
+        ticketBadge.style.borderColor = '#FDE68A';
+        ticketBadge.style.color = '#92400E';
+        ticketBadge.style.display = 'block';
+      }
+      if (ticketText) ticketText.textContent = 'Ticket could not be sent automatically. Contact +91 74990 85045 on WhatsApp.';
     }
     if (replyText) {
       renderTranscript(replyText, 'agent');

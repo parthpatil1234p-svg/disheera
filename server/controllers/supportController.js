@@ -21,7 +21,7 @@
 
 const crypto = require('crypto');
 const whatsappService = require('../services/whatsappService');
-const { supportTicketsCache, persistTickets } = require('./whatsappController');
+const { supportTicketsCache, persistTickets, forwardAlertToFounder } = require('./whatsappController');
 
 // Category display mapping
 const CATEGORY_MAP = {
@@ -81,6 +81,7 @@ const createTicket = async (req, res, next) => {
     console.log(`[Support Desk] Web Ticket Registered: #${ticketId} | Name: ${studentName} | Category: ${categoryLabel}`);
 
     // If a valid WhatsApp phone was provided, dispatch instant WhatsApp confirmation
+    let studentWaResult = null;
     if (ticketRecord.phone) {
       try {
         const waMsg = 
@@ -104,7 +105,7 @@ Hamari support team aapse jald hi connect karegi!
 🌐 *Web Portal:* https://disheera.site
 🚀 *Disheera · 24x7 Verified Talent OS*`;
 
-        await whatsappService.sendTextMessage(ticketRecord.phone, waMsg, {
+        studentWaResult = await whatsappService.sendTextMessage(ticketRecord.phone, waMsg, {
           context: 'SUPPORT_TICKET_WEB',
           studentName: studentName
         });
@@ -113,17 +114,42 @@ Hamari support team aapse jald hi connect karegi!
       }
     }
 
-    // Dispatch alert to Official Disheera Support Desk WhatsApp (+91 74990 85045)
+    // Dispatch alert to Founders' personal WhatsApp numbers (NOT the bot's own +91 74990 85045 number)
+    let adminAlertDispatched = false;
     try {
-      const adminPhone = process.env.SUPPORT_WHATSAPP_NUMBER || '+917499085045';
-      const adminWaMsg = `🚨 *New Support Ticket #${ticketId}*\n\n• *Student:* ${studentName} (${ticketRecord.email})\n• *Phone:* ${ticketRecord.phone || 'Not Provided'}\n• *Category:* ${categoryLabel}\n• *Subject:* ${cleanSubject}\n• *Issue:* ${ticketRecord.description}\n• *Source:* ${req.body.source || 'web_portal'}`;
-      await whatsappService.sendTextMessage(adminPhone, adminWaMsg, {
-        context: 'SUPPORT_TICKET_ADMIN_ALERT',
-        ticketId,
-      });
+      const source = req.body.source || 'web_portal';
+      if (typeof forwardAlertToFounder === 'function') {
+        await forwardAlertToFounder({
+          studentName,
+          studentPhone: ticketRecord.phone || ticketRecord.email,
+          ticketId,
+          type: `${categoryLabel} (${source})`,
+          issue: `${cleanSubject} — ${ticketRecord.description}`,
+          userContext: { targetCareer: ticketRecord.categoryLabel, activeWeek: 1 }
+        });
+        adminAlertDispatched = true;
+      }
+
+      const extraAdminPhone = process.env.SUPPORT_WHATSAPP_NUMBER
+        ? whatsappService.formatPhoneNumber(process.env.SUPPORT_WHATSAPP_NUMBER)
+        : '';
+      const extraDigits = extraAdminPhone ? whatsappService.getPhoneDigits(extraAdminPhone).slice(-10) : '';
+      // Skip sending to the bot's own number (7499085045) to avoid self-loop/missing alerts
+      if (extraAdminPhone && extraDigits !== '7499085045' && extraDigits !== '9923092340') {
+        const adminWaMsg = `🚨 *New Support Ticket #${ticketId}*\n\n• *Student:* ${studentName} (${ticketRecord.email})\n• *Phone:* ${ticketRecord.phone || 'Not Provided'}\n• *Category:* ${categoryLabel}\n• *Subject:* ${cleanSubject}\n• *Issue:* ${ticketRecord.description}\n• *Source:* ${source}`;
+        await whatsappService.sendTextMessage(extraAdminPhone, adminWaMsg, {
+          context: 'SUPPORT_TICKET_ADMIN_ALERT',
+          ticketId,
+        });
+        adminAlertDispatched = true;
+      }
     } catch (adminWaErr) {
       console.warn('[Support Controller] Admin WhatsApp alert warning:', adminWaErr.message);
     }
+
+    const studentWhatsappDispatched = Boolean(
+      studentWaResult && studentWaResult.success && studentWaResult.provider !== 'console_fallback'
+    );
 
     return res.status(201).json({
       success: true,
@@ -136,7 +162,9 @@ Hamari support team aapse jald hi connect karegi!
         officer: 'Parth Patil',
         email: 'support@disheera.site',
         whatsapp: '+91 74990 85045',
-        sla: '24 Hours (DPDP Act 2023 Statutory SLA)'
+        sla: '24 Hours (DPDP Act 2023 Statutory SLA)',
+        studentWhatsappDispatched,
+        adminAlertDispatched
       }
     });
 

@@ -71,13 +71,15 @@ function persistLocalCallLogs() {
   }
 }
 
-// Support Tickets Cache Link
+// Support Tickets Cache & Founder Relay Link
 let supportTicketsCacheRef = null;
 let persistTicketsRef = null;
+let forwardAlertToFounderRef = null;
 try {
   const waCtrl = require('../controllers/whatsappController');
   supportTicketsCacheRef = waCtrl.supportTicketsCache;
   persistTicketsRef = waCtrl.persistTickets;
+  forwardAlertToFounderRef = waCtrl.forwardAlertToFounder;
 } catch (e) {
   console.warn('[VoiceSupportService] WhatsAppController ticket cache link unavailable:', e.message);
 }
@@ -309,9 +311,19 @@ Humari team aapse jald hi contact karegi!`;
       }).catch((err) => console.warn('[VoiceSupport] Student WhatsApp send warning:', err.message));
     }
 
-    // Dispatch Alert to Disheera Grievance & Technical Lead (+91 74990 85045)
-    const adminGrievancePhone = '+917499085045';
-    const waAdminMsg = `🚨 *URGENT: Voice Support Escalation Ticket #${ticketId}*
+    // Dispatch Alert to Founders' personal WhatsApp numbers (NOT the bot's own +91 74990 85045 number)
+    if (typeof forwardAlertToFounderRef === 'function') {
+      forwardAlertToFounderRef({
+        studentName: user.name || 'Student',
+        studentPhone: ticketRecord.phone || user.email || 'Not Provided',
+        ticketId,
+        type: `${categoryLabel} (voice_ai_browser_agent)`,
+        issue: `${subject} — ${description}`,
+        userContext: { targetCareer: categoryLabel, activeWeek: 1 },
+      }).catch((err) => console.warn('[VoiceSupport] Founder WhatsApp alert warning:', err.message));
+    } else {
+      const founderPhone = process.env.FOUNDER_PERSONAL_PHONE || process.env.FOUNDER_PHONE || '+919923092340';
+      const waAdminMsg = `🚨 *URGENT: Voice Support Escalation Ticket #${ticketId}*
 
 • *Student:* ${user.name} (${user.email})
 • *Phone:* ${user.phone || 'Not Provided (Logged in)'}
@@ -319,10 +331,11 @@ Humari team aapse jald hi contact karegi!`;
 • *Issue:* ${description}
 • *Time:* ${new Date().toLocaleTimeString('en-IN')}`;
 
-    whatsappService.sendTextMessage(adminGrievancePhone, waAdminMsg, {
-      context: 'ADMIN_VOICE_ALERT',
-      ticketId,
-    }).catch((err) => console.warn('[VoiceSupport] Admin WhatsApp alert warning:', err.message));
+      whatsappService.sendTextMessage(founderPhone, waAdminMsg, {
+        context: 'ADMIN_VOICE_ALERT',
+        ticketId,
+      }).catch((err) => console.warn('[VoiceSupport] Admin WhatsApp alert warning:', err.message));
+    }
 
     cleanText += ` I have officially logged priority support ticket #${ticketId} for you and dispatched a WhatsApp confirmation. Grievance Officer Parth Patil will follow up within 24 hours.`;
   }

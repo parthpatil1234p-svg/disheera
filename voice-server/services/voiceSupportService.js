@@ -205,23 +205,35 @@ async function relayTicketToMainServer(category, subject, description, user) {
     if (u && !candidates.includes(u)) candidates.push(u);
   };
   if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) pushUnique(configuredBase);
-  pushUnique('https://careerpath-ai-bdbt.onrender.com/api');
   pushUnique('https://api.disheera.site/api');
-  if (configuredBase) pushUnique(configuredBase);
+  if (configuredBase && !/careerpath-ai-bdbt\.onrender\.com/i.test(configuredBase)) pushUnique(configuredBase);
 
   const safeDescription =
     description && description.trim().length >= 10
       ? description.trim()
       : `Voice Support Escalation: ${(description || subject || 'Student support request').trim()}`;
 
+  const safeEmail =
+    user.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(user.email).trim())
+      ? String(user.email).trim()
+      : 'student@disheera.site';
+
+  let lastError = null;
   for (const mainApi of candidates) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch(`${mainApi}/support/ticket`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'User-Agent': 'Disheera-Voice-Service/1.0',
+        },
+        signal: controller.signal,
         body: JSON.stringify({
-          name: user.name || 'Student',
-          email: user.email || 'student@disheera.site',
+          name: (user.name || 'Student').trim(),
+          email: safeEmail,
           phone: user.phone || null,
           category: category || 'general',
           subject: subject || 'Voice Support Query',
@@ -229,19 +241,34 @@ async function relayTicketToMainServer(category, subject, description, user) {
           source: 'voice_ai_browser_agent',
         }),
       });
-      const data = await res.json().catch(() => null);
+      clearTimeout(timer);
+      const rawText = await res.text().catch(() => '');
+      let data = null;
+      try { data = JSON.parse(rawText); } catch (_) {}
+
       if (res.ok && data && data.success) {
         const resolvedId =
           (data.data && data.data.ticketId) ||
           (data.ticket && data.ticket.ticketId) ||
           data.ticketId;
-        if (resolvedId) return resolvedId;
+        if (resolvedId) {
+          return {
+            synced: true,
+            ticketId: resolvedId,
+            studentWhatsappDispatched: Boolean(data.data && data.data.studentWhatsappDispatched),
+            adminAlertDispatched: Boolean(data.data && data.data.adminAlertDispatched),
+          };
+        }
       }
+      lastError = `HTTP ${res.status} from ${mainApi}: ${rawText.slice(0, 180)}`;
+      console.error(`[VoiceServer] Main API ticket relay failed (${mainApi}):`, lastError);
     } catch (err) {
-      console.warn(`[VoiceServer] Main API ticket relay warning (${mainApi}):`, err.message);
+      clearTimeout(timer);
+      lastError = `${err.message} (${mainApi})`;
+      console.error(`[VoiceServer] Main API ticket relay error (${mainApi}):`, err.message);
     }
   }
-  return 'CP-TKT-' + crypto.randomInt(100000, 999999);
+  return { synced: false, ticketId: null, error: lastError || 'All backend endpoints failed' };
 }
 
 function startSession(user) {
@@ -377,16 +404,36 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
     const subject = match[2].trim();
     const desc = match[3].trim();
 
-    const ticketId = await relayTicketToMainServer(category, subject, desc, {
+    const relayResult = await relayTicketToMainServer(category, subject, desc, {
       name: session.userName,
       email: session.userEmail,
       phone: session.userPhone,
     });
 
     session.pendingEscalationQuery = null;
-    session.ticketId = ticketId;
+
+    if (!relayResult.synced) {
+      cleanText = 'I could not register your support ticket automatically right now. Please message +91 74990 85045 on WhatsApp or email support@disheera.site and Parth Patil will help you.';
+      session.transcript.push({ speaker: 'agent', text: cleanText, timestamp: Date.now() });
+      return {
+        success: true,
+        replyText: cleanText,
+        provider: aiResult.provider,
+        ticketId: null,
+        ticketDelivered: false,
+        ticketError: relayResult.error,
+        transcript: session.transcript,
+      };
+    }
+
+    session.ticketId = relayResult.ticketId;
     session.status = 'ESCALATED_TICKET';
-    cleanText += ` I opened support ticket #${ticketId} and sent a confirmation to your WhatsApp. Parth Patil will follow up within 24 hours.`;
+    // Avoid repeating the same ticket/follow-up wording if the LLM already said it
+    if (/parth patil|24 hours|support ticket/i.test(cleanText)) {
+      cleanText = `I opened support ticket #${relayResult.ticketId} and alerted Parth Patil on WhatsApp. He will follow up within 24 hours.`;
+    } else {
+      cleanText += ` I opened support ticket #${relayResult.ticketId} and alerted Parth Patil on WhatsApp. He will follow up within 24 hours.`;
+    }
   }
 
   session.transcript.push({ speaker: 'agent', text: cleanText, timestamp: Date.now() });
@@ -396,6 +443,7 @@ async function processVoiceTurn(sessionId, { audioBase64, textInput, mimeType, p
     replyText: cleanText,
     provider: aiResult.provider,
     ticketId: session.ticketId,
+    ticketDelivered: Boolean(session.ticketId),
     transcript: session.transcript,
   };
 }
@@ -408,9 +456,8 @@ async function syncCallLogToMainServer(logRecord, finalAudioBase64, authToken) {
     if (u && !candidates.includes(u)) candidates.push(u);
   };
   if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) pushUnique(configuredBase);
-  pushUnique('https://careerpath-ai-bdbt.onrender.com/api');
   pushUnique('https://api.disheera.site/api');
-  if (configuredBase) pushUnique(configuredBase);
+  if (configuredBase && !/careerpath-ai-bdbt\.onrender\.com/i.test(configuredBase)) pushUnique(configuredBase);
 
   for (const mainApi of candidates) {
     try {
@@ -418,6 +465,8 @@ async function syncCallLogToMainServer(logRecord, finalAudioBase64, authToken) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'User-Agent': 'Disheera-Voice-Service/1.0',
           Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify({

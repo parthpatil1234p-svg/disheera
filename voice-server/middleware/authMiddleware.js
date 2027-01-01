@@ -68,9 +68,8 @@ async function verifyWithMainApi(token) {
   if (configuredBase && /localhost|127\.0\.0\.1/i.test(configuredBase)) {
     pushUnique(configuredBase);
   }
-  pushUnique('https://careerpath-ai-bdbt.onrender.com/api');
   pushUnique('https://api.disheera.site/api');
-  if (configuredBase) pushUnique(configuredBase);
+  if (configuredBase && !/careerpath-ai-bdbt\.onrender\.com/i.test(configuredBase)) pushUnique(configuredBase);
   pushUnique('https://disheera.site/api');
 
   let lastAuthError = null;
